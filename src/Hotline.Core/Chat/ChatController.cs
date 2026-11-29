@@ -19,6 +19,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     private string? _sessionBackendId;
     private bool _partial; // reopened from a record only: the earlier messages are in the CLI, not here
     private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _resumeCts;
     private (string Text, IReadOnlyList<Attachment> Attachments)? _lastFailed;
 
     public event Action<ChatEvent>? Event;
@@ -31,6 +32,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         set
         {
             if (string.Equals(_backendId, value, StringComparison.OrdinalIgnoreCase)) return;
+            CancelResume();
             _backendId = value;
             DestinationVersion++;
         }
@@ -62,9 +64,12 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
 
     public void Cancel() => _cts?.Cancel();
 
+    public void CancelResume() => _resumeCts?.Cancel();
+
     public void NewChat()
     {
         DestinationVersion++;
+        CancelResume();
         Cancel();
         _cts = null; // supersede the old turn now: a send right after must not be swallowed while it unwinds
         _messages.Clear();
@@ -80,16 +85,17 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     /// (connection id, CLI session id) → that conversation's messages from the CLI's own history, or null (set by the
     /// app; see CliTranscripts and chat.cliTranscripts). Used when reopening a chat Hotline kept only a record of.
     /// </summary>
-    public Func<string, string, IReadOnlyList<HistoryStore.Entry>?>? CliTranscript { get; set; }
+    public Func<string, string, CancellationToken, Task<IReadOnlyList<HistoryStore.Entry>?>>? CliTranscript { get; set; }
 
     /// <summary>
     /// Continues a saved conversation: its messages come back (attachments as "[attached: name]" — their bytes are
     /// never saved) and new turns are appended to the same history. A chat kept in a CLI's history switches back to
     /// that connection and resumes its CLI conversation; others are replayed as context. A chat with only a record
-    /// (no transcript) starts empty in the panel and continues in the CLI's conversation.
+    /// loads from the CLI's history when available, and continues in the CLI's conversation.
     /// </summary>
-    public bool Resume(string conversationId)
+    public async Task<bool> ResumeAsync(string conversationId)
     {
+        CancelResume();
         if (IsBusy || conversationId == ConversationId) return false; // never while answering, never into itself
         IReadOnlyList<HistoryStore.Entry> entries;
         HistoryStore.Meta? meta;
@@ -106,8 +112,21 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         var session = meta is { SessionId: { } sid, BackendId: { } owner } && resolveBackend(owner) is not null
             ? new CliSession(sid, meta.WorkingDirectory ?? "") : null;
         // Hotline kept only a record: show the messages from the CLI's own history when it can read them.
-        if (entries.Count == 0 && session is not null && CliTranscript?.Invoke(meta!.BackendId!, session.Id) is { Count: > 0 } fromCli)
-            entries = fromCli;
+        if (entries.Count == 0 && session is not null && CliTranscript is { } load)
+        {
+            using var cts = new CancellationTokenSource();
+            _resumeCts = cts;
+            try
+            {
+                var fromCli = await load(meta!.BackendId!, session.Id, cts.Token);
+                cts.Token.ThrowIfCancellationRequested(); // a newer action may have happened while the read was finishing
+                if (fromCli is { Count: > 0 }) entries = fromCli;
+            }
+            finally
+            {
+                if (ReferenceEquals(_resumeCts, cts)) _resumeCts = null;
+            }
+        }
         if (entries.Count == 0 && session is null) return false; // nothing to show and nothing to resume
         Cancel();
         _cts = null;
@@ -137,6 +156,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     private async Task SendCoreAsync(string text, IReadOnlyList<Attachment> attachments, bool announce)
     {
         if (IsBusy || (text.Length == 0 && attachments.Count == 0)) return;
+        CancelResume();
 
         var conversationId = ConversationId;
         var assistantId = Ids.New();

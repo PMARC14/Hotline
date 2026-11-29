@@ -175,9 +175,10 @@ public partial class App : Application
         {
             BackendId = settings.Chat.DefaultBackend,
             // A chat Hotline kept only a record of shows its messages from the CLI's own history (chat.cliTranscripts).
-            CliTranscript = (backendId, sessionId) => settings.Chat.CliTranscripts
+            CliTranscript = (backendId, sessionId, ct) => settings.Chat.CliTranscripts
                 && settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, backendId, StringComparison.OrdinalIgnoreCase)) is { } owner
-                ? CliTranscripts.Read(owner.Type, sessionId, home, backendId) : null,
+                ? CliTranscripts.ReadAsync(owner.Type, sessionId, home, backendId, ct)
+                : Task.FromResult<IReadOnlyList<HistoryStore.Entry>?>(null),
         };
         _presenter = new ChatPresenter(_popup, chat, new AttachmentTray(new AttachmentLimits()), settings, store, _log, dataDir, state)
         {

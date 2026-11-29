@@ -33,10 +33,33 @@ public sealed class ChatControllerTests : TempDirTest
         c.NewChat();
         Assert.True(Version() > beforeNew);
         var beforeResume = Version();
-        Assert.False(c.Resume("missing"));
+        Assert.False(await c.ResumeAsync("missing"));
         Assert.Equal(beforeResume, Version());
-        Assert.True(c.Resume(saved));
+        Assert.True(await c.ResumeAsync(saved));
         Assert.True(Version() > beforeResume);
+    }
+
+    [Fact]
+    public async Task New_chat_cancels_a_pending_cli_resume_and_discards_late_messages()
+    {
+        var history = new HistoryStore(Path.Combine(_dir, "history"), new ManualTimeProvider());
+        history.SaveMeta("old", new HistoryStore.Meta("saved", DateTimeOffset.UnixEpoch, "fake", "session-0001", null, 1));
+        var c = New(new FakeBackend(), history);
+        var loaded = new TaskCompletionSource<IReadOnlyList<HistoryStore.Entry>?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        CancellationToken token = default;
+        c.CliTranscript = (_, _, ct) => { token = ct; return loaded.Task; };
+
+        var pending = c.ResumeAsync("old");
+        Assert.False(pending.IsCompleted);
+        c.NewChat();
+        var currentId = c.ConversationId;
+        loaded.SetResult([new("cli-0", ChatRole.User, "old message", DateTimeOffset.UnixEpoch, "fake", [])]);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        Assert.True(token.IsCancellationRequested);
+        Assert.Equal(currentId, c.ConversationId);
+        Assert.Empty(c.Messages);
+        Assert.DoesNotContain(_events, e => e is MessageRestored or ConversationResumed);
     }
 
     [Fact]

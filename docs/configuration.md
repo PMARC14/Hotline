@@ -103,7 +103,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `chat.historyListSize` | `300` | Saved chats read for history list (`10–5000`; file-only) |
 | `chat.thinkingIndicator` / `thinkingDelayMs` | `true` / `700` | Spin cursor after delay (`0–10000` ms) with no streamed text (`thinkingDelayMs` is file-only) |
 | `chat.resumeWhileTyping` | `true` | Typing `/resume ` opens and filters the history list immediately (file-only) |
-| `chat.cliTranscripts` | `true` | Read CLI history for reopened record-only chats (file-only) |
+| `chat.cliTranscripts` | `true` | Read CLI history for reopened record-only chats (file-only). Missing or oversized transcripts open empty and still resume in the CLI. |
 | `chat.maxImagePixels` | `2048` | Max longest edge (`256–8192`) for attached/captured images |
 | `chat.attachSelection` | `auto` | `auto` (UI Automation only, no clipboard), `clipboard` (adds restricted `Ctrl+C` fallback), or `off` |
 | `chat.ocr` | `auto` | Offline Windows OCR: `auto` (for non-vision models), `always` (alongside images), `off` |

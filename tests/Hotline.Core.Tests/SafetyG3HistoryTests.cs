@@ -65,7 +65,7 @@ public sealed class SafetyG3HistoryTests : TempDirTest
     }
 
     [Fact]
-    public void Resume_after_the_current_chat_was_cleared_works_with_damaged_records()
+    public async Task Resume_after_the_current_chat_was_cleared_works_with_damaged_records()
     {
         Write("old.jsonl", NoAttachments);
         Write("old.meta.json", """{"lastAt":"2026-10-31T10:00:00+00:00","messageCount":1}""");
@@ -73,7 +73,7 @@ public sealed class SafetyG3HistoryTests : TempDirTest
             new FileLog(Path.Combine(_dir, "h.log"))) { BackendId = "fake" };
         var events = new List<ChatEvent>();
         c.Event += events.Add;
-        Assert.True(c.Resume("old"));
+        Assert.True(await c.ResumeAsync("old"));
         Assert.Equal("hello there", Assert.Single(c.Messages).Text);
         Assert.Equal("hello there", Assert.Single(events.OfType<ConversationResumed>()).Title); // a record without a title: the first message
     }

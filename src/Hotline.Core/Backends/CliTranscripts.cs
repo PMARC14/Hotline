@@ -1,3 +1,4 @@
+using System.IO.Enumeration;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -9,51 +10,115 @@ namespace Hotline.Core.Backends;
 /// <summary>
 /// A CLI chat's messages from the CLI's own history, for reopening a chat whose messages Hotline didn't keep
 /// (keepInHotline off, the default): Claude Code's session file, Codex's rollout file, agy's conversation database.
-/// Read-only; anything missing, unreadable or in a format it doesn't recognise gives null, and the chat opens as before
+/// Read-only; missing, unreadable, unsupported or oversized history gives null, and the chat opens as before
 /// (empty, still resumable). Hotline's own wrapping of what it sent (earlier turns, instructions, attached files) is
 /// removed so the messages read as typed (chat.cliTranscripts).
 /// </summary>
 public static partial class CliTranscripts
 {
+    private const int MaxSearchEntries = 50_000;
+    private const int MaxReadBytes = 16 * 1024 * 1024;
+    private const int MaxMessages = 512;
+    private const int MaxTextChars = 512 * 1024;
+
+    public static Task<IReadOnlyList<HistoryStore.Entry>?> ReadAsync(BackendType type, string sessionId, string home, string backendId,
+        CancellationToken ct) => Task.Run(() => Read(type, sessionId, home, backendId, ct), ct);
+
     public static IReadOnlyList<HistoryStore.Entry>? Read(BackendType type, string sessionId, string home, string backendId)
+        => Read(type, sessionId, home, backendId, CancellationToken.None);
+
+    private static IReadOnlyList<HistoryStore.Entry>? Read(BackendType type, string sessionId, string home, string backendId, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         if (!SafeId().IsMatch(sessionId)) return null; // an id is only ever a file name, never a path
         try
         {
-            var list = type switch
+            var transcript = new Transcript(backendId);
+            switch (type)
             {
-                BackendType.ClaudeCode => FirstFile(Path.Combine(home, ".claude", "projects"), sessionId + ".jsonl") is { } f ? ReadClaude(f, backendId) : null,
-                BackendType.Codex => FirstFile(Path.Combine(home, ".codex", "sessions"), "rollout-*-" + sessionId + ".jsonl") is { } f ? ReadCodex(f, backendId) : null,
-                BackendType.Antigravity => ReadAgy(Path.Combine(home, ".gemini", "antigravity-cli", "conversations", sessionId + ".db"), backendId),
-                _ => null,
-            };
-            return list is { Count: > 0 } ? list : null;
+                case BackendType.ClaudeCode when FirstFile(Path.Combine(home, ".claude", "projects"), sessionId + ".jsonl", ct) is { } claude:
+                    ReadClaude(claude, transcript, ct);
+                    break;
+                case BackendType.Codex when FirstFile(Path.Combine(home, ".codex", "sessions"), "rollout-*-" + sessionId + ".jsonl", ct) is { } codex:
+                    ReadCodex(codex, transcript, ct);
+                    break;
+                case BackendType.Antigravity:
+                    ReadAgy(Path.Combine(home, ".gemini", "antigravity-cli", "conversations", sessionId + ".db"), transcript, ct);
+                    break;
+            }
+            ct.ThrowIfCancellationRequested();
+            return transcript.Finish();
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException) // anything unreadable: the chat opens as before
+        catch (Exception ex) when (ex is not (OperationCanceledException or OutOfMemoryException))
         {
             return null;
         }
     }
 
-    private static string? FirstFile(string root, string pattern) =>
-        Directory.Exists(root)
-            ? Directory.EnumerateFiles(root, pattern, new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true }).FirstOrDefault()
-            : null;
+    private static string? FirstFile(string root, string pattern, CancellationToken ct)
+    {
+        if (!Directory.Exists(root)) return null;
+        const FileAttributes skipped = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint;
+        var options = new EnumerationOptions
+        {
+            AttributesToSkip = 0, RecurseSubdirectories = true, MaxRecursionDepth = 16, IgnoreInaccessible = true,
+        };
+        var files = new FileSystemEnumerable<string?>(root, (ref FileSystemEntry entry) =>
+            !entry.IsDirectory && (entry.Attributes & skipped) == 0
+            && FileSystemName.MatchesSimpleExpression(pattern, entry.FileName, OperatingSystem.IsWindows())
+                ? entry.ToFullPath() : null, options)
+        {
+            ShouldRecursePredicate = (ref FileSystemEntry entry) => (entry.Attributes & skipped) == 0,
+        };
+        // Count directories and nonmatching files too, so a missing session still has a search limit.
+        foreach (var file in files.Take(MaxSearchEntries))
+        {
+            ct.ThrowIfCancellationRequested();
+            if (file is not null) return file;
+        }
+        return null;
+    }
 
     // ---- common -------------------------------------------------------------------------------------------------
 
-    /// <summary>Adds a message (unwrapped), merging an answer split across several records into one.</summary>
-    private static void Add(List<HistoryStore.Entry> entries, ChatRole role, string raw, DateTimeOffset at, string backendId)
+    /// <summary>Collects messages within the display budget and merges consecutive answer records.</summary>
+    private sealed class Transcript(string backendId)
     {
-        var text = role == ChatRole.User ? Unwrap(raw) : raw.Trim();
-        if (text.Length == 0 && role == ChatRole.User && raw.Trim().Length > 0) text = "[attachment]"; // attachments only: keep its place
-        if (text.Length == 0) return;
-        if (role == ChatRole.Assistant && entries.Count > 0 && entries[^1].Role == ChatRole.Assistant)
+        private readonly List<HistoryStore.Entry> _entries = [];
+        private readonly StringBuilder _answer = new();
+        private int _textChars;
+
+        public void Add(ChatRole role, string raw, DateTimeOffset at)
         {
-            entries[^1] = entries[^1] with { Text = entries[^1].Text + "\n\n" + text };
-            return;
+            var text = role == ChatRole.User ? Unwrap(raw) : raw.Trim();
+            if (text.Length == 0 && role == ChatRole.User && raw.Trim().Length > 0) text = "[attachment]";
+            if (text.Length == 0) return;
+            var continuing = role == ChatRole.Assistant && _answer.Length > 0;
+            _textChars += text.Length + (continuing ? 2 : 0);
+            if (_textChars > MaxTextChars || (!continuing && _entries.Count >= MaxMessages))
+                throw new InvalidDataException("CLI transcript exceeds the display budget.");
+            if (continuing)
+            {
+                _answer.Append("\n\n").Append(text);
+                return;
+            }
+            FlushAnswer();
+            _entries.Add(new HistoryStore.Entry($"cli-{_entries.Count}", role, role == ChatRole.User ? text : "", at, backendId, []));
+            if (role == ChatRole.Assistant) _answer.Append(text);
         }
-        entries.Add(new HistoryStore.Entry($"cli-{entries.Count}", role, text, at, backendId, []));
+
+        private void FlushAnswer()
+        {
+            if (_answer.Length == 0) return;
+            _entries[^1] = _entries[^1] with { Text = _answer.ToString() };
+            _answer.Clear();
+        }
+
+        public IReadOnlyList<HistoryStore.Entry>? Finish()
+        {
+            FlushAnswer();
+            return _entries.Count > 0 ? _entries : null;
+        }
     }
 
     /// <summary>
@@ -80,11 +145,27 @@ public static partial class CliTranscripts
         return string.Join("\n", new[] { text }.Concat(attached.Select(a => $"[attached: {a}]")).Where(s => s.Length > 0));
     }
 
-    private static IEnumerable<string> ReadLines(string file)
+    private static IEnumerable<string> ReadLines(string file, CancellationToken ct)
     {
         using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete); // the CLI may be writing it
-        using var reader = new StreamReader(stream);
-        while (reader.ReadLine() is { } line) yield return line;
+        var length = stream.Length;
+        if (length > MaxReadBytes) throw new InvalidDataException("CLI history exceeds the read budget.");
+        // Read a fixed-size snapshot so even an unterminated line in a growing file is bounded.
+        var data = new byte[(int)length];
+        for (var offset = 0; offset < data.Length;)
+        {
+            ct.ThrowIfCancellationRequested();
+            var count = Math.Min(64 * 1024, data.Length - offset);
+            stream.ReadExactly(data.AsSpan(offset, count));
+            offset += count;
+        }
+        using var reader = new StreamReader(new MemoryStream(data, writable: false));
+        while (true)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (reader.ReadLine() is not { } line) yield break;
+            yield return line;
+        }
     }
 
     /// <summary>One line's JSON, or null; the caller disposes it (no copy of large lines).</summary>

@@ -7,10 +7,9 @@ public static partial class CliTranscripts
 {
     // ---- Claude Code: ~/.claude/projects/<folder>/<session>.jsonl -----------------------------------------------
 
-    private static List<HistoryStore.Entry> ReadClaude(string file, string backendId)
+    private static void ReadClaude(string file, Transcript transcript, CancellationToken ct)
     {
-        var entries = new List<HistoryStore.Entry>();
-        foreach (var line in ReadLines(file))
+        foreach (var line in ReadLines(file, ct))
         {
             if (!line.Contains("\"user\"", StringComparison.Ordinal) && !line.Contains("\"assistant\"", StringComparison.Ordinal)) continue; // fast skip
             using var doc = Parse(line);
@@ -33,9 +32,8 @@ public static partial class CliTranscripts
                 }).Where(s => s.Length > 0));
             }
             else continue;
-            Add(entries, type == "user" ? ChatRole.User : ChatRole.Assistant, text, Time(root, "timestamp"), backendId);
+            transcript.Add(type == "user" ? ChatRole.User : ChatRole.Assistant, text, Time(root, "timestamp"));
         }
-        return entries;
     }
 
 }

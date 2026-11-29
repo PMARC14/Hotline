@@ -7,10 +7,9 @@ public static partial class CliTranscripts
 {
     // ---- Codex: ~/.codex/sessions/YYYY/MM/DD/rollout-<time>-<thread>.jsonl ------------------------------------
 
-    private static List<HistoryStore.Entry> ReadCodex(string file, string backendId)
+    private static void ReadCodex(string file, Transcript transcript, CancellationToken ct)
     {
-        var entries = new List<HistoryStore.Entry>();
-        foreach (var line in ReadLines(file))
+        foreach (var line in ReadLines(file, ct))
         {
             using var doc = Parse(line);
             if (doc?.RootElement is not { ValueKind: JsonValueKind.Object } root || Str(root, "type") != "response_item"
@@ -24,9 +23,8 @@ public static partial class CliTranscripts
                 _ => "",
             }).Where(s => s.Length > 0));
             if (Str(p, "role") == "user" && CodexContext.Any(tag => text.TrimStart().StartsWith(tag, StringComparison.Ordinal))) continue;
-            Add(entries, Str(p, "role") == "user" ? ChatRole.User : ChatRole.Assistant, text, Time(root, "timestamp"), backendId);
+            transcript.Add(Str(p, "role") == "user" ? ChatRole.User : ChatRole.Assistant, text, Time(root, "timestamp"));
         }
-        return entries;
     }
 
 }

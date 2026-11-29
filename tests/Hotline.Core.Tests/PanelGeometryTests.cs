@@ -311,6 +311,39 @@ public sealed class PanelGeometryTests : TempDirTest
         Assert.Equal(moves, _window.Moves.Count);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_flyout_pauses_an_active_slide_until_the_last_hold_ends(bool retarget)
+    {
+        _source.Previous = AppOnTall;
+        var g = Geometry();
+        g.SetContentHeight(120, conversation: false, barDip: 120);
+        Open(g);
+        g.SetContentHeight(200, conversation: true, barDip: 120);
+        g.SetContentHeight(1000, conversation: true, barDip: 120);
+        g.OnFrame(1 / 60.0);
+        Assert.True(_window.Framing);
+
+        var held = _window.Rect;
+        g.BeginHold();
+        g.BeginHold();
+        g.OnFrame(1 / 60.0); // even a frame already dispatched must leave the window alone
+        Assert.Equal(held, _window.Rect);
+        Assert.False(_window.Framing);
+        if (retarget) g.SetContentHeight(1100, conversation: true, barDip: 120);
+        g.EndHold();
+        Assert.Equal(held, _window.Rect);
+        Assert.False(_window.Framing);
+
+        g.EndHold();
+        Assert.Equal(held, _window.Rect);
+        Assert.True(_window.Framing);
+        for (var i = 0; i < 200 && g.IsAnimating; i++) g.OnFrame(1 / 60.0);
+        Assert.False(_window.Framing);
+        Assert.Equal((retarget ? 1100 : 1000) + 13, _window.Rect.Height);
+    }
+
     [Fact]
     public void A_pinned_moved_spot_is_reused_and_an_unpinned_one_is_dropped_on_close()
     {

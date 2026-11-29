@@ -49,7 +49,7 @@ public sealed class RecentChatsTests : TempDirTest
         var events = new List<ChatEvent>();
         chat.Event += events.Add;
 
-        Assert.True(chat.Resume("conv"));
+        Assert.True(await chat.ResumeAsync("conv"));
         Assert.Equal("conv", chat.ConversationId);
         Assert.IsType<ConversationReset>(events[0]);
         Assert.Equal(2, events.OfType<MessageRestored>().Count());
@@ -61,11 +61,11 @@ public sealed class RecentChatsTests : TempDirTest
     }
 
     [Fact]
-    public void Resume_of_a_missing_chat_changes_nothing()
+    public async Task Resume_of_a_missing_chat_changes_nothing()
     {
         var chat = new ChatController(_ => null, Store(), _clock, new FileLog(Path.Combine(_dir, "h.log")));
         var id = chat.ConversationId;
-        Assert.False(chat.Resume("nope"));
+        Assert.False(await chat.ResumeAsync("nope"));
         Assert.Equal(id, chat.ConversationId);
     }
 }
