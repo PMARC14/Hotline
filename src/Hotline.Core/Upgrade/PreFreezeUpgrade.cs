@@ -60,10 +60,16 @@ public static class PreFreezeUpgrade
             if (files.DirectoryExists(folder)) paths.AddRange(files.EnumerateFiles(folder, "*.json").Order(StringComparer.OrdinalIgnoreCase));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { failed.Add("connections"); }
+        // A readable versioned profile uses its filename. Reserve unreadable profiles' keys as well.
+        var filenameOwners = paths.Select(Path.GetFileNameWithoutExtension).Where(SettingsStore.ValidConnectionId)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var path in paths)
         {
             var tree = Read(path);
-            if (tree is null || Version(tree) > 1) continue;
+            if (tree is null) continue;
+            var version = Version(tree);
+            if (version < 1) filenameOwners.Remove(Path.GetFileNameWithoutExtension(path));
+            if (version > 1) continue;
             var old = tree.ContainsKey("id") || !HasVersion(tree);
             connections.Add((path, tree, old));
             if (old) originals.Add(path);
@@ -94,7 +100,7 @@ public static class PreFreezeUpgrade
         var renames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (path, _, old) in connections)
             if (!old) renames[Path.GetFileNameWithoutExtension(path)] = Path.GetFileNameWithoutExtension(path);
-        var plannedIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var planned = new Dictionary<string, (string Id, string? KeySource)>(StringComparer.OrdinalIgnoreCase);
         string OldId((string Path, JsonObject Tree, bool Old) c) =>
             c.Old ? Text(c.Tree["id"]) ?? Path.GetFileNameWithoutExtension(c.Path) : Path.GetFileNameWithoutExtension(c.Path);
         // Valid ids are placed first, so a repaired id ("bad id" -> bad_id) never takes the id, and the Locker key, of a
@@ -104,23 +110,25 @@ public static class PreFreezeUpgrade
             var (path, _, old) = c;
             var stem = Path.GetFileNameWithoutExtension(path);
             var oldId = OldId(c);
+            var claimsOtherProfile = !stem.Equals(oldId, StringComparison.OrdinalIgnoreCase) && filenameOwners.Contains(oldId);
+            var ownsFilename = filenameOwners.Contains(stem);
             var id = stem;
-            if (old)
+            if (old && !(claimsOtherProfile && ownsFilename))
             {
                 reserved.Remove(stem);
                 id = MakeId(oldId, reserved);
                 reserved.Add(stem); // a failed delete must never let another connection overwrite this original
                 reserved.Add(id);
             }
-            plannedIds[path] = id;
+            planned[path] = (id, claimsOtherProfile ? (ownsFilename ? stem : null) : oldId);
             if (old)
             {
-                renames.TryAdd(oldId, id);
+                if (!claimsOtherProfile) renames.TryAdd(oldId, id);
                 renames.TryAdd(stem, id);
             }
         }
         // Credential Locker matches names without case, so a key differing only by case is the same entry.
-        var retainedKeys = plannedIds.Values.Select(SecretKeys.ApiKey).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var retainedKeys = planned.Values.Select(p => SecretKeys.ApiKey(p.Id)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var oldKeys = new List<(string Key, string Name)>();
         var neededKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // old keys a connection left for the next start still needs
 
@@ -152,17 +160,17 @@ public static class PreFreezeUpgrade
         if (settings is not null && Version(settings) > 1 && connections.Any(c => c.Old)) selectionReady = false;
         foreach (var (path, tree, old) in connections)
         {
-            var stem = Path.GetFileNameWithoutExtension(path);
-            var oldId = old ? Text(tree["id"]) ?? stem : stem;
-            var id = plannedIds[path];
+            var (id, keySource) = planned[path];
             void Retry()
             {
                 failed.Add(Relative(path));
-                neededKeys.Add($"connection:{oldId}:apiKey");
-                neededKeys.Add(SecretKeys.ApiKey(oldId));
+                if (keySource is null) return;
+                neededKeys.Add($"connection:{keySource}:apiKey");
+                neededKeys.Add(SecretKeys.ApiKey(keySource));
             }
             if (old && !selectionReady) { Retry(); continue; }
-            if (!TryCopyKey(secrets, oldId, id, out var oldKey)) { Retry(); continue; }
+            string? oldKey = null;
+            if (keySource is not null && !TryCopyKey(secrets, keySource, id, out oldKey)) { Retry(); continue; }
             if (!old)
             {
                 if (oldKey is not null) oldKeys.Add((oldKey, Relative(path)));

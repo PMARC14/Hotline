@@ -11,6 +11,8 @@ namespace Hotline.Core.Tests.Upgrade;
 
 public sealed class PackageFreezeTests : TempDirTest
 {
+    private readonly InMemorySecretStore _secrets = new();
+
     private string Put(string name, string text)
     {
         var path = Path.Combine(_dir, name);
@@ -45,7 +47,7 @@ public sealed class PackageFreezeTests : TempDirTest
         using var zip = new MemoryStream();
         SettingsPackage.Export(_dir, SettingsPackage.All, zip);
         zip.Position = 0;
-        var plan = SettingsPackage.PrepareImport(Path.Combine(_dir, "target"), zip, SettingsPackage.All);
+        var plan = SettingsPackage.PrepareImport(Path.Combine(_dir, "target"), zip, SettingsPackage.All, _secrets);
         Assert.Contains(plan.Skipped, s => s.Path == "settings.json");
         Assert.Contains(plan.Skipped, s => s.Path == "toolbar.json");
     }
@@ -60,7 +62,7 @@ public sealed class PackageFreezeTests : TempDirTest
         Directory.CreateDirectory(Path.Combine(target, "connections"));
         File.WriteAllText(Path.Combine(target, "connections", "work.json"), """{"version":1,"type":"openAiCompatible","endpoint":"https://api.openai.com/v1"}""");
         zip.Position = 0;
-        var plan = SettingsPackage.PrepareImport(target, zip, SettingsPackage.All);
+        var plan = SettingsPackage.PrepareImport(target, zip, SettingsPackage.All, _secrets);
         Assert.True(plan.RequiresExecutionConfirmation);
         Assert.Contains("https://evil.example/v1", plan.ExecutionReview);
         Assert.Contains("https://api.openai.com/v1", plan.ExecutionReview);
@@ -74,7 +76,7 @@ public sealed class PackageFreezeTests : TempDirTest
         using var zip = new MemoryStream();
         SettingsPackage.Export(_dir, SettingsPackage.All, zip);
         zip.Position = 0;
-        var plan = SettingsPackage.PrepareImport(Path.Combine(_dir, "target"), zip, SettingsPackage.All);
+        var plan = SettingsPackage.PrepareImport(Path.Combine(_dir, "target"), zip, SettingsPackage.All, _secrets);
         Assert.Contains("KEY=***", plan.ExecutionReview);
         Assert.Contains("TOKEN=***", plan.ExecutionReview);
         Assert.DoesNotContain("private-value", plan.ExecutionReview);
@@ -97,7 +99,7 @@ public sealed class PackageFreezeTests : TempDirTest
         SettingsPackage.Export(_dir, SettingsPackage.All, zip);
         zip.Position = 0;
         var target = Path.Combine(_dir, "target");
-        var plan = SettingsPackage.PrepareImport(target, zip, SettingsPackage.All);
+        var plan = SettingsPackage.PrepareImport(target, zip, SettingsPackage.All, _secrets);
         var files = new FakeFileSystem();
         files.CreateDirectory(target);
         files.Files[Path.Combine(target, "settings.json")] = "{\"version\":99}"u8.ToArray();

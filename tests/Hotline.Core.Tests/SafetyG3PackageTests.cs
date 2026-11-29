@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
+using Hotline.Core.Backends;
 using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests;
@@ -29,7 +30,7 @@ public sealed class SafetyG3PackageTests : TempDirTest
         ms.Position = 0;
         var info = SettingsPackage.Inspect(ms);
         ms.Position = 0;
-        var import = SettingsPackage.Import(Target, ms, categories, Path.Combine(Target, "backups"), Now);
+        var import = SettingsPackage.Import(Target, ms, categories, Path.Combine(Target, "backups"), new InMemorySecretStore(), Now);
         return (export, import, info);
     }
 
@@ -53,9 +54,9 @@ public sealed class SafetyG3PackageTests : TempDirTest
     }
 
     [Fact]
-    public void A_connection_file_whose_id_differs_from_its_name_round_trips()
+    public void A_connection_file_takes_its_id_from_its_filename_and_round_trips()
     {
-        Put("connections/renamed.json", """{ "version": 1, "id": "other", "type": "local", "name": "Renamed", "maxTokens": "lots" }""");
+        Put("connections/renamed.json", """{ "version": 1, "type": "local", "name": "Renamed", "maxTokens": "lots" }""");
         var (_, import, _) = RoundTrip(SettingsCategory.Connections);
         Assert.Equal(["connections/renamed.json"], import.Written);
         Assert.Empty(import.Skipped);
@@ -65,9 +66,9 @@ public sealed class SafetyG3PackageTests : TempDirTest
     [Fact]
     public void An_unknown_connection_type_and_a_non_object_are_still_refused()
     {
-        Put("connections/future.json", """{ "version": 1, "id": "f", "type": "quantum", "name": "F" }""");
+        Put("connections/future.json", """{ "version": 1, "type": "quantum", "name": "F" }""");
         Put("connections/array.json", "[1, 2]");
-        Put("connections/ok.json", """{ "version": 1, "id": "ok", "type": "local", "name": "Ok" }""");
+        Put("connections/ok.json", """{ "version": 1, "type": "local", "name": "Ok" }""");
         var (_, import, _) = RoundTrip(SettingsCategory.Connections);
         Assert.Equal(["connections/ok.json"], import.Written);
         Assert.Equal(2, import.Skipped.Count);

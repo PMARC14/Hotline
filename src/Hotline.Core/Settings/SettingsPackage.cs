@@ -78,17 +78,22 @@ public sealed class PreparedImport
     internal IReadOnlyList<SkippedFile> Skipped { get; }
     internal string? Error { get; }
     internal string RootDirectory { get; }
+    internal ISecretStore Secrets { get; }
+    internal IReadOnlyDictionary<string, string> EndpointReview { get; }
     public string ExecutionReview { get; }
     public bool RequiresExecutionConfirmation => ExecutionReview.Length > 0;
 
-    internal PreparedImport(IReadOnlyList<(string Path, string Full, byte[] Data)> files,
-        IReadOnlyList<SkippedFile> skipped, string executionReview, string? error = null, string rootDirectory = "")
+    internal PreparedImport(ISecretStore secrets, IReadOnlyList<(string Path, string Full, byte[] Data)> files,
+        IReadOnlyList<SkippedFile> skipped, string executionReview, string? error = null, string rootDirectory = "",
+        IReadOnlyDictionary<string, string>? endpointReview = null)
     {
+        Secrets = secrets;
         Files = files;
         Skipped = skipped;
         ExecutionReview = executionReview;
         Error = error;
         RootDirectory = rootDirectory;
+        EndpointReview = endpointReview ?? new Dictionary<string, string>();
     }
 }
 

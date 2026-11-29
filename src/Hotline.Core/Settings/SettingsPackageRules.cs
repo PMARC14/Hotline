@@ -2,7 +2,9 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Hotline.Core.Backends;
+using Hotline.Core.Backends.Api;
 using Hotline.Core.Chat;
+using Hotline.Core.Files;
 using Hotline.Core.Tools;
 using Hotline.Core.Windowing;
 
@@ -139,11 +141,10 @@ public static partial class SettingsPackage
     }
 
     /// <summary>
-    /// The very reading loading uses (<see cref="SettingsStore.ParseConnection"/>): refused only when it isn't a JSON object or its
-    /// type is unknown. An id that differs from the file name is fine: the app saves the connection back to the file it came from.
+    /// Uses the connection reader and requires the filename to be the only source of identity.
     /// </summary>
     private static string? ValidateConnection(string path, string text) =>
-        SettingsStore.ParseConnection(text, path, Path.GetFileNameWithoutExtension(path), new ReadProblems(), out _) is null
+        SettingsStore.ParseConnection(text, path, Path.GetFileNameWithoutExtension(path), new ReadProblems(), out _, allowLegacyId: false) is null
             ? "not readable as a connection" : null;
 
     private static string DecodeUtf8(byte[] bytes)
@@ -152,7 +153,8 @@ public static partial class SettingsPackage
         return text.StartsWith('\uFEFF') ? text[1..] : text;
     }
 
-    internal static string BuildExecutionReview(string rootDirectory, IReadOnlyList<(string Path, string Full, byte[] Data)> plan)
+    private static string BuildExecutionReview(string rootDirectory, IReadOnlyList<(string Path, string Full, byte[] Data)> plan,
+        IReadOnlyDictionary<string, string> endpointReview)
     {
         if (plan.Count == 0) return "";
         var planned = plan.ToDictionary(p => p.Path, p => p.Data, StringComparer.OrdinalIgnoreCase);
@@ -197,7 +199,7 @@ public static partial class SettingsPackage
             if (profile is null) continue;
             if (profile.Tools == ToolMode.Inherit) anyInherit = true;
             if (IsExecutableConnection(profile)) AppendConnection(blocks, path, profile);
-            AppendEndpointChange(blocks, rootDirectory, path, profile);
+            if (endpointReview.TryGetValue(path, out var review)) blocks.Add(review);
         }
 
         if (hasSettings || hasMcp)
@@ -262,24 +264,45 @@ public static partial class SettingsPackage
         }
     }
 
-    /// <summary>
-    /// A replaced API connection that points somewhere else: its saved API key (kept in Credential Locker under the id) would
-    /// go to the new address, so the review shows the change and asks.
-    /// </summary>
-    private static void AppendEndpointChange(List<string> blocks, string rootDirectory, string path, ConnectionProfile incoming)
+    private static Dictionary<string, string> BuildEndpointReview(IReadOnlyList<(string Path, string Full, byte[] Data)> plan,
+        ISecretStore secrets, IFileSystem files)
     {
-        if (ConnectionTypes.IsCli(incoming.Type)) return;
-        var existing = Path.Combine(rootDirectory, path.Replace('/', Path.DirectorySeparatorChar));
+        var review = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (path, full, data) in plan)
+        {
+            if (!path.StartsWith("connections/", StringComparison.Ordinal)) continue;
+            var id = Path.GetFileNameWithoutExtension(path);
+            var incoming = SettingsStore.ParseConnection(DecodeUtf8(data), path, id, new ReadProblems(), out _);
+            if (incoming is null || ConnectionTypes.IsCli(incoming.Type)) continue;
+            if (EndpointChangeReview(path, full, incoming, secrets, files) is { } change) review.Add(path, change);
+        }
+        return review;
+    }
+
+    private static string? EndpointChangeReview(string path, string existing, ConnectionProfile incoming, ISecretStore secrets, IFileSystem files)
+    {
+        ConnectionProfile? current = null;
         try
         {
-            if (!File.Exists(existing)) return;
-            var current = SettingsStore.ParseConnection(File.ReadAllText(existing), path, Path.GetFileNameWithoutExtension(path), new ReadProblems(), out _);
-            if (current is null) return;
-            static string Where(ConnectionProfile p) => $"{p.Type} {(p.Endpoint ?? "").Trim().TrimEnd('/')}".Trim();
-            if (string.Equals(Where(current), Where(incoming), StringComparison.OrdinalIgnoreCase)) return;
-            blocks.Add($"{path} ({incoming.Id})\n  endpoint: {Where(current)} -> {Where(incoming)}\n  the API key saved for this connection is sent to the new address");
+            if (files.FileExists(existing))
+                current = SettingsStore.ParseConnection(DecodeUtf8(files.ReadAllBytes(existing)), path, incoming.Id, new ReadProblems(), out _);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+
+        if (current is not null)
+        {
+            static string Where(ConnectionProfile p) => $"{p.Type} {(p.Endpoint ?? "").Trim().TrimEnd('/')}".Trim();
+            return string.Equals(Where(current), Where(incoming), StringComparison.OrdinalIgnoreCase) ? null
+                : $"{path} ({incoming.Id})\n  endpoint: {Where(current)} -> {Where(incoming)}\n  the API key saved for this connection is sent to the new address";
+        }
+
+        // The file may be gone while its key remains. A failed Locker read cannot rule out a saved key.
+        try
+        {
+            if (secrets.TryGet(SecretKeys.ApiKey(incoming.Id), out var key) && string.IsNullOrEmpty(key)) return null;
+        }
+        catch (Exception) { }
+        return $"{path} ({incoming.Id})\n  previous endpoint unknown\n  endpoint: {ApiCommon.Endpoint(incoming)}\n  approving this import lets Hotline send any saved API key for this connection to that address";
     }
 
     private static void AppendConnection(List<string> blocks, string location, ConnectionProfile p)

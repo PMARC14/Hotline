@@ -62,6 +62,7 @@ public sealed class ToolHostLifecycleTests : TempDirTest
     [InlineData("{}", null, ToolDecision.AllowAlways)]
     [InlineData("""{"mcpServers":{"a":{"command":"x"}}}""", "a/write=deny", ToolDecision.AllowAlways)]
     [InlineData("""{"mcpServers":{"a":{"command":"x2"}}}""", null, ToolDecision.AllowAlways)] // launch hash changed mid-answer
+    [InlineData("""{"mcpServers":{"a":{"command":"x","env":{"ACCOUNT":"other"}}}}""", null, ToolDecision.AllowAlways)]
     public async Task Config_or_rule_changes_while_approval_is_pending_prevent_the_call_and_grant(string changed, string? denyRule, ToolDecision answer)
     {
         WriteConfig("""{"mcpServers":{"a":{"command":"x"}}}""");
@@ -135,6 +136,96 @@ public sealed class ToolHostLifecycleTests : TempDirTest
         var result = await host.CallAsync(tool, JsonDocument.Parse("{}").RootElement, TestContext.Current.CancellationToken);
         Assert.True(result.IsError);
         Assert.Equal(1, asked);
+    }
+
+    [Theory]
+    [InlineData("production", "${hotline:secret:staging}")]
+    [InlineData("staging", "${hotline:secret:production}")]
+    public async Task Environment_and_credential_reference_changes_invalidate_grants_and_offers(string account, string token)
+    {
+        WriteConfig("""{"mcpServers":{"a":{"command":"x","env":{"ACCOUNT":"staging","TOKEN":"${hotline:secret:staging}"}}}}""");
+        var secrets = new InMemorySecretStore();
+        secrets.Set("mcp:secret:staging", "first-test-credential");
+        secrets.Set("mcp:secret:production", "second-test-credential");
+        var state = new StateStore(StatePath);
+        var sessions = new List<FakeMcpSession>();
+        var asked = 0;
+        await using var host = CreateHost(() => [], (_, _) =>
+        {
+            var session = new FakeMcpSession(("write", false));
+            sessions.Add(session);
+            return Task.FromResult<IMcpSession>(session);
+        }, (_, _) => Task.FromResult(++asked == 1 ? ToolDecision.AllowAlways : ToolDecision.Deny), grants: state, secrets: secrets);
+        var ct = TestContext.Current.CancellationToken;
+        using var args = JsonDocument.Parse("{}");
+        var original = Assert.Single(await host.GetToolsAsync(ct));
+        Assert.False((await host.CallAsync(original, args.RootElement, ct)).IsError);
+        Assert.Single(state.GetGrants());
+        Assert.DoesNotContain("test-credential", File.ReadAllText(StatePath));
+
+        WriteConfig($$"""{"mcpServers":{"a":{"command":"x","env":{"ACCOUNT":"{{account}}","TOKEN":"{{token}}"} } } }""");
+        Assert.True((await host.CallAsync(original, args.RootElement, ct)).IsError);
+        Assert.Equal(1, Assert.Single(sessions).Calls);
+        Assert.Equal(1, asked);
+
+        var replacement = Assert.Single(await host.GetToolsAsync(ct));
+        Assert.Equal(2, sessions.Count);
+        Assert.NotEqual(original.Launch, replacement.Launch);
+        Assert.True((await host.CallAsync(original, args.RootElement, ct)).IsError);
+        Assert.Equal(1, asked);
+        Assert.True((await host.CallAsync(replacement, args.RootElement, ct)).IsError);
+        Assert.Equal(2, asked);
+        Assert.Equal(0, sessions[1].Calls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Replacing_a_credential_under_the_same_reference_invalidates_the_grant_on_launch(bool legacyGrant)
+    {
+        const string reference = "${hotline:secret:account}";
+        WriteConfig("""{"mcpServers":{"a":{"command":"x","env":{"TOKEN":"${hotline:secret:account}"}}}}""");
+        var lockerKey = McpSecrets.LockerKey("account");
+        var secrets = new InMemorySecretStore();
+        secrets.Set(lockerKey, "first-test-credential");
+        if (legacyGrant)
+            new StateStore(StatePath).AddGrant("a", "write", StateStore.ComputeLaunchHash("x", env: new Dictionary<string, string> { ["TOKEN"] = reference }));
+        var asked = 0;
+        var launched = new List<string>();
+        McpToolHost StartHost(FakeMcpSession session) => CreateHost(() => [], (server, _) =>
+        {
+            launched.Add(server.Env["TOKEN"]);
+            return Task.FromResult<IMcpSession>(session);
+        }, (_, _) => Task.FromResult(++asked == 1 ? ToolDecision.AllowAlways : ToolDecision.Deny), secrets: secrets);
+
+        var ct = TestContext.Current.CancellationToken;
+        using var args = JsonDocument.Parse("{}");
+        ToolSpec original;
+        await using (var host = StartHost(new FakeMcpSession(("write", false))))
+        {
+            original = Assert.Single(await host.GetToolsAsync(ct));
+            Assert.False((await host.CallAsync(original, args.RootElement, ct)).IsError);
+            Assert.Equal(1, asked);
+        }
+        await using (var host = StartHost(new FakeMcpSession(("write", false))))
+        {
+            var tool = Assert.Single(await host.GetToolsAsync(ct));
+            Assert.Equal(original.Launch, tool.Launch);
+            Assert.False((await host.CallAsync(tool, args.RootElement, ct)).IsError);
+            Assert.Equal(1, asked);
+        }
+
+        secrets.Set(lockerKey, "second-test-credential");
+        var replacementSession = new FakeMcpSession(("write", false));
+        await using var replacementHost = StartHost(replacementSession);
+        var replacement = Assert.Single(await replacementHost.GetToolsAsync(ct));
+        Assert.NotEqual(original.Launch, replacement.Launch);
+        Assert.True((await replacementHost.CallAsync(original, args.RootElement, ct)).IsError);
+        Assert.True((await replacementHost.CallAsync(replacement, args.RootElement, ct)).IsError);
+        Assert.Equal(2, asked);
+        Assert.Equal(0, replacementSession.Calls);
+        Assert.Equal(["first-test-credential", "first-test-credential", "second-test-credential"], launched);
+        Assert.DoesNotContain("test-credential", File.ReadAllText(StatePath));
     }
 
     [Theory]
@@ -267,6 +358,39 @@ public sealed class ToolHostLifecycleTests : TempDirTest
         Assert.Equal("reads with ***", read.Description);
         var result = await host.CallAsync(read, JsonDocument.Parse("{}").RootElement, TestContext.Current.CancellationToken);
         Assert.Equal("Authentication failed: ***", result.Text);
+    }
+
+    private sealed class AdvertisingSession(params McpToolInfo[] tools) : IMcpSession
+    {
+        public Task<IReadOnlyList<McpToolInfo>> ListToolsAsync(CancellationToken ct) => Task.FromResult<IReadOnlyList<McpToolInfo>>(tools);
+        public Task<ToolResult> CallAsync(string tool, JsonElement arguments, CancellationToken ct) =>
+            throw new InvalidOperationException("Discovery must never call a tool.");
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    [Theory]
+    [InlineData("read leaked", "leaked", "{}")]
+    [InlineData("read", "a__read", "{}")]
+    [InlineData("read", "***", """{"default":"***"}""")]
+    [InlineData("read", "xé", """{"properties":{"value":{"examples":["prefix x\u00e9"]}}}""")]
+    [InlineData("read", "xé", """{"properties":{"x\u00e9":{"type":"string"}}}""")]
+    [InlineData("read", "123456", """{"properties":{"value":{"default":123456}}}""")]
+    public async Task Tools_with_sensitive_names_or_schema_content_are_not_advertised(string name, string secret, string schema)
+    {
+        WriteConfig("""{"mcpServers":{"a":{"command":"x","env":{"TOKEN":"${hotline:secret:key}"}}}}""");
+        var secrets = new InMemorySecretStore();
+        secrets.Set("mcp:secret:key", secret);
+        using var advertised = JsonDocument.Parse(schema);
+        const string safeSchema = """{"type":"object","properties":{"limit":{"type":"integer","default":5}}}""";
+        using var safe = JsonDocument.Parse(safeSchema);
+        var session = new AdvertisingSession(new(name, "", advertised.RootElement, false), new("safe", "", safe.RootElement, false));
+        await using var host = CreateHost(() => [], (_, _) => Task.FromResult<IMcpSession>(session),
+            (_, _) => throw new InvalidOperationException("Discovery must never request approval."), secrets: secrets);
+
+        var tool = Assert.Single(await host.GetToolsAsync(TestContext.Current.CancellationToken));
+        Assert.Equal("safe", tool.Tool);
+        Assert.Equal(safeSchema, tool.InputSchema.GetRawText());
+        Assert.Equal(1, Assert.Single(host.Status).ToolCount);
     }
 
     [Fact]
