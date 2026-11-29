@@ -32,6 +32,18 @@ public sealed class SvgSizeTests
         Assert.True((long)biggest.Width * biggest.Height * 4 < 5 * 1024 * 1024); // under 5 MB at 200 %
     }
 
+    [Theory]
+    [InlineData("width='1e308' viewBox='0 0 1e308 1e308'", 720, 720)]
+    [InlineData("height='1e308' viewBox='0 0 1e308 1e308'", 720, 720)]
+    [InlineData("width='1e308' viewBox='0 0 1e-308 1e308'", 2, 720)]
+    [InlineData("height='1e308' viewBox='0 0 1e308 1e-308'", 1200, 2)]
+    [InlineData("height='1e-308' viewBox='0 0 1e308 1e-308'", 1200, 2)]
+    public void Extreme_finite_dimensions_rasterize_within_the_display_budget(string attributes, int width, int height)
+    {
+        var display = SvgSize.Display($"<svg {attributes}></svg>", 600, 360);
+        Assert.Equal((width, height), SvgSize.Pixels(display, 2));
+    }
+
     [Fact]
     public void Only_the_svg_tags_own_attributes_count() =>
         Assert.Equal((300.0, 150.0), SvgSize.Display("<svg><rect width=\"900\" height=\"900\"/></svg>", 1000, 1000));

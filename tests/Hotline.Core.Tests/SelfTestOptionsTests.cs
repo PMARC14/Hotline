@@ -40,10 +40,12 @@ public class SelfTestOptionsTests
     [Theory]
     [InlineData("memory")]
     [InlineData("memorykinds")]
-    public void Memory_measurements_need_the_marker_file(string option)
+    public void Without_the_marker_memory_is_refused_and_other_options_are_unchanged(string option)
     {
-        var uri = new Uri($"hotline://selftest?{option}");
-        Assert.Equal([option], SelfTestOptions.Resolve(uri, extrasAllowed: false).Refused);
-        Assert.Equal([option], SelfTestOptions.Resolve(uri, extrasAllowed: true).Allowed);
+        var uri = Link($"?{option}&voice");
+        var (allowed, refused) = SelfTestOptions.Resolve(uri, extrasAllowed: false);
+        Assert.Equal(SelfTestOptions.Resolve(Link("?voice"), extrasAllowed: false).Allowed, allowed);
+        Assert.Equal([option], refused);
+        Assert.Equal([option, "voice"], SelfTestOptions.Resolve(uri, extrasAllowed: true).Allowed);
     }
 }
