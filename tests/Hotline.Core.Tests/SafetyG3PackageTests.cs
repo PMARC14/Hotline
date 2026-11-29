@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
+using Hotline.Core.Backends;
 using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests;
@@ -29,7 +30,7 @@ public sealed class SafetyG3PackageTests : TempDirTest
         ms.Position = 0;
         var info = SettingsPackage.Inspect(ms);
         ms.Position = 0;
-        var import = SettingsPackage.Import(Target, ms, categories, Path.Combine(Target, "backups"), Now);
+        var import = SettingsPackage.Import(Target, ms, categories, Path.Combine(Target, "backups"), new InMemorySecretStore(), Now);
         return (export, import, info);
     }
 

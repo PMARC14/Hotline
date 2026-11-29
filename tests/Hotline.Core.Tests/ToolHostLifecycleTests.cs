@@ -181,6 +181,56 @@ public sealed class ToolHostLifecycleTests : TempDirTest
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task Replacing_a_credential_under_the_same_reference_invalidates_the_grant_on_launch(bool legacyGrant)
+    {
+        const string reference = "${hotline:secret:account}";
+        WriteConfig("""{"mcpServers":{"a":{"command":"x","env":{"TOKEN":"${hotline:secret:account}"}}}}""");
+        var lockerKey = McpSecrets.LockerKey("account");
+        var secrets = new InMemorySecretStore();
+        secrets.Set(lockerKey, "first-test-credential");
+        if (legacyGrant)
+            new StateStore(StatePath).AddGrant("a", "write", StateStore.ComputeLaunchHash("x", env: new Dictionary<string, string> { ["TOKEN"] = reference }));
+        var asked = 0;
+        var launched = new List<string>();
+        McpToolHost StartHost(FakeMcpSession session) => CreateHost(() => [], (server, _) =>
+        {
+            launched.Add(server.Env["TOKEN"]);
+            return Task.FromResult<IMcpSession>(session);
+        }, (_, _) => Task.FromResult(++asked == 1 ? ToolDecision.AllowAlways : ToolDecision.Deny), secrets: secrets);
+
+        var ct = TestContext.Current.CancellationToken;
+        using var args = JsonDocument.Parse("{}");
+        ToolSpec original;
+        await using (var host = StartHost(new FakeMcpSession(("write", false))))
+        {
+            original = Assert.Single(await host.GetToolsAsync(ct));
+            Assert.False((await host.CallAsync(original, args.RootElement, ct)).IsError);
+            Assert.Equal(1, asked);
+        }
+        await using (var host = StartHost(new FakeMcpSession(("write", false))))
+        {
+            var tool = Assert.Single(await host.GetToolsAsync(ct));
+            Assert.Equal(original.Launch, tool.Launch);
+            Assert.False((await host.CallAsync(tool, args.RootElement, ct)).IsError);
+            Assert.Equal(1, asked);
+        }
+
+        secrets.Set(lockerKey, "second-test-credential");
+        var replacementSession = new FakeMcpSession(("write", false));
+        await using var replacementHost = StartHost(replacementSession);
+        var replacement = Assert.Single(await replacementHost.GetToolsAsync(ct));
+        Assert.NotEqual(original.Launch, replacement.Launch);
+        Assert.True((await replacementHost.CallAsync(original, args.RootElement, ct)).IsError);
+        Assert.True((await replacementHost.CallAsync(replacement, args.RootElement, ct)).IsError);
+        Assert.Equal(2, asked);
+        Assert.Equal(0, replacementSession.Calls);
+        Assert.Equal(["first-test-credential", "first-test-credential", "second-test-credential"], launched);
+        Assert.DoesNotContain("test-credential", File.ReadAllText(StatePath));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task Config_edited_to_another_command_after_start_refuses_call_and_stores_no_grant(bool staleNewHashGrant)
     {
         WriteConfig("""{ "mcpServers": { "a": { "command": "old-cmd" } } }""");
