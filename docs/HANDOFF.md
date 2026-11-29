@@ -129,11 +129,12 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 
 ## Deferred
 
-- **Security:** a plain `hotline://key` web link can read the selection; Markdig takes ~15 s on adversarial nesting; MCP
-  `readOnlyHint` is trusted from the server; unsigned inner packages in the signed bundle.
+- **Security:** MCP `readOnlyHint` is trusted from the server (owner's call: ask once per tool unless a server is trusted);
+  the Artifact Signing path signs only the bundle, not its inner packages (needs the Release workflow to verify).
 - **Mixed-DPI drags:** a drop across monitors may keep the old width; a live move between stacked monitors of different DPI can
   jitter; `FramePx` is read before the panel moves to its monitor; keyboard Move and Resize stay on the current monitor.
-- **Processes:** a CLI child joins the kill-on-close job after `Process.Start`; anything it spawns first can outlive a crash.
+- **Processes:** a CLI child joins the kill-on-close job after `Process.Start`; anything it spawns in that first moment can
+  outlive a crash. Closing it needs `CreateProcess` suspended (or `PROC_THREAD_ATTRIBUTE_JOB_LIST`) with our own pipes.
 - **Windows AI:** code to the stable `LanguageModel` surface, never a model name; hidden unless probed supported.
 
 ## Glossary
