@@ -34,14 +34,14 @@ public sealed class JsonFileTests
     public void Several_version_keys_give_the_highest(string json, int expected)
     {
         Assert.Equal(expected, JsonFile.ReadVersion(B(json)));
-        Assert.True(SafeFile.IsNewer(B(json), expected - 1));
-        Assert.False(SafeFile.IsNewer(B(json), expected));
+        Assert.Equal(SafeFileResult.NewerVersion, JsonFile.CheckVersion(B(json), expected - 1, out _));
+        Assert.Null(JsonFile.CheckVersion(B(json), expected, out _));
     }
 
     [Fact]
     public void A_version_too_large_for_a_double_is_newer_and_never_written_over()
     {
-        Assert.True(SafeFile.IsNewer(B("{\"version\":1e400}"), 1));
+        Assert.Equal(SafeFileResult.NewerVersion, JsonFile.CheckVersion(B("{\"version\":1e400}"), 1, out _));
         Assert.Equal(int.MaxValue, JsonFile.ReadVersion(B("{\"version\":1e400}")));
     }
 

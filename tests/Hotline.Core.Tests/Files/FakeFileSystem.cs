@@ -44,6 +44,19 @@ internal sealed class FakeFileSystem : IFileSystem
         if (!Directories.Contains(Path.GetDirectoryName(path)!)) throw new DirectoryNotFoundException();
         Files[path] = bytes.ToArray();
     }
+    public bool WriteDurable(string path, byte[] bytes, string stagingDirectory, string? displacedPath, Func<bool> canPublish)
+    {
+        if (!canPublish()) return false;
+        Record(nameof(WriteDurable), path, displacedPath, write: true);
+        if (!Directories.Contains(Path.GetDirectoryName(path)!)) throw new DirectoryNotFoundException();
+        if (displacedPath is null) return Files.TryAdd(path, bytes.ToArray());
+        if (!Files.TryGetValue(path, out var displaced)) return false;
+        if (!Directories.Contains(Path.GetDirectoryName(displacedPath)!) || Directories.Contains(displacedPath))
+            throw new IOException("Cannot store the displaced file");
+        Files[displacedPath] = displaced;
+        Files[path] = bytes.ToArray();
+        return true;
+    }
     public IEnumerable<string> EnumerateDirectories(string path)
     {
         Record(nameof(EnumerateDirectories), path);

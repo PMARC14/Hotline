@@ -13,12 +13,14 @@ From 1.0, a file written by any 1.x release loads in every later 1.x release wit
 | Rule | Behavior |
 |---|---|
 | Version | Each config file carries `"version": N` (`1` for settings, connections, mcp, state; `3` for toolbar). |
-| Newer files | Files with a higher `version` than Hotline knows are read as far as understood and never overwritten or deleted. |
+| Newer files | Hotline reads newer versions as far as it understands them and refuses to save or delete them. Files beyond the version reader's nesting limit get the same protection. |
 | Unknown keys | Survive every save in place at every JSON level. Removed legacy fields remain untouched as unknown keys. |
 | Loading | Never writes to disk. Missing keys and `null` use embedded defaults (`Defaults/<family>.json`) in memory. |
 | Saving | Updates only keys whose values changed and preserves key order. Unchanged saves keep exact bytes; edited saves drop comments. |
 | `$schema` | Never written by Hotline; a hand-added `$schema` survives as an unknown key. |
 | Pixels | Every pixel setting is in scaled pixels (DIPs). Percentages use the monitor's work area. |
+
+Hotline reports a save conflict when a file changes during a save. See [Backups](#backups) for where the external edit is kept.
 
 | File | Purpose |
 |---|---|
@@ -49,9 +51,10 @@ From 1.0, a file written by any 1.x release loads in every later 1.x release wit
 
 Before replacing or removing a file, Hotline copies the original under its relative path into `backups\<yyyyMMdd-HHmmss>-<reason>\` (`save`, `reset`, `import`, or `upgrade`). Same-second operations receive `-2`, `-3`, etc.
 
+- **Save conflicts:** a replacement that displaces an external edit stores those exact bytes under the file's relative path in the operation's backup set. If the backup set cannot store the edit, the external edit stays at the live path and Hotline leaves the attempted save unpublished. Hotline creates no backup or conflict files beside the live file.
 - **Pruning:** only the newest 20 `save` folders are kept; `reset`, `import`, `upgrade`, and older `.bak`/`.old`/`.bad` or legacy backup folders are never pruned.
 - **Skip rule:** only `save` skips copying files whose on-disk hash matches `lastWritten` in `state.json`; `reset`, `import`, and `upgrade` always copy.
-- **Failure guard:** if a backup fails, the write or removal is aborted (exception: pre-freeze upgrades proceed anyway).
+- **Failure guard:** a failed backup aborts the write or removal. A pre-freeze upgrade can replace a file after a failed initial copy if the backup set can accept the displaced file.
 
 ### Startup and upgrading
 

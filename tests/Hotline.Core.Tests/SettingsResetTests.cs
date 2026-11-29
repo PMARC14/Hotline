@@ -117,6 +117,32 @@ public sealed class SettingsResetTests : TempDirTest
         Assert.Equal(Encoding.UTF8.GetBytes(newer), File.ReadAllBytes(path));
     }
 
+    [Theory]
+    [InlineData("settings.json", 99, true)]
+    [InlineData("settings.json", 1, false)]
+    [InlineData("toolbar.json", 99, false)]
+    [InlineData("mcp.json", 99, true)]
+    [InlineData("connections/local.json", 99, false)]
+    [InlineData("state.json", 99, true)]
+    public void Reset_leaves_files_beyond_the_version_readers_depth_limit(string name, int version, bool versionFirst)
+    {
+        var (store, settings, _) = Customised();
+        var path = Path.Combine(_dir, name.Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var extension = $"\"extension\":{new string('[', 64)}0{new string(']', 64)}";
+        var versionProperty = $"\"version\":{version}";
+        var json = versionFirst ? $"{{{versionProperty},{extension}}}" : $"{{{extension},{versionProperty}}}";
+        var bytes = Encoding.UTF8.GetBytes(json);
+        File.WriteAllBytes(path, bytes);
+
+        var result = SettingsReset.Reset(store, _dir, settings, true, Now);
+
+        Assert.Contains(Path.GetFileName(path), result.Failed);
+        Assert.Equal(bytes, File.ReadAllBytes(path));
+        Assert.False(File.Exists(Path.Combine(result.Backup, name)));
+        if (name.StartsWith("connections/")) Assert.DoesNotContain("local", result.Removed);
+    }
+
     [Fact]
     public void Defaults_are_hidden_embedded_bytes_and_current_copies_are_not_rewritten()
     {
