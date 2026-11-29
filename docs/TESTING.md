@@ -40,6 +40,7 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **Reset all shortcuts** (Settings › Chat and history, after the shortcut cards): Cancel changes nothing; Reset puts every command back to its default, keeps the bar layout, unknown `shortcuts` keys and custom buttons' shortcuts, and makes one `backups\<stamp>-save\` folder. With `toolbar.json` edited outside meanwhile it saves nothing and shows the reload note. Each card's own button reads **Reset**.
 - [ ] **Show context** (two monitors): open from monitor B's desktop, pin, click monitor A's desktop, then grip menu › **Back to the default spot**: it stays on B. Esc gives focus back to B's desktop; pressed again over an app first, Esc gives focus to that app.
 - [ ] **Default entry by place**: in a translated interface, a model or effort named like the Default label can be picked as itself; typing the label (or English "Default") in Settings › AI connections still means default.
+- [ ] **Settings notices**: a failed action, a save problem, Reset settings and an outside toolbar.json edit all show their notice under the page title (not above it), with the same spacing; every confirmation (remove a connection, delete an action, approve all tools, agy read-only rules, reset, Reset all shortcuts, import with programs) has Cancel as the default button.
 - [ ] **Default bar**: with no `toolbar.json` (or after **Reset the bar**) bottom-left ends with Copy last answer; an existing file keeps its layout.
 
 ### Files, upgrade, reset, and backup

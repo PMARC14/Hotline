@@ -30,12 +30,7 @@ public sealed partial class SettingsWindow
             var delete = new Button { Content = Strings.Common_Delete };
             delete.Click += async (_, _) =>
             {
-                var confirm = new ContentDialog
-                {
-                    XamlRoot = Root.XamlRoot, Title = L.F(Strings.Actions_DeleteConfirm, action.Name),
-                    PrimaryButtonText = Strings.Common_Delete, CloseButtonText = Strings.Common_Cancel, DefaultButton = ContentDialogButton.Close,
-                };
-                if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary) return;
+                if (!await ConfirmAsync(L.F(Strings.Actions_DeleteConfirm, action.Name), null, Strings.Common_Delete)) return;
                 try { actions.Delete(action.Name); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Fail("deleting a quick action failed", ex); return; } // a locked file
                 ShowPage("Actions");
@@ -65,11 +60,7 @@ public sealed partial class SettingsWindow
         {
             var written = actions.RestoreDefaults();
             ShowPage("Actions");
-            PageHost.Children.Insert(1, new InfoBar
-            {
-                IsOpen = true, IsClosable = true, Severity = InfoBarSeverity.Success,
-                Message = L.F(Strings.Actions_Restored, written), Margin = new Thickness(0, 0, 0, 8),
-            });
+            Banner(L.F(Strings.Actions_Restored, written), InfoBarSeverity.Success);
         };
         var open = new Button { Content = Strings.Actions_OpenFolder };
         open.Click += (_, _) => { Directory.CreateDirectory(actions.Directory); CliRunner.OpenFolder(actions.Directory); };
