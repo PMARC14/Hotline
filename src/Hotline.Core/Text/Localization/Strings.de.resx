@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Gilt nach einem Neustart von Hotline.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Kein gültiger Wert</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Mit Windows starten</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>API-Verbindungen, deren Tool-Nutzung auf „Hotlines Tools verwenden“ steht, können die Tools dieser MCP-Server aufrufen. Schreibgeschützte Tools laufen direkt; alles andere fragt dich im Panel (Einmal erlauben / Immer / Ablehnen).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>API-Verbindungen, deren Tool-Nutzung auf „Hotlines Tools verwenden“ steht, können die Tools dieser MCP-Server aufrufen. Jedes Tool fragt dich zuerst im Panel (Einmal erlauben / Immer / Ablehnen); ein Server mit "trustReadOnlyHints": true in mcp.json führt die Tools, die er schreibgeschützt nennt, ohne Nachfrage aus.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>MCP-Server</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — gleiches "mcpServers"-Format wie bei anderen MCP-Apps; Genehmigungsregeln stehen unter tools.approvals in settings.json</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>mcp.json bearbeiten</value></data>
@@ -202,7 +202,7 @@ Verweigern:
   <data name="Conn_ChatOnly" xml:space="preserve"><value>Nur Chat</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Hotlines Tools verwenden (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>Tool-Nutzung</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Erlaubt dieser KI, die Tools deiner MCP-Server zu nutzen (Einstellungen › Tools). Schreibgeschützte Tools laufen direkt; alles andere fragt dich zuerst im Panel.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Erlaubt dieser KI, die Tools deiner MCP-Server zu nutzen (Einstellungen › Tools). Jedes Tool fragt dich zuerst im Panel, außer du hast „Immer“ gewählt oder sein Server ist in mcp.json vertrauenswürdig.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>Nur Chat (kann deine Anhänge lesen)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>Eigene Tools und Berechtigungen des Programms verwenden</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>Durchsuchen…</value></data>

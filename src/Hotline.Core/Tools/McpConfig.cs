@@ -6,12 +6,15 @@ namespace Hotline.Core.Tools;
 
 public enum ToolApproval { Ask, Allow, Deny }
 
-/// <summary>One MCP server to launch (stdio). Same fields as the common "mcpServers" format.</summary>
+/// <summary>One MCP server to launch (stdio). Same fields as the common "mcpServers" format, plus Hotline's own
+/// <see cref="TrustReadOnlyHints"/>.</summary>
+/// <param name="TrustReadOnlyHints">"trustReadOnlyHints": a tool this server marks read-only (MCP readOnlyHint) runs without
+/// asking. Off by default: the hint is the server's own claim, so such a tool asks once like any other (Always allow remembers it).</param>
 public sealed record McpServerConfig(string Name, string Command, IReadOnlyList<string> Args, IReadOnlyDictionary<string, string> Env,
-    bool Disabled = false, string? WorkingDirectory = null, string? DisplayName = null);
+    bool Disabled = false, string? WorkingDirectory = null, string? DisplayName = null, bool TrustReadOnlyHints = false);
 
 /// <summary>
-/// ~/.hotline/mcp.json: { "version": 1, "mcpServers": { name: { command, args, env, cwd, disabled } } }.
+/// ~/.hotline/mcp.json: { "version": 1, "mcpServers": { name: { command, args, env, cwd, disabled, displayName, trustReadOnlyHints } } }.
 /// The server part is the format other MCP apps use, so configs can be pasted in. Comments and trailing commas are allowed.
 /// </summary>
 public sealed class McpConfig
@@ -69,7 +72,8 @@ public sealed class McpConfig
                         else warnings.Add(L.F(Strings.Mcp_BadEnvValue, name, k));
                     }
                 var disabled = s["disabled"] is JsonValue d && d.TryGetValue<bool>(out var off) && off;
-                servers.Add(new McpServerConfig(name, command, args, env, disabled, Text(s["cwd"]), Text(s["displayName"])));
+                var trust = s["trustReadOnlyHints"] is JsonValue t && t.TryGetValue<bool>(out var on) && on;
+                servers.Add(new McpServerConfig(name, command, args, env, disabled, Text(s["cwd"]), Text(s["displayName"]), trust));
             }
         return new McpConfig { Servers = servers, Warnings = warnings };
     }

@@ -206,7 +206,9 @@ internal sealed class ChatPresenter
 
     public void Demo(string? scene) => _ = _selfTest.DemoAsync(scene);
 
-    public async void SelfTest(Uri? uri) => await _selfTest.RunAsync();
+    /// <param name="allowed">The link's options that may run (SelfTestOptions.Resolve: gated ones need the marker file).</param>
+    public void SelfTest(IReadOnlyList<string> allowed) =>
+        _ = _selfTest.RunAsync(allowed.Contains("memory"), allowed.Contains("memorykinds"));
 
     // ---- sending ----------------------------------------------------------------------------------
 

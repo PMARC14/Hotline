@@ -56,6 +56,11 @@
           "type": ["string", "null"],
           "default": null,
           "description": "Optional friendly display name (unit: string)."
+        },
+        "trustReadOnlyHints": {
+          "type": ["boolean", "null"],
+          "default": false,
+          "description": "Run the tools this server marks read-only (MCP readOnlyHint) without asking; otherwise every tool asks once (unit: boolean)."
         }
       }
     }

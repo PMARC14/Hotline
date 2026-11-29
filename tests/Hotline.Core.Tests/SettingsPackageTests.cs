@@ -874,7 +874,8 @@ public sealed class SettingsPackageTests : TempDirTest
                   "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Work"],
                   "cwd": "C:\\Work",
                   "env": { "NODE_ENV": "production" },
-                  "disabled": false
+                  "disabled": false,
+                  "trustReadOnlyHints": true
                 }
               },
               "approvals": {
@@ -912,6 +913,8 @@ public sealed class SettingsPackageTests : TempDirTest
         Assert.Contains("NODE_ENV=***", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.DoesNotContain("production", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.Contains("enabled: true", plan.ExecutionReview, StringComparison.OrdinalIgnoreCase);
+        // A server trusted to run its read-only tools unasked is shown: the rest of its entry may look like the user's own.
+        Assert.Contains("trustReadOnlyHints: true", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.Contains("connections/claude-dev.json", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.Contains("claudeCode", plan.ExecutionReview, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("inherit", plan.ExecutionReview, StringComparison.OrdinalIgnoreCase);

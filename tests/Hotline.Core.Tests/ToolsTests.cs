@@ -498,20 +498,67 @@ public sealed class ToolsTests : TempDirTest
 
     private const string OneServer = """{ "mcpServers": { "files": { "command": "x" } } }""";
 
+    private const string TrustedServer = """{ "mcpServers": { "files": { "command": "x", "trustReadOnlyHints": true } } }""";
+
+    // The read-only hint is the server's own claim: it lets a tool run unasked only on a server mcp.json trusts (E1).
     [Theory]
-    [InlineData(true, 0, false, "tool done", 1)]  // read-only tools run without asking
-    [InlineData(false, 1, true, "declined", 0)]   // others ask; deny is an error result, not a call
-    public async Task Tools_ask_unless_read_only_and_deny_is_an_error_result_not_a_call(bool readOnly, int expectedAsks, bool expectError, string expectedText, int expectedCalls)
+    [InlineData(true, true, 0, false, "tool done", 1)]   // read-only on a trusted server: runs without asking
+    [InlineData(true, false, 1, true, "declined", 0)]    // read-only on any other server: asks like every tool
+    [InlineData(false, true, 1, true, "declined", 0)]    // not read-only: asks; deny is an error result, not a call
+    public async Task Tools_ask_unless_read_only_on_a_trusted_server_and_deny_is_an_error_result_not_a_call(bool readOnly, bool trusted,
+        int expectedAsks, bool expectError, string expectedText, int expectedCalls)
     {
         var session = new FakeMcpSession(("tool", readOnly));
         var asked = 0;
-        await using var host = Host(session, (_, _) => { asked++; return Task.FromResult(ToolDecision.Deny); }, OneServer);
+        await using var host = Host(session, (_, _) => { asked++; return Task.FromResult(ToolDecision.Deny); }, trusted ? TrustedServer : OneServer);
         var tools = await host.GetToolsAsync(TestContext.Current.CancellationToken);
         var result = await host.CallAsync(tools[0], JsonDocument.Parse("{}").RootElement, TestContext.Current.CancellationToken);
         Assert.Equal(expectError, result.IsError);
         Assert.Contains(expectedText, result.Text);
         Assert.Equal(expectedAsks, asked);
         Assert.Equal(expectedCalls, session.Called.Count);
+    }
+
+    [Fact]
+    public async Task An_untrusted_read_only_tool_offers_always_allow_and_trust_switched_off_asks_at_once()
+    {
+        var session = new FakeMcpSession(("read", true));
+        var requests = new List<ToolCallRequest>();
+        await using var host = Host(session, (r, _) => { requests.Add(r); return Task.FromResult(ToolDecision.AllowAlways); }, TrustedServer);
+        var ct = TestContext.Current.CancellationToken;
+        var tools = await host.GetToolsAsync(ct);
+        await host.CallAsync(tools[0], JsonDocument.Parse("{}").RootElement, ct);
+        Assert.Empty(requests); // trusted: no question
+        File.WriteAllText(McpPath, OneServer); // trust removed; same command, so the same running server
+        await host.CallAsync(tools[0], JsonDocument.Parse("{}").RootElement, ct);
+        await host.CallAsync(tools[0], JsonDocument.Parse("{}").RootElement, ct);
+        Assert.True(Assert.Single(requests).AllowAlways); // asked once, and Always allow is remembered
+        Assert.Equal(3, session.Called.Count);
+    }
+
+    [Fact]
+    public async Task An_ask_rule_still_asks_for_a_trusted_servers_read_only_tool_without_always_allow()
+    {
+        var session = new FakeMcpSession(("read", true));
+        var requests = new List<ToolCallRequest>();
+        var rules = new Dictionary<string, ToolApproval>(StringComparer.OrdinalIgnoreCase) { ["files/read"] = ToolApproval.Ask };
+        await using var host = Host(session, (r, _) => { requests.Add(r); return Task.FromResult(ToolDecision.AllowOnce); }, TrustedServer, () => rules);
+        var ct = TestContext.Current.CancellationToken;
+        var tools = await host.GetToolsAsync(ct);
+        await host.CallAsync(tools[0], JsonDocument.Parse("{}").RootElement, ct);
+        Assert.False(Assert.Single(requests).AllowAlways);
+    }
+
+    [Fact]
+    public void Windows_agent_connectors_are_never_trusted() =>
+        Assert.All(OdrDiscovery.Parse("""[{ "id": "files", "manifest": { "server": { "mcp_config": { "command": "x.exe" } } } }]"""),
+            s => Assert.False(s.TrustReadOnlyHints));
+
+    [Fact]
+    public void Trust_is_read_from_mcp_json_and_off_unless_true()
+    {
+        var config = McpConfig.Parse("""{ "mcpServers": { "a": { "command": "x", "trustReadOnlyHints": true }, "b": { "command": "x" }, "c": { "command": "x", "trustReadOnlyHints": "yes" } } }""");
+        Assert.Equal([true, false, false], config.Servers.Select(s => s.TrustReadOnlyHints));
     }
 
     [Fact]

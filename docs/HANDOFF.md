@@ -40,8 +40,9 @@ fixed with a test.
 is free, a breaking one needs a version bump and a conversion. Agreed order (2026-11-22):
 
 1. Refactor plan steps 1–3 below (done 2026-11-28).
-2. **E1** security leftovers (see Deferred), multi-monitor and mixed-DPI capture and bar behaviour, **P1** notices in one style and
-   panel memory with long chats (measure first).
+2. **Done 2026-11-29** except panel memory: **E1** security (#74; MCP read-only tools ask unless the server is trusted),
+   multi-monitor and mixed-DPI capture and bar (owner hand-checked), **P1** notices in one style (#75). Left: panel memory
+   with long chats (measure first).
 3. **F1** chat basics (edit and resend, regenerate, history search, pin, export, context meter), **D2** support bundle, first-run
    flow, accessibility pass, **I** local-model presets.
 4. Release: Store update with all languages, signing fix from E1, then 1.0.
@@ -113,6 +114,8 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 - The foreground change `AppWindow.Hide()` causes is delivered to the WinEvent hook while `Hide` runs: hide under
   `ForegroundWindowTracker.Suppress()` and give focus back explicitly.
 - The desktop (`Progman`/`WorkerW`) spans every monitor: a click there says where the user is only through the cursor.
+- `SvgImageSource` without `RasterizePixelWidth/Height` rasterizes at ~2,900 px square (33 MB per drawing): always set both.
+- `cmd /c start "" "hotline://…?a&b"` splits at `&`: run one self-test option per link.
 - Clipboard restore needs a real owner window (`ClipboardOwner`). Never send Ctrl+C unless UI Automation reports no text pattern.
 - Credential Locker names ignore case: never delete an "old" entry that differs from the new one only by case.
 - Probing a `\\server\share` path makes Windows connect and send the user's hash: check `SafeDirectory` first.
@@ -129,14 +132,14 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 
 ## Deferred
 
-- **Security:** MCP `readOnlyHint` is trusted from the server: a tool the server calls read-only runs unasked
-  (`ToolPolicy.Evaluate`). Proposed, owner's call: ask once per tool unless the server is marked trusted (no such setting
-  yet). The Artifact Signing path signs only the bundle, not its inner packages (needs the Release workflow to verify).
+- **Security:** the Artifact Signing path signs only the bundle, not its inner packages (needs the Release workflow to verify).
 - **Key links:** a plain `hotline://key` link only shows or toggles the panel (`KeyActionResolver.ForLink`, no selection,
   no deduping). If the `WM_APP+1` fast path fails to register, real key presses arrive the same way and get the same
   limits: the log then says `key … via a link`. Gate on the caller package (log it first) if that ever happens.
 - **Mixed-DPI drags:** a drop across monitors may keep the old width; a live move between stacked monitors of different DPI can
   jitter; `FramePx` is read before the panel moves to its monitor; keyboard Move and Resize stay on the current monitor.
+- **SVG drawings** are rasterized at the scale of the monitor where they first load; moved to a higher-DPI monitor they
+  look soft (re-rasterize on `XamlRoot.Changed` if it matters).
 - **Processes:** a CLI child joins the kill-on-close job after `Process.Start`; anything it spawns in that first moment can
   outlive a crash. Closing it needs `CreateProcess` suspended (or `PROC_THREAD_ATTRIBUTE_JOB_LIST`) with our own pipes.
 - **Windows AI:** code to the stable `LanguageModel` surface, never a model name; hidden unless probed supported.

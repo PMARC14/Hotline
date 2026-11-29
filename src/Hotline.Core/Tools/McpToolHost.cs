@@ -156,7 +156,7 @@ public sealed class McpToolHost(
                     var sensitive = running.SensitiveValues;
                     if (McpSecrets.ContainsSensitiveValue(t.Name, sensitive)) continue;
                     if (ToolNames.IsAmbiguous(t.Name)) { log.Error($"MCP server {server.Name}: skipped tool '{t.Name}' ('/' and '*' aren't allowed in names)"); continue; }
-                    var decision = ToolPolicy.Evaluate(rules, grants, server.Name, t.Name, t.ReadOnly, running.LaunchHash);
+                    var decision = ToolPolicy.Evaluate(rules, grants, server.Name, t.Name, t.ReadOnly && server.TrustReadOnlyHints, running.LaunchHash);
                     WarnIfCaseMismatch(server.Name, t.Name, decision.CaseMismatchAllowRule);
                     if (decision.Approval == ToolApproval.Deny) continue; // never offered
                     // Changing names or schemas would change what the model can call.
@@ -275,7 +275,8 @@ public sealed class McpToolHost(
         if (!string.Equals(currentHash, running.ConfigHash, StringComparison.OrdinalIgnoreCase))
             return new ToolResult($"{tool.Server} configuration changed; refresh tools before calling.", true);
         var rules = getRules() ?? EmptyRules;
-        decision = ToolPolicy.Evaluate(rules, grants, tool.Server, tool.Tool, tool.ReadOnly, running.LaunchHash);
+        // The server's read-only hint counts only where mcp.json trusts it (read live: switching trust off applies at once).
+        decision = ToolPolicy.Evaluate(rules, grants, tool.Server, tool.Tool, tool.ReadOnly && server.TrustReadOnlyHints, running.LaunchHash);
         WarnIfCaseMismatch(tool.Server, tool.Tool, decision.CaseMismatchAllowRule);
         return decision.Approval == ToolApproval.Deny ? new ToolResult($"The user doesn't allow {tool.Server}/{tool.Tool}.", true) : null;
     }

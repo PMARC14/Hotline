@@ -192,7 +192,7 @@ Placeholders: `{chat}` (whole conversation), `{last}` (last message), `{file}` (
 {
   "version": 1,
   "mcpServers": {
-    "files": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\you\\Documents"] },
+    "files": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\you\\Documents"], "trustReadOnlyHints": true },
     "off":   { "command": "some-server.exe", "disabled": true, "env": { "TOKEN": "${hotline:secret:some_token}" }, "cwd": "C:\\work" }
   }
 }
@@ -201,7 +201,7 @@ Placeholders: `{chat}` (whole conversation), `{last}` (last message), `{file}` (
 Hotline writes `mcp.json` only for starter creation, upgrade, or **Move to Credential Locker** in Settings › **Tools** ([backup](#backups) created first). If `mcp.json` breaks mid-session, Hotline keeps its last valid configuration (`_lastGood`) until fixed; if never valid, no servers start.
 
 - **Secrets:** `env` values matching `${hotline:secret:<name>}` (`[A-Za-z0-9._-]`) resolve from Credential Locker key `mcp:secret:<name>` at launch. Missing secrets or malformed `${hotline:` tokens fail only that server. Hotline omits tools whose name or input schema contains a known sensitive value.
-- **Approvals & grants:** enabled when a connection sets `tools: "inherit"`. Rules in `settings.json` `tools.approvals` evaluate in order: `deny` > `server/tool` > `server/*` (`deny`/`ask` are case-insensitive; `allow` requires exact case). Otherwise **Always allow** grants in `state.json` apply while the server, tool and launch hash match. The hash covers `command`, `args`, `cwd`, configured `env`, and a fingerprint of the Locker credentials used at launch. Older grants for servers with Locker references require approval again, as does launching with a replacement credential. Unmatched read-only tools run automatically. Other tools prompt (`ask` rules hide **Always allow**).
+- **Approvals & grants:** enabled when a connection sets `tools: "inherit"`. Rules in `settings.json` `tools.approvals` evaluate in order: `deny` > `server/tool` > `server/*` (`deny`/`ask` are case-insensitive; `allow` requires exact case). Otherwise **Always allow** grants in `state.json` apply while the server, tool and launch hash match. The hash covers `command`, `args`, `cwd`, configured `env`, and a fingerprint of the Locker credentials used at launch. Older grants for servers with Locker references require approval again, as does launching with a replacement credential. Otherwise every tool prompts (`ask` rules hide **Always allow**), also one the server marks read-only (MCP `readOnlyHint`): that is the server's own claim. A server with `"trustReadOnlyHints": true` runs its read-only tools without asking; switching it off applies at the next call.
 - **Windows connectors & lifecycle:** on Windows build `26220.7262+`, `odr.exe` connectors appear as `windows-…`. Servers launch lazily in a kill-on-close job and log up to 20 scrubbed stderr lines/min per server.
 
 ## Quick actions (actions\<name>.md)

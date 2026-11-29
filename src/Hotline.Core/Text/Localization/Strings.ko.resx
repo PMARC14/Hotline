@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Hotline을 다시 시작한 후 적용됩니다.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>올바른 값이 아닙니다</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Windows 시작 시 실행</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>도구 사용을 "Hotline 도구 사용"으로 설정한 API 연결은 이 MCP 서버의 도구를 호출할 수 있습니다. 읽기 전용 도구는 바로 실행되고, 그 밖의 도구는 패널에서 묻습니다(한 번 허용 / 항상 / 거부).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>도구 사용을 "Hotline 도구 사용"으로 설정한 API 연결은 이 MCP 서버의 도구를 호출할 수 있습니다. 모든 도구는 먼저 패널에서 묻습니다(한 번 허용 / 항상 / 거부). mcp.json에서 "trustReadOnlyHints": true인 서버는 읽기 전용이라고 밝힌 도구를 묻지 않고 실행합니다.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>MCP 서버</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — 다른 MCP 앱과 동일한 "mcpServers" 형식이며, 승인 규칙은 settings.json의 tools.approvals입니다</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>mcp.json 편집</value></data>
@@ -202,7 +202,7 @@
   <data name="Conn_ChatOnly" xml:space="preserve"><value>채팅 전용</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Hotline 도구 사용(MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>도구 사용</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>이 AI가 MCP 서버의 도구를 사용하게 합니다(설정 › 도구). 읽기 전용 도구는 바로 실행되고, 그 밖의 도구는 먼저 패널에서 묻습니다.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>이 AI가 MCP 서버의 도구를 쓰게 합니다(설정 › 도구). '항상'을 고른 도구나 mcp.json에서 신뢰한 서버의 도구가 아니면 먼저 패널에서 묻습니다.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>채팅 전용(첨부 파일은 읽을 수 있음)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>프로그램 자체 도구 및 권한 사용</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>찾아보기…</value></data>

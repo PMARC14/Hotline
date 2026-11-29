@@ -335,6 +335,8 @@ public static partial class SettingsPackage
             if (!string.IsNullOrWhiteSpace(s.WorkingDirectory)) sb.Append($"\n  cwd: {s.WorkingDirectory}");
             if (s.Env.Count > 0)
                 sb.Append($"\n  env: {string.Join(", ", s.Env.OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase).Select(kv => $"{kv.Key}=***"))}");
+            // Lets the server's read-only tools run without asking: as much an approval as an "allow" rule.
+            if (s.TrustReadOnlyHints) sb.Append("\n  trustReadOnlyHints: true (its read-only tools run without asking)");
             blocks.Add(sb.ToString());
         }
     }

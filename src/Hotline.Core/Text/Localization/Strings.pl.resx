@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Obowiązuje po ponownym uruchomieniu Hotline.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Nieprawidłowa wartość</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Uruchamiaj z systemem Windows</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>Połączenia API z opcją Używanie narzędzi ustawioną na „Używaj narzędzi Hotline” mogą wywoływać narzędzia tych serwerów MCP. Narzędzia tylko do odczytu są uruchamiane; o wszystko inne zostaniesz zapytany w panelu (Zezwól raz / Zawsze / Odmów).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>Połączenia API z użyciem narzędzi ustawionym na „Używaj narzędzi Hotline” mogą wywoływać narzędzia tych serwerów MCP. Każde narzędzie najpierw pyta w panelu (Zezwól raz / Zawsze / Odmów); serwer z "trustReadOnlyHints": true w mcp.json uruchamia bez pytania narzędzia, które nazywa tylko do odczytu.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>Serwery MCP</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — ten sam format "mcpServers" co w innych aplikacjach MCP; reguły zatwierdzania to tools.approvals w settings.json</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>Edytuj mcp.json</value></data>
@@ -202,7 +202,7 @@ Zabroń:
   <data name="Conn_ChatOnly" xml:space="preserve"><value>Tylko czat</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Używaj narzędzi Hotline (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>Używanie narzędzi</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Pozwala tej AI używać narzędzi Twoich serwerów MCP (Ustawienia › Narzędzia). Narzędzia tylko do odczytu są uruchamiane; o wszystko inne najpierw zapyta panel.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Pozwala tej AI używać narzędzi Twoich serwerów MCP (Ustawienia › Narzędzia). Każde narzędzie najpierw pyta w panelu, chyba że wybrano Zawsze albo jego serwer jest zaufany w mcp.json.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>Tylko czat (może czytać załączniki)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>Używaj własnych narzędzi i uprawnień programu</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>Przeglądaj…</value></data>

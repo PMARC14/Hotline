@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Застосується після перезапуску Hotline.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Неприпустиме значення</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Запускати разом із Windows</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>Підключення API, для яких «Використання інструментів» має значення «Використовувати інструменти Hotline», можуть викликати інструменти цих серверів MCP. Інструменти лише для читання виконуються; про все інше вас запитають на панелі (Дозволити один раз / Завжди / Відхилити).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>API-з’єднання, у яких використання інструментів встановлено на «Використовувати інструменти Hotline», можуть викликати інструменти цих MCP-серверів. Кожен інструмент спершу питає в панелі (Дозволити раз / Завжди / Відхилити); сервер із "trustReadOnlyHints": true у mcp.json запускає без запиту інструменти, які він називає лише для читання.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>Сервери MCP</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — такий самий формат "mcpServers", як в інших програмах MCP; правила схвалення — tools.approvals у settings.json</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>Редагувати mcp.json</value></data>
@@ -202,7 +202,7 @@
   <data name="Conn_ChatOnly" xml:space="preserve"><value>Лише чат</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Використовувати інструменти Hotline (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>Використання інструментів</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Дозволяє цьому ШІ використовувати інструменти ваших серверів MCP (Настройки › Інструменти). Інструменти лише для читання виконуються; про все інше спершу запитають на панелі.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Дозволяє цьому ШІ використовувати інструменти ваших MCP-серверів (Налаштування › Інструменти). Кожен інструмент спершу питає в панелі, якщо ви не вибрали «Завжди» або його сервер не позначено довіреним у mcp.json.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>Лише чат (може читати ваші вкладення)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>Використовувати власні інструменти й дозволи програми</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>Огляд…</value></data>
