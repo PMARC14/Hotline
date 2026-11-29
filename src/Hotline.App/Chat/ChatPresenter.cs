@@ -226,27 +226,20 @@ internal sealed class ChatPresenter
     /// <summary>Panel shortcuts run before text editing; Stop has priority while an answer is being written.</summary>
     private void OnPanelKey(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
     {
-        if (_popup.IsComposing || (uint)e.Key == 0xE5 || (uint)e.OriginalKey == 0xE5) return;
         var held = HeldModifiers();
-        if (_chat.IsBusy && Hotline.Core.Activation.Hotkey.TryParseShortcut(_popup.ToolbarShortcuts.GetValueOrDefault("stop"), out var stop)
-            && stop.Matches((uint)e.Key, held))
+        var rightAlt = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.RightMenu).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
+        switch (Hotline.Core.Activation.PanelKeyRouter.Route((uint)e.Key, (uint)e.OriginalKey, held, e.KeyStatus.WasKeyDown, rightAlt,
+            _popup.IsComposing, _chat.IsBusy, _popup.ToolbarShortcuts))
         {
-            _chat.Cancel();
-            _notices.Remove("stop-hint");
-            e.Handled = true; // e.g. Esc stops instead of hiding the panel
-            return;
-        }
-        if (e.KeyStatus.WasKeyDown) return;
-        if (held.HasFlag(Hotline.Core.Activation.HotkeyModifiers.Control)
-            && Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.RightMenu)
-                .HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down)) return;
-        foreach (var (id, text) in _popup.ToolbarShortcuts)
-        {
-            if (id == "stop") continue;
-            if (!Hotline.Core.Activation.Hotkey.TryParseToolbarShortcut(text, out var shortcut) || !shortcut.Matches((uint)e.Key, held)) continue;
-            e.Handled = true;
-            _tasks.Guard("toolbar shortcut " + id, () => _popup.InvokeToolbarShortcut(id));
-            return;
+            case Hotline.Core.Activation.PanelKeyAction.Stop:
+                _chat.Cancel();
+                _notices.Remove("stop-hint");
+                e.Handled = true; // e.g. Esc stops instead of hiding the panel
+                break;
+            case Hotline.Core.Activation.PanelKeyAction.Invoke invoke:
+                e.Handled = true;
+                _tasks.Guard("toolbar shortcut " + invoke.Id, () => _popup.InvokeToolbarShortcut(invoke.Id));
+                break;
         }
     }
 
