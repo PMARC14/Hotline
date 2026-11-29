@@ -12,7 +12,10 @@ public sealed record Attachment(string Id, string Name, AttachmentKind Kind, str
 }
 
 public sealed record ChatMessage(
-    string Id, ChatRole Role, string Text, IReadOnlyList<Attachment> Attachments, DateTimeOffset At, string? BackendId = null);
+    string Id, ChatRole Role, string Text, IReadOnlyList<Attachment> Attachments, DateTimeOffset At, string? BackendId = null)
+{
+    public bool? Completed { get; init; }
+}
 
 /// <summary>
 /// A streamed piece of an answer. <paramref name="ResetBefore"/>: discard what was shown so far (the backend restarted

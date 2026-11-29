@@ -45,6 +45,8 @@ internal sealed class ChatPresenter
     private string? _lastLook;
     private bool _preparingSend;
 
+    private sealed record StagedAction(string Command, IReadOnlyList<Attachment> Attachments, string Tag);
+
     /// <summary>Raised when an answer starts or finishes streaming (the bottom-bar pickers lock meanwhile).</summary>
     public event Action<bool>? BusyChanged;
     public event Action? SettingsRequested;
@@ -185,24 +187,49 @@ internal sealed class ChatPresenter
     public Task<string> VoiceSelfTestAsync() => WindowsSpeech.CheckAsync();
 
     /// <summary>
-    /// An App Action (Click to Do, the action catalog, another app): attach its text or image, put the quick action in
-    /// the message box, and send at once only when Windows asked for it (otherwise the user presses Enter).
+    /// Stages an App Action on its own when a Windows quick action arrives during a draft.
+    /// With an empty draft, an eligible Windows quick action can send at once.
     /// </summary>
     public void RunAppAction(Hotline.Core.Activation.AppActionRequest action) => _tasks.Run("run the action", async () =>
     {
-        // Something already in the box or the tray: never send it along unasked; the user presses Enter.
-        var draft = _attachments.Items.Count > 0 || !string.IsNullOrWhiteSpace(_composer.Text);
-        _attachments.AttachActionText(action);
+        var destination = _chat.DestinationVersion;
+        var hadDraft = HasDraft;
+        Attachment? image = null;
         if (action.ImagePath is { } path && new FileInfo(path).Length <= Hotline.App.ActivationRouter.MaxActionImageBytes)
         {
             var bytes = await File.ReadAllBytesAsync(path);
-            await _attachments.AddBytesAsync($"image-{DateTime.Now:HHmmss}{Path.GetExtension(path)}", null, bytes);
+            image = await _attachments.CreateFromBytesAsync($"image-{DateTime.Now:HHmmss}{Path.GetExtension(path)}", null, bytes);
             if (Hotline.App.ActivationRouter.IsOwnActionImage(path))
                 try { File.Delete(path); } catch (IOException) { } // our copy; the original stays where it was
         }
-        _composer.Text = action.DraftAfter(_composer.Text);
-        if (action.AutoSend && !draft) await SendAsync();
+        if (!CheckDestination(destination)) return;
+        var hasDraft = hadDraft || HasDraft;
+        if (hasDraft && action.FromWindows && action.QuickAction is not null)
+        {
+            var inputs = new List<Attachment>(2);
+            if (action.TextAttachment() is { } selection) inputs.Add(selection);
+            if (image is not null) inputs.Add(image);
+            var staged = new StagedAction(action.DraftAfter(""), inputs, "app-action-" + Ids.New());
+            _notices.ShowTagged(staged.Tag, null, staged.Command, InfoBarSeverity.Informational, closable: true,
+                action: (Strings.Bar_CustomSend, () => _tasks.Run("send the action", () => SendAsync(plain: false, staged: staged))));
+            return;
+        }
+
+        _attachments.AttachActionText(action);
+        if (image is not null) _attachments.Add(image);
+        var draft = action.DraftAfter(_composer.Text);
+        if (draft != _composer.Text) _composer.Text = draft;
+        if (action.AutoSend && !hasDraft) await SendAsync();
     });
+
+    private bool HasDraft => _attachments.Items.Count > 0 || !string.IsNullOrWhiteSpace(_composer.Text) || _voice.Active || _preparingSend;
+
+    private bool CheckDestination(long destination)
+    {
+        if (destination == _chat.DestinationVersion) return true;
+        _notices.Show(Strings.Chat_SendDestinationChanged, InfoBarSeverity.Warning);
+        return false;
+    }
 
     public void Demo(string? scene) => _ = _selfTest.DemoAsync(scene);
 
@@ -257,14 +284,25 @@ internal sealed class ChatPresenter
     private Task SendAsync() => SendAsync(plain: false);
 
     /// <param name="plain">Send the box as text, never as a command (a custom button's text from toolbar.json).</param>
-    private async Task SendAsync(bool plain)
+    /// <param name="staged">A Windows quick action with its own draft and attachments.</param>
+    private async Task SendAsync(bool plain, StagedAction? staged = null)
     {
         if (_chat.IsBusy) return; // stopping is the Stop button's or the stop shortcut's job, never a send's
         if (_preparingSend) return; // a second Enter/click while OCR runs
-        if (_voice.Active) { await _voice.FinishAndSendAsync(); return; } // it sends once the dictation is final
+        if (_voice.Active)
+        {
+            if (staged is null) await _voice.FinishAndSendAsync(); // it sends once the dictation is final
+            return;
+        }
         if (string.IsNullOrEmpty(_chat.BackendId)) { ConnectionMissing?.Invoke(); return; } // the text stays in the box
-        var typed = _composer.Text;
-        var hasAttachments = _attachments.Items.Count > 0;
+        var typed = staged?.Command ?? _composer.Text;
+        var snapshot = staged?.Attachments ?? _attachments.Items.ToArray();
+        var hasAttachments = snapshot.Count > 0;
+        void ClearDraft()
+        {
+            if (staged is not null) _notices.Remove(staged.Tag);
+            else if (_composer.Text == typed) _composer.Text = ""; // keep anything typed while OCR ran
+        }
         switch (plain ? SendRouter.Plain(typed, hasAttachments) : _router.Route(typed, hasAttachments))
         {
             case SendRoute.Nothing:
@@ -275,38 +313,37 @@ internal sealed class ChatPresenter
             case SendRoute.Remember r:
                 if (_memory.Append(r.Fact))
                 {
-                    _composer.Text = "";
+                    ClearDraft();
                     _notices.Show(Strings.Chat_Remembered, InfoBarSeverity.Success);
                 }
                 else _notices.Show(L.F(Strings.Chat_NotRemembered, MemoryStore.MaxFactChars), InfoBarSeverity.Warning);
                 return;
             case SendRoute.Resume r:
-                _composer.Text = "";
+                ClearDraft();
                 _recent.Show(r.Query); // the history list, filtered by the words
                 return;
             case SendRoute.NeedsText n:
                 _notices.Show(L.F(Strings.Chat_ActionNeedsText, n.Action), InfoBarSeverity.Warning);
                 return;
             case SendRoute.Message m:
-                await SendMessageAsync(typed, m);
+                await SendMessageAsync(m, snapshot, () =>
+                {
+                    if (staged is null) _attachments.Consume(snapshot);
+                    ClearDraft();
+                });
                 return;
         }
     }
 
-    private async Task SendMessageAsync(string typed, SendRoute.Message message)
+    private async Task SendMessageAsync(SendRoute.Message message, IReadOnlyList<Attachment> snapshot, Action commitDraft)
     {
         var destination = _chat.DestinationVersion;
-        var snapshot = _attachments.Items.ToArray();
         IReadOnlyList<Attachment> attachments;
         _preparingSend = true;
         try
         {
             var prepared = await _attachments.PrepareForSendAsync(snapshot, _chat.CurrentCapabilities?.Images ?? true);
-            if (destination != _chat.DestinationVersion)
-            {
-                _notices.Show(Strings.Chat_SendDestinationChanged, InfoBarSeverity.Warning);
-                return;
-            }
+            if (!CheckDestination(destination)) return;
             if (prepared is null) return;
             if (!_chat.CanAccept(prepared, out var reason))
             {
@@ -314,10 +351,9 @@ internal sealed class ChatPresenter
                 return;
             }
             attachments = prepared;
-            _attachments.Consume(snapshot);
         }
         finally { _preparingSend = false; }
-        if (_composer.Text == typed) _composer.Text = ""; // keep anything typed while OCR ran
+        commitDraft();
         if (message.Action is { } action) _log.Info($"quick action /{action}");
         _log.Info($"chat send via {_chat.BackendId}: {message.Text.Length} chars, {attachments.Count} attachment(s)");
         await _chat.SendAsync(message.Text, attachments);
