@@ -313,19 +313,42 @@ public sealed class UpgradeTests : TempDirTest
         Assert.True(_files.Files.ContainsKey(PathOf($"connections/{new string('a', 62)}-2.json")));
     }
 
-    [Fact]
-    public void Renamed_connections_find_old_lowercase_keys_and_keep_keys_still_used_by_another_connection()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(99)]
+    public void Upgrade_never_copies_the_Locker_key_owned_by_another_live_connection(int ownerVersion)
     {
         Put("connections/source.json", """{"id":"Mixed Name","type":"local"}""");
-        Put("connections/keep.json", """{"version":1,"type":"local"}""");
-        Put("connections/collision.json", """{"id":"keep","type":"local"}""");
+        Put("connections/keep.json", $$"""{"version":{{ownerVersion}},"type":"openAiCompatible","endpoint":"https://live.invalid"}""");
+        Put("connections/collision.json", """{"id":"Keep","type":"openAiCompatible","endpoint":"https://other.invalid","extension":true}""");
+        Put("settings.json", """{"version":1,"chat":{"defaultConnection":"keep","order":["keep","collision"]}}""");
         _secrets.Set("connection:mixed name:apiKey", "mixed-secret");
-        _secrets.Set("connection:keep:apiKey", "shared-secret");
+        _secrets.Set("connection:keep:apiKey", "owner-secret");
         Assert.Empty(PreFreezeUpgrade.Run(_dir, _files, State, _secrets).Failed);
         Assert.Equal("mixed-secret", _secrets.Get("connection:mixed_name:apiKey"));
         Assert.Null(_secrets.Get("connection:mixed name:apiKey"));
-        Assert.Equal("shared-secret", _secrets.Get("connection:keep-2:apiKey"));
-        Assert.Equal("shared-secret", _secrets.Get("connection:keep:apiKey"));
+        Assert.Null(_secrets.Get("connection:keep-2:apiKey"));
+        Assert.Equal("owner-secret", _secrets.Get("connection:keep:apiKey"));
+        Assert.Equal(ownerVersion, Read("connections/keep.json")["version"]!.GetValue<int>());
+        Assert.True(Read("connections/Keep-2.json")["extension"]!.GetValue<bool>());
+        Assert.Equal(new[] { "keep", "Keep-2" }, Read("settings.json")["chat"]!["order"]!.AsArray().Select(n => n!.GetValue<string>()));
+        Assert.False(PreFreezeUpgrade.Run(_dir, _files, State, _secrets).Changed);
+    }
+
+    [Fact]
+    public void Upgrading_a_versioned_connection_preserves_its_own_filename_identity_on_collision()
+    {
+        Put("connections/keep.json", """{"version":1,"type":"openAiCompatible"}""");
+        Put("connections/imported.json", """{"version":1,"id":"keep","type":"openAiCompatible"}""");
+        _secrets.Set("connection:keep:apiKey", "owner-secret");
+        _secrets.Set("connection:imported:apiKey", "imported-secret");
+
+        Assert.Empty(PreFreezeUpgrade.Run(_dir, _files, State, _secrets).Failed);
+
+        Assert.False(Read("connections/imported.json").ContainsKey("id"));
+        Assert.Equal("imported-secret", _secrets.Get("connection:imported:apiKey"));
+        Assert.Equal("owner-secret", _secrets.Get("connection:keep:apiKey"));
+        Assert.Null(_secrets.Get("connection:keep-2:apiKey"));
     }
 
     [Fact]

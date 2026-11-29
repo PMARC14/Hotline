@@ -135,6 +135,23 @@ public static partial class McpSecrets
         return CollectScrubValues(server, server.Env);
     }
 
+    internal static bool ContainsSensitiveValue(string text, IReadOnlyList<string> sensitiveValues) =>
+        sensitiveValues.Any(secret => text.Contains(secret, StringComparison.Ordinal));
+
+    internal static bool ContainsSensitiveValue(JsonElement value, IReadOnlyList<string> sensitiveValues)
+    {
+        if (sensitiveValues.Count == 0) return false;
+        return value.ValueKind switch
+        {
+            JsonValueKind.Object => value.EnumerateObject().Any(property =>
+                ContainsSensitiveValue(property.Name, sensitiveValues) || ContainsSensitiveValue(property.Value, sensitiveValues)),
+            JsonValueKind.Array => value.EnumerateArray().Any(item => ContainsSensitiveValue(item, sensitiveValues)),
+            JsonValueKind.String => ContainsSensitiveValue(value.GetString()!, sensitiveValues),
+            JsonValueKind.Undefined => false,
+            _ => ContainsSensitiveValue(value.GetRawText(), sensitiveValues),
+        };
+    }
+
     public static string Scrub(string? text, IEnumerable<string> sensitiveValues)
     {
         if (string.IsNullOrEmpty(text)) return text ?? "";

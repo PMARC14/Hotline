@@ -27,7 +27,7 @@ public sealed class SettingsPackageTests : TempDirTest
     private static string Wav(string marker = "") => "RIFF\0\0\0\0WAVEfmt " + marker;
     private static byte[] WavBytes(string marker = "") => Encoding.Latin1.GetBytes(Wav(marker));
 
-    private static string Conn(string id, string type = "openAiCompatible") => $"{{\"version\":1,\"id\":\"{id}\",\"type\":\"{type}\",\"name\":\"{id}\"}}";
+    private static string Conn(string name, string type = "openAiCompatible") => $"{{\"version\":1,\"type\":\"{type}\",\"name\":\"{name}\"}}";
 
     private static void Put(string dir, string rel, string text) => PutBytes(dir, rel, Encoding.UTF8.GetBytes(text));
 
@@ -505,7 +505,6 @@ public sealed class SettingsPackageTests : TempDirTest
             ("sounds/bad.wav", "RIFFxxxxNOPE"u8.ToArray()),
             ("sounds/short.wav", "RIFF"u8.ToArray()),
             E("connections/c1.json", "{ nope"),
-            E("connections/c2.json", Conn("other")),     // id differs from the file name: the app reads that fine, so it is imported
             E("actions/nul.md".Replace("nul", "withnul"), "a\0b"),
             E("prompts/nul.md".Replace("nul", "pn"), "a\0b"),
             E("actions/good.md", "Good."),
@@ -515,10 +514,10 @@ public sealed class SettingsPackageTests : TempDirTest
         ]);
         var result = Import(zip);
         Assert.Null(result.Error);
-        Assert.Equal(["actions/good.md", "connections/c2.json", "connections/good.json", "icons/good.png", "sounds/good.wav"], result.Written.Order(StringComparer.Ordinal));
+        Assert.Equal(["actions/good.md", "connections/good.json", "icons/good.png", "sounds/good.wav"], result.Written.Order(StringComparer.Ordinal));
         Assert.Equal(9, result.Skipped.Count);
         Assert.All(result.Skipped, s => Assert.False(string.IsNullOrWhiteSpace(s.Reason)));
-        Assert.Equal(["actions/good.md", "connections/c2.json", "connections/good.json", "icons/good.png", "sounds/good.wav"], Relative(Target));
+        Assert.Equal(["actions/good.md", "connections/good.json", "icons/good.png", "sounds/good.wav"], Relative(Target));
     }
 
     [Fact]
@@ -531,15 +530,22 @@ public sealed class SettingsPackageTests : TempDirTest
         Assert.Equal(odd, File.ReadAllText(Path.Combine(Target, "toolbar.json")));
     }
 
-    [Fact]
-    public void A_connection_file_with_no_id_takes_its_file_name_and_one_with_a_safe_form_of_its_id_is_kept()
+    [Theory]
+    [InlineData("id")]
+    [InlineData("ID")]
+    [InlineData("\\u0069d")]
+    public void Imports_skip_connections_with_legacy_identity_fields(string property)
     {
+        const string current = """{ "version": 1, "type": "local", "extension": { "id": "kept" } }""";
         using var zip = Zip([
-            E("connections/noid.json", """{ "version": 1, "type": "local", "name": "n" }"""),
-            E("connections/My-Conn.json", Conn("My Conn")), // the store names this file My-Conn.json
+            E("connections/imported.json", $$"""{ "version": 1, "type": "local", "{{property}}": "live" }"""),
+            E("connections/current.json", current),
         ]);
         var result = Import(zip);
-        Assert.Equal(["connections/My-Conn.json", "connections/noid.json"], result.Written.Order(StringComparer.Ordinal));
+        Assert.Equal(["connections/current.json"], result.Written);
+        Assert.Equal("connections/imported.json", Assert.Single(result.Skipped).Path);
+        Assert.False(File.Exists(Path.Combine(Target, "connections", "imported.json")));
+        Assert.Equal(current, File.ReadAllText(Path.Combine(Target, "connections", "current.json")));
     }
 
     // ---- backup and writing ------------------------------------------------------------------
@@ -877,7 +883,6 @@ public sealed class SettingsPackageTests : TempDirTest
             """;
         const string incomingConn = """
             { "version": 1,
-              "id": "claude-dev",
               "type": "claudeCode",
               "name": "Claude Dev",
               "tools": "inherit",
@@ -973,7 +978,7 @@ public sealed class SettingsPackageTests : TempDirTest
     {
         using var zip = Zip([
             E("mcp.json", """{ "version": 1,"mcpServers":{"s":{"command":"npx"}},"approvals":{"s/*":"allow"}}"""),
-            E("connections/cli.json", """{ "version": 1,"id":"cli","type":"claudeCode","name":"CLI","tools":"inherit","approveAllTools":true,"cliPath":"claude.exe"}"""),
+            E("connections/cli.json", """{ "version": 1,"type":"claudeCode","name":"CLI","tools":"inherit","approveAllTools":true,"cliPath":"claude.exe"}"""),
             E("settings.json", """{ "version": 1,"chat":{"continueIn":[{"kind":"app","name":"App","command":"app.exe"}]}}"""),
             E("prompts/default.md", "Safe prompt."),
         ]);
@@ -993,7 +998,7 @@ public sealed class SettingsPackageTests : TempDirTest
     {
         Put(Target, "mcp.json", """{ "version": 1,"mcpServers":{"existing":{"command":"existing-server.exe"}},"approvals":{}}""");
         using var zip = Zip([
-            E("connections/api.json", """{ "version": 1,"id":"api","type":"openAiCompatible","name":"API","tools":"inherit"}"""),
+            E("connections/api.json", """{ "version": 1,"type":"openAiCompatible","name":"API","tools":"inherit"}"""),
         ]);
 
         var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections]);

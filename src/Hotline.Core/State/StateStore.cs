@@ -42,10 +42,15 @@ public sealed class StateStore(string filePath, TimeProvider? time = null, IFile
     /// <summary>Version found on disk when it exceeds <see cref="CurrentVersion"/>; otherwise <c>null</c>.</summary>
     public int? NewerVersionFile => Read(_ => _newerVersionFile);
 
-    /// <summary>Computes the SHA-256 launch hash for an MCP server's command, args and working directory.</summary>
-    public static string ComputeLaunchHash(string command, IEnumerable<string>? args = null, string? workingDirectory = null)
+    /// <summary>Hashes the MCP launch configuration. Pass the configured environment with Locker references still in place.</summary>
+    public static string ComputeLaunchHash(string command, IEnumerable<string>? args = null, string? workingDirectory = null,
+        IReadOnlyDictionary<string, string>? env = null)
     {
-        var payload = new object[] { command ?? "", args?.ToArray() ?? [], workingDirectory ?? "" };
+        var environment = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        if (env is not null)
+            foreach (var (name, value) in env)
+                environment[name.ToUpperInvariant()] = value; // Windows environment names ignore case
+        var payload = new object[] { command ?? "", args?.ToArray() ?? [], workingDirectory ?? "", environment };
         return Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload)));
     }
 

@@ -108,17 +108,19 @@ public sealed class SettingsStore
         }
     }
 
-    internal static ConnectionProfile? ParseConnection(string text, string label, string fileStem, ReadProblems problems, out string? failure)
+    internal static ConnectionProfile? ParseConnection(string text, string label, string fileStem, ReadProblems problems,
+        out string? failure, bool allowLegacyId = true)
     {
         failure = null;
         if (!ValidConnectionId(fileStem)) { failure = L.F(Strings.Settings_InvalidConnectionId, LenientReader.Quote(fileStem)); return null; }
         if (!LenientReader.TryParse(text, label, out var document, out failure)) return null;
         using (document)
         {
-            var number = ReadVersion(document!.RootElement);
-            if (number == 0)
+            var root = document!.RootElement;
+            var number = ReadVersion(root);
+            if (number == 0 || (!allowLegacyId && root.EnumerateObject().Any(p => p.Name.Equals("id", StringComparison.OrdinalIgnoreCase))))
             { failure = Strings.Settings_PreFreeze; return null; }
-            var profile = LenientReader.ReadProfile(document.RootElement, label, problems);
+            var profile = LenientReader.ReadProfile(root, label, problems);
             if (profile is null) { failure = problems.All.LastOrDefault() ?? label; return null; }
             profile.Id = fileStem;
             profile.Version = number;

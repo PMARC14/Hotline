@@ -61,7 +61,7 @@ Startup runs any pending pre-freeze upgrade, ensures missing `settings.json`, `t
 |---|---|
 | Settings without `version` | Reset to defaults, keeping only `chat.defaultConnection` (or `defaultBackend`) and `chat.order` |
 | Toolbar below v3 | Reset to defaults |
-| Connection with `id` or without `version` | Converted to v1 (`id` moved to filename, invalid chars repaired, collisions numbered, string `extraArgs` split, Locker key copied and read back before deleting old key) |
+| Connection with `id` or without `version` | Converted to v1 (`id` moved to filename, invalid chars repaired, collisions numbered, string `extraArgs` split). A legacy id owned by another profile's filename cannot supply a Locker key. A versioned file with that collision keeps its filename. Eligible Locker keys are copied and read back before removing the old entry. |
 | MCP with `approvals` | Servers kept; `approvals` removed |
 | `.first-run-shown`, `.support-note-shown` | Flags moved to `state.json`; marker files deleted |
 
@@ -200,8 +200,8 @@ Placeholders: `{chat}` (whole conversation), `{last}` (last message), `{file}` (
 
 Hotline writes `mcp.json` only for starter creation, upgrade, or **Move to Credential Locker** in Settings › **Tools** ([backup](#backups) created first). If `mcp.json` breaks mid-session, Hotline keeps its last valid configuration (`_lastGood`) until fixed; if never valid, no servers start.
 
-- **Secrets:** `env` values matching `${hotline:secret:<name>}` (`[A-Za-z0-9._-]`) resolve from Credential Locker key `mcp:secret:<name>` at launch. Missing secrets or malformed `${hotline:` tokens fail only that server.
-- **Approvals & grants:** enabled when a connection sets `tools: "inherit"`. Rules in `settings.json` `tools.approvals` evaluate in order: `deny` > `server/tool` > `server/*` (`deny`/`ask` are case-insensitive; `allow` requires exact case). Otherwise **Always allow** grants in `state.json` apply while `(server, tool, launchHash)` matches `command`, `args`, and `cwd`. Unmatched read-only tools run automatically; others prompt (`ask` rules hide **Always allow**).
+- **Secrets:** `env` values matching `${hotline:secret:<name>}` (`[A-Za-z0-9._-]`) resolve from Credential Locker key `mcp:secret:<name>` at launch. Missing secrets or malformed `${hotline:` tokens fail only that server. Hotline omits tools whose name or input schema contains a known sensitive value.
+- **Approvals & grants:** enabled when a connection sets `tools: "inherit"`. Rules in `settings.json` `tools.approvals` evaluate in order: `deny` > `server/tool` > `server/*` (`deny`/`ask` are case-insensitive; `allow` requires exact case). Otherwise **Always allow** grants in `state.json` apply while the server, tool and launch hash match. The hash covers `command`, `args`, `cwd`, and configured `env` entries, including Locker references. Existing **Always allow** grants require a new approval under this hash. Unmatched read-only tools run automatically. Other tools prompt (`ask` rules hide **Always allow**).
 - **Windows connectors & lifecycle:** on Windows build `26220.7262+`, `odr.exe` connectors appear as `windows-…`. Servers launch lazily in a kill-on-close job and log up to 20 scrubbed stderr lines/min per server.
 
 ## Quick actions (actions\<name>.md)
@@ -282,6 +282,7 @@ Settings › Chat and history › **Reset all shortcuts** (after a confirmation)
 Exports ticked categories (`settings.json`, `toolbar.json` + `icons\*.png`, `mcp.json`, `sounds\*.wav`, `connections\*.json`, `actions\*.md`, `prompts\*.md`) plus manifest `hotline-export.json` into `hotline-settings-<yyyyMMdd-HHmm>.zip`. Never exports `state.json`, logs, history, `memory.md`, backups, or API keys. `mcp.json` exports verbatim (export warns on plaintext `env` variables and suggests **Move to Credential Locker**).
 
 Import validates filenames and content, leaves newer files untouched, creates one `import` [backup](#backups) folder before replacing files, and requires confirmation whenever executable config (MCP commands/`env`/`approvals`, CLI/tool-enabled connections, `args`/`extraArgs`/`cliPath`, or `Continue in` `app` commands) is included—masking `env` values and listing `allow` rules first.
+Import skips connection files with an `id` field in the body.
 
 ## Codex
 

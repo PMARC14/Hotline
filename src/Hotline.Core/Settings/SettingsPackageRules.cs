@@ -139,11 +139,10 @@ public static partial class SettingsPackage
     }
 
     /// <summary>
-    /// The very reading loading uses (<see cref="SettingsStore.ParseConnection"/>): refused only when it isn't a JSON object or its
-    /// type is unknown. An id that differs from the file name is fine: the app saves the connection back to the file it came from.
+    /// Uses the connection reader and requires the filename to be the only source of identity.
     /// </summary>
     private static string? ValidateConnection(string path, string text) =>
-        SettingsStore.ParseConnection(text, path, Path.GetFileNameWithoutExtension(path), new ReadProblems(), out _) is null
+        SettingsStore.ParseConnection(text, path, Path.GetFileNameWithoutExtension(path), new ReadProblems(), out _, allowLegacyId: false) is null
             ? "not readable as a connection" : null;
 
     private static string DecodeUtf8(byte[] bytes)
