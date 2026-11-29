@@ -94,6 +94,20 @@ public sealed class PlacementTrackerTests
     }
 
     [Fact]
+    public void The_location_check_uses_the_cheap_exists_test_when_given()
+    {
+        var reads = 0;
+        var alive = true;
+        var t = new PlacementTracker((h, e) => { reads++; return Snapshot(h, e); }, _ => alive);
+        t.NoteForeground(Desktop.Handle);
+        var before = reads;
+        Assert.Equal(Desktop.Handle, t.Location);
+        alive = false;
+        Assert.Equal(0, t.Location);
+        Assert.Equal(before, reads); // no full window read
+    }
+
+    [Fact]
     public void Show_prefers_a_real_live_window_then_the_remembered_one_then_nothing()
     {
         var t = Tracker();

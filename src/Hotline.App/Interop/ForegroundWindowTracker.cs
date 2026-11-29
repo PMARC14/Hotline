@@ -69,7 +69,7 @@ public sealed class ForegroundWindowTracker : IDisposable
         _log = log;
         IsOurProcess = isOurProcess;
         _callback = OnWinEvent;
-        _tracker = new PlacementTracker(Snapshot);
+        _tracker = new PlacementTracker(Snapshot, Native.IsWindow);
         try { TryRemember(Native.GetForegroundWindow()); }
         catch (Exception ex) { _log.Error("seeding foreground window tracker failed", ex); }
 

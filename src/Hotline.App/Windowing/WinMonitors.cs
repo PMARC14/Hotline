@@ -46,6 +46,9 @@ internal sealed class WinMonitors : IMonitors
         var rect = new Native.RECT { Left = r.X, Top = r.Y, Right = r.X + r.Width, Bottom = r.Y + r.Height };
         var monitor = Native.MonitorFromRect(ref rect, nearest ? Native.MONITOR_DEFAULTTONEAREST : Native.MONITOR_DEFAULTTONULL);
         if (monitor == 0) return null;
+        // A monitor whose info can't be read is going away (being unplugged): none, as the old MonitorAt(MonitorWork(...)) found.
+        var info = new Native.MONITORINFOEX { Size = System.Runtime.InteropServices.Marshal.SizeOf<Native.MONITORINFOEX>() };
+        if (nearest && !Native.GetMonitorInfo(monitor, ref info)) return null;
         var area = DisplayArea.GetFromDisplayId(Win32Interop.GetDisplayIdFromMonitor(monitor));
         return area is null ? null : Info(area, monitor);
     }

@@ -378,4 +378,83 @@ public sealed class PanelGeometryTests : TempDirTest
         g.SetContentHeight(100_000, conversation: true, barDip: 120);
         Assert.Equal((int)Math.Round(Tall.Work.Height * _settings.MaxHeightPercent / 100.0) - 13, g.NeededClientPx);
     }
+
+    [Fact]
+    public void A_pinned_spot_on_a_monitor_that_was_unplugged_falls_back_to_the_default_spot()
+    {
+        _source.Previous = AppOnBig;
+        var g = Geometry();
+        Open(g);
+        g.BeginUserDrag();
+        g.DragMoveTo(Tall.Work.X + 100, 400);
+        g.EndUserDrag(resized: false);
+        Assert.Equal(Tall.Work, g.WorkArea);
+        _window.IsVisible = false;
+        g.Hidden(pinned: true);
+        _monitors.List.RemoveAt(1); // the portrait monitor is gone
+        Open(g);
+        Assert.True(On(Big, _window.Rect));
+        Assert.Equal(Big.Work, g.WorkArea);
+    }
+
+    [Fact]
+    public void A_saved_monitor_that_isnt_connected_opens_on_the_active_one()
+    {
+        _settings.Anchor = new PanelAnchor { Monitor = @"\.\DISPLAY9" };
+        _source.Previous = AppOnTall;
+        var g = Geometry();
+        Open(g);
+        Assert.True(On(Tall, _window.Rect));
+    }
+
+    [Fact]
+    public void A_scale_change_under_the_open_panel_rescales_it_in_place()
+    {
+        _source.Previous = AppOnTall;
+        var g = Geometry();
+        Open(g);
+        g.SetContentHeight(300, conversation: false, barDip: 120);
+        var before = _window.Rect;
+        // Windows' scaling for that monitor went to 150 %: Windows rescales the window itself (WM_DPICHANGED, not placed for it).
+        _monitors.List[1] = Tall with { Scale = 1.5 };
+        _window.Rect = before with { Width = (int)Math.Round(before.Width * 1.5), Height = (int)Math.Round(before.Height * 1.5) };
+        _window.RasterizationScale = 1.5;
+        g.RecoverDisplay();
+        Assert.Equal((int)Math.Round(before.Width * 1.5), _window.Rect.Width); // rebuilt around Windows' rect
+        Assert.Equal(450, g.NeededClientPx); // the content now converts at 150 %
+        var moves = _window.Moves.Count;
+        g.RecoverDisplay(); // the same display again: nothing to do
+        Assert.Equal(moves, _window.Moves.Count);
+    }
+
+    [Fact]
+    public void A_slide_retargets_without_starting_frames_again_and_ends_exactly_on_the_target()
+    {
+        _source.Previous = AppOnTall;
+        var g = Geometry();
+        g.SetContentHeight(120, conversation: false, barDip: 120);
+        Open(g);
+        g.SetContentHeight(200, conversation: true, barDip: 120);
+        g.SetContentHeight(1500, conversation: true, barDip: 120);
+        g.OnFrame(1 / 60.0);
+        g.SetContentHeight(1800, conversation: true, barDip: 120); // more text while sliding
+        Assert.Equal(1, _window.FramesStarted);
+        g.OnFrame(5); // a long stall counts as 0.1 s
+        Assert.True(g.IsAnimating);
+        for (var i = 0; i < 200 && g.IsAnimating; i++) g.OnFrame(1 / 60.0);
+        var max = (int)Math.Round(Tall.Work.Height * _settings.MaxHeightPercent / 100.0);
+        Assert.Equal(Math.Min(max, 1800 + 13), _window.Rect.Height);
+    }
+
+    [Fact]
+    public void A_drop_off_every_monitor_is_pulled_onto_the_nearest_one()
+    {
+        _source.Previous = AppOnTall;
+        var g = Geometry();
+        Open(g);
+        g.BeginUserDrag();
+        g.DragMoveTo(9000, 400); // right of the portrait monitor
+        g.EndUserDrag(resized: false);
+        Assert.True(On(Tall, _window.Rect));
+    }
 }

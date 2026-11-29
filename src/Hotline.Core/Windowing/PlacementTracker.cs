@@ -8,7 +8,8 @@ namespace Hotline.Core.Windowing;
 /// </summary>
 /// <param name="snapshot">A window as it is now; with an expected window, <see cref="WindowCandidate.IdentityMatches"/> says
 /// whether it is still that window (a reused handle is not).</param>
-public sealed class PlacementTracker(Func<nint, WindowCandidate?, WindowCandidate> snapshot)
+/// <param name="exists">Whether a window still exists (a cheap check; default: the snapshot's <see cref="WindowCandidate.Exists"/>).</param>
+public sealed class PlacementTracker(Func<nint, WindowCandidate?, WindowCandidate> snapshot, Func<nint, bool>? exists = null)
 {
     private nint _location;
 
@@ -22,7 +23,7 @@ public sealed class PlacementTracker(Func<nint, WindowCandidate?, WindowCandidat
     public string LastClass { get; private set; } = "";
 
     /// <summary>The desktop or taskbar the user moved to (placement follows the cursor), while it still exists; otherwise 0.</summary>
-    public nint Location => PlaceBy == PlaceBy.Cursor && _location != 0 && snapshot(_location, null).Exists ? _location : 0;
+    public nint Location => PlaceBy == PlaceBy.Cursor && _location != 0 && (exists?.Invoke(_location) ?? snapshot(_location, null).Exists) ? _location : 0;
 
     /// <summary>A window took focus. True when <see cref="PlaceBy"/> changed (the App logs it).</summary>
     public bool NoteForeground(nint hwnd)
