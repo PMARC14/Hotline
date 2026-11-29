@@ -32,19 +32,38 @@ public sealed class SafeFile(IFileSystem? fileSystem = null)
                 if (original.AsSpan().SequenceEqual(bytes)) return SafeFileResult.Unchanged;
                 if (!string.Equals(originalHash, lastWrittenHash, StringComparison.OrdinalIgnoreCase) &&
                     !backupSet.TryBackup(path) && !(allowUnbackedUpgrade && backupSet.Reason == BackupReason.Upgrade))
-                    return SafeFileResult.BackupFailed;
+                    return MatchesOriginal(path, originalHash) ? SafeFileResult.BackupFailed : SafeFileResult.ChangedOnDisk;
             }
             _files.CreateDirectory(Path.GetDirectoryName(path)!);
-            if (expectedHash is not null)
+            bool Publish(string stagingDirectory, string? displaced) =>
+                _files.WriteDurable(path, bytes, stagingDirectory, displaced, () => MatchesOriginal(path, originalHash));
+
+            if (original is null)
+                return Publish(backupSet.StagingDirectory, null) ? SafeFileResult.Written : SafeFileResult.ChangedOnDisk;
+
+            var published = false;
+            try
             {
-                var current = ReadExisting(path);
-                if (expectedHash != (current is null ? "" : Hash(current))) return SafeFileResult.ChangedOnDisk;
+                return backupSet.PublishReplacement(path, original, displaced =>
+                    published = Publish(Path.GetDirectoryName(displaced)!, displaced));
             }
-            _files.WriteDurable(path, bytes);
-            return SafeFileResult.Written;
+            catch (Exception ex) when (!published && ex is (IOException or UnauthorizedAccessException))
+            {
+                return MatchesOriginal(path, originalHash) ? SafeFileResult.WriteFailed : SafeFileResult.ChangedOnDisk;
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return SafeFileResult.WriteFailed; }
     }
 
-    private byte[]? ReadExisting(string path) => _files.FileExists(path) ? _files.ReadAllBytes(path) : null;
+    private bool MatchesOriginal(string path, string hash)
+    {
+        var current = ReadExisting(path);
+        return (current is null ? "" : Hash(current)) == hash;
+    }
+
+    private byte[]? ReadExisting(string path)
+    {
+        try { return _files.FileExists(path) ? _files.ReadAllBytes(path) : null; }
+        catch (FileNotFoundException) { return null; }
+    }
 }

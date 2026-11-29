@@ -78,7 +78,9 @@ public sealed class ToolbarSaveFlowTests : TempDirTest
 
         Assert.Equal(ToolbarSaveStatus.ChangedOnDisk, session.SetShortcut("pin", "Ctrl+Q").Status);
         Assert.Equal(outside, Disk);
-        Assert.DoesNotContain(_files.Writes, c => c.Operation == "WriteDurable");
+        // Never written over the live file (the safe replace may stage inside the backup set, never beside the config).
+        Assert.DoesNotContain(_files.Writes, c => c.Operation == "WriteDurable" && c.Path == Path_);
+        Assert.DoesNotContain(_files.Writes, c => c.Operation == "WriteDurable" && Path.GetDirectoryName(c.Path) == Path.GetDirectoryName(Path_));
     }
 
     [Fact]
