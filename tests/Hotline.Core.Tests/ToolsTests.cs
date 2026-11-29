@@ -537,6 +537,24 @@ public sealed class ToolsTests : TempDirTest
     }
 
     [Fact]
+    public async Task An_ask_rule_still_asks_for_a_trusted_servers_read_only_tool_without_always_allow()
+    {
+        var session = new FakeMcpSession(("read", true));
+        var requests = new List<ToolCallRequest>();
+        var rules = new Dictionary<string, ToolApproval>(StringComparer.OrdinalIgnoreCase) { ["files/read"] = ToolApproval.Ask };
+        await using var host = Host(session, (r, _) => { requests.Add(r); return Task.FromResult(ToolDecision.AllowOnce); }, TrustedServer, () => rules);
+        var ct = TestContext.Current.CancellationToken;
+        var tools = await host.GetToolsAsync(ct);
+        await host.CallAsync(tools[0], JsonDocument.Parse("{}").RootElement, ct);
+        Assert.False(Assert.Single(requests).AllowAlways);
+    }
+
+    [Fact]
+    public void Windows_agent_connectors_are_never_trusted() =>
+        Assert.All(OdrDiscovery.Parse("""[{ "id": "files", "manifest": { "server": { "mcp_config": { "command": "x.exe" } } } }]"""),
+            s => Assert.False(s.TrustReadOnlyHints));
+
+    [Fact]
     public void Trust_is_read_from_mcp_json_and_off_unless_true()
     {
         var config = McpConfig.Parse("""{ "mcpServers": { "a": { "command": "x", "trustReadOnlyHints": true }, "b": { "command": "x" }, "c": { "command": "x", "trustReadOnlyHints": "yes" } } }""");
