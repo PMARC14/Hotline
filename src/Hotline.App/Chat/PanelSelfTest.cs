@@ -97,6 +97,67 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
         },
     };
 
+    /// <summary>
+    /// hotline://selftest?memory: how the panel's memory and render time grow with a long chat, measured before any fix
+    /// (Road to 1.0, P1). Streams <paramref name="turns"/> scripted turns (the self-test answer, about 600 characters of
+    /// every Markdown kind, each streamed in 40-character steps) into the hidden off-screen panel, logs managed heap, working
+    /// set and private bytes every 25 turns with the slowest render, then starts a new chat and logs what is released.
+    /// No AI is called; nothing reaches history.
+    /// </summary>
+    public async Task MemoryAsync(int turns = 200)
+    {
+        try
+        {
+            if (popup.IsShown) popup.HidePopup(); // test-only: never in front of the user
+            popup.ShowOffscreen();
+            newChat();
+            await Task.Delay(300);
+            static (double Managed, double Working, double Private) Measure()
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                using var p = System.Diagnostics.Process.GetCurrentProcess();
+                const double mb = 1024 * 1024;
+                return (GC.GetTotalMemory(true) / mb, p.WorkingSet64 / mb, p.PrivateMemorySize64 / mb);
+            }
+            void Report(string when, double slowestMs)
+            {
+                var (managed, working, priv) = Measure();
+                log.Info($"selftest memory: {when}: managed {managed:0.0} MB, working set {working:0.0} MB, private {priv:0.0} MB, " +
+                    $"slowest render {slowestMs:0.0} ms, {transcript.ParagraphCount} paragraphs");
+            }
+            Report("start", 0);
+            var slowest = 0.0;
+            for (var turn = 1; turn <= turns; turn++)
+            {
+                apply(new UserMessageAdded(new ChatMessage($"st-m{turn}-u", ChatRole.User, $"question {turn}", [], DateTimeOffset.Now)));
+                apply(new AssistantStarted($"st-m{turn}-a", "Self test"));
+                for (var i = 0; i < TestAnswer.Length; i += 40)
+                {
+                    apply(new AssistantDelta($"st-m{turn}-a", TestAnswer.Substring(i, Math.Min(40, TestAnswer.Length - i)), false));
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    transcript.RenderDirty();
+                    slowest = Math.Max(slowest, sw.Elapsed.TotalMilliseconds);
+                }
+                apply(new AssistantCompleted($"st-m{turn}-a"));
+                await Task.Delay(10); // let layout and drawing run
+                if (turn % 25 == 0)
+                {
+                    await Task.Delay(200);
+                    Report($"turn {turn}", slowest);
+                    slowest = 0;
+                }
+            }
+            newChat();
+            await Task.Delay(500);
+            Report("after new chat", 0);
+            log.Info("selftest memory complete");
+        }
+        catch (Exception ex) { log.Error("selftest memory FAILED", ex); }
+        finally { popup.EndOffscreen(); }
+    }
+
     public async Task RunAsync()
     {
         // The URI handler is async void; setup and restoration can fail too.
