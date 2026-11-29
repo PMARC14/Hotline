@@ -97,17 +97,12 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
         },
     };
 
-    /// <summary>
-    /// hotline://selftest?memory: how the panel's memory and render time grow with a long chat, measured before any fix
-    /// (Road to 1.0, P1). Streams <paramref name="turns"/> scripted turns (the self-test answer, about 600 characters of
-    /// every Markdown kind, each streamed in 40-character steps) into the hidden off-screen panel, logs managed heap, working
-    /// set and private bytes every 25 turns with the slowest render, then starts a new chat and logs what is released.
-    /// No AI is called; nothing reaches history.
-    /// </summary>
     /// <summary>hotline://selftest?memorykinds: the same measurement per Markdown kind (25 turns each, a new chat between),
     /// logging the memory each turn of that kind adds, to find what costs it.</summary>
     public async Task MemoryKindsAsync()
     {
+        if (_measuring) return;
+        _measuring = true;
         var kinds = new (string Name, string Answer)[]
         {
             ("text", "Plain text answer with a few words in one paragraph, and a second sentence of the same paragraph."),
@@ -138,6 +133,7 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
                 var before = PrivateMb();
                 for (var turn = 1; turn <= 25; turn++)
                 {
+                    if (!popup.IsOffscreen) { log.Info("selftest memory kinds stopped: the panel was opened"); return; }
                     apply(new AssistantStarted($"st-k{name}{turn}", "Self test"));
                     apply(new AssistantDelta($"st-k{name}{turn}", answer, false));
                     transcript.RenderDirty();
@@ -152,11 +148,22 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
             log.Info("selftest memory kinds complete");
         }
         catch (Exception ex) { log.Error("selftest memory kinds FAILED", ex); }
-        finally { popup.EndOffscreen(); }
+        finally { popup.EndOffscreen(); _measuring = false; }
     }
 
+    /// <summary>
+    /// hotline://selftest?memory: how the panel's memory and render time grow with a long chat, measured before any fix
+    /// (Road to 1.0, P1). Streams <paramref name="turns"/> scripted turns (the self-test answer, about 600 characters of
+    /// every Markdown kind, each streamed in 40-character steps) into the hidden off-screen panel, logs managed heap, working
+    /// set and private bytes every 25 turns with the slowest render, then starts a new chat and logs what is released.
+    /// No AI is called; nothing reaches history.
+    /// </summary>
+    /// <remarks>Gated (marker file): it runs for minutes and resets the open chat. One run at a time; it stops when the panel
+    /// is opened for real (no longer off-screen).</remarks>
     public async Task MemoryAsync(int turns = 200)
     {
+        if (_measuring) return;
+        _measuring = true;
         try
         {
             if (popup.IsShown) popup.HidePopup(); // test-only: never in front of the user
@@ -182,6 +189,7 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
             var slowest = 0.0;
             for (var turn = 1; turn <= turns; turn++)
             {
+                if (!popup.IsOffscreen) { log.Info("selftest memory stopped: the panel was opened"); return; }
                 apply(new UserMessageAdded(new ChatMessage($"st-m{turn}-u", ChatRole.User, $"question {turn}", [], DateTimeOffset.Now)));
                 apply(new AssistantStarted($"st-m{turn}-a", "Self test"));
                 for (var i = 0; i < TestAnswer.Length; i += 40)
@@ -206,8 +214,11 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
             log.Info("selftest memory complete");
         }
         catch (Exception ex) { log.Error("selftest memory FAILED", ex); }
-        finally { popup.EndOffscreen(); }
+        finally { popup.EndOffscreen(); _measuring = false; }
     }
+
+    /// <summary>A memory measurement is running (one at a time).</summary>
+    private bool _measuring;
 
     public async Task RunAsync()
     {

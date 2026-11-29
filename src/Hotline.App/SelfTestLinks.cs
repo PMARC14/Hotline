@@ -23,7 +23,7 @@ internal sealed class SelfTestLinks(ChatPresenter presenter, Func<SettingsHost?>
         var (allowed, refused) = SelfTestOptions.Resolve(uri, File.Exists(SelfTestOptions.MarkerPath(dataDirectory)));
         foreach (var option in refused) // names only, never a value
             log.Info($"selftest ?{LogText.Clean(option)} refused: it needs the file {SelfTestOptions.MarkerFile} in the Hotline data folder");
-        presenter.SelfTest(uri);
+        presenter.SelfTest(allowed);
         var problems = settingsHost()?.SelfTest() ?? [];
         if (problems.Count == 0) log.Info("selftest settings ok");
         else log.Error("selftest settings FAILED: " + string.Join("; ", problems));

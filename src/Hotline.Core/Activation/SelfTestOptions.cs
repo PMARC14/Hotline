@@ -11,7 +11,7 @@ public static class SelfTestOptions
     public const string MarkerFile = ".allow-selftest-extras";
 
     /// <summary>Options that need the marker file.</summary>
-    public static readonly IReadOnlySet<string> Gated = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "selection", "tools" };
+    public static readonly IReadOnlySet<string> Gated = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "selection", "tools", "memory", "memorykinds" };
 
     public static string MarkerPath(string dataDirectory) => Path.Combine(dataDirectory, MarkerFile);
 

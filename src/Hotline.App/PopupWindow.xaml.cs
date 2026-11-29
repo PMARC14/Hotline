@@ -299,6 +299,9 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         AppWindow.Resize(new SizeInt32((int)Math.Round(widthDip * scale), (int)Math.Round(720 * scale)));
     }
 
+    /// <summary>The self-test holds the panel off-screen (a real open ends that).</summary>
+    public bool IsOffscreen => _geometry.Offscreen;
+
     public void EndOffscreen()
     {
         if (!_geometry.Offscreen) return; // a real open already ended it: never hide the panel the user is looking at

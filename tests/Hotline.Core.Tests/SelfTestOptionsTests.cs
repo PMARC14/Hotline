@@ -35,4 +35,15 @@ public class SelfTestOptionsTests
     [Fact]
     public void The_marker_lives_in_the_data_folder() =>
         Assert.Equal(Path.Combine("home", ".hotline", ".allow-selftest-extras"), SelfTestOptions.MarkerPath(Path.Combine("home", ".hotline")));
+
+    // The memory measurements run for minutes and reset the open chat: a web page must not start them.
+    [Theory]
+    [InlineData("memory")]
+    [InlineData("memorykinds")]
+    public void Memory_measurements_need_the_marker_file(string option)
+    {
+        var uri = new Uri($"hotline://selftest?{option}");
+        Assert.Equal([option], SelfTestOptions.Resolve(uri, extrasAllowed: false).Refused);
+        Assert.Equal([option], SelfTestOptions.Resolve(uri, extrasAllowed: true).Allowed);
+    }
 }

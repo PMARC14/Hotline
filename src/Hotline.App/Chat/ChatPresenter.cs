@@ -206,12 +206,13 @@ internal sealed class ChatPresenter
 
     public void Demo(string? scene) => _ = _selfTest.DemoAsync(scene);
 
-    public async void SelfTest(Uri? uri)
+    /// <param name="allowed">The link's options that may run (SelfTestOptions.Resolve: gated ones need the marker file).</param>
+    public async void SelfTest(IReadOnlyList<string> allowed)
     {
         await _selfTest.RunAsync();
         // ?memory: a long scripted chat afterwards, measuring memory and render time (off-screen, after the checks above).
-        if (Hotline.Core.Activation.SelfTestOptions.Requested(uri).Contains("memory")) await _selfTest.MemoryAsync();
-        if (Hotline.Core.Activation.SelfTestOptions.Requested(uri).Contains("memorykinds")) await _selfTest.MemoryKindsAsync();
+        if (allowed.Contains("memory")) await _selfTest.MemoryAsync();
+        if (allowed.Contains("memorykinds")) await _selfTest.MemoryKindsAsync();
     }
 
     // ---- sending ----------------------------------------------------------------------------------

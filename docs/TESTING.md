@@ -23,7 +23,7 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 | `hotline://selftest?memory` | After the checks: 200 scripted turns off-screen; logs managed heap, working set, private bytes and slowest render every 25 turns, then after a new chat (2026-11-29: 523 MB at 200 turns, slowest render 55 ms) |
 | `hotline://selftest?memorykinds` | Memory added per answer for each Markdown kind (text, list, code, table, math, inline, SVG) |
 
-`?selection` and `?tools` require an empty marker file `%USERPROFILE%\.hotline\.allow-selftest-extras` (`type nul > "%USERPROFILE%\.hotline\.allow-selftest-extras"`) so web pages cannot trigger them. Delete it when finished.
+`?selection`, `?tools`, `?memory` and `?memorykinds` require an empty marker file `%USERPROFILE%\.hotline\.allow-selftest-extras` (`type nul > "%USERPROFILE%\.hotline\.allow-selftest-extras"`) so web pages cannot trigger them. Delete it when finished.
 
 ## 2. Hands-on checklist
 
