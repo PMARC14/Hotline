@@ -328,8 +328,8 @@ internal sealed class ChatPresenter
     private ReportTarget? ReportFor(string? backendId) =>
         _settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, backendId, StringComparison.OrdinalIgnoreCase)) is { } profile ? ReportLinks.For(profile.Type) : null;
 
-    /// <summary>Not the self-test or demo.</summary>
-    private static bool IsRealAnswer(string id) => !id.StartsWith("st-", StringComparison.Ordinal) && !id.StartsWith("demo-", StringComparison.Ordinal);
+    /// <summary>Not the self-test or demo (see <see cref="AnswerRules.IsReal"/>).</summary>
+    private static bool IsRealAnswer(string id) => AnswerRules.IsReal(id);
 
     private string BackendOf(string answerId) => _answerBackends.Remove(answerId, out var name) ? name : "";
 
