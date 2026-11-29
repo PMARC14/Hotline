@@ -129,8 +129,12 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 
 ## Deferred
 
-- **Security:** MCP `readOnlyHint` is trusted from the server (owner's call: ask once per tool unless a server is trusted);
-  the Artifact Signing path signs only the bundle, not its inner packages (needs the Release workflow to verify).
+- **Security:** MCP `readOnlyHint` is trusted from the server: a tool the server calls read-only runs unasked
+  (`ToolPolicy.Evaluate`). Proposed, owner's call: ask once per tool unless the server is marked trusted (no such setting
+  yet). The Artifact Signing path signs only the bundle, not its inner packages (needs the Release workflow to verify).
+- **Key links:** a plain `hotline://key` link only shows or toggles the panel (`KeyActionResolver.ForLink`, no selection,
+  no deduping). If the `WM_APP+1` fast path fails to register, real key presses arrive the same way and get the same
+  limits: the log then says `key … via a link`. Gate on the caller package (log it first) if that ever happens.
 - **Mixed-DPI drags:** a drop across monitors may keep the old width; a live move between stacked monitors of different DPI can
   jitter; `FramePx` is read before the panel moves to its monitor; keyboard Move and Resize stay on the current monitor.
 - **Processes:** a CLI child joins the kill-on-close job after `Process.Start`; anything it spawns in that first moment can

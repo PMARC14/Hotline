@@ -134,14 +134,22 @@ public sealed class ActivationRouter(PopupWindow popup, ActivationSettings setti
         else if (plan.ShowPopup) popup.ShowPopup(plan.ReadSelection);
     }
 
-    /// <param name="readSelection">False for a key link any web page could send (see ActivationPlanner): the action runs,
-    /// the selection in the app in front is not read.</param>
+    /// <param name="readSelection">False for a key link any web page could send (see ActivationPlanner): it only shows or
+    /// toggles the panel (KeyActionResolver.ForLink), never reads the selection, and takes no part in de-duplicating the
+    /// real key (a link must not swallow a key press that follows it).</param>
     public void OnKey(KeyEvent e, KeySource source, bool readSelection = true)
     {
         var action = KeyActionResolver.Resolve(e, settings);
         if (source == KeySource.Protocol && action == KeyAction.Voice)
         {
             if (e != KeyEvent.HoldStop) popup.ShowPopup(readSelection: false);
+            return;
+        }
+        if (!readSelection)
+        {
+            action = KeyActionResolver.ForLink(action);
+            log.Info($"key {e} via a link -> {action}");
+            Execute(action, e, readSelection: false);
             return;
         }
         if (!deduper.ShouldHandle(e, source))
