@@ -1,15 +1,18 @@
 using System.Diagnostics;
 using Hotline.Core.Text;
+using Off = Hotline.Core.Text.MarkdownModel.ParsersOff;
 
 namespace Hotline.Core.Tests;
 
 /// <summary>
 /// Answers are parsed on the UI thread at every streamed update, so no text a model can write may take seconds (E1). Measured
-/// before the fix in Release: 200 k characters of unclosed links 13.6 s, 80,000 short lines 10.5 s. The time bounds are
-/// generous (a busy Debug run) and far below the old quadratic times.
+/// before the fix in Release at about 300 k characters: "&lt;?" 19 s, unclosed links 13.6 s, short lines 10.5 s, "&lt;!A "
+/// 9.5 s, "(http://a" 8.6 s, "(www.a_" 6 s. The time bounds are generous (a busy Debug run) and far below the old times.
 /// </summary>
 public sealed class MarkdownSpeedTests
 {
+    private static string R(string s, int n) => string.Concat(Enumerable.Repeat(s, n));
+
     private static long Ms(string markdown)
     {
         var sw = Stopwatch.StartNew();
@@ -17,36 +20,49 @@ public sealed class MarkdownSpeedTests
         return sw.ElapsedMilliseconds;
     }
 
-    [Fact]
-    public void Links_that_never_close_parse_quickly_as_text()
+    public static TheoryData<string, string, Off> Adversarial => new()
     {
-        var md = string.Concat(Enumerable.Repeat("[a](", 50_000));
-        Assert.False(MarkdownModel.ParsesLinks(md));
-        Assert.True(Ms(md) < 3000);
+        { "unclosed links", R("[a](", 50_000), Off.Links },
+        { "closed but not links", R("[a](b ", 16_000) + new string(')', 16_000), Off.Links },
+        { "processing instructions", "x " + R("<?", 150_000), Off.Html },
+        { "declarations", "x " + R("<!A ", 75_000), Off.Html },
+        { "tags", "x" + R("<b>", 100_000), Off.Html },
+        { "bare urls", R("(http://a", 30_000), Off.BareUrls },
+        { "www", R("(www.a_", 40_000), Off.BareUrls },
+    };
+
+    [Theory]
+    [MemberData(nameof(Adversarial))]
+    public void Openings_that_make_a_parser_rescan_turn_it_off_and_parse_quickly(string shape, string markdown, Off off)
+    {
+        Assert.True(MarkdownModel.Guard(markdown).HasFlag(off), shape);
+        Assert.True(Ms(markdown) < 3000, shape);
     }
 
     [Fact]
-    public void Many_link_openings_for_the_texts_length_parse_without_links()
+    public void A_real_answer_keeps_its_links_tags_and_urls()
     {
-        var md = string.Concat(Enumerable.Repeat("[a](b ", 16_000)) + new string(')', 16_000); // closed, but not links
-        Assert.False(MarkdownModel.ParsesLinks(md));
-        Assert.True(Ms(md) < 3000);
-    }
-
-    [Fact]
-    public void A_real_answer_keeps_its_links()
-    {
-        var md = string.Concat(Enumerable.Repeat("See [the docs](https://example.com/a) for more about this part of it.\n\n", 1000));
-        Assert.True(MarkdownModel.ParsesLinks(md));
-        Assert.Equal(1000, MarkdownModel.Parse(md).OfType<MdParagraph>().Count(p => p.Inlines.Any(i => i is MdLink { Url: "https://example.com/a" })));
+        var md = R("See [the docs](https://example.com/a), <kbd>Ctrl</kbd> and www.example.com for more about it.\n\n", 1000);
+        Assert.Equal(Off.None, MarkdownModel.Guard(md));
+        var paragraphs = MarkdownModel.Parse(md).OfType<MdParagraph>().ToList();
+        Assert.Equal(1000, paragraphs.Count(p => p.Inlines.Any(i => i is MdLink { Url: "https://example.com/a" })));
+        Assert.All(paragraphs, p => Assert.Contains(p.Inlines, i => i is MdText { Text: "Ctrl", Style: MdStyle.Code }));
     }
 
     [Fact]
     public void A_paragraph_of_many_short_lines_is_joined_in_linear_time()
     {
-        var md = string.Concat(Enumerable.Repeat("word\n", 160_000));
-        Assert.True(Ms(md) < 3000);
+        Assert.True(Ms(R("word\n", 160_000)) < 3000);
         var text = Assert.IsType<MdText>(Assert.Single(Assert.IsType<MdParagraph>(Assert.Single(MarkdownModel.Parse("a\nb\nc"))).Inlines));
         Assert.Equal("a b c", text.Text);
+    }
+
+    [Fact]
+    public void Nested_known_tags_still_style_their_text_and_a_stray_close_does_not_unbalance_them()
+    {
+        var inlines = Assert.IsType<MdParagraph>(Assert.Single(MarkdownModel.Parse("x </b><b><i>both</i> bold</b> plain"))).Inlines;
+        Assert.Contains(inlines, i => i is MdText { Text: "both", Style: MdStyle.Bold | MdStyle.Italic });
+        Assert.Contains(inlines, i => i is MdText { Text: " bold", Style: MdStyle.Bold });
+        Assert.Contains(inlines, i => i is MdText { Text: " plain", Style: MdStyle.None });
     }
 }
