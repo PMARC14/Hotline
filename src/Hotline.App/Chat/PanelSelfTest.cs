@@ -97,27 +97,218 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
         },
     };
 
-    public async Task RunAsync()
+    /// <summary>hotline://selftest?memorykinds: the same measurement per Markdown kind (25 turns each, a new chat between),
+    /// logging the memory each turn of that kind adds, to find what costs it.</summary>
+    private async Task MemoryKindsAsync(CancellationToken run)
     {
-        // The URI handler is async void; setup and restoration can fail too.
-        try { await RunCoreAsync(); }
-        catch (Exception ex) { log.Error("selftest FAILED during setup or restoration", ex); }
+        var kinds = new (string Name, string Answer)[]
+        {
+            ("text", "Plain text answer with a few words in one paragraph, and a second sentence of the same paragraph."),
+            ("list", "- one\n- two\n  1. nested\n- three"),
+            ("code", "```csharp\nvar x = 1;\nConsole.WriteLine(x);\n```"),
+            ("table", "| a | b |\n|---|---|\n| 1 | 22 |"),
+            ("math", "$$\\pi r^2$$"),
+            ("inline", "Some **bold** text with `code` and <kbd>Ctrl</kbd>, ==marked== x^2^."),
+            ("svg-large", "<svg viewBox=\"0 0 1200 800\">\n<circle cx=\"600\" cy=\"400\" r=\"300\" fill=\"#0284c7\"/>\n</svg>"),
+            ("svg", "<svg viewBox=\"0 0 10 10\" width=\"40\" height=\"40\">\n<circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"#0284c7\"/>\n</svg>"),
+        };
+        try
+        {
+            static double PrivateMb()
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                using var p = System.Diagnostics.Process.GetCurrentProcess();
+                return p.PrivateMemorySize64 / (1024.0 * 1024);
+            }
+            foreach (var (name, answer) in kinds)
+            {
+                Reset(run);
+                await Task.Delay(500, run);
+                run.ThrowIfCancellationRequested();
+                var before = PrivateMb();
+                for (var turn = 1; turn <= 25; turn++)
+                {
+                    Apply(run, new AssistantStarted($"st-k{name}{turn}", "Self test"));
+                    Apply(run, new AssistantDelta($"st-k{name}{turn}", answer, false));
+                    transcript.RenderDirty();
+                    Apply(run, new AssistantCompleted($"st-k{name}{turn}"));
+                    await Task.Delay(20, run);
+                }
+                await Task.Delay(300, run);
+                run.ThrowIfCancellationRequested();
+                var after = PrivateMb();
+                log.Info($"selftest memory kind {name}: {(after - before) / 25:0.00} MB per answer ({before:0} -> {after:0} MB, {transcript.ParagraphCount} paragraphs, {transcript.EmbeddedControlCount} embedded controls)");
+            }
+            Reset(run);
+            log.Info("selftest memory kinds complete");
+        }
+        catch (Exception ex) when (!run.IsCancellationRequested) { log.Error("selftest memory kinds FAILED", ex); }
     }
 
-    private async Task RunCoreAsync()
+    /// <summary>
+    /// hotline://selftest?memory: how the panel's memory and render time grow with a long chat, measured before any fix
+    /// (Road to 1.0, P1). Streams <paramref name="turns"/> scripted turns (the self-test answer, about 600 characters of
+    /// every Markdown kind, each streamed in 40-character steps) into the hidden off-screen panel, logs managed heap, working
+    /// set and private bytes every 25 turns with the slowest render, then starts a new chat and logs what is released.
+    /// No AI is called; nothing reaches history.
+    /// </summary>
+    /// <remarks>Gated (marker file): it runs for minutes and resets the open chat. One run at a time; it stops when the panel
+    /// is opened for real (no longer off-screen).</remarks>
+    private async Task MemoryAsync(CancellationToken run, int turns = 200)
     {
-        if (popup.IsShown) popup.HidePopup(); // test-only link: render off-screen, never in front of the user
+        try
+        {
+            Reset(run);
+            await Task.Delay(300, run);
+            static (double Managed, double Working, double Private) Measure()
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                using var p = System.Diagnostics.Process.GetCurrentProcess();
+                const double mb = 1024 * 1024;
+                return (GC.GetTotalMemory(true) / mb, p.WorkingSet64 / mb, p.PrivateMemorySize64 / mb);
+            }
+            void Report(string when, double slowestMs)
+            {
+                run.ThrowIfCancellationRequested();
+                var (managed, working, priv) = Measure();
+                log.Info($"selftest memory: {when}: managed {managed:0.0} MB, working set {working:0.0} MB, private {priv:0.0} MB, " +
+                    $"slowest render {slowestMs:0.0} ms, {transcript.ParagraphCount} paragraphs");
+            }
+            Report("start", 0);
+            var slowest = 0.0;
+            for (var turn = 1; turn <= turns; turn++)
+            {
+                Apply(run, new UserMessageAdded(new ChatMessage($"st-m{turn}-u", ChatRole.User, $"question {turn}", [], DateTimeOffset.Now)));
+                Apply(run, new AssistantStarted($"st-m{turn}-a", "Self test"));
+                for (var i = 0; i < TestAnswer.Length; i += 40)
+                {
+                    Apply(run, new AssistantDelta($"st-m{turn}-a", TestAnswer.Substring(i, Math.Min(40, TestAnswer.Length - i)), false));
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    transcript.RenderDirty();
+                    slowest = Math.Max(slowest, sw.Elapsed.TotalMilliseconds);
+                }
+                Apply(run, new AssistantCompleted($"st-m{turn}-a"));
+                await Task.Delay(10, run); // let layout and drawing run
+                if (turn % 25 == 0)
+                {
+                    await Task.Delay(200, run);
+                    Report($"turn {turn}", slowest);
+                    slowest = 0;
+                }
+            }
+            Reset(run);
+            await Task.Delay(500, run);
+            Report("after new chat", 0);
+            log.Info("selftest memory complete");
+        }
+        catch (Exception ex) when (!run.IsCancellationRequested) { log.Error("selftest memory FAILED", ex); }
+    }
+
+    /// <summary>A self-test run (plain or memory) is in progress: one at a time.</summary>
+    private bool _running;
+
+    private void Reset(CancellationToken run)
+    {
+        run.ThrowIfCancellationRequested();
+        newChat();
+    }
+
+    private void Apply(CancellationToken run, ChatEvent e)
+    {
+        run.ThrowIfCancellationRequested();
+        apply(e);
+    }
+
+    /// <summary>The composer text and toolbar the test itself last put in the live panel, so a revoked run can tell its own
+    /// leftovers from what the user has typed or chosen since.</summary>
+    private string? _ownText;
+    private ToolbarModel? _ownBar;
+
+    private void SetText(CancellationToken run, string text)
+    {
+        run.ThrowIfCancellationRequested();
+        _ownText = text;
+        composer.Text = text;
+    }
+
+    private void SetBar(CancellationToken run, ToolbarModel model)
+    {
+        run.ThrowIfCancellationRequested();
+        _ownBar = model;
+        popup.ApplyToolbar(model);
+    }
+
+    private void SetLayout(CancellationToken run, bool up)
+    {
+        run.ThrowIfCancellationRequested();
+        PanelLayout.Apply(popup, up);
+    }
+
+    public async Task RunAsync(bool memory, bool memoryKinds)
+    {
+        if (_running) { log.Info("selftest not started: a self-test run is still going"); return; }
+        _running = true;
+        try
+        {
+            if (popup.IsShown) popup.HidePopup(); // render off-screen, never in front of the user
+            var run = popup.ShowOffscreen(); // one ownership token for the whole run: revoked when the panel is really opened
+            try
+            {
+                await RunCoreAsync(run);
+                if (memory || memoryKinds)
+                {
+                    run.ThrowIfCancellationRequested();
+                    popup.ResizeOffscreen(720);
+                    if (memory) await MemoryAsync(run);
+                    if (memoryKinds) await MemoryKindsAsync(run);
+                }
+            }
+            catch (OperationCanceledException) when (run.IsCancellationRequested) { log.Info("selftest stopped: the panel was opened"); }
+            finally { if (!run.IsCancellationRequested) popup.EndOffscreen(); }
+        }
+        catch (Exception ex) { log.Error("selftest FAILED during setup or restoration", ex); }
+        finally { _running = false; }
+    }
+
+    private async Task RunCoreAsync(CancellationToken run)
+    {
         // What the test changes, restored in finally whatever happens: the user's draft, button rows and direction.
         var userDraft = composer.Text;
         var userBar = popup.ToolbarModel;
         var userUp = popup.GrowsUp;
+        _ownText = null;
+        _ownBar = null;
         Action? stopCounting = null;
         var errorsBefore = log.ErrorCount;
         var expectedErrors = 0; // errors the self-test provokes on purpose (the simulated failed answer logs one)
         var checks = 0;
+        void RestoreView()
+        {
+            ShowGrips?.Invoke(false);
+            if (!popup.ToolbarModel.Equals(userBar)) popup.ApplyToolbar(userBar);
+            PanelLayout.Apply(popup, userUp);
+            composer.Text = userDraft;
+        }
+        // Revocation happens on the UI thread, before a real open gives the user control. From then on the panel is the user's:
+        // put back only what is still the test's own (never over a draft or toolbar the user now has), and clear the transcript
+        // view of the scripted messages (the view only, never the controller or the chat).
+        using var restoreOnOpen = run.Register(() =>
+        {
+            try
+            {
+                ShowGrips?.Invoke(false);
+                if (_ownBar is not null && popup.ToolbarModel.Equals(_ownBar)) popup.ApplyToolbar(userBar);
+                if (_ownText is not null && composer.Text == _ownText) composer.Text = userDraft;
+                transcript.Clear();
+            }
+            catch (Exception ex) { log.Error("selftest FAILED during restoration", ex); }
+        });
         try
         {
-            popup.ShowOffscreen();
             // Rendering health: frames drawn and layout cycles during the test. A layout cycle can leave the window
             // undrawable for good (every later open is blank), so either one fails the test.
             var cyclesBefore = App.LayoutCycles;
@@ -137,86 +328,90 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
             {
                 log.Info($"selftest step: {name}");
                 checks++;
-                await Task.Delay(120); // let the frame be laid out and drawn
+                await Task.Delay(120, run); // let the frame be laid out and drawn
+                run.ThrowIfCancellationRequested();
             }
-            newChat(); // a real reset (stops any answer, clears the controller), as the demo does
+            Reset(run); // a real reset (stops any answer, clears the controller), as the demo does
             await Step("reset");
-            apply(new UserMessageAdded(new ChatMessage("st-u", ChatRole.User, "self test\nsecond line", [], DateTimeOffset.Now)));
+            Apply(run, new UserMessageAdded(new ChatMessage("st-u", ChatRole.User, "self test\nsecond line", [], DateTimeOffset.Now)));
             await Step("user message");
-            apply(new AssistantStarted("st-a", "Self test"));
+            Apply(run, new AssistantStarted("st-a", "Self test"));
             await Step("answer started");
             // No text yet: the caret becomes the thinking spinner (a ProgressRing in the transcript; drawn, so a
             // rendering crash would show here), then the first text turns it back into the bar.
-            for (var waited = 0; waited < 3000 && !transcript.IsThinking; waited += 100) await Task.Delay(100);
+            for (var waited = 0; waited < 3000 && !transcript.IsThinking; waited += 100) await Task.Delay(100, run);
             await Step($"thinking spinner shown={transcript.IsThinking}");
             // Only when it's on and due within the wait (chat.thinkingIndicator / chat.thinkingDelayMs).
             if (!transcript.IsThinking && settings.Chat.ThinkingIndicator && settings.Chat.ThinkingDelayMs < 2500)
                 log.Error("selftest FAILED: the thinking spinner didn't show");
             for (var i = 0; i < TestAnswer.Length; i += 23)
             {
-                apply(new AssistantDelta("st-a", TestAnswer.Substring(i, Math.Min(23, TestAnswer.Length - i)), false));
+                Apply(run, new AssistantDelta("st-a", TestAnswer.Substring(i, Math.Min(23, TestAnswer.Length - i)), false));
                 transcript.RenderDirty();
                 await Step($"delta {i}");
                 if (i == 0 && transcript.IsThinking) log.Error("selftest FAILED: the thinking spinner stayed after text came");
             }
-            apply(new AssistantCompleted("st-a"));
+            Apply(run, new AssistantCompleted("st-a"));
             await Step("completed");
-            await SnapshotAsync("1-answer-up");
-            await CheckOcrAsync();
-            apply(new AssistantStarted("st-b", "Self test"));
-            apply(new AssistantFailed("st-b", BackendErrorKind.Failed, "simulated failure"));
+            await SnapshotAsync("1-answer-up", run);
+            await CheckOcrAsync(run);
+            run.ThrowIfCancellationRequested();
+            Apply(run, new AssistantStarted("st-b", "Self test"));
+            Apply(run, new AssistantFailed("st-b", BackendErrorKind.Failed, "simulated failure"));
             expectedErrors++;
             await Step("failed answer");
             log.Info($"selftest ok: {transcript.ParagraphCount} paragraphs, {transcript.EmbeddedControlCount} embedded controls");
+            run.ThrowIfCancellationRequested();
             rebuild(); // the full rebuild path (theme/font change)
             await Step("rebuild");
             log.Info($"selftest rebuild ok: {transcript.ParagraphCount} paragraphs");
-            apply(new AssistantStatus("st-b", "Self test is rate limited, retrying in 0 s…"));
+            Apply(run, new AssistantStatus("st-b", "Self test is rate limited, retrying in 0 s…"));
             await Step("status note");
-            composer.Text = "/";
+            SetText(run, "/");
             await Step("quick actions");
             log.Info($"selftest quick actions: {composer.SuggestionCount} suggestion(s)");
-            composer.Text = "draft kept through a swap";
+            SetText(run, "draft kept through a swap");
             var up = popup.GrowsUp;
-            PanelLayout.Apply(popup, up: false); // the chat growing down from the bar: rendered like the rest
+            SetLayout(run, up: false); // the chat growing down from the bar: rendered like the rest
             await Step("layout down");
-            await SnapshotAsync("2-answer-down");
+            await SnapshotAsync("2-answer-down", run);
             var keptDown = composer.Text == "draft kept through a swap";
-            PanelLayout.Apply(popup, up: true);
+            SetLayout(run, up: true);
             await Step("layout up");
             if (!keptDown || composer.Text != "draft kept through a swap") log.Error("selftest FAILED: the draft changed in a layout swap");
             else log.Info("selftest layout swap ok");
-            PanelLayout.Apply(popup, up); // back to the panel's own direction
+            SetLayout(run, up); // back to the panel's own direction
             var barBefore = popup.BarStack.ActualHeight;
             double barWithGrips;
+            run.ThrowIfCancellationRequested();
             ShowGrips?.Invoke(true); // the Alt grips, through the same code as Alt (placed for the direction)
-            try { await Step("grips shown"); barWithGrips = popup.BarStack.ActualHeight; await SnapshotAsync("3-alt-grips"); }
-            finally { ShowGrips?.Invoke(false); }
+            try { await Step("grips shown"); barWithGrips = popup.BarStack.ActualHeight; await SnapshotAsync("3-alt-grips", run); }
+            finally { if (!run.IsCancellationRequested) ShowGrips?.Invoke(false); }
             if (Math.Abs(barWithGrips - barBefore) > 0.5) log.Error($"selftest FAILED: the grips changed the layout ({barBefore} -> {barWithGrips})");
             else log.Info($"selftest grips ok ({popup.GripLayer.Children.Count} handles)");
             // Narrower than the button row (the condition of the layout cycle), then back.
             popup.ResizeOffscreen(360);
             await Step("narrow panel");
-            await Task.Delay(400);
-            await SnapshotAsync("4-narrow");
+            await Task.Delay(400, run);
+            await SnapshotAsync("4-narrow", run);
             popup.ResizeOffscreen(1000);
             await Step("wide panel");
-            await SnapshotAsync("5-wide");
+            await SnapshotAsync("5-wide", run);
             popup.ResizeOffscreen(720);
             await Step("normal width");
             // The button rows: all above the message box, then split across both, then back to the user's own.
             var all = Enum.GetValues<Quadrant>().SelectMany(userBar.Items).ToList();
-            popup.ApplyToolbar(Rows(userBar, top: all, bottom: []));
+            SetBar(run, Rows(userBar, top: all, bottom: []));
             await Step("buttons above");
-            await SnapshotAsync("6-buttons-above");
-            popup.ApplyToolbar(Rows(userBar, top: all.Take(all.Count / 2).ToList(), bottom: all.Skip(all.Count / 2).ToList()));
+            await SnapshotAsync("6-buttons-above", run);
+            SetBar(run, Rows(userBar, top: all.Take(all.Count / 2).ToList(), bottom: all.Skip(all.Count / 2).ToList()));
             await Step("buttons split");
-            await SnapshotAsync("7-buttons-split");
-            PanelLayout.Apply(popup, up: false);
+            await SnapshotAsync("7-buttons-split", run);
+            SetLayout(run, up: false);
             await Step("buttons split, down");
-            await SnapshotAsync("8-buttons-split-down");
-            PanelLayout.Apply(popup, userUp);
-            popup.ApplyToolbar(userBar);
+            await SnapshotAsync("8-buttons-split-down", run);
+            SetLayout(run, userUp);
+            SetBar(run, userBar);
             await Step("buttons restored");
             // Bar looks, the ⋯ menu and a damaged file, from models resolved in memory (the user's toolbar.json is never touched).
             const string builtIn = "\"pin\", \"captureWindow\", \"captureScreen\", \"captureRegion\", \"prompt\", \"recent\", \"continueIn\"";
@@ -227,12 +422,14 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
                 """;
             async Task Look(string name, string json, int width)
             {
+                run.ThrowIfCancellationRequested();
                 popup.ResizeOffscreen(width);
-                popup.ApplyToolbar(ToolbarModel.Resolve(json));
+                SetBar(run, ToolbarModel.Resolve(json));
                 await Step(name);
-                await Task.Delay(200);
+                await Task.Delay(200, run);
+                run.ThrowIfCancellationRequested();
                 CheckGrid(name);
-                await SnapshotAsync(name);
+                await SnapshotAsync(name, run);
             }
             // The cell grid: every row that has something in it is exactly one cell (BaseHeight) high whatever the sizes, and a picker
             // is as tall as a button (one cell less the inset the renderer gave it).
@@ -309,23 +506,22 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
             foreach (var name in mixing.Concat(["default", "all-compact", "all-wide", "mixed-button-sizes"])) await Profile(name, (int)ToolbarPlan.WidthForButtons(11));
             // The dropdowns take the bar's outline and fill (P46, P47): checked by CheckGrid (their height, their border) and by eye in the snapshots.
             foreach (var name in new[] { "outlined-pickers", "filled-outlined-bar" }) await Profile(name, 680);
-            popup.ApplyToolbar(userBar);
+            SetBar(run, userBar);
             popup.ResizeOffscreen(720);
             await Step("looks restored");
             _renderCheck?.Invoke();
             _renderCheck = null;
         }
-        catch (Exception ex) { log.Error("selftest FAILED", ex); }
+        catch (Exception ex) when (!run.IsCancellationRequested) { log.Error("selftest FAILED", ex); }
         finally
         {
             stopCounting?.Invoke();
             _renderCheck = null;
-            ShowGrips?.Invoke(false);
-            if (!popup.ToolbarModel.Equals(userBar)) popup.ApplyToolbar(userBar);
-            PanelLayout.Apply(popup, userUp);
-            composer.Text = userDraft;
-            newChat();
-            popup.EndOffscreen();
+            if (!run.IsCancellationRequested)
+            {
+                RestoreView();
+                Reset(run);
+            }
             // The one marker tests/smoke/smoke.ps1 waits for: always written last, whatever failed (every failure logged an error).
             log.Info($"selftest complete: {checks} checks, {Math.Max(0, log.ErrorCount - errorsBefore - expectedErrors)} failed");
         }
@@ -338,8 +534,9 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
     /// What the panel looked like at a step, as a PNG in logs\selftest\ (for a review by eye or by a vision model).
     /// Gives up after 5 s: the snapshot must never hang the test.
     /// </summary>
-    private async Task SnapshotAsync(string name)
+    private async Task SnapshotAsync(string name, CancellationToken run)
     {
+        run.ThrowIfCancellationRequested();
         try
         {
             async Task Save()
@@ -354,6 +551,7 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
             await Save().WaitAsync(TimeSpan.FromSeconds(5));
         }
         catch (Exception ex) { log.Error($"selftest FAILED: snapshot {name}", ex); }
+        run.ThrowIfCancellationRequested();
     }
 
     /// <summary>Shows or hides the Alt grips as Alt does (set by the presenter).</summary>
@@ -362,9 +560,9 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
     /// <summary>Where snapshots go (the logs folder).</summary>
     public string SnapshotDirectory { get; set; } = Path.GetTempPath();
 
-    private async Task CheckOcrAsync()
+    private async Task CheckOcrAsync(CancellationToken run)
     {
-        try { await CheckOcrCoreAsync().WaitAsync(TimeSpan.FromSeconds(10)); }
+        try { await CheckOcrCoreAsync().WaitAsync(TimeSpan.FromSeconds(10), run); }
         catch (TimeoutException) { log.Error("selftest FAILED: the OCR check got no image or text in 10 s (the window may not be rendering)"); }
     }
 

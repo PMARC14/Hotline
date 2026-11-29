@@ -114,6 +114,8 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 - The foreground change `AppWindow.Hide()` causes is delivered to the WinEvent hook while `Hide` runs: hide under
   `ForegroundWindowTracker.Suppress()` and give focus back explicitly.
 - The desktop (`Progman`/`WorkerW`) spans every monitor: a click there says where the user is only through the cursor.
+- `SvgImageSource` without `RasterizePixelWidth/Height` rasterizes at ~2,900 px square (33 MB per drawing): always set both.
+- `cmd /c start "" "hotline://…?a&b"` splits at `&`: run one self-test option per link.
 - Clipboard restore needs a real owner window (`ClipboardOwner`). Never send Ctrl+C unless UI Automation reports no text pattern.
 - Credential Locker names ignore case: never delete an "old" entry that differs from the new one only by case.
 - Probing a `\\server\share` path makes Windows connect and send the user's hash: check `SafeDirectory` first.
@@ -136,6 +138,8 @@ secret scrubbing, the single-`RichTextBlock` transcript.
   limits: the log then says `key … via a link`. Gate on the caller package (log it first) if that ever happens.
 - **Mixed-DPI drags:** a drop across monitors may keep the old width; a live move between stacked monitors of different DPI can
   jitter; `FramePx` is read before the panel moves to its monitor; keyboard Move and Resize stay on the current monitor.
+- **SVG drawings** are rasterized at the scale of the monitor where they first load; moved to a higher-DPI monitor they
+  look soft (re-rasterize on `XamlRoot.Changed` if it matters).
 - **Processes:** a CLI child joins the kill-on-close job after `Process.Start`; anything it spawns in that first moment can
   outlive a crash. Closing it needs `CreateProcess` suspended (or `PROC_THREAD_ATTRIBUTE_JOB_LIST`) with our own pipes.
 - **Windows AI:** code to the stable `LanguageModel` surface, never a model name; hidden unless probed supported.
