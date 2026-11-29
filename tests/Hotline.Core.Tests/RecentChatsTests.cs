@@ -52,10 +52,11 @@ public sealed class RecentChatsTests : TempDirTest
         Assert.True(await chat.ResumeAsync("conv"));
         Assert.Equal("conv", chat.ConversationId);
         Assert.IsType<ConversationReset>(events[0]);
-        Assert.Equal(2, events.OfType<MessageRestored>().Count());
+        var resumed = Assert.IsType<ConversationResumed>(events[1]);
         Assert.Contains("[attached: shot.png]", chat.Messages[0].Text);
 
         await chat.SendAsync("follow up", []);
+        Assert.Equal(["first question", "first answer"], resumed.Messages.Select(m => m.Text.Split('\n')[0]));
         Assert.Equal(["first question", "first answer", "follow up"], backend.Calls[0].Select(m => m.Text.Split('\n')[0]));
         Assert.Equal(4, store.Load("conv").Count);
     }

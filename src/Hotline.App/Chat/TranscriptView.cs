@@ -113,11 +113,11 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
 
     // ---- messages ----------------------------------------------------------------------------
 
-    public void AddUser(ChatMessage message)
+    public void AddUser(ChatMessage message, bool scroll = true)
     {
         _entries.Add(new UserEntry(message));
         AppendUser(message);
-        ScrollToEnd(force: true);
+        if (scroll) ScrollToEnd(force: true);
     }
 
     private void AppendUser(ChatMessage message)
@@ -185,7 +185,6 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         AppendHeader(view);
         Render(view);
         AppendFooter(view, withError: false);
-        ScrollToEnd(force: true);
     }
 
     public void FinishAnswer(string id, bool completed = false)

@@ -46,10 +46,11 @@ public sealed class ChatControllerTests : TempDirTest
         history.SaveMeta("old", new HistoryStore.Meta("saved", DateTimeOffset.UnixEpoch, "fake", "session-0001", null, 1));
         var c = New(new FakeBackend(), history);
         var loaded = new TaskCompletionSource<IReadOnlyList<HistoryStore.Entry>?>(TaskCreationOptions.RunContinuationsAsynchronously);
-        CancellationToken token = default;
-        c.CliTranscript = (_, _, ct) => { token = ct; return loaded.Task; };
+        var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+        c.CliTranscript = (_, _, ct) => { started.SetResult(ct); return loaded.Task; };
 
         var pending = c.ResumeAsync("old");
+        var token = await started.Task.WaitAsync(TestContext.Current.CancellationToken);
         Assert.False(pending.IsCompleted);
         c.NewChat();
         var currentId = c.ConversationId;
@@ -59,7 +60,31 @@ public sealed class ChatControllerTests : TempDirTest
         Assert.True(token.IsCancellationRequested);
         Assert.Equal(currentId, c.ConversationId);
         Assert.Empty(c.Messages);
-        Assert.DoesNotContain(_events, e => e is MessageRestored or ConversationResumed);
+        Assert.DoesNotContain(_events, e => e is ConversationResumed);
+    }
+
+    [Fact]
+    public async Task Newer_open_supersedes_a_large_local_restore()
+    {
+        var history = new HistoryStore(Path.Combine(_dir, "history"), new ManualTimeProvider());
+        history.Append("large", new ChatMessage("old", ChatRole.User, "old message", [], DateTimeOffset.UnixEpoch));
+        var path = history.PathFor("large");
+        var line = File.ReadAllText(path);
+        File.WriteAllLines(path, Enumerable.Repeat(line.TrimEnd(), 4096));
+        history.Append("latest", new ChatMessage("new", ChatRole.User, "new message", [], DateTimeOffset.UnixEpoch));
+        var c = New(null, history);
+
+        // Both clicks run before either asynchronous continuation, as on a single UI thread.
+        var scheduler = new ConcurrentExclusiveSchedulerPair().ExclusiveScheduler;
+        var (old, latest) = await Task.Factory.StartNew(() => (c.ResumeAsync("large"), c.ResumeAsync("latest")),
+            TestContext.Current.CancellationToken, TaskCreationOptions.None, scheduler);
+
+        Assert.True(await latest);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => old);
+        Assert.Equal("latest", c.ConversationId);
+        Assert.Equal("new message", Assert.Single(c.Messages).Text);
+        Assert.Single(_events.OfType<ConversationReset>());
+        Assert.Equal("latest", Assert.Single(_events.OfType<ConversationResumed>()).ConversationId);
     }
 
     [Fact]
