@@ -7,11 +7,11 @@ public sealed class SafeFileTests
 {
     private static readonly string Root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "hotline-fake"));
     private static byte[] Bytes(string text) => Encoding.UTF8.GetBytes(text);
-    private static (FakeFileSystem Fs, SafeFile Writer, BackupSet Backup, string Path) Setup(string? original)
+    private static (FakeFileSystem Fs, SafeFile Writer, BackupSet Backup, string Path) Setup(string? original, string relative = "settings.json")
     {
         var fs = new FakeFileSystem();
-        fs.Directories.Add(Root);
-        var path = Path.Combine(Root, "settings.json");
+        var path = Path.Combine(Root, relative);
+        fs.Directories.Add(Path.GetDirectoryName(path)!);
         if (original is not null) fs.Files[path] = Bytes(original);
         return (fs, new SafeFile(fs), new BackupSet(Root, BackupReason.Save, fs, () => new DateTime(2026, 11, 14, 20, 0, 0)), path);
     }
@@ -49,7 +49,85 @@ public sealed class SafeFileTests
         var hash = SafeFile.Hash(matches ? fs.Files[path] : Bytes("different"));
         Assert.Equal(SafeFileResult.Written, writer.Replace(path, Bytes("{\"version\":1,\"x\":1}"), backup, 1, hash.ToLowerInvariant()));
         Assert.Equal(matches ? 0 : 1, fs.Writes.Count(c => c.Operation == nameof(IFileSystem.CopyFile)));
-        if (matches) Assert.Null(backup.DirectoryPath);
+        if (matches)
+        {
+            Assert.Null(backup.DirectoryPath);
+            Assert.DoesNotContain(Path.Combine(Root, "backups"), fs.Directories);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    public void External_publication_at_the_replacement_boundary_is_preserved(bool existed, bool requireFingerprint, bool skipBackup)
+    {
+        const string original = "{\"version\":1}";
+        var relative = Path.Combine("connections", "claude.json");
+        var (fs, writer, backup, path) = Setup(existed ? original : null, relative);
+        var outside = Bytes("{\"version\":99,\"external\":true}");
+        var next = Bytes("{\"version\":1,\"x\":1}");
+        var hash = existed ? SafeFile.Hash(Bytes(original)) : "";
+        fs.Fail = call =>
+        {
+            if (call.Operation == nameof(IFileSystem.WriteDurable) && call.Path == path) fs.Files[path] = outside;
+            return false;
+        };
+
+        Assert.Equal(SafeFileResult.ChangedOnDisk, writer.Replace(path, next, backup, 1,
+            lastWrittenHash: skipBackup ? hash : null, expectedHash: requireFingerprint ? hash : null));
+        if (existed)
+        {
+            Assert.Equal(next, fs.Files[path]);
+            var recovery = Assert.Single(fs.Files, file => file.Key != path);
+            Assert.Equal(Path.Combine(backup.DirectoryPath!, relative), recovery.Key);
+            Assert.Equal(outside, recovery.Value);
+        }
+        else
+        {
+            Assert.Equal(outside, fs.Files[path]);
+            Assert.Single(fs.Files);
+            Assert.Null(backup.DirectoryPath);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_blocked_backup_destination_leaves_the_external_edit_live(bool skipBackup)
+    {
+        var (fs, writer, backup, path) = Setup("{\"version\":1}");
+        var hash = SafeFile.Hash(fs.Files[path]);
+        var outside = Bytes("{\"version\":99,\"external\":true}");
+        fs.Fail = call =>
+        {
+            if (call.Operation == nameof(IFileSystem.WriteDurable) && call.Path == path)
+            {
+                fs.Files[path] = outside;
+                fs.Files.Remove(call.Destination!);
+                fs.Directories.Add(call.Destination!);
+            }
+            return false;
+        };
+
+        Assert.Equal(SafeFileResult.ChangedOnDisk, writer.Replace(path, Bytes("{\"version\":1,\"x\":1}"), backup, 1,
+            lastWrittenHash: skipBackup ? hash : null, expectedHash: hash));
+        Assert.Equal(outside, fs.Files[path]);
+        Assert.Single(fs.Files);
+    }
+
+    [Fact]
+    public void Replacing_a_file_twice_in_one_set_keeps_the_first_backup()
+    {
+        var (fs, writer, backup, path) = Setup("{\"version\":1}");
+        var original = fs.Files[path];
+        Assert.Equal(SafeFileResult.Written, writer.Replace(path, Bytes("{\"version\":1,\"x\":1}"), backup, 1));
+        Assert.Equal(SafeFileResult.Written, writer.Replace(path, Bytes("{\"version\":1,\"x\":2}"), backup, 1));
+        var copy = Assert.Single(fs.Files, file => file.Key != path);
+        Assert.Equal(Path.Combine(backup.DirectoryPath!, "settings.json"), copy.Key);
+        Assert.Equal(original, copy.Value);
     }
 
     [Theory]
@@ -84,8 +162,16 @@ public sealed class SafeFileTests
             var result = attempt.Replace(target, next, set, 1);
             Assert.Contains(result, new[] { SafeFileResult.Written, SafeFileResult.BackupFailed, SafeFileResult.WriteFailed });
             Assert.Equal(fs.Calls.Where(c => c.Operation is nameof(IFileSystem.CreateDirectory) or nameof(IFileSystem.CopyFile) or
-                nameof(IFileSystem.WriteDurable) or nameof(IFileSystem.DeleteDirectory)), fs.Writes);
-            if (result != SafeFileResult.Written) Assert.Equal(Bytes("{\"version\":1}"), fs.Files[target]);
+                nameof(IFileSystem.WriteDurable) or nameof(IFileSystem.DeleteDirectory) or nameof(IFileSystem.DeleteFile)), fs.Writes);
+            var failedCall = baseline.Calls[call - 1];
+            if (call - 1 > baseline.Calls.FindIndex(c => c.Operation == nameof(IFileSystem.WriteDurable)) &&
+                failedCall.Operation == nameof(IFileSystem.ReadAllBytes))
+            {
+                Assert.Equal(SafeFileResult.WriteFailed, result);
+                Assert.Equal(next, fs.Files[target]);
+                Assert.Equal(Bytes("{\"version\":1}"), fs.Files[Path.Combine(set.DirectoryPath!, "settings.json")]);
+            }
+            else if (result != SafeFileResult.Written) Assert.Equal(Bytes("{\"version\":1}"), fs.Files[target]);
         }
     }
 

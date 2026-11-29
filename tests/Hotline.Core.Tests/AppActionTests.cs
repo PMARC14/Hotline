@@ -49,6 +49,14 @@ public sealed class AppActionTests
     }
 
     [Fact]
+    public void Windows_quick_action_preserves_existing_draft()
+    {
+        var action = AppActionRequest.Parse(new Uri("hotline-action://run/summarize"), Inputs(("text", "selection")), Windows, protocolForResults: true)!;
+        Assert.Equal("my unfinished paragraph", action.DraftAfter("my unfinished paragraph"));
+        Assert.Equal("/summarize", action.DraftAfter(""));
+    }
+
+    [Fact]
     public void Other_callers_never_auto_send() // any app can launch a URI; it mustn't spend the user's AI on its own
     {
         Assert.False(AppActionRequest.Parse(new Uri("hotline-action://run/summarize"), Inputs(("text", "x")), "Contoso.App_abc123")!.AutoSend);

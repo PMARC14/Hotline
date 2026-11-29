@@ -13,6 +13,8 @@ internal sealed class SettingsFileSystem : IFileSystem
     public void CreateDirectory(string path) => _real.CreateDirectory(path);
     public void CopyFile(string source, string destination) { BeforeCopy?.Invoke(source); _real.CopyFile(source, destination); }
     public void WriteDurable(string path, byte[] bytes) => _real.WriteDurable(path, bytes);
+    public bool WriteDurable(string path, byte[] bytes, string stagingDirectory, string? displacedPath, Func<bool> canPublish) =>
+        _real.WriteDurable(path, bytes, stagingDirectory, displacedPath, canPublish);
     public IEnumerable<string> EnumerateDirectories(string path) => _real.EnumerateDirectories(path);
     public IEnumerable<string> EnumerateFiles(string path, string pattern) => _real.EnumerateFiles(path, pattern);
     public void DeleteFile(string path) => _real.DeleteFile(path);

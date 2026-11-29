@@ -19,7 +19,11 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
     private const string MetaSuffix = ".meta.json";
 
     public sealed record AttachmentInfo(string Name, AttachmentKind Kind, string MimeType);
-    public sealed record Entry(string Id, ChatRole Role, string Text, DateTimeOffset At, string? BackendId, IReadOnlyList<AttachmentInfo> Attachments);
+    public sealed record Entry(string Id, ChatRole Role, string Text, DateTimeOffset At, string? BackendId, IReadOnlyList<AttachmentInfo> Attachments)
+    {
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? Completed { get; init; }
+    }
 
     /// <summary>A chat's record: what Recent chats shows and what resuming its CLI conversation needs.</summary>
     public sealed record Meta(string Title, DateTimeOffset LastAt, string? BackendId, string? SessionId, string? WorkingDirectory, int MessageCount);
@@ -89,7 +93,7 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
         if (!HistoryIds.IsSafe(conversationId)) return;
         Directory.CreateDirectory(directory);
         var entry = new Entry(m.Id, m.Role, m.Text, m.At, m.BackendId,
-            m.Attachments.Select(a => new AttachmentInfo(a.Name, a.Kind, a.MimeType)).ToList());
+            m.Attachments.Select(a => new AttachmentInfo(a.Name, a.Kind, a.MimeType)).ToList()) { Completed = m.Completed };
         using var stream = new FileStream(PathFor(conversationId), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
         if (stream.Length > 0)
         {

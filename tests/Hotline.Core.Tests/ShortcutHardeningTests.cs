@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Hotline.Core.Activation;
+using Hotline.Core.Backends;
 using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 
@@ -246,7 +247,7 @@ public sealed class ShortcutHardeningTests : TempDirTest
         SettingsPackage.Export(_dir, [SettingsCategory.Toolbar], zip, DateTimeOffset.UtcNow, "test");
         zip.Position = 0;
         var destination = Path.Combine(_dir, "imported");
-        SettingsPackage.Import(destination, zip, [SettingsCategory.Toolbar], Path.Combine(_dir, "backups"));
+        SettingsPackage.Import(destination, zip, [SettingsCategory.Toolbar], Path.Combine(_dir, "backups"), new InMemorySecretStore());
         var model = ToolbarFile.Load(Path.Combine(destination, "toolbar.json")).Model;
         Assert.Equal("Ctrl+Q", model.EffectiveShortcuts()["pin"]);
         Assert.Equal("", model.EffectiveShortcuts()["model"]);

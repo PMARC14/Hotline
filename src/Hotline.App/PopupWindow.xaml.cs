@@ -277,15 +277,24 @@ public sealed partial class PopupWindow : Window, IPlacementSource
 
     /// <summary>Self-test only: shows the panel far outside every monitor, without activation or focus, so the
     /// conversation is really drawn (composition) without the user seeing anything.</summary>
-    public void ShowOffscreen()
+    public CancellationToken ShowOffscreen()
     {
-        _geometry.ParkOffscreen(); // no on-screen rect is current until the next placement
-        // A realistic panel size for the primary monitor's scale (a fixed pixel size can be narrower than the button row).
-        // Windows gives a window at (-32000, -32000) the scale of the monitor nearest it (not always the primary one).
-        AppWindow.Move(new PointInt32(-32000, -32000));
-        var size = (int)Math.Round(720 * OffscreenScale);
-        AppWindow.MoveAndResize(new RectInt32(-32000, -32000, size, size));
-        AppWindow.Show(activateWindow: false);
+        var run = _geometry.ParkOffscreen(); // no on-screen rect is current until the next placement
+        try
+        {
+            // A realistic panel size for the primary monitor's scale (a fixed pixel size can be narrower than the button row).
+            // Windows gives a window at (-32000, -32000) the scale of the monitor nearest it (not always the primary one).
+            AppWindow.Move(new PointInt32(-32000, -32000));
+            var size = (int)Math.Round(720 * OffscreenScale);
+            AppWindow.MoveAndResize(new RectInt32(-32000, -32000, size, size));
+            AppWindow.Show(activateWindow: false);
+            return run;
+        }
+        catch
+        {
+            if (!run.IsCancellationRequested) EndOffscreen();
+            throw;
+        }
     }
 
     /// <summary>The scale of the monitor the off-screen window belongs to (its own DPI).</summary>
@@ -302,8 +311,8 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     public void EndOffscreen()
     {
         if (!_geometry.Offscreen) return; // a real open already ended it: never hide the panel the user is looking at
-        AppWindow.Hide();
-        _geometry.EndOffscreen();
+        try { AppWindow.Hide(); }
+        finally { _geometry.EndOffscreen(); }
     }
 
     /// <summary>Plays the open (true) or close (false) sound; only for a real open or close, never a re-show.</summary>
@@ -357,7 +366,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         var previous = PreviousForeground == 0 ? "none" : Native.ClassNameOf(PreviousForeground);
         var foreground = fg == Hwnd ? "panel" : Native.ClassNameOf(fg);
         _log.Info($"toggle: visible={AppWindow.IsVisible} pinned={Pinned} foreground={foreground} focus={focusName} previous={previous}");
-        if (_guard.ShouldShowOnToggle(AppWindow.IsVisible)) ShowPopup(readSelection);
+        if (_guard.ShouldShowOnToggle(AppWindow.IsVisible && !_geometry.Offscreen)) ShowPopup(readSelection);
         else HidePopup(); // gives focus back (see HidePopup)
     }
 

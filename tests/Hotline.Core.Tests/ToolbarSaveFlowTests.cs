@@ -40,6 +40,68 @@ public sealed class ToolbarSaveFlowTests : TempDirTest
         Assert.True(session.SetShortcut("pin", null).ChangedOnDisk);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_external_save_on_the_next_read_cannot_pair_the_old_layout_with_the_new_fingerprint(bool reload)
+    {
+        const string outside = """{"version":3,"bottom":{"left":["settings"]}}""";
+        Put("""{"version":3,"bottom":{"left":["pin"]}}""");
+        var session = reload ? new ToolbarSession(Path_, _files) : null;
+        var reads = 0;
+        _files.Fail = c =>
+        {
+            if (c.Operation == "ReadAllBytes" && c.Path == Path_ && ++reads == 2) Put(outside);
+            return false;
+        };
+
+        if (session is null) session = new ToolbarSession(Path_, _files);
+        else session.Reload();
+
+        Assert.Equal(["pin"], session.Model.Items(Quadrant.BottomLeft));
+        Assert.Equal(ToolbarSaveStatus.ChangedOnDisk, session.SetShortcut("pin", "Ctrl+Q").Status);
+        Assert.Equal(outside, Disk);
+        Assert.Empty(_files.Writes);
+    }
+
+    [Fact]
+    public void An_external_save_during_backup_is_left_untouched()
+    {
+        const string outside = """{"version":3,"bottom":{"left":["settings"]}}""";
+        Put("""{"version":3}""");
+        var session = new ToolbarSession(Path_, _files);
+        _files.Fail = c =>
+        {
+            if (c.Operation == "CopyFile" && c.Path == Path_) Put(outside);
+            return false;
+        };
+
+        Assert.Equal(ToolbarSaveStatus.ChangedOnDisk, session.SetShortcut("pin", "Ctrl+Q").Status);
+        Assert.Equal(outside, Disk);
+        // Never written over the live file (the safe replace may stage inside the backup set, never beside the config).
+        Assert.DoesNotContain(_files.Writes, c => c.Operation == "WriteDurable" && c.Path == Path_);
+        Assert.DoesNotContain(_files.Writes, c => c.Operation == "WriteDurable" && Path.GetDirectoryName(c.Path) == Path.GetDirectoryName(Path_));
+    }
+
+    [Fact]
+    public void A_successful_save_keeps_the_fingerprint_of_the_written_bytes()
+    {
+        const string outside = """{"version":3,"bottom":{"left":["settings"]}}""";
+        Put("""{"version":3}""");
+        var session = new ToolbarSession(Path_, _files);
+        _files.Fail = c =>
+        {
+            if (c.Operation == "ReadAllBytes" && c.Path == Path_ &&
+                _files.Writes.Any(w => w.Operation == "WriteDurable" && w.Path == Path_)) Put(outside);
+            return false;
+        };
+
+        Assert.Equal(ToolbarSaveStatus.Saved, session.SetShortcut("pin", "Ctrl+Q").Status);
+        Assert.Equal(ToolbarSaveStatus.ChangedOnDisk, session.SetShortcut("recent", "Ctrl+K").Status);
+        Assert.Equal(outside, Disk);
+        Assert.Single(_files.Writes, c => c.Operation == "WriteDurable" && c.Path == Path_);
+    }
+
     [Fact]
     public void Rewriting_the_same_bytes_is_not_a_conflict_but_any_other_change_is()
     {

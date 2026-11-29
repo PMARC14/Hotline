@@ -15,6 +15,13 @@ public static class JsonFile
 {
     private static readonly byte[] Bom = [0xEF, 0xBB, 0xBF];
     private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+    private const int VersionMaxDepth = 64;
+    private static readonly JsonReaderOptions VersionOptions = new()
+    {
+        CommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+        MaxDepth = VersionMaxDepth,
+    };
 
     public static readonly JsonDocumentOptions ReadOptions = new()
     {
@@ -46,15 +53,40 @@ public static class JsonFile
 
     /// <summary>The file's version (see the rule above), fractions rounded up; null when the bytes are not an object or carry
     /// no numeric version. Lenient: comments, trailing commas, duplicate keys and trailing text are still checked.</summary>
-    public static int? ReadVersion(ReadOnlySpan<byte> bytes)
+    public static int? ReadVersion(ReadOnlySpan<byte> bytes) => InspectVersion(bytes).Version;
+
+    internal static SafeFileResult? CheckVersion(ReadOnlySpan<byte> bytes, int supportedVersion, out int? diskVersion)
     {
+        var (version, depthExceeded) = InspectVersion(bytes);
+        diskVersion = version;
+        if (depthExceeded) return SafeFileResult.UnverifiableVersion;
+        return version > supportedVersion ? SafeFileResult.NewerVersion : null;
+    }
+
+    private static (int? Version, bool DepthExceeded) InspectVersion(ReadOnlySpan<byte> bytes)
+    {
+        var json = StripBom(bytes);
         try
         {
-            var reader = new Utf8JsonReader(StripBom(bytes), new JsonReaderOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            var reader = new Utf8JsonReader(json, VersionOptions);
             using var document = JsonDocument.ParseValue(ref reader);
-            return Rounded(VersionValue(document.RootElement));
+            return (Rounded(VersionValue(document.RootElement)), false);
         }
-        catch (JsonException) { return null; }
+        catch (JsonException) { return (null, ExceedsVersionDepth(json)); }
+    }
+
+    private static bool ExceedsVersionDepth(ReadOnlySpan<byte> json)
+    {
+        // Allow one more opening token to distinguish the depth limit from an ordinary syntax error.
+        var reader = new Utf8JsonReader(json, VersionOptions with { MaxDepth = VersionMaxDepth + 1 });
+        try
+        {
+            while (reader.Read())
+                if (reader.CurrentDepth == VersionMaxDepth && reader.TokenType is JsonTokenType.StartObject or JsonTokenType.StartArray)
+                    return true;
+        }
+        catch (JsonException) { } // Malformed bytes within the limit remain recoverable.
+        return false;
     }
 
     public static int? ReadVersion(JsonObject root) => Rounded(VersionValue(root));
@@ -142,8 +174,7 @@ public static class JsonFile
             if (files.FileExists(path))
             {
                 var original = files.ReadAllBytes(path);
-                diskVersion = ReadVersion(original);
-                if (diskVersion > version) return new(SafeFileResult.NewerVersion, diskVersion);
+                if (CheckVersion(original, version, out diskVersion) is { } blocked) return new(blocked, diskVersion);
                 if (original.AsSpan().SequenceEqual(bytes)) return new(SafeFileResult.Unchanged, diskVersion);
             }
             files.CreateDirectory(Path.GetDirectoryName(path)!);

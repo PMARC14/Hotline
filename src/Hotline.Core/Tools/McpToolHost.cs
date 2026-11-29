@@ -7,7 +7,7 @@ using Hotline.Core.Text.Localization;
 namespace Hotline.Core.Tools;
 
 /// <summary>A tool offered to an API model. ApiName is what the model calls; Server/Tool identify the MCP tool.</summary>
-/// <param name="Launch">The launch hash of the server process that offered the tool; a call never goes to a replacement.</param>
+/// <param name="Launch">The launch hash of the server that offered the tool. A call requires matching launch configuration.</param>
 public sealed record ToolSpec(string ApiName, string Server, string Tool, string Description, JsonElement InputSchema, bool ReadOnly, string? Launch = null);
 
 public sealed record ToolResult(string Text, bool IsError);
@@ -62,7 +62,7 @@ public sealed class McpToolHost(
     private readonly TimeProvider _time = time ?? TimeProvider.System;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Dictionary<string, Running> _running = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, (string Fingerprint, DateTimeOffset At)> _failed = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, (string LaunchHash, DateTimeOffset At)> _failed = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, McpServerStatus> _status = new(StringComparer.OrdinalIgnoreCase);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<IMcpSession, byte> _dead = new();
     private readonly HashSet<string> _warnedCaseRules = new(StringComparer.Ordinal);
@@ -76,7 +76,8 @@ public sealed class McpToolHost(
     public TimeSpan StartTimeout { get; init; } = TimeSpan.FromSeconds(30);
     public TimeSpan RetryFailedAfter { get; init; } = TimeSpan.FromMinutes(1);
 
-    private sealed record Running(IMcpSession Session, string Fingerprint, string LaunchHash, IReadOnlyList<string> SensitiveValues, IReadOnlyList<McpToolInfo> Tools);
+    private sealed record Running(IMcpSession Session, string ConfigHash, string LaunchHash,
+        IReadOnlyList<string> SensitiveValues, IReadOnlyList<McpToolInfo> Tools);
 
     /// <summary>What calls use: replaced as a whole, so a call never sees half of an update.</summary>
     private sealed record Snapshot(IReadOnlyList<ToolSpec> Tools, IReadOnlyDictionary<string, Running> Sessions);
@@ -112,20 +113,20 @@ public sealed class McpToolHost(
                 }
                 servers.Add(server);
             }
-            var fingerprints = servers.ToDictionary(s => s.Name, Fingerprint, StringComparer.OrdinalIgnoreCase);
+            var configHashes = servers.ToDictionary(s => s.Name, ConfigHash, StringComparer.OrdinalIgnoreCase);
 
             // Stop only servers that were removed, disabled, changed or died.
-            await StopAsync(_running.Where(kv => !fingerprints.TryGetValue(kv.Key, out var fp) || fp != kv.Value.Fingerprint
+            await StopAsync(_running.Where(kv => !configHashes.TryGetValue(kv.Key, out var hash) || hash != kv.Value.ConfigHash
                 || servers.First(s => Same(s.Name, kv.Key)).Disabled || _dead.ContainsKey(kv.Value.Session)).Select(kv => kv.Key).ToList());
             foreach (var stale in _dead.Keys.Where(d => !_running.Values.Any(r => ReferenceEquals(r.Session, d))).ToList()) _dead.TryRemove(stale, out _);
             lock (_status)
-                foreach (var name in _status.Keys.Where(k => !fingerprints.ContainsKey(k) && !ToolNames.IsAmbiguous(k)).ToList()) _status.Remove(name);
+                foreach (var name in _status.Keys.Where(k => !configHashes.ContainsKey(k) && !ToolNames.IsAmbiguous(k)).ToList()) _status.Remove(name);
             Publish(Volatile.Read(ref _snapshot).Tools.Where(t => _running.ContainsKey(t.Server)).ToList()); // calls stop using stopped servers now
 
             var now = _time.GetUtcNow();
-            var toStart = servers.Where(s => !s.Disabled && !_running.ContainsKey(s.Name) && !RecentlyFailed(s.Name, fingerprints[s.Name], now)).ToList();
+            var toStart = servers.Where(s => !s.Disabled && !_running.ContainsKey(s.Name) && !RecentlyFailed(s.Name, configHashes[s.Name], now)).ToList();
             foreach (var server in toStart) SetStatus(new(server.Name, server.DisplayName ?? server.Name, McpServerState.Starting, 0, null));
-            var started = await Task.WhenAll(toStart.Select(server => StartAsync(server, fingerprints[server.Name], ct)));
+            var started = await Task.WhenAll(toStart.Select(server => StartAsync(server, configHashes[server.Name], ct)));
             foreach (var (server, running, error) in started)
             {
                 if (running is not null)
@@ -135,7 +136,7 @@ public sealed class McpToolHost(
                 }
                 else if (!ct.IsCancellationRequested)
                 {
-                    lock (_failed) _failed[server.Name] = (fingerprints[server.Name], now);
+                    lock (_failed) _failed[server.Name] = (configHashes[server.Name], now);
                     SetStatus(new(server.Name, server.DisplayName ?? server.Name, McpServerState.Failed, 0, error));
                 }
             }
@@ -152,11 +153,21 @@ public sealed class McpToolHost(
                 var offered = 0;
                 foreach (var t in running.Tools)
                 {
-                    if (ToolNames.IsAmbiguous(t.Name)) { log.Error($"MCP server {server.Name}: skipped tool '{McpSecrets.Scrub(t.Name, running.SensitiveValues)}' ('/' and '*' aren't allowed in names)"); continue; }
-                    var decision = ToolPolicy.Evaluate(rules, grants, server.Name, t.Name, t.ReadOnly, running.LaunchHash);
+                    var sensitive = running.SensitiveValues;
+                    if (McpSecrets.ContainsSensitiveValue(t.Name, sensitive)) continue;
+                    if (ToolNames.IsAmbiguous(t.Name)) { log.Error($"MCP server {server.Name}: skipped tool '{t.Name}' ('/' and '*' aren't allowed in names)"); continue; }
+                    var decision = ToolPolicy.Evaluate(rules, grants, server.Name, t.Name, t.ReadOnly && server.TrustReadOnlyHints, running.LaunchHash);
                     WarnIfCaseMismatch(server.Name, t.Name, decision.CaseMismatchAllowRule);
                     if (decision.Approval == ToolApproval.Deny) continue; // never offered
-                    tools.Add(new ToolSpec(ToolNames.ForApi(server.Name, t.Name, used), server.Name, t.Name, McpSecrets.Scrub(t.Description, running.SensitiveValues), t.InputSchema, t.ReadOnly, running.LaunchHash));
+                    // Changing names or schemas would change what the model can call.
+                    if (McpSecrets.ContainsSensitiveValue(t.InputSchema, sensitive)) continue;
+                    var apiName = ToolNames.ForApi(server.Name, t.Name, used);
+                    if (McpSecrets.ContainsSensitiveValue(apiName, sensitive))
+                    {
+                        used.Remove(apiName);
+                        continue;
+                    }
+                    tools.Add(new ToolSpec(apiName, server.Name, t.Name, McpSecrets.Scrub(t.Description, sensitive), t.InputSchema, t.ReadOnly, running.LaunchHash));
                     offered++;
                 }
                 SetStatus(new(server.Name, display, McpServerState.Ready, offered, null));
@@ -167,7 +178,7 @@ public sealed class McpToolHost(
         finally { _gate.Release(); }
     }
 
-    private async Task<(McpServerConfig Server, Running? Running, string? Error)> StartAsync(McpServerConfig server, string fingerprint, CancellationToken ct)
+    private async Task<(McpServerConfig Server, Running? Running, string? Error)> StartAsync(McpServerConfig server, string configHash, CancellationToken ct)
     {
         if (!McpSecrets.TryResolveEnv(server, secrets, out var resolvedEnv, out var secretError))
         {
@@ -175,18 +186,24 @@ public sealed class McpToolHost(
             return (server, null, secretError);
         }
 
-        var launchHash = StateStore.ComputeLaunchHash(server.Command, server.Args, server.WorkingDirectory);
         var sensitive = McpSecrets.CollectScrubValues(server, resolvedEnv);
         McpSecrets.AttachScrubValues(resolvedEnv, sensitive);
         IMcpSession? session = null;
         try
         {
+            // Bind grants to the credentials actually passed to this process. A running process keeps its launch identity.
+            var launchHash = configHash;
+            if (server.Env.Values.Any(v => v.StartsWith(McpSecrets.HotlinePrefix, StringComparison.Ordinal)))
+            {
+                var credentialRevision = StateStore.ComputeLaunchHash("", env: resolvedEnv);
+                launchHash = StateStore.ComputeLaunchHash(server.Command, server.Args, server.WorkingDirectory, server.Env, credentialRevision);
+            }
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(StartTimeout);
             var launchServer = ReferenceEquals(resolvedEnv, server.Env) ? server : server with { Env = resolvedEnv };
             session = await connect(launchServer, timeout.Token);
             var list = await session.ListToolsAsync(timeout.Token);
-            return (server, new Running(session, fingerprint, launchHash, sensitive, list), null);
+            return (server, new Running(session, configHash, launchHash, sensitive, list), null);
         }
         catch (Exception ex) // never throws: results of servers that did start must not be lost (their processes would leak)
         {
@@ -208,7 +225,7 @@ public sealed class McpToolHost(
         // The current entry, not the caller's copy: if the server now marks the tool as not read-only, that must ask.
         if (snapshot.Tools.FirstOrDefault(t => Same(t.Server, tool.Server) && t.Tool == tool.Tool) is not { } current
             || !snapshot.Sessions.TryGetValue(tool.Server, out var running)
-            || (tool.Launch is not null && tool.Launch != running.LaunchHash)) // offered by a process that has been replaced
+            || (tool.Launch is not null && tool.Launch != running.LaunchHash))
             return new ToolResult($"{tool.Server}/{tool.Tool} is no longer available.", true);
         tool = current;
         // Policy is checked against live rules, grants, and the launch hash of the running process.
@@ -254,11 +271,12 @@ public sealed class McpToolHost(
         var server = config.Servers.Concat(extraServers()).FirstOrDefault(s => Same(s.Name, tool.Server));
         if (server is null) return new ToolResult($"{tool.Server} is no longer configured.", true);
         if (server.Disabled) return new ToolResult($"{tool.Server} is switched off in mcp.json.", true);
-        var currentHash = StateStore.ComputeLaunchHash(server.Command, server.Args, server.WorkingDirectory);
-        if (!string.Equals(currentHash, running.LaunchHash, StringComparison.OrdinalIgnoreCase))
+        var currentHash = ConfigHash(server);
+        if (!string.Equals(currentHash, running.ConfigHash, StringComparison.OrdinalIgnoreCase))
             return new ToolResult($"{tool.Server} configuration changed; refresh tools before calling.", true);
         var rules = getRules() ?? EmptyRules;
-        decision = ToolPolicy.Evaluate(rules, grants, tool.Server, tool.Tool, tool.ReadOnly, running.LaunchHash);
+        // The server's read-only hint counts only where mcp.json trusts it (read live: switching trust off applies at once).
+        decision = ToolPolicy.Evaluate(rules, grants, tool.Server, tool.Tool, tool.ReadOnly && server.TrustReadOnlyHints, running.LaunchHash);
         WarnIfCaseMismatch(tool.Server, tool.Tool, decision.CaseMismatchAllowRule);
         return decision.Approval == ToolApproval.Deny ? new ToolResult($"The user doesn't allow {tool.Server}/{tool.Tool}.", true) : null;
     }
@@ -304,14 +322,14 @@ public sealed class McpToolHost(
             }
     }
 
-    private bool RecentlyFailed(string name, string fingerprint, DateTimeOffset now)
+    private bool RecentlyFailed(string name, string launchHash, DateTimeOffset now)
     {
         lock (_failed)
-            return _failed.TryGetValue(name, out var f) && f.Fingerprint == fingerprint && now - f.At < RetryFailedAfter;
+            return _failed.TryGetValue(name, out var f) && f.LaunchHash == launchHash && now - f.At < RetryFailedAfter;
     }
 
-    private static string Fingerprint(McpServerConfig s) =>
-        JsonSerializer.Serialize(new { s.Command, s.Args, s.Env, s.WorkingDirectory });
+    private static string ConfigHash(McpServerConfig server) =>
+        StateStore.ComputeLaunchHash(server.Command, server.Args, server.WorkingDirectory, server.Env);
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 

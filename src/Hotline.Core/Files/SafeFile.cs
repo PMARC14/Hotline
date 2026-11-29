@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 namespace Hotline.Core.Files;
 
-public enum SafeFileResult { Written, Unchanged, NewerVersion, BackupFailed, WriteFailed }
+public enum SafeFileResult { Written, Unchanged, NewerVersion, BackupFailed, WriteFailed, UnverifiableVersion, ChangedOnDisk }
 
 /// <summary>Checks the disk version and preserves the original before publishing complete config bytes.</summary>
 public sealed class SafeFile(IFileSystem? fileSystem = null)
@@ -12,8 +12,9 @@ public sealed class SafeFile(IFileSystem? fileSystem = null)
     public static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
     /// <summary>The explicit unbacked-write exception applies only to an Upgrade backup set.</summary>
+    /// <param name="expectedHash">The required disk hash, empty for a missing file, or null to skip the comparison.</param>
     public SafeFileResult Replace(string path, byte[] bytes, BackupSet backupSet, int version,
-        string? lastWrittenHash = null, bool allowUnbackedUpgrade = false)
+        string? lastWrittenHash = null, bool allowUnbackedUpgrade = false, string? expectedHash = null)
     {
         ArgumentNullException.ThrowIfNull(bytes);
         ArgumentNullException.ThrowIfNull(backupSet);
@@ -22,22 +23,47 @@ public sealed class SafeFile(IFileSystem? fileSystem = null)
         backupSet.RelativePath(path);
         try
         {
-            if (_files.FileExists(path))
+            var original = ReadExisting(path);
+            var originalHash = original is null ? "" : Hash(original);
+            if (expectedHash is not null && expectedHash != originalHash) return SafeFileResult.ChangedOnDisk;
+            if (original is not null)
             {
-                var original = _files.ReadAllBytes(path);
-                if (IsNewer(original, version)) return SafeFileResult.NewerVersion;
+                if (JsonFile.CheckVersion(original, version, out _) is { } blocked) return blocked;
                 if (original.AsSpan().SequenceEqual(bytes)) return SafeFileResult.Unchanged;
-                if (!string.Equals(Hash(original), lastWrittenHash, StringComparison.OrdinalIgnoreCase) &&
+                if (!string.Equals(originalHash, lastWrittenHash, StringComparison.OrdinalIgnoreCase) &&
                     !backupSet.TryBackup(path) && !(allowUnbackedUpgrade && backupSet.Reason == BackupReason.Upgrade))
-                    return SafeFileResult.BackupFailed;
+                    return MatchesOriginal(path, originalHash) ? SafeFileResult.BackupFailed : SafeFileResult.ChangedOnDisk;
             }
             _files.CreateDirectory(Path.GetDirectoryName(path)!);
-            _files.WriteDurable(path, bytes);
-            return SafeFileResult.Written;
+            bool Publish(string stagingDirectory, string? displaced) =>
+                _files.WriteDurable(path, bytes, stagingDirectory, displaced, () => MatchesOriginal(path, originalHash));
+
+            if (original is null)
+                return Publish(backupSet.StagingDirectory, null) ? SafeFileResult.Written : SafeFileResult.ChangedOnDisk;
+
+            var published = false;
+            try
+            {
+                return backupSet.PublishReplacement(path, original, displaced =>
+                    published = Publish(Path.GetDirectoryName(displaced)!, displaced));
+            }
+            catch (Exception ex) when (!published && ex is (IOException or UnauthorizedAccessException))
+            {
+                return MatchesOriginal(path, originalHash) ? SafeFileResult.WriteFailed : SafeFileResult.ChangedOnDisk;
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return SafeFileResult.WriteFailed; }
     }
 
-    /// <summary>True when the JSON object's <c>version</c> (any case, BOM allowed) is above <paramref name="version"/>.</summary>
-    internal static bool IsNewer(byte[] bytes, int version) => JsonFile.ReadVersion(bytes) > version;
+    private bool MatchesOriginal(string path, string hash)
+    {
+        var current = ReadExisting(path);
+        return (current is null ? "" : Hash(current)) == hash;
+    }
+
+    private byte[]? ReadExisting(string path)
+    {
+        try { return _files.FileExists(path) ? _files.ReadAllBytes(path) : null; }
+        catch (FileNotFoundException) { return null; }
+    }
 }

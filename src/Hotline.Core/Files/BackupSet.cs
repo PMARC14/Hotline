@@ -18,6 +18,7 @@ public sealed class BackupSet
     /// <summary>Absolute path; null until a backup folder has been created.</summary>
     public string? DirectoryPath { get; private set; }
     public bool HasFailures { get; private set; }
+    internal string StagingDirectory => Path.Combine(_root, "scratch");
 
     public BackupSet(string root, BackupReason reason, IFileSystem? fileSystem = null, Func<DateTime>? clock = null)
     {
@@ -63,12 +64,87 @@ public sealed class BackupSet
         }
     }
 
-    private void EnsureDirectory()
+    internal SafeFileResult PublishReplacement(string path, byte[] original, Func<string, bool> publish)
     {
-        if (DirectoryPath is not null) return;
+        lock (Gate)
+        {
+            var temporarySet = DirectoryPath is null;
+            var createdBackupsRoot = EnsureDirectory();
+            var destination = Path.Combine(DirectoryPath!, RelativePath(path));
+            var parent = Path.GetDirectoryName(destination)!;
+            try
+            {
+                _files.CreateDirectory(parent);
+                var previous = _copied.Contains(path) ? _files.ReadAllBytes(destination) : null;
+                string? previousCopy = null;
+                if (previous is not null && !previous.AsSpan().SequenceEqual(original))
+                {
+                    // A second replacement in the same set can displace bytes newer than the first backup.
+                    previousCopy = destination + "." + Guid.NewGuid().ToString("N") + ".original";
+                    _files.WriteDurable(previousCopy, previous);
+                }
+
+                if (!publish(destination))
+                {
+                    if (previous is not null && !_files.FileExists(destination)) _files.WriteDurable(destination, previous);
+                    if (previousCopy is not null) TryDeleteFile(previousCopy);
+                    return SafeFileResult.ChangedOnDisk;
+                }
+
+                if (!_files.ReadAllBytes(destination).AsSpan().SequenceEqual(original))
+                {
+                    if (_copied.Add(path) && Reason == BackupReason.Save) Prune();
+                    return SafeFileResult.ChangedOnDisk;
+                }
+
+                if (previousCopy is not null)
+                {
+                    _files.WriteDurable(destination, previous!);
+                    TryDeleteFile(previousCopy);
+                }
+                if (previous is null) TryDeleteFile(destination);
+                return SafeFileResult.Written;
+            }
+            finally
+            {
+                if (temporarySet && _copied.Count == 0) DeleteEmptySet(parent, createdBackupsRoot);
+            }
+        }
+    }
+
+    private void TryDeleteFile(string path)
+    {
+        try { _files.DeleteFile(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    private void DeleteEmptySet(string parent, bool createdBackupsRoot)
+    {
+        try
+        {
+            while (true)
+            {
+                try { _files.DeleteDirectory(parent, recursive: false); }
+                catch (DirectoryNotFoundException) { }
+                if (parent == DirectoryPath)
+                {
+                    DirectoryPath = null;
+                    if (createdBackupsRoot) _files.DeleteDirectory(_backups, recursive: false);
+                    return;
+                }
+                parent = Path.GetDirectoryName(parent)!;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    private bool EnsureDirectory()
+    {
+        if (DirectoryPath is not null) return false;
         var prefix = _clock().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture) + "-" + Reason.ToString().ToLowerInvariant();
         var last = 0;
-        if (_files.DirectoryExists(_backups))
+        var backupsExist = _files.DirectoryExists(_backups);
+        if (backupsExist)
             foreach (var directory in _files.EnumerateDirectories(_backups))
                 last = Math.Max(last, Sequence(Path.GetFileName(directory), prefix));
         var candidate = Path.Combine(_backups, last == 0 ? prefix : prefix + "-" + (last + 1).ToString(CultureInfo.InvariantCulture));
@@ -80,6 +156,7 @@ public sealed class BackupSet
         // All in-process sets reserve their folders under Gate, including sets with different file-system adapters.
         _files.CreateDirectory(candidate);
         DirectoryPath = candidate;
+        return !backupsExist;
     }
 
     private static int Sequence(string name, string prefix)

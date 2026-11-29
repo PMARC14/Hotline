@@ -13,12 +13,14 @@ From 1.0, a file written by any 1.x release loads in every later 1.x release wit
 | Rule | Behavior |
 |---|---|
 | Version | Each config file carries `"version": N` (`1` for settings, connections, mcp, state; `3` for toolbar). |
-| Newer files | Files with a higher `version` than Hotline knows are read as far as understood and never overwritten or deleted. |
+| Newer files | Hotline reads newer versions as far as it understands them and refuses to save or delete them. Files beyond the version reader's nesting limit get the same protection. |
 | Unknown keys | Survive every save in place at every JSON level. Removed legacy fields remain untouched as unknown keys. |
 | Loading | Never writes to disk. Missing keys and `null` use embedded defaults (`Defaults/<family>.json`) in memory. |
 | Saving | Updates only keys whose values changed and preserves key order. Unchanged saves keep exact bytes; edited saves drop comments. |
 | `$schema` | Never written by Hotline; a hand-added `$schema` survives as an unknown key. |
 | Pixels | Every pixel setting is in scaled pixels (DIPs). Percentages use the monitor's work area. |
+
+Hotline reports a save conflict when a file changes during a save. See [Backups](#backups) for where the external edit is kept.
 
 | File | Purpose |
 |---|---|
@@ -49,9 +51,10 @@ From 1.0, a file written by any 1.x release loads in every later 1.x release wit
 
 Before replacing or removing a file, Hotline copies the original under its relative path into `backups\<yyyyMMdd-HHmmss>-<reason>\` (`save`, `reset`, `import`, or `upgrade`). Same-second operations receive `-2`, `-3`, etc.
 
+- **Save conflicts:** a replacement that displaces an external edit stores those exact bytes under the file's relative path in the operation's backup set. If the backup set cannot store the edit, the external edit stays at the live path and Hotline leaves the attempted save unpublished. Hotline creates no backup or conflict files beside the live file.
 - **Pruning:** only the newest 20 `save` folders are kept; `reset`, `import`, `upgrade`, and older `.bak`/`.old`/`.bad` or legacy backup folders are never pruned.
 - **Skip rule:** only `save` skips copying files whose on-disk hash matches `lastWritten` in `state.json`; `reset`, `import`, and `upgrade` always copy.
-- **Failure guard:** if a backup fails, the write or removal is aborted (exception: pre-freeze upgrades proceed anyway).
+- **Failure guard:** a failed backup aborts the write or removal. A pre-freeze upgrade can replace a file after a failed initial copy if the backup set can accept the displaced file.
 
 ### Startup and upgrading
 
@@ -61,7 +64,7 @@ Startup runs any pending pre-freeze upgrade, ensures missing `settings.json`, `t
 |---|---|
 | Settings without `version` | Reset to defaults, keeping only `chat.defaultConnection` (or `defaultBackend`) and `chat.order` |
 | Toolbar below v3 | Reset to defaults |
-| Connection with `id` or without `version` | Converted to v1 (`id` moved to filename, invalid chars repaired, collisions numbered, string `extraArgs` split, Locker key copied and read back before deleting old key) |
+| Connection with `id` or without `version` | Converted to v1 (`id` moved to filename, invalid chars repaired, collisions numbered, string `extraArgs` split). A legacy id owned by another profile's filename cannot supply a Locker key. A versioned file with that collision keeps its filename. Eligible Locker keys are copied and read back before removing the old entry. |
 | MCP with `approvals` | Servers kept; `approvals` removed |
 | `.first-run-shown`, `.support-note-shown` | Flags moved to `state.json`; marker files deleted |
 
@@ -192,7 +195,7 @@ Placeholders: `{chat}` (whole conversation), `{last}` (last message), `{file}` (
 {
   "version": 1,
   "mcpServers": {
-    "files": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\you\\Documents"] },
+    "files": { "command": "npx", "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\you\\Documents"], "trustReadOnlyHints": true },
     "off":   { "command": "some-server.exe", "disabled": true, "env": { "TOKEN": "${hotline:secret:some_token}" }, "cwd": "C:\\work" }
   }
 }
@@ -200,8 +203,8 @@ Placeholders: `{chat}` (whole conversation), `{last}` (last message), `{file}` (
 
 Hotline writes `mcp.json` only for starter creation, upgrade, or **Move to Credential Locker** in Settings › **Tools** ([backup](#backups) created first). If `mcp.json` breaks mid-session, Hotline keeps its last valid configuration (`_lastGood`) until fixed; if never valid, no servers start.
 
-- **Secrets:** `env` values matching `${hotline:secret:<name>}` (`[A-Za-z0-9._-]`) resolve from Credential Locker key `mcp:secret:<name>` at launch. Missing secrets or malformed `${hotline:` tokens fail only that server.
-- **Approvals & grants:** enabled when a connection sets `tools: "inherit"`. Rules in `settings.json` `tools.approvals` evaluate in order: `deny` > `server/tool` > `server/*` (`deny`/`ask` are case-insensitive; `allow` requires exact case). Otherwise **Always allow** grants in `state.json` apply while `(server, tool, launchHash)` matches `command`, `args`, and `cwd`. Unmatched read-only tools run automatically; others prompt (`ask` rules hide **Always allow**).
+- **Secrets:** `env` values matching `${hotline:secret:<name>}` (`[A-Za-z0-9._-]`) resolve from Credential Locker key `mcp:secret:<name>` at launch. Missing secrets or malformed `${hotline:` tokens fail only that server. Hotline omits tools whose name or input schema contains a known sensitive value.
+- **Approvals & grants:** enabled when a connection sets `tools: "inherit"`. Rules in `settings.json` `tools.approvals` evaluate in order: `deny` > `server/tool` > `server/*` (`deny`/`ask` are case-insensitive; `allow` requires exact case). Otherwise **Always allow** grants in `state.json` apply while the server, tool and launch hash match. The hash covers `command`, `args`, `cwd`, configured `env`, and a fingerprint of the Locker credentials used at launch. Older grants for servers with Locker references require approval again, as does launching with a replacement credential. Otherwise every tool prompts (`ask` rules hide **Always allow**), also one the server marks read-only (MCP `readOnlyHint`): that is the server's own claim. A server with `"trustReadOnlyHints": true` runs its read-only tools without asking; switching it off applies at the next call.
 - **Windows connectors & lifecycle:** on Windows build `26220.7262+`, `odr.exe` connectors appear as `windows-…`. Servers launch lazily in a kill-on-close job and log up to 20 scrubbed stderr lines/min per server.
 
 ## Quick actions (actions\<name>.md)
@@ -282,6 +285,8 @@ Settings › Chat and history › **Reset all shortcuts** (after a confirmation)
 Exports ticked categories (`settings.json`, `toolbar.json` + `icons\*.png`, `mcp.json`, `sounds\*.wav`, `connections\*.json`, `actions\*.md`, `prompts\*.md`) plus manifest `hotline-export.json` into `hotline-settings-<yyyyMMdd-HHmm>.zip`. Never exports `state.json`, logs, history, `memory.md`, backups, or API keys. `mcp.json` exports verbatim (export warns on plaintext `env` variables and suggests **Move to Credential Locker**).
 
 Import validates filenames and content, leaves newer files untouched, creates one `import` [backup](#backups) folder before replacing files, and requires confirmation whenever executable config (MCP commands/`env`/`approvals`, CLI/tool-enabled connections, `args`/`extraArgs`/`cliPath`, or `Continue in` `app` commands) is included—masking `env` values and listing `allow` rules first.
+Import skips connection files with an `id` field in the body.
+Import also asks for confirmation when a connection changes endpoint or when it can reuse a saved API key whose previous endpoint is unknown. The review shows the destination.
 
 ## Codex
 

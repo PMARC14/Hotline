@@ -13,17 +13,19 @@ public static partial class SettingsPackage
     /// Reads and validates the ticked categories of <paramref name="package"/> without touching the disk, keeping private
     /// copies of the planned bytes and building the execution review for any programs or tool permissions.
     /// </summary>
-    public static PreparedImport PrepareImport(string dataDirectory, Stream package, IEnumerable<SettingsCategory> categories)
+    public static PreparedImport PrepareImport(string dataDirectory, Stream package, IEnumerable<SettingsCategory> categories,
+        ISecretStore secrets)
     {
+        ArgumentNullException.ThrowIfNull(secrets);
         var loaded = Read(package);
-        if (!loaded.Info.IsValid) return new([], [], "", string.Join(" ", loaded.Info.Problems.Take(3)));
+        if (!loaded.Info.IsValid) return new(secrets, [], [], "", string.Join(" ", loaded.Info.Problems.Take(3)));
 
         var ticked = categories.ToHashSet();
         var skipped = new List<SkippedFile>();
         var plan = new List<(string Path, string Full, byte[] Data)>();
         string root;
         try { root = Path.GetFullPath(dataDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar; }
-        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return new([], [], "", Strings.Backup_Err_BadFolder); }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException) { return new(secrets, [], [], "", Strings.Backup_Err_BadFolder); }
 
         foreach (var (path, data) in loaded.Files.OrderBy(f => f.Key, StringComparer.Ordinal))
         {
@@ -40,7 +42,9 @@ public static partial class SettingsPackage
             plan.Add((path, full, data.ToArray()));
         }
 
-        return new(plan, skipped, BuildExecutionReview(root, plan), rootDirectory: root);
+        var endpointReview = BuildEndpointReview(plan, secrets, new RealFileSystem());
+        return new(secrets, plan, skipped, BuildExecutionReview(root, plan, endpointReview),
+            rootDirectory: root, endpointReview: endpointReview);
     }
 
     /// <summary>
@@ -57,6 +61,9 @@ public static partial class SettingsPackage
 
         var skipped = plan.Skipped.ToList();
         var files = fileSystem ?? new RealFileSystem();
+        // A key or connection may have changed while the review was open.
+        if (BuildEndpointReview(plan.Files, plan.Secrets, files).Any(p => plan.EndpointReview.GetValueOrDefault(p.Key) != p.Value))
+            return Failed(Strings.Backup_ExecutionConfirmationRequired);
         var root = plan.RootDirectory;
         var backup = new BackupSet(root, BackupReason.Import, files, () => (now ?? DateTimeOffset.Now).LocalDateTime);
         var writer = new SafeFile(files);
@@ -90,8 +97,8 @@ public static partial class SettingsPackage
     /// required; refuses without writing when the selected files contain executable configuration.
     /// </summary>
     public static ImportResult Import(string dataDirectory, Stream package, IEnumerable<SettingsCategory> categories,
-        string backupDirectory, DateTimeOffset? now = null) =>
-        Import(PrepareImport(dataDirectory, package, categories), backupDirectory, executionConfirmed: false, now,
+        string backupDirectory, ISecretStore secrets, DateTimeOffset? now = null) =>
+        Import(PrepareImport(dataDirectory, package, categories, secrets), backupDirectory, executionConfirmed: false, now,
             state: new StateStore(Path.Combine(dataDirectory, StateStore.FileName)));
 
     /// <summary>

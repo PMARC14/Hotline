@@ -18,6 +18,7 @@ public sealed class SettingsPackageTests : TempDirTest
     private string Data => Path.Combine(_root, "data");
     private string Target => Path.Combine(_root, "target");
     private string Backups => Path.Combine(Target, "backups");
+    private readonly InMemorySecretStore _secrets = new();
     private static readonly DateTimeOffset Now = new(2026, 10, 22, 15, 30, 5, TimeSpan.Zero);
 
     public SettingsPackageTests() => Directory.CreateDirectory(_root);
@@ -27,7 +28,7 @@ public sealed class SettingsPackageTests : TempDirTest
     private static string Wav(string marker = "") => "RIFF\0\0\0\0WAVEfmt " + marker;
     private static byte[] WavBytes(string marker = "") => Encoding.Latin1.GetBytes(Wav(marker));
 
-    private static string Conn(string id, string type = "openAiCompatible") => $"{{\"version\":1,\"id\":\"{id}\",\"type\":\"{type}\",\"name\":\"{id}\"}}";
+    private static string Conn(string name, string type = "openAiCompatible") => $"{{\"version\":1,\"type\":\"{type}\",\"name\":\"{name}\"}}";
 
     private static void Put(string dir, string rel, string text) => PutBytes(dir, rel, Encoding.UTF8.GetBytes(text));
 
@@ -108,7 +109,7 @@ public sealed class SettingsPackageTests : TempDirTest
     private static (string, byte[]) E(string name, string text = "x") => (name, Encoding.UTF8.GetBytes(text));
 
     private ImportResult Import(Stream package, params SettingsCategory[] categories) =>
-        SettingsPackage.Import(Target, package, categories.Length == 0 ? SettingsPackage.All : categories, Backups, Now);
+        SettingsPackage.Import(Target, package, categories.Length == 0 ? SettingsPackage.All : categories, Backups, _secrets, Now);
 
     private static IEnumerable<string> Relative(string dir) =>
         Directory.Exists(dir)
@@ -505,7 +506,6 @@ public sealed class SettingsPackageTests : TempDirTest
             ("sounds/bad.wav", "RIFFxxxxNOPE"u8.ToArray()),
             ("sounds/short.wav", "RIFF"u8.ToArray()),
             E("connections/c1.json", "{ nope"),
-            E("connections/c2.json", Conn("other")),     // id differs from the file name: the app reads that fine, so it is imported
             E("actions/nul.md".Replace("nul", "withnul"), "a\0b"),
             E("prompts/nul.md".Replace("nul", "pn"), "a\0b"),
             E("actions/good.md", "Good."),
@@ -515,10 +515,10 @@ public sealed class SettingsPackageTests : TempDirTest
         ]);
         var result = Import(zip);
         Assert.Null(result.Error);
-        Assert.Equal(["actions/good.md", "connections/c2.json", "connections/good.json", "icons/good.png", "sounds/good.wav"], result.Written.Order(StringComparer.Ordinal));
+        Assert.Equal(["actions/good.md", "connections/good.json", "icons/good.png", "sounds/good.wav"], result.Written.Order(StringComparer.Ordinal));
         Assert.Equal(9, result.Skipped.Count);
         Assert.All(result.Skipped, s => Assert.False(string.IsNullOrWhiteSpace(s.Reason)));
-        Assert.Equal(["actions/good.md", "connections/c2.json", "connections/good.json", "icons/good.png", "sounds/good.wav"], Relative(Target));
+        Assert.Equal(["actions/good.md", "connections/good.json", "icons/good.png", "sounds/good.wav"], Relative(Target));
     }
 
     [Fact]
@@ -531,15 +531,22 @@ public sealed class SettingsPackageTests : TempDirTest
         Assert.Equal(odd, File.ReadAllText(Path.Combine(Target, "toolbar.json")));
     }
 
-    [Fact]
-    public void A_connection_file_with_no_id_takes_its_file_name_and_one_with_a_safe_form_of_its_id_is_kept()
+    [Theory]
+    [InlineData("id")]
+    [InlineData("ID")]
+    [InlineData("\\u0069d")]
+    public void Imports_skip_connections_with_legacy_identity_fields(string property)
     {
+        const string current = """{ "version": 1, "type": "local", "extension": { "id": "kept" } }""";
         using var zip = Zip([
-            E("connections/noid.json", """{ "version": 1, "type": "local", "name": "n" }"""),
-            E("connections/My-Conn.json", Conn("My Conn")), // the store names this file My-Conn.json
+            E("connections/imported.json", $$"""{ "version": 1, "type": "local", "{{property}}": "live" }"""),
+            E("connections/current.json", current),
         ]);
         var result = Import(zip);
-        Assert.Equal(["connections/My-Conn.json", "connections/noid.json"], result.Written.Order(StringComparer.Ordinal));
+        Assert.Equal(["connections/current.json"], result.Written);
+        Assert.Equal("connections/imported.json", Assert.Single(result.Skipped).Path);
+        Assert.False(File.Exists(Path.Combine(Target, "connections", "imported.json")));
+        Assert.Equal(current, File.ReadAllText(Path.Combine(Target, "connections", "current.json")));
     }
 
     // ---- backup and writing ------------------------------------------------------------------
@@ -642,7 +649,7 @@ public sealed class SettingsPackageTests : TempDirTest
         Assert.Contains("local", File.ReadAllText(Path.Combine(Target, "connections", "work.json")));
         zip.Position = 0;
         // The connection changes type (and so where its saved key goes): the review asks, and confirming replaces it.
-        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections]);
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections], _secrets);
         Assert.True(plan.RequiresExecutionConfirmation);
         SettingsPackage.Import(plan, Backups, executionConfirmed: true, Now);
         Assert.Contains("openAiCompatible", File.ReadAllText(Path.Combine(Target, "connections", "work.json")));
@@ -670,7 +677,7 @@ public sealed class SettingsPackageTests : TempDirTest
             E("connections/local.json", Conn("local", "local")),           // key optional
             E("connections/claude.json", Conn("claude", "claudeCode")),    // CLI
         ]);
-        var plan = SettingsPackage.PrepareImport(Target, zip, SettingsPackage.All);
+        var plan = SettingsPackage.PrepareImport(Target, zip, SettingsPackage.All, _secrets);
         var result = SettingsPackage.Import(plan, Backups, executionConfirmed: true, Now);
         var secrets = new InMemorySecretStore();
         secrets.Set(SecretKeys.ApiKey("haskey"), "k");
@@ -867,7 +874,8 @@ public sealed class SettingsPackageTests : TempDirTest
                   "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:\\Work"],
                   "cwd": "C:\\Work",
                   "env": { "NODE_ENV": "production" },
-                  "disabled": false
+                  "disabled": false,
+                  "trustReadOnlyHints": true
                 }
               },
               "approvals": {
@@ -877,7 +885,6 @@ public sealed class SettingsPackageTests : TempDirTest
             """;
         const string incomingConn = """
             { "version": 1,
-              "id": "claude-dev",
               "type": "claudeCode",
               "name": "Claude Dev",
               "tools": "inherit",
@@ -897,7 +904,7 @@ public sealed class SettingsPackageTests : TempDirTest
             E("connections/claude-dev.json", incomingConn),
         ]);
 
-        var plan = SettingsPackage.PrepareImport(Target, zip, SettingsPackage.All);
+        var plan = SettingsPackage.PrepareImport(Target, zip, SettingsPackage.All, _secrets);
         Assert.True(plan.RequiresExecutionConfirmation);
         Assert.Contains("mcp.json", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.Contains("npx", plan.ExecutionReview, StringComparison.Ordinal);
@@ -906,6 +913,8 @@ public sealed class SettingsPackageTests : TempDirTest
         Assert.Contains("NODE_ENV=***", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.DoesNotContain("production", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.Contains("enabled: true", plan.ExecutionReview, StringComparison.OrdinalIgnoreCase);
+        // A server trusted to run its read-only tools unasked is shown: the rest of its entry may look like the user's own.
+        Assert.Contains("trustReadOnlyHints: true", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.Contains("connections/claude-dev.json", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.Contains("claudeCode", plan.ExecutionReview, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("inherit", plan.ExecutionReview, StringComparison.OrdinalIgnoreCase);
@@ -952,7 +961,7 @@ public sealed class SettingsPackageTests : TempDirTest
 
         PreparedImport plan;
         using (var stream = new FileStream(zipPath, FileMode.Open, FileAccess.Read, FileShare.Read))
-            plan = SettingsPackage.PrepareImport(Target, stream, [SettingsCategory.Mcp]);
+            plan = SettingsPackage.PrepareImport(Target, stream, [SettingsCategory.Mcp], _secrets);
 
         Assert.True(plan.RequiresExecutionConfirmation);
         Assert.Contains("npx", plan.ExecutionReview, StringComparison.Ordinal);
@@ -973,12 +982,12 @@ public sealed class SettingsPackageTests : TempDirTest
     {
         using var zip = Zip([
             E("mcp.json", """{ "version": 1,"mcpServers":{"s":{"command":"npx"}},"approvals":{"s/*":"allow"}}"""),
-            E("connections/cli.json", """{ "version": 1,"id":"cli","type":"claudeCode","name":"CLI","tools":"inherit","approveAllTools":true,"cliPath":"claude.exe"}"""),
+            E("connections/cli.json", """{ "version": 1,"type":"claudeCode","name":"CLI","tools":"inherit","approveAllTools":true,"cliPath":"claude.exe"}"""),
             E("settings.json", """{ "version": 1,"chat":{"continueIn":[{"kind":"app","name":"App","command":"app.exe"}]}}"""),
             E("prompts/default.md", "Safe prompt."),
         ]);
 
-        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Prompts]);
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Prompts], _secrets);
         Assert.False(plan.RequiresExecutionConfirmation);
         Assert.Equal("", plan.ExecutionReview);
 
@@ -993,12 +1002,56 @@ public sealed class SettingsPackageTests : TempDirTest
     {
         Put(Target, "mcp.json", """{ "version": 1,"mcpServers":{"existing":{"command":"existing-server.exe"}},"approvals":{}}""");
         using var zip = Zip([
-            E("connections/api.json", """{ "version": 1,"id":"api","type":"openAiCompatible","name":"API","tools":"inherit"}"""),
+            E("connections/api.json", """{ "version": 1,"type":"openAiCompatible","name":"API","tools":"inherit"}"""),
         ]);
 
-        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections]);
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections], _secrets);
         Assert.True(plan.RequiresExecutionConfirmation);
         Assert.Contains("connections/api.json", plan.ExecutionReview, StringComparison.Ordinal);
         Assert.Contains("existing-server.exe", plan.ExecutionReview, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{broken")]
+    public void Import_SavedApiKeyWithNoReadablePreviousEndpoint_RequiresConfirmation(string? previous)
+    {
+        const string path = "connections/api.json";
+        const string endpoint = "https://new.example/v1";
+        const string incoming = """{"version":1,"type":"openAiCompatible","endpoint":"https://new.example/v1"}""";
+        if (previous is not null) Put(Target, path, previous);
+        var secrets = new InMemorySecretStore();
+        secrets.Set(SecretKeys.ApiKey("api"), "previous-api-key");
+        using var zip = Zip([E(path, incoming)]);
+
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections], secrets);
+
+        Assert.True(plan.RequiresExecutionConfirmation);
+        Assert.Contains(path, plan.ExecutionReview, StringComparison.Ordinal);
+        Assert.Contains(endpoint, plan.ExecutionReview, StringComparison.Ordinal);
+        Assert.DoesNotContain("previous-api-key", plan.ExecutionReview, StringComparison.Ordinal);
+        Assert.NotNull(SettingsPackage.Import(plan, Backups, executionConfirmed: false, Now).Error);
+        var target = Path.Combine(Target, path);
+        if (previous is null) Assert.False(File.Exists(target));
+        else Assert.Equal(previous, File.ReadAllText(target));
+
+        Assert.Null(SettingsPackage.Import(plan, Backups, executionConfirmed: true, Now).Error);
+        Assert.Equal(incoming, File.ReadAllText(target));
+        Assert.Equal("previous-api-key", secrets.Get(SecretKeys.ApiKey("api")));
+    }
+
+    [Fact]
+    public void Import_ApiKeyAddedAfterReview_RequiresNewConfirmation()
+    {
+        const string path = "connections/api.json";
+        using var zip = Zip([E(path, Conn("API"))]);
+        var secrets = new InMemorySecretStore();
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections], secrets);
+        Assert.False(plan.RequiresExecutionConfirmation);
+
+        secrets.Set(SecretKeys.ApiKey("api"), "previous-api-key");
+
+        Assert.NotNull(SettingsPackage.Import(plan, Backups, executionConfirmed: false, Now).Error);
+        Assert.False(File.Exists(Path.Combine(Target, path)));
     }
 }

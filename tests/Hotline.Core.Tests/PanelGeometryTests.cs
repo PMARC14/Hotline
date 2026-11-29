@@ -240,6 +240,34 @@ public sealed class PanelGeometryTests : TempDirTest
     }
 
     [Fact]
+    public async Task Taking_back_the_panel_during_the_last_delay_revokes_the_diagnostic_run()
+    {
+        var g = Geometry();
+        var run = g.ParkOffscreen();
+        var lastDelay = new TaskCompletionSource();
+        var cleanupRan = false;
+        async Task FinishMeasurement()
+        {
+            await lastDelay.Task;
+            run.ThrowIfCancellationRequested();
+            cleanupRan = true;
+        }
+
+        var finish = FinishMeasurement();
+        g.EndOffscreen(); // the real open ends the run
+        Assert.True(run.IsCancellationRequested);
+        Open(g);
+        var nextRun = g.ParkOffscreen(); // even another off-screen test cannot restore the previous ownership
+        lastDelay.SetResult();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => finish);
+        Assert.False(cleanupRan);
+        Assert.True(g.Offscreen);
+        Assert.False(nextRun.IsCancellationRequested);
+        g.EndOffscreen();
+    }
+
+    [Fact]
     public void Growing_up_and_down_take_the_same_first_step_from_the_bars_real_height()
     {
         RectI FirstStep(GrowDirection direction)

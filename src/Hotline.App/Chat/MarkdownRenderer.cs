@@ -239,10 +239,22 @@ internal static class MarkdownRenderer
             card.Children.Add(new TextBlock { Text = Strings.Md_UnsafeDrawing, Foreground = s.Muted, FontStyle = Windows.UI.Text.FontStyle.Italic });
             return card;
         }
-        var image = new Image { MaxHeight = 360, MaxWidth = Math.Max(120, contentWidth), Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
+        // Shown at its own size within the chat's box, and rasterized at exactly that size (SvgSize: without it Windows
+        // rasterized each drawing at ~2,900 px square, 33 MB apiece).
+        var (width, height) = Hotline.Core.Text.SvgSize.Display(safe, Math.Max(120, contentWidth), 360);
+        var image = new Image { Width = width, Height = height, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
         var source = new Microsoft.UI.Xaml.Media.Imaging.SvgImageSource();
         image.Source = source;
-        _ = LoadSvgAsync(source, safe);
+        var loaded = false;
+        image.Loaded += (_, _) =>
+        {
+            if (loaded) return; // a rebuild re-attaches the element: rasterized once
+            loaded = true;
+            var (px, py) = Hotline.Core.Text.SvgSize.Pixels((width, height), image.XamlRoot?.RasterizationScale ?? 1);
+            source.RasterizePixelWidth = px;
+            source.RasterizePixelHeight = py;
+            _ = LoadSvgAsync(source, safe);
+        };
         var open = SmallButton("\uE8A7", Strings.Md_OpenImage, Strings.Md_OpenImage_Tip, () => OpenSvg(safe));
         card.Children.Add(new Border { Child = image, CornerRadius = new CornerRadius(s.Radius), HorizontalAlignment = HorizontalAlignment.Left });
         card.Children.Add(open);

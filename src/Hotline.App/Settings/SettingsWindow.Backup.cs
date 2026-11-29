@@ -183,7 +183,7 @@ public sealed partial class SettingsWindow
                 var plan = await Task.Run(() =>
                 {
                     using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-                    return SettingsPackage.PrepareImport(data, stream, chosen);
+                    return SettingsPackage.PrepareImport(data, stream, chosen, _secrets);
                 });
                 if (plan.RequiresExecutionConfirmation && !await ConfirmExecutionImportAsync(plan.ExecutionReview)) return;
                 var (result, needKeys, needSecrets) = await Task.Run(() =>

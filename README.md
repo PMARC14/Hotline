@@ -27,7 +27,7 @@ Hotline works with the AI tools you already have (Claude Code, OpenAI Codex CLI,
 - **Quick actions & memory**: `/` commands (`/bullets`, `/explain`, `/fix`, `/formal`, `/reply`, `/shorter`, `/summarize`, `/translate`, or custom `actions\*.md`) and `/remember`.
 - **Voice**: set the long press to *Voice input*, hold the key, and talk.
 - **Chat history & Continue in**: searchable (`🕘`, `Ctrl+↑`, `/resume`); CLI chats resume in their own history; **Continue in** opens chats in a terminal, Open WebUI, `llama.cpp`, LM Studio, or any URL or app.
-- **Tools & notifications**: MCP servers (`mcp.json`) and Windows agent connectors for API connections (read-only tools run, others ask first); Windows notifications when background answers finish.
+- **Tools & notifications**: MCP servers (`mcp.json`) and Windows agent connectors for API connections (each tool asks first; Always allow remembers it); Windows notifications when background answers finish.
 - **Your panel, your way**: Alt-drag to move/resize, pin, grow up or down, editable button rows and [panel shortcuts](docs/configuration.md#panel-shortcuts), open/close sounds, and Backup export/import (never API keys).
 
 <p align="center">

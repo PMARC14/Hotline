@@ -70,8 +70,9 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     {
         DestinationVersion++;
         CancelResume();
-        Cancel();
+        var oldTurn = _cts;
         _cts = null; // supersede the old turn now: a send right after must not be swallowed while it unwinds
+        oldTurn?.Cancel();
         _messages.Clear();
         _lastFailed = null;
         _session = null; // a new chat is a new conversation for every connection, CLIs included
@@ -169,7 +170,10 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             if (e.Role == ChatRole.User) firstUserText ??= e.Text;
             var text = e.Attachments.Count == 0 ? e.Text
                 : (e.Text + "\n" + string.Join("\n", e.Attachments.Select(a => $"[attached: {a.Name}]"))).Trim();
-            messages[i] = new ChatMessage(e.Id, e.Role, text, [], e.At, e.BackendId);
+            messages[i] = new ChatMessage(e.Id, e.Role, text, [], e.At, e.BackendId)
+            {
+                Completed = e.Role == ChatRole.Assistant ? e.Completed ?? e.Text.Length > 0 : null,
+            };
         }
         ct.ThrowIfCancellationRequested();
         return (messages, title is { Length: > 0 } ? title : HistoryStore.TitleOf(firstUserText ?? ""));
@@ -183,38 +187,43 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         var conversationId = ConversationId;
         var assistantId = Ids.New();
         var user = new ChatMessage(Ids.New(), ChatRole.User, text, attachments, clock.GetUtcNow());
-        if (announce) Emit(new UserMessageAdded(user));
-
-        var backend = resolveBackend(BackendId);
-        if (backend is null)
-        {
-            _lastFailed = (text, attachments);
-            Emit(new AssistantFailed(assistantId, BackendErrorKind.NotConfigured, L.F(Strings.Chat_NoBackend, BackendId)));
-            return;
-        }
-
-        _messages.Add(user);
-        _lastFailed = null;
-        // A different connection's turns aren't in the old CLI session: replay the whole chat on returning.
-        // A record-only chat must keep resuming: its earlier turns live only in that CLI, but detour turns
-        // won't be in the CLI's context when it resumes.
-        if (HasWholeTranscript && !string.Equals(_sessionBackendId, backend.Id, StringComparison.OrdinalIgnoreCase))
-        {
-            _session = null;
-            _sessionBackendId = null;
-        }
-        // Resume this chat's CLI conversation; null (new chat, other connection) starts a new one.
-        if (backend is ICliSessionBackend cli) cli.Resume = string.Equals(_sessionBackendId, backend.Id, StringComparison.OrdinalIgnoreCase) ? _session : null;
-        Emit(new AssistantStarted(assistantId, backend.DisplayName, BackendId));
-        var cts = _cts = new CancellationTokenSource();
-        // After New chat the old turn unwinds on its own: none of its events may reach the new chat (a late
-        // "cancelled" would turn the new chat's Stop button back into Send while it answers).
-        void Current(ChatEvent e) { if (conversationId == ConversationId) Emit(e); }
+        using var cts = new CancellationTokenSource();
+        _cts = cts;
+        // A reopened chat has the same conversation ID. Only the current turn may change it.
+        bool OwnsTurn() => ReferenceEquals(_cts, cts);
+        void Current(ChatEvent e) { if (OwnsTurn()) Emit(e); }
         var reply = new StringBuilder();
+        IChatBackend? backend = null;
         try
         {
+            if (announce) Current(new UserMessageAdded(user));
+            if (!OwnsTurn()) return;
+            backend = resolveBackend(BackendId);
+            if (!OwnsTurn()) return;
+            if (backend is null)
+            {
+                _lastFailed = (text, attachments);
+                Current(new AssistantFailed(assistantId, BackendErrorKind.NotConfigured, L.F(Strings.Chat_NoBackend, BackendId)));
+                return;
+            }
+
+            _messages.Add(user);
+            _lastFailed = null;
+            // A different connection's turns aren't in the old CLI session: replay the whole chat on returning.
+            // A record-only chat must keep resuming: its earlier turns live only in that CLI, but detour turns
+            // won't be in the CLI's context when it resumes.
+            if (HasWholeTranscript && !string.Equals(_sessionBackendId, backend.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                _session = null;
+                _sessionBackendId = null;
+            }
+            // Resume this chat's CLI conversation; null (new chat, other connection) starts a new one.
+            if (backend is ICliSessionBackend cli) cli.Resume = string.Equals(_sessionBackendId, backend.Id, StringComparison.OrdinalIgnoreCase) ? _session : null;
+            Current(new AssistantStarted(assistantId, backend.DisplayName, BackendId));
+            if (!OwnsTurn()) return;
             await foreach (var d in backend.StreamAsync(_messages.ToList(), cts.Token).WithCancellation(cts.Token))
             {
+                if (!OwnsTurn()) return;
                 if (d.Status is { } status)
                 {
                     Current(new AssistantStatus(assistantId, status));
@@ -222,7 +231,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
                 }
                 if (d.Session is { } session)
                 {
-                    if (conversationId == ConversationId && CliSession.IsValidId(session.Id))
+                    if (CliSession.IsValidId(session.Id))
                     {
                         _session = session;
                         _sessionBackendId = backend.Id;
@@ -233,54 +242,53 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
                 reply.Append(d.Text);
                 Current(new AssistantDelta(assistantId, d.Text, d.ResetBefore));
             }
-            Keep(conversationId, user, assistantId, backend, reply.ToString());
+            if (OwnsTurn()) Keep(conversationId, user, assistantId, backend, reply.ToString(), completed: true);
             Current(new AssistantCompleted(assistantId));
         }
-        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        catch (OperationCanceledException) when (cts.IsCancellationRequested && backend is not null)
         {
             // Keep the question in context even with no reply, so a follow-up ("shorter please") still makes sense.
-            Keep(conversationId, user, assistantId, backend, reply.ToString(), keepEmptyReply: reply.Length > 0);
+            if (OwnsTurn()) Keep(conversationId, user, assistantId, backend, reply.ToString(), completed: false);
             Current(new AssistantCancelled(assistantId));
         }
-        catch (Exception ex) when (conversationId != ConversationId)
+        catch (Exception ex) when (!OwnsTurn())
         {
-            log.Error("turn from a previous conversation failed after a new chat started (ignored)", ex);
+            log.Error("superseded chat turn failed (ignored)", ex);
         }
         catch (BackendException ex)
         {
             Fail(user, text, attachments);
-            Emit(new AssistantFailed(assistantId, ex.Kind, ex.Message));
+            Current(new AssistantFailed(assistantId, ex.Kind, ex.Message));
         }
         catch (Exception ex)
         {
             log.Error("chat send failed", ex);
             Fail(user, text, attachments);
-            Emit(new AssistantFailed(assistantId, BackendErrorKind.Failed, ex.Message));
+            Current(new AssistantFailed(assistantId, BackendErrorKind.Failed, ex.Message));
         }
         finally
         {
-            if (ReferenceEquals(_cts, cts)) _cts = null;
-            cts.Dispose();
+            if (OwnsTurn()) _cts = null;
         }
     }
 
-    private void Keep(string conversationId, ChatMessage user, string assistantId, IChatBackend backend, string text, bool keepEmptyReply = true)
+    private void Keep(string conversationId, ChatMessage user, string assistantId, IChatBackend backend, string text, bool completed)
     {
-        if (conversationId != ConversationId) return; // a new chat started meanwhile: drop the old turn
+        var keepReply = completed || text.Length > 0;
         var transcript = keepTranscript?.Invoke(backend.Id) ?? true;
         // The chat moved here from a connection Hotline kept only the record for: save the earlier turns first, or the
         // reopened chat would start at this one.
         if (transcript && !_partial && history is not null && !File.Exists(history.PathFor(conversationId)))
             foreach (var earlier in _messages.TakeWhile(m => !ReferenceEquals(m, user))) TryHistory(conversationId, earlier);
         if (transcript) TryHistory(conversationId, user);
-        if (keepEmptyReply)
+        if (keepReply)
         {
-            var assistant = new ChatMessage(assistantId, ChatRole.Assistant, text, [], clock.GetUtcNow(), backend.Id);
+            var assistant = new ChatMessage(assistantId, ChatRole.Assistant, text, [], clock.GetUtcNow(), backend.Id) { Completed = completed };
             _messages.Add(assistant);
             if (transcript) TryHistory(conversationId, assistant);
         }
         if (HasWholeTranscript || string.Equals(_sessionBackendId, backend.Id, StringComparison.OrdinalIgnoreCase))
-            TryMeta(conversationId, _session, _sessionBackendId ?? backend.Id, added: keepEmptyReply ? 2 : 1);
+            TryMeta(conversationId, _session, _sessionBackendId ?? backend.Id, added: keepReply ? 2 : 1);
     }
 
     /// <summary>The chat's record: what Recent chats lists and what resuming its CLI conversation needs.</summary>

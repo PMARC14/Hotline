@@ -26,6 +26,7 @@ public sealed class PanelGeometry
     private RectI _work;
     private double _scale = 1;
     private double _contentDip;
+    private CancellationTokenSource? _offscreenRun;
 
     public PanelGeometry(WindowSettings settings, GrowMode growMode, IPanelWindow window, IMonitors monitors, IPlacementSource source,
         FileLog log, StateStore? state = null)
@@ -43,16 +44,23 @@ public sealed class PanelGeometry
     public GrowMode GrowMode { get; set; }
 
     /// <summary>The self-test parks the window off-screen: no placement, height or display change touches it meanwhile.</summary>
-    public bool Offscreen { get; private set; }
+    public bool Offscreen => _offscreenRun is not null;
 
     /// <summary>The self-test parked the window off-screen: no on-screen rect is current until the next placement.</summary>
-    public void ParkOffscreen()
+    public CancellationToken ParkOffscreen()
     {
-        Offscreen = true;
+        EndOffscreen();
+        _offscreenRun = new CancellationTokenSource();
         _currentRect = null;
+        return _offscreenRun.Token;
     }
 
-    public void EndOffscreen() => Offscreen = false;
+    public void EndOffscreen()
+    {
+        using var run = _offscreenRun;
+        _offscreenRun = null;
+        run?.Cancel();
+    }
 
     /// <summary>The settings object changed (live): re-place when the layout settings changed, else re-size.</summary>
     public void SettingsChanged()

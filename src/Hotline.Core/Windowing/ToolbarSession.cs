@@ -10,7 +10,7 @@ public enum ToolbarSaveStatus
     Saved,
     /// <summary>The edit changed nothing and no picture was staged.</summary>
     Unchanged,
-    /// <summary>toolbar.json changed on disk since the session read or last saved it: nothing was written.</summary>
+    /// <summary>toolbar.json changed on disk since the session read or last saved it: the edit was refused.</summary>
     ChangedOnDisk,
     /// <summary>Nothing was written; <see cref="ToolbarSaveResult.Error"/> says why.</summary>
     Failed,
@@ -43,8 +43,7 @@ public sealed class ToolbarSession
         _path = Path.GetFullPath(path);
         _files = fileSystem;
         _state = state;
-        Load = ToolbarFile.Load(_path, fileSystem);
-        _stamp = ToolbarFile.Fingerprint(_path, fileSystem);
+        Load = ToolbarFile.Load(_path, fileSystem, out _stamp);
     }
 
     /// <summary>The file as this session read or last saved it (defaults plus an error when it can't be used).</summary>
@@ -61,8 +60,7 @@ public sealed class ToolbarSession
     public ToolbarLoad Reload()
     {
         _pictures.Clear();
-        Load = ToolbarFile.Load(_path, _files);
-        _stamp = ToolbarFile.Fingerprint(_path, _files);
+        Load = ToolbarFile.Load(_path, _files, out _stamp);
         return Load;
     }
 
@@ -115,31 +113,37 @@ public sealed class ToolbarSession
     {
         var current = Reload();
         var next = ToolbarModel.ResetLayout(current.Error is null ? current.Model : null);
-        var error = ToolbarFile.Save(_path, next, _files, _state);
-        if (error is not null) return new(ToolbarSaveStatus.Failed, error);
-        Load = new(next, null);
-        _stamp = ToolbarFile.Fingerprint(_path, _files);
-        return new(ToolbarSaveStatus.Saved);
+        return Save(next);
     }
 
     /// <summary>One save is one operation with one backup set: toolbar.json first, then the staged pictures, then the pictures
     /// the saved bar no longer uses. A newer toolbar.json is never written, nor are its pictures.</summary>
     private ToolbarSaveResult Commit(ToolbarModel next)
     {
-        if (ChangedOnDisk) return new(ToolbarSaveStatus.ChangedOnDisk);
-        if (ToolbarFile.NewerVersionError(_path, _files) is { } newer) return new(ToolbarSaveStatus.Failed, newer);
+        var newer = ToolbarFile.NewerVersionError(_path, _files, out var fingerprint);
+        if (fingerprint != _stamp) return new(ToolbarSaveStatus.ChangedOnDisk);
+        if (newer is not null) return new(ToolbarSaveStatus.Failed, newer);
         var backup = new BackupSet(Path.GetDirectoryName(_path)!, BackupReason.Save, _files);
         var previous = Load.Model;
         if (!ReferenceEquals(next, previous))
         {
-            var error = ToolbarFile.Save(_path, next, _files, _state, backup);
-            if (error is not null) return new(ToolbarSaveStatus.Failed, error);
-            Load = new(next, null);
-            _stamp = ToolbarFile.Fingerprint(_path, _files);
+            var result = Save(next, backup);
+            if (!result.Saved) return result;
         }
         var failed = WritePictures(next, backup);
         RemoveUnusedPictures(previous, next, backup);
         return new(ToolbarSaveStatus.Saved, null, failed);
+    }
+
+    private ToolbarSaveResult Save(ToolbarModel next, BackupSet? backup = null)
+    {
+        var result = ToolbarFile.SaveChecked(_path, next, _files, _state, backup, _stamp ?? "", out var savedHash);
+        if (result.Saved)
+        {
+            Load = new(next, null);
+            _stamp = savedHash;
+        }
+        return result;
     }
 
     /// <summary>A button's own picture file (icons\&lt;id&gt;.png) is removed once the saved bar no longer uses it (the button

@@ -10,27 +10,39 @@ public static class DurableFile
 {
     public static void WriteText(string path, string content) => WriteBytes(path, Encoding.UTF8.GetBytes(content));
 
-    public static void WriteBytes(string path, byte[] content) => WriteBytes(path, content, stream => stream.Flush(flushToDisk: true));
+    public static void WriteBytes(string path, byte[] content) => WriteBytes(path, content, flush: null);
 
-    internal static void WriteBytes(string path, byte[] content, Action<FileStream> flush)
+    internal static void WriteBytes(string path, byte[] content, Action<FileStream>? flush)
     {
         path = Path.GetFullPath(path);
+        var temp = StageBytes(path, content, flush);
+        try { File.Move(temp, path, overwrite: true); }
+        finally { DeleteTemporary(temp); }
+    }
+
+    internal static string StageBytes(string path, byte[] content, Action<FileStream>? flush = null)
+    {
         var temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         var created = false;
         try
         {
-            using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            {
-                created = true;
-                stream.Write(content);
-                flush(stream);
-            }
-            File.Move(temp, path, overwrite: true);
+            using var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            created = true;
+            stream.Write(content);
+            if (flush is null) stream.Flush(flushToDisk: true);
+            else flush(stream);
+            return temp;
         }
-        finally
+        catch
         {
-            try { if (created) File.Delete(temp); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            if (created) DeleteTemporary(temp);
+            throw;
         }
+    }
+
+    internal static void DeleteTemporary(string path)
+    {
+        try { File.Delete(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 }
