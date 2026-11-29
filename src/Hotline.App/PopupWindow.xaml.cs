@@ -366,7 +366,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         var previous = PreviousForeground == 0 ? "none" : Native.ClassNameOf(PreviousForeground);
         var foreground = fg == Hwnd ? "panel" : Native.ClassNameOf(fg);
         _log.Info($"toggle: visible={AppWindow.IsVisible} pinned={Pinned} foreground={foreground} focus={focusName} previous={previous}");
-        if (_guard.ShouldShowOnToggle(AppWindow.IsVisible)) ShowPopup(readSelection);
+        if (_guard.ShouldShowOnToggle(AppWindow.IsVisible && !_geometry.Offscreen)) ShowPopup(readSelection);
         else HidePopup(); // gives focus back (see HidePopup)
     }
 

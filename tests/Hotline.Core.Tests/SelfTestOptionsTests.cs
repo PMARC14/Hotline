@@ -24,6 +24,15 @@ public class SelfTestOptionsTests
         Assert.Empty(SelfTestOptions.Resolve(null, extrasAllowed: false).Refused);
     }
 
+    [Theory]
+    [InlineData("", false, true)]
+    [InlineData("?voice", false, true)]
+    [InlineData("?tools", false, false)]
+    [InlineData("?voice&memory", false, false)]
+    [InlineData("?tools&memorykinds", true, true)]
+    public void A_link_with_a_refused_option_runs_nothing_else(string query, bool extrasAllowed, bool shouldRun) =>
+        Assert.Equal(shouldRun, SelfTestOptions.ShouldRun(SelfTestOptions.Resolve(Link(query), extrasAllowed).Refused));
+
     [Fact]
     public void With_the_marker_file_everything_runs()
     {

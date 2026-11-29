@@ -35,4 +35,8 @@ public static class SelfTestOptions
         var refused = extrasAllowed ? [] : requested.Where(Gated.Contains).ToList();
         return ([.. requested.Except(refused)], refused);
     }
+
+    /// <summary>Whether a link runs anything: a link that asked for a gated option without the marker file runs nothing at all,
+    /// not even the plain self-test (it is refused as a whole, so a web page cannot start any run by naming one).</summary>
+    public static bool ShouldRun(IReadOnlyList<string> refused) => refused.Count == 0;
 }
