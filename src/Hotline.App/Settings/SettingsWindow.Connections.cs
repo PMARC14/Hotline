@@ -14,7 +14,6 @@ public sealed partial class SettingsWindow
     private string? _selectedConnection;
     private bool _dialogOpen;
 
-    /// <summary>Only one ContentDialog may be open; a second request is ignored (treated as Cancel).</summary>
     /// <summary>
     /// The one confirmation style: a title, what will happen (text is wrapped), the action's own name on the primary button and
     /// Cancel as the default, so Enter never confirms by accident. True when confirmed.
@@ -40,6 +39,7 @@ public sealed partial class SettingsWindow
         return bar;
     }
 
+    /// <summary>Only one ContentDialog may be open; a second request is ignored (treated as Cancel).</summary>
     private async Task<ContentDialogResult> ShowDialogAsync(ContentDialog dialog)
     {
         if (_dialogOpen) return ContentDialogResult.None;
