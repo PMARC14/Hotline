@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Hotline の再起動後に適用されます。)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>有効な値ではありません</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Windows の起動時に開始</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>ツールの使用を「Hotline のツールを使う」にした API 接続は、これらの MCP サーバーのツールを呼び出せます。読み取り専用のツールはそのまま実行され、それ以外はパネルで確認されます (今回のみ許可 / 常に許可 / 拒否)。</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>ツールの使用を「Hotline のツールを使う」にした API 接続は、これらの MCP サーバーのツールを呼び出せます。どのツールもまずパネルで確認されます (今回のみ許可 / 常に許可 / 拒否)。mcp.json で "trustReadOnlyHints": true にしたサーバーは、読み取り専用とするツールを確認なしで実行します。</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>MCP サーバー</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — 他の MCP アプリと同じ "mcpServers" 形式。承認ルールは settings.json の tools.approvals です</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>mcp.json を編集</value></data>
@@ -202,7 +202,7 @@
   <data name="Conn_ChatOnly" xml:space="preserve"><value>チャットのみ</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Hotline のツールを使う (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>ツールの使用</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>この AI が MCP サーバーのツールを使えるようにします ([設定] › [ツール])。読み取り専用のツールはそのまま実行され、それ以外はまずパネルで確認されます。</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>この AI が MCP サーバーのツールを使えるようにします ([設定] › [ツール])。「常に許可」を選んだツールと、mcp.json で信頼したサーバーのツール以外は、まずパネルで確認されます。</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>チャットのみ (添付ファイルは読み取り可能)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>プログラム独自のツールとアクセス許可を使う</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>参照…</value></data>

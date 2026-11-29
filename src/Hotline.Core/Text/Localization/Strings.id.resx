@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Berlaku setelah Hotline dimulai ulang.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Bukan nilai yang valid</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Mulai bersama Windows</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>Koneksi API dengan Penggunaan alat diatur ke "Gunakan alat Hotline" dapat memanggil alat dari server MCP ini. Alat hanya-baca langsung berjalan; selain itu Anda akan ditanya di panel (Izinkan sekali / Selalu / Tolak).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>Koneksi API yang penggunaan alatnya diatur ke "Gunakan alat Hotline" dapat memanggil alat dari server MCP ini. Setiap alat bertanya dulu di panel (Izinkan sekali / Selalu / Tolak); server dengan "trustReadOnlyHints": true di mcp.json menjalankan alat yang disebutnya hanya-baca tanpa bertanya.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>Server MCP</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — format "mcpServers" yang sama seperti aplikasi MCP lainnya; aturan persetujuan adalah tools.approvals di settings.json</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>Edit mcp.json</value></data>
@@ -202,7 +202,7 @@ Tolak:
   <data name="Conn_ChatOnly" xml:space="preserve"><value>Hanya obrolan</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Gunakan alat Hotline (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>Penggunaan alat</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Mengizinkan AI ini memakai alat dari server MCP Anda (Pengaturan › Alat). Alat hanya-baca langsung berjalan; selain itu Anda akan ditanya dulu di panel.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Memungkinkan AI ini memakai alat dari server MCP Anda (Pengaturan › Alat). Setiap alat bertanya dulu di panel, kecuali Anda memilih Selalu atau servernya dipercaya di mcp.json.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>Hanya obrolan (dapat membaca lampiran Anda)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>Gunakan alat dan izin milik program</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>Telusuri…</value></data>

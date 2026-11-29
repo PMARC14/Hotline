@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Aplica-se ao reiniciar o Hotline.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Valor inválido</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Iniciar com o Windows</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>Conexões de API com Uso de ferramentas em "Usar as ferramentas do Hotline" podem chamar as ferramentas destes servidores MCP. Ferramentas somente leitura são executadas; para qualquer outra, o painel pergunta a você (Permitir uma vez / Sempre / Negar).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>Conexões de API com o uso de ferramentas em “Usar as ferramentas do Hotline” podem chamar as ferramentas destes servidores MCP. Cada ferramenta pergunta primeiro no painel (Permitir uma vez / Sempre / Negar); um servidor com "trustReadOnlyHints": true no mcp.json executa sem perguntar as ferramentas que declara somente leitura.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>Servidores MCP</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — mesmo formato "mcpServers" de outros apps MCP; as regras de aprovação ficam em tools.approvals no settings.json</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>Editar mcp.json</value></data>
@@ -202,7 +202,7 @@ Negar:
   <data name="Conn_ChatOnly" xml:space="preserve"><value>Somente chat</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Usar as ferramentas do Hotline (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>Uso de ferramentas</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Permite que esta IA use as ferramentas dos seus servidores MCP (Configurações › Ferramentas). Ferramentas somente leitura são executadas; todo o resto pergunta a você primeiro no painel.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Permite que esta IA use as ferramentas dos seus servidores MCP (Configurações › Ferramentas). Cada ferramenta pergunta primeiro no painel, a menos que você tenha escolhido Sempre ou o servidor seja confiável no mcp.json.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>Somente chat (pode ler seus anexos)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>Usar as ferramentas e permissões do próprio programa</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>Procurar…</value></data>

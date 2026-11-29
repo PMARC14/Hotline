@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Hotline yeniden başlatıldıktan sonra uygulanır.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Geçerli bir değer değil</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Windows ile başlat</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>Araç kullanımı "Hotline araçlarını kullan" olarak ayarlanmış API bağlantıları bu MCP sunucularının araçlarını çağırabilir. Salt okunur araçlar çalışır; diğer her şey için panelde size sorulur (Bir kez izin ver / Her zaman / Reddet).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>Araç kullanımı "Hotline araçlarını kullan" olan API bağlantıları bu MCP sunucularının araçlarını çağırabilir. Her araç önce panelde sorar (Bir kez izin ver / Her zaman / Reddet); mcp.json içinde "trustReadOnlyHints": true olan bir sunucu, salt okunur dediği araçları sormadan çalıştırır.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>MCP sunucuları</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — diğer MCP uygulamalarıyla aynı "mcpServers" biçimi; onay kuralları settings.json içinde tools.approvals altındadır</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>mcp.json dosyasını düzenle</value></data>
@@ -202,7 +202,7 @@ Reddet:
   <data name="Conn_ChatOnly" xml:space="preserve"><value>Yalnızca sohbet</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Hotline araçlarını kullan (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>Araç kullanımı</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Bu yapay zekânın MCP sunucularınızın araçlarını kullanmasına izin verir (Ayarlar › Araçlar). Salt okunur araçlar çalışır; diğer her şey için önce panelde size sorulur.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Bu yapay zekânın MCP sunucularınızın araçlarını kullanmasına izin verir (Ayarlar › Araçlar). Her araç önce panelde sorar; Her zaman seçtiyseniz veya sunucusu mcp.json içinde güvenilirse sormaz.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>Yalnızca sohbet (eklerinizi okuyabilir)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>Programın kendi araçlarını ve izinlerini kullan</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>Gözat…</value></data>

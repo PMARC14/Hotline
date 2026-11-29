@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(重启 Hotline 后生效。)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>值无效</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>随 Windows 启动</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>“工具使用”设为“使用 Hotline 的工具”的 API 连接可以调用这些 MCP 服务器的工具。只读工具会直接运行;其他操作会在面板中询问你(允许一次 / 始终 / 拒绝)。</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>工具使用设为“使用 Hotline 的工具”的 API 连接可以调用这些 MCP 服务器的工具。每个工具都会先在面板中询问(允许一次 / 始终 / 拒绝);在 mcp.json 中设为 "trustReadOnlyHints": true 的服务器,会直接运行它声明为只读的工具。</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>MCP 服务器</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — 与其他 MCP 应用相同的 "mcpServers" 格式；审批规则为 settings.json 中的 tools.approvals</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>编辑 mcp.json</value></data>
@@ -202,7 +202,7 @@
   <data name="Conn_ChatOnly" xml:space="preserve"><value>仅聊天</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>使用 Hotline 的工具(MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>工具使用</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>允许此 AI 使用你的 MCP 服务器中的工具(“设置” › “工具”)。只读工具会直接运行;其他操作会先在面板中询问你。</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>让此 AI 使用你的 MCP 服务器的工具(设置 › 工具)。除非你选了“始终”,或其服务器在 mcp.json 中受信任,每个工具都会先在面板中询问。</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>仅聊天(可读取你的附件)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>使用程序自己的工具和权限</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>浏览…</value></data>

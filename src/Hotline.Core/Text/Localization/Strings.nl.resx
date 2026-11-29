@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Geldt na het opnieuw starten van Hotline.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Geen geldige waarde</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Starten met Windows</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>API-verbindingen waarvoor Hulpmiddelen gebruiken op "Hotline-hulpmiddelen gebruiken" staat, kunnen de hulpmiddelen van deze MCP-servers aanroepen. Alleen-lezen hulpmiddelen worden uitgevoerd; voor al het andere vraagt het paneel om toestemming (Eenmaal toestaan / Altijd / Weigeren).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>API-verbindingen waarvan het toolgebruik op ‘Tools van Hotline gebruiken’ staat, kunnen de tools van deze MCP-servers aanroepen. Elke tool vraagt het je eerst in het paneel (Eén keer toestaan / Altijd / Weigeren); een server met "trustReadOnlyHints": true in mcp.json voert de tools die hij alleen-lezen noemt zonder vragen uit.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>MCP-servers</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — zelfde "mcpServers"-indeling als andere MCP-apps; goedkeuringsregels zijn tools.approvals in settings.json</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>mcp.json bewerken</value></data>
@@ -202,7 +202,7 @@ Weigeren:
   <data name="Conn_ChatOnly" xml:space="preserve"><value>Alleen chatten</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Hotline-hulpmiddelen gebruiken (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>Hulpmiddelen gebruiken</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Laat deze AI de hulpmiddelen van je MCP-servers gebruiken (Instellingen › Hulpmiddelen). Alleen-lezen hulpmiddelen worden uitgevoerd; voor al het andere wordt het je eerst in het paneel gevraagd.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Laat deze AI de tools van je MCP-servers gebruiken (Instellingen › Tools). Elke tool vraagt het je eerst in het paneel, tenzij je Altijd koos of de server in mcp.json vertrouwd is.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>Alleen chatten (kan je bijlagen lezen)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>Eigen hulpmiddelen en machtigingen van het programma gebruiken</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>Bladeren…</value></data>

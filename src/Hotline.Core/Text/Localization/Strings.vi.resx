@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Có hiệu lực sau khi khởi động lại Hotline.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Giá trị không hợp lệ</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Khởi động cùng Windows</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>Các kết nối API có Sử dụng công cụ đặt thành "Dùng công cụ của Hotline" có thể gọi công cụ của các máy chủ MCP này. Công cụ chỉ đọc sẽ chạy ngay; mọi thứ khác sẽ hỏi bạn trong bảng (Cho phép một lần / Luôn luôn / Từ chối).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>Các kết nối API có mục dùng công cụ là “Dùng công cụ của Hotline” có thể gọi công cụ của các máy chủ MCP này. Mỗi công cụ đều hỏi trước trong bảng (Cho phép một lần / Luôn luôn / Từ chối); máy chủ có "trustReadOnlyHints": true trong mcp.json chạy mà không hỏi các công cụ nó gọi là chỉ đọc.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>Máy chủ MCP</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — cùng định dạng "mcpServers" như các ứng dụng MCP khác; quy tắc phê duyệt là tools.approvals trong settings.json</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>Sửa mcp.json</value></data>
@@ -202,7 +202,7 @@ Từ chối:
   <data name="Conn_ChatOnly" xml:space="preserve"><value>Chỉ trò chuyện</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Dùng công cụ của Hotline (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>Sử dụng công cụ</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Cho phép AI này dùng công cụ từ các máy chủ MCP của bạn (Cài đặt › Công cụ). Công cụ chỉ đọc sẽ chạy ngay; mọi thứ khác sẽ hỏi bạn trước trong bảng.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Cho AI này dùng công cụ từ các máy chủ MCP của bạn (Cài đặt › Công cụ). Mỗi công cụ đều hỏi trước trong bảng, trừ khi bạn đã chọn Luôn luôn hoặc máy chủ của nó được tin cậy trong mcp.json.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>Chỉ trò chuyện (có thể đọc tệp đính kèm của bạn)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>Dùng công cụ và quyền riêng của chương trình</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>Duyệt…</value></data>

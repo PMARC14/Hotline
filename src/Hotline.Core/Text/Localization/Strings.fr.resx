@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(S'applique après le redémarrage de Hotline.)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>Valeur non valide</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Démarrer avec Windows</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>Les connexions API dont l'utilisation des outils est réglée sur « Utiliser les outils de Hotline » peuvent appeler les outils de ces serveurs MCP. Les outils en lecture seule s'exécutent ; pour tout le reste, le panneau vous demande confirmation (Autoriser une fois / Toujours / Refuser).</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>Les connexions API dont l'utilisation des outils est sur « Utiliser les outils de Hotline » peuvent appeler les outils de ces serveurs MCP. Chaque outil vous demande d'abord dans le panneau (Autoriser une fois / Toujours / Refuser) ; un serveur avec "trustReadOnlyHints": true dans mcp.json exécute sans demander les outils qu'il déclare en lecture seule.</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>Serveurs MCP</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — même format "mcpServers" que les autres applications MCP ; les règles d’approbation sont dans tools.approvals de settings.json</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>Modifier mcp.json</value></data>
@@ -202,7 +202,7 @@ Refuser :
   <data name="Conn_ChatOnly" xml:space="preserve"><value>Conversation seule</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Utiliser les outils de Hotline (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>Utilisation des outils</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Permet à cette IA d'utiliser les outils de vos serveurs MCP (Paramètres › Outils). Les outils en lecture seule s'exécutent ; tout le reste vous est d'abord demandé dans le panneau.</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>Permet à cette IA d'utiliser les outils de vos serveurs MCP (Paramètres › Outils). Chaque outil vous demande d'abord dans le panneau, sauf si vous avez choisi Toujours ou si son serveur est approuvé dans mcp.json.</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>Conversation seule (peut lire vos pièces jointes)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>Utiliser les outils et autorisations du programme</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>Parcourir…</value></data>
