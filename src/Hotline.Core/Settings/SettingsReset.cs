@@ -48,7 +48,11 @@ public static class SettingsReset
                     {
                         try
                         {
-                            if (SafeFile.IsNewer(files.ReadAllBytes(path), 1)) { failed.Add(Path.GetFileName(path)); continue; }
+                            if (JsonFile.CheckVersion(files.ReadAllBytes(path), 1, out _) is not null)
+                            {
+                                failed.Add(Path.GetFileName(path));
+                                continue;
+                            }
                             if (!backup.TryBackup(path)) { failed.Add(Path.GetFileName(path)); continue; }
                             files.DeleteFile(path);
                             removed.Add(Path.GetFileNameWithoutExtension(path));

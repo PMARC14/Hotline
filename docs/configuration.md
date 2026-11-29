@@ -13,7 +13,7 @@ From 1.0, a file written by any 1.x release loads in every later 1.x release wit
 | Rule | Behavior |
 |---|---|
 | Version | Each config file carries `"version": N` (`1` for settings, connections, mcp, state; `3` for toolbar). |
-| Newer files | Files with a higher `version` than Hotline knows are read as far as understood and never overwritten or deleted. |
+| Newer files | Files with a higher `version` than Hotline knows are read as far as understood and never overwritten or deleted. Files beyond the version reader's nesting limit also stay untouched. |
 | Unknown keys | Survive every save in place at every JSON level. Removed legacy fields remain untouched as unknown keys. |
 | Loading | Never writes to disk. Missing keys and `null` use embedded defaults (`Defaults/<family>.json`) in memory. |
 | Saving | Updates only keys whose values changed and preserves key order. Unchanged saves keep exact bytes; edited saves drop comments. |
