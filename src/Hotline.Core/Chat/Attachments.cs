@@ -25,6 +25,11 @@ public static class AttachmentFactory
 
     public const ulong MaxBitmapInputBytes = 256UL * 1024 * 1024;
 
+    /// <summary>The largest file read from disk for an attachment, checked before reading it: an image may be large (it is
+    /// shrunk to the limit afterwards), anything else may be at most the image limit.</summary>
+    public static ulong MaxInputBytes(string name, string? mime, AttachmentLimits limits) =>
+        IsImage(name, mime) ? MaxBitmapInputBytes : (ulong)limits.MaxImageBytes;
+
     public static void RequireBitmapSize(ulong size)
     {
         if (size > MaxBitmapInputBytes)
@@ -97,6 +102,25 @@ public static class SelectionAttachment
 public sealed class AttachmentTray(AttachmentLimits limits)
 {
     private readonly List<Attachment> _items = [];
+    private string? _selectionId;
+
+    /// <summary>
+    /// The selection from the app the panel opened over, as one chip: the same text again changes nothing (false); other text
+    /// replaces the previous selection chip (true). Throws <see cref="AttachmentRejectedException"/> when the tray is full,
+    /// after the previous selection chip was removed.
+    /// </summary>
+    public bool SetSelection(Attachment selection)
+    {
+        if (_selectionId is { } old)
+        {
+            if (_items.FirstOrDefault(a => a.Id == old) is { } previous && previous.Data.AsSpan().SequenceEqual(selection.Data)) return false;
+            Remove(old);
+            _selectionId = null;
+        }
+        Add(selection);
+        _selectionId = selection.Id;
+        return true;
+    }
 
     public IReadOnlyList<Attachment> Items => _items;
 
