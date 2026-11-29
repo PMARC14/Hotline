@@ -6,7 +6,9 @@ public class ActivationPlannerTests
 {
     // uri null = no URI at all. A cold-start key press arrives as ProtocolForResults and is parsed the same way.
     [Theory]
-    [InlineData(ActivationKind.Protocol, "hotline://key?state=Tap", false, KeyEvent.Tap, false, false, true)]
+    // any web page can launch hotline://key too: the key's action runs, but never reads the selection (only the key itself
+    // does: the fast path, or a cold start's ProtocolForResults, which a web page can't send)
+    [InlineData(ActivationKind.Protocol, "hotline://key?state=Tap", false, KeyEvent.Tap, false, false, false)]
     [InlineData(ActivationKind.ProtocolForResults, "hotline://key?state=Down", true, KeyEvent.HoldStart, false, false, true)]
     // any web page can launch hotline://open: show the popup, never read the selection
     [InlineData(ActivationKind.Protocol, "hotline://open", false, null, true, false, false)]

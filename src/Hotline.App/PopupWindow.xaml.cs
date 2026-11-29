@@ -341,7 +341,8 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     public void HideForDialog() { _hiddenForDialog = true; AppWindow.Hide(); }
     private bool _hiddenForDialog; // the next show is the panel coming back: no open sound
 
-    public void Toggle()
+    /// <param name="readSelection">False when the toggle came from a link any web page could send.</param>
+    public void Toggle(bool readSelection = true)
     {
         // Evidence for the sound some hear when the key toggles a pinned panel: what had focus at the time.
         var fg = Native.GetForegroundWindow();
@@ -350,7 +351,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         var previous = PreviousForeground == 0 ? "none" : Native.ClassNameOf(PreviousForeground);
         var foreground = fg == Hwnd ? "panel" : Native.ClassNameOf(fg);
         _log.Info($"toggle: visible={AppWindow.IsVisible} pinned={Pinned} foreground={foreground} focus={focusName} previous={previous}");
-        if (_guard.ShouldShowOnToggle(AppWindow.IsVisible)) ShowPopup();
+        if (_guard.ShouldShowOnToggle(AppWindow.IsVisible)) ShowPopup(readSelection);
         else HidePopup(); // gives focus back (see HidePopup)
     }
 
