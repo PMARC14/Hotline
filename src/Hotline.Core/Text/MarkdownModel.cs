@@ -44,6 +44,44 @@ public static partial class MarkdownModel
 
     private const string SvgToken = "HOTLINESVGBLOCK";
 
+    /// <summary>The same pipeline without links: Markdig's link parser scans to the end of the text for every link that
+    /// never closes, so a few thousand of them took seconds on the UI thread (200 k characters: 13 s). Links then show as text.</summary>
+    private static readonly MarkdownPipeline NoLinks = BuildNoLinks();
+
+    private static MarkdownPipeline BuildNoLinks()
+    {
+        var builder = new MarkdownPipelineBuilder()
+            .UsePipeTables()
+            .UseEmphasisExtras(EmphasisExtraOptions.Strikethrough | EmphasisExtraOptions.Superscript | EmphasisExtraOptions.Marked | EmphasisExtraOptions.Inserted)
+            .UseMathematics().UseAutoLinks().UseTaskLists();
+        builder.InlineParsers.RemoveAll(p => p is Markdig.Parsers.Inlines.LinkInlineParser);
+        return builder.Build();
+    }
+
+    /// <summary>More link openings ("](") than this without a ")" after them on their line: parsed without links (<see cref="NoLinks"/>).</summary>
+    public const int MaxUnclosedLinks = 500;
+
+    /// <summary>Link openings times text length above this (a scan that could take ~0.3 s): parsed without links. A real
+    /// answer of 100 k characters with 1,000 links stays under it.</summary>
+    public const long MaxLinkScan = 200_000_000;
+
+    /// <summary>Whether the text is parsed with links: not when its link openings could make Markdig's link parser scan to
+    /// the end of the text again and again (openings that never close, or too many of them for the text's length).</summary>
+    internal static bool ParsesLinks(string text)
+    {
+        var openings = 0;
+        var unclosed = 0;
+        var open = 0; // openings on this line not yet closed
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '\n') { unclosed += open; open = 0; }
+            else if (c == ']' && i + 1 < text.Length && text[i + 1] == '(') { open++; openings++; i++; }
+            else if (c == ')' && open > 0) open--;
+        }
+        return unclosed + open <= MaxUnclosedLinks && (long)openings * text.Length <= MaxLinkScan;
+    }
+
     public static IReadOnlyList<MdBlock> Parse(string markdown)
     {
         // Inline SVG drawings contain blank lines and comments that markdown would split into many HTML blocks:
@@ -73,7 +111,8 @@ public static partial class MarkdownModel
         }
         text.Append(source, copied, source.Length - copied);
         MarkdownDocument document;
-        try { document = Markdown.Parse(text.ToString(), Pipeline); }
+        var prepared = text.ToString();
+        try { document = Markdown.Parse(prepared, ParsesLinks(prepared) ? Pipeline : NoLinks); }
         catch (ArgumentException) { return [new MdParagraph([new MdText(source, MdStyle.None)])]; } // Markdig's own nesting limit: show the text as it is
         var blocks = Blocks(document, 0);
         // NumberStyles.None: only plain digits (a "-1" typed in the text must not index the list).
@@ -347,18 +386,26 @@ public static partial class MarkdownModel
         return ((end < 0 ? t : t[..end]).ToLowerInvariant(), closing);
     }
 
-    /// <summary>Joins adjacent text runs with the same style ("a" + " " → "a ").</summary>
+    /// <summary>Joins adjacent text runs with the same style ("a" + " " → "a "), in linear time: a paragraph of 80,000 short lines
+    /// is 160,000 runs, and joining them one string at a time took 10 s.</summary>
     private static IEnumerable<MdInline> Merge(List<MdInline> inlines)
     {
         MdText? pending = null;
+        System.Text.StringBuilder? joined = null; // pending's text once a second run joins it
+        MdText Flush() => joined is null ? pending! : pending! with { Text = joined.ToString() };
         foreach (var i in inlines)
         {
-            if (i is MdText t && pending is not null && pending.Style == t.Style) { pending = pending with { Text = pending.Text + t.Text }; continue; }
-            if (pending is not null) yield return pending;
+            if (i is MdText t && pending is not null && pending.Style == t.Style)
+            {
+                (joined ??= new System.Text.StringBuilder(pending.Text)).Append(t.Text);
+                continue;
+            }
+            if (pending is not null) yield return Flush();
+            joined = null;
             pending = i as MdText;
             if (pending is null) yield return i;
         }
-        if (pending is not null) yield return pending;
+        if (pending is not null) yield return Flush();
     }
 
     private static bool IsSafe(string? url) =>
