@@ -127,7 +127,7 @@
   <data name="Settings_AppliesAfterRestart" xml:space="preserve"><value>(Hotline को फिर से शुरू करने के बाद लागू होता है।)</value></data>
   <data name="Settings_InvalidValue" xml:space="preserve"><value>मान्य मान नहीं है</value></data>
   <data name="Settings_Startup" xml:space="preserve"><value>Windows के साथ शुरू करें</value></data>
-  <data name="Tools_Intro" xml:space="preserve"><value>जिन API कनेक्शनों में टूल उपयोग "Hotline के टूल का उपयोग करें" पर सेट है, वे इन MCP सर्वरों के टूल कॉल कर सकते हैं। केवल-पढ़ने वाले टूल चलते हैं; बाकी सब के लिए पैनल में पूछा जाता है (एक बार अनुमति दें / हमेशा / अस्वीकार करें)।</value></data>
+  <data name="Tools_Intro" xml:space="preserve"><value>जिन API कनेक्शन में टूल उपयोग "Hotline के टूल इस्तेमाल करें" पर है, वे इन MCP सर्वर के टूल चला सकते हैं। हर टूल पहले पैनल में पूछता है (एक बार अनुमति दें / हमेशा / अस्वीकार करें); mcp.json में "trustReadOnlyHints": true वाला सर्वर उन टूल को बिना पूछे चलाता है जिन्हें वह केवल-पढ़ने वाला बताता है।</value></data>
   <data name="Tools_Servers" xml:space="preserve"><value>MCP सर्वर</value></data>
   <data name="Tools_Servers_Desc" xml:space="preserve"><value>{0} — अन्य MCP ऐप्स जैसा ही "mcpServers" फ़ॉर्मैट; स्वीकृति नियम settings.json में tools.approvals हैं</value></data>
   <data name="Tools_EditMcp" xml:space="preserve"><value>mcp.json संपादित करें</value></data>
@@ -202,7 +202,7 @@
   <data name="Conn_ChatOnly" xml:space="preserve"><value>केवल चैट</value></data>
   <data name="Conn_UseHotlineTools" xml:space="preserve"><value>Hotline के टूल का उपयोग करें (MCP)</value></data>
   <data name="Conn_ToolUse" xml:space="preserve"><value>टूल उपयोग</value></data>
-  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>यह AI आपके MCP सर्वरों के टूल उपयोग कर सके (सेटिंग्स › टूल)। केवल-पढ़ने वाले टूल चलते हैं; बाकी सब के लिए पहले पैनल में पूछा जाता है।</value></data>
+  <data name="Conn_ToolUse_ApiDesc" xml:space="preserve"><value>इस AI को आपके MCP सर्वर के टूल इस्तेमाल करने देता है (सेटिंग्स › टूल)। हर टूल पहले पैनल में पूछता है, जब तक आपने उसके लिए हमेशा न चुना हो या उसका सर्वर mcp.json में भरोसेमंद न हो।</value></data>
   <data name="Conn_ChatOnlyCli" xml:space="preserve"><value>केवल चैट (आपके अनुलग्नक पढ़ सकता है)</value></data>
   <data name="Conn_UseOwnTools" xml:space="preserve"><value>प्रोग्राम के अपने टूल और अनुमतियों का उपयोग करें</value></data>
   <data name="Common_Browse" xml:space="preserve"><value>ब्राउज़ करें…</value></data>

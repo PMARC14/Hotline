@@ -257,7 +257,7 @@ public sealed class ToolHostLifecycleTests : TempDirTest
     [Fact]
     public async Task Tool_results_and_descriptions_from_a_server_are_scrubbed_of_its_secrets()
     {
-        WriteConfig("""{ "mcpServers": { "a": { "command": "x", "env": { "TOKEN": "${hotline:secret:tok}" } } } }""");
+        WriteConfig("""{ "mcpServers": { "a": { "command": "x", "trustReadOnlyHints": true, "env": { "TOKEN": "${hotline:secret:tok}" } } } }""");
         var secrets = new InMemorySecretStore();
         secrets.Set("mcp:secret:tok", "SECRET_TOKEN_1");
         await using var host = CreateHost(() => [], (_, _) => Task.FromResult<IMcpSession>(new EchoingSession("SECRET_TOKEN_1")),
@@ -570,7 +570,7 @@ public sealed class ToolHostLifecycleTests : TempDirTest
     [Fact]
     public async Task A_dead_server_is_restarted_on_the_next_answer()
     {
-        WriteConfig("""{ "mcpServers": { "a": { "command": "x" } } }""");
+        WriteConfig("""{ "mcpServers": { "a": { "command": "x", "trustReadOnlyHints": true } } }""");
         var sessions = new List<FakeMcpSession>();
         await using var host = CreateHost(() => [],
             (_, _) => { var s = new FakeMcpSession(("read", true)) { Throw = sessions.Count == 0 }; sessions.Add(s); return Task.FromResult<IMcpSession>(s); },

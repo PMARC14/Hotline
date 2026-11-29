@@ -40,8 +40,9 @@ fixed with a test.
 is free, a breaking one needs a version bump and a conversion. Agreed order (2026-11-22):
 
 1. Refactor plan steps 1–3 below (done 2026-11-28).
-2. **E1** security leftovers (see Deferred), multi-monitor and mixed-DPI capture and bar behaviour, **P1** notices in one style and
-   panel memory with long chats (measure first).
+2. **Done 2026-11-29** except panel memory: **E1** security (#74; MCP read-only tools ask unless the server is trusted),
+   multi-monitor and mixed-DPI capture and bar (owner hand-checked), **P1** notices in one style (#75). Left: panel memory
+   with long chats (measure first).
 3. **F1** chat basics (edit and resend, regenerate, history search, pin, export, context meter), **D2** support bundle, first-run
    flow, accessibility pass, **I** local-model presets.
 4. Release: Store update with all languages, signing fix from E1, then 1.0.
@@ -129,9 +130,7 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 
 ## Deferred
 
-- **Security:** MCP `readOnlyHint` is trusted from the server: a tool the server calls read-only runs unasked
-  (`ToolPolicy.Evaluate`). Proposed, owner's call: ask once per tool unless the server is marked trusted (no such setting
-  yet). The Artifact Signing path signs only the bundle, not its inner packages (needs the Release workflow to verify).
+- **Security:** the Artifact Signing path signs only the bundle, not its inner packages (needs the Release workflow to verify).
 - **Key links:** a plain `hotline://key` link only shows or toggles the panel (`KeyActionResolver.ForLink`, no selection,
   no deduping). If the `WM_APP+1` fast path fails to register, real key presses arrive the same way and get the same
   limits: the log then says `key … via a link`. Gate on the caller package (log it first) if that ever happens.
