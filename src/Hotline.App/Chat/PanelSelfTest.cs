@@ -104,6 +104,57 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
     /// set and private bytes every 25 turns with the slowest render, then starts a new chat and logs what is released.
     /// No AI is called; nothing reaches history.
     /// </summary>
+    /// <summary>hotline://selftest?memorykinds: the same measurement per Markdown kind (25 turns each, a new chat between),
+    /// logging the memory each turn of that kind adds, to find what costs it.</summary>
+    public async Task MemoryKindsAsync()
+    {
+        var kinds = new (string Name, string Answer)[]
+        {
+            ("text", "Plain text answer with a few words in one paragraph, and a second sentence of the same paragraph."),
+            ("list", "- one\n- two\n  1. nested\n- three"),
+            ("code", "```csharp\nvar x = 1;\nConsole.WriteLine(x);\n```"),
+            ("table", "| a | b |\n|---|---|\n| 1 | 22 |"),
+            ("math", "$$\\pi r^2$$"),
+            ("inline", "Some **bold** text with `code` and <kbd>Ctrl</kbd>, ==marked== x^2^."),
+            ("svg-large", "<svg viewBox=\"0 0 1200 800\">\n<circle cx=\"600\" cy=\"400\" r=\"300\" fill=\"#0284c7\"/>\n</svg>"),
+            ("svg", "<svg viewBox=\"0 0 10 10\" width=\"40\" height=\"40\">\n<circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"#0284c7\"/>\n</svg>"),
+        };
+        try
+        {
+            if (popup.IsShown) popup.HidePopup();
+            popup.ShowOffscreen();
+            static double PrivateMb()
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+                GC.Collect();
+                using var p = System.Diagnostics.Process.GetCurrentProcess();
+                return p.PrivateMemorySize64 / (1024.0 * 1024);
+            }
+            foreach (var (name, answer) in kinds)
+            {
+                newChat();
+                await Task.Delay(500);
+                var before = PrivateMb();
+                for (var turn = 1; turn <= 25; turn++)
+                {
+                    apply(new AssistantStarted($"st-k{name}{turn}", "Self test"));
+                    apply(new AssistantDelta($"st-k{name}{turn}", answer, false));
+                    transcript.RenderDirty();
+                    apply(new AssistantCompleted($"st-k{name}{turn}"));
+                    await Task.Delay(20);
+                }
+                await Task.Delay(300);
+                var after = PrivateMb();
+                log.Info($"selftest memory kind {name}: {(after - before) / 25:0.00} MB per answer ({before:0} -> {after:0} MB, {transcript.ParagraphCount} paragraphs, {transcript.EmbeddedControlCount} embedded controls)");
+            }
+            newChat();
+            log.Info("selftest memory kinds complete");
+        }
+        catch (Exception ex) { log.Error("selftest memory kinds FAILED", ex); }
+        finally { popup.EndOffscreen(); }
+    }
+
     public async Task MemoryAsync(int turns = 200)
     {
         try

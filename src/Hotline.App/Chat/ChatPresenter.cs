@@ -211,6 +211,7 @@ internal sealed class ChatPresenter
         await _selfTest.RunAsync();
         // ?memory: a long scripted chat afterwards, measuring memory and render time (off-screen, after the checks above).
         if (Hotline.Core.Activation.SelfTestOptions.Requested(uri).Contains("memory")) await _selfTest.MemoryAsync();
+        if (Hotline.Core.Activation.SelfTestOptions.Requested(uri).Contains("memorykinds")) await _selfTest.MemoryKindsAsync();
     }
 
     // ---- sending ----------------------------------------------------------------------------------
