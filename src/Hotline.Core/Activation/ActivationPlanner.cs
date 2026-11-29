@@ -36,7 +36,8 @@ public static class ActivationPlanner
             AppActionRequest.Parse(r.Uri, r.Inputs, r.CallerPackageFamily, r.Kind == ActivationKind.ProtocolForResults) is { } action ? new ActivationPlan(null, false, AppAction: action) : new ActivationPlan(null, false),
         // A Copilot key press while Hotline isn't running arrives as ProtocolForResults.
         ActivationKind.Protocol or ActivationKind.ProtocolForResults =>
-            ActivationParser.ParseUri(r.Uri) is { } key ? new ActivationPlan(key, false)
+            // A plain Protocol key link can come from any web page: it runs the key's action without reading the selection.
+            ActivationParser.ParseUri(r.Uri) is { } key ? new ActivationPlan(key, false, ReadSelection: r.Kind == ActivationKind.ProtocolForResults)
             : string.Equals(r.Uri?.Host, "settings", StringComparison.OrdinalIgnoreCase) ? new ActivationPlan(null, false, OpenSettings: true, SettingsPage: SettingsPageOf(r.Uri))
             // hotline://tray: start or wake quietly in the tray (used by install/test scripts)
             : string.Equals(r.Uri?.Host, "tray", StringComparison.OrdinalIgnoreCase) ? new ActivationPlan(null, false)

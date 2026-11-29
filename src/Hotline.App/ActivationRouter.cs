@@ -130,16 +130,26 @@ public sealed class ActivationRouter(PopupWindow popup, ActivationSettings setti
             AppActionRequested?.Invoke(action);
             return;
         }
-        if (plan.Key is { } key) OnKey(key, KeySource.Protocol);
+        if (plan.Key is { } key) OnKey(key, KeySource.Protocol, plan.ReadSelection);
         else if (plan.ShowPopup) popup.ShowPopup(plan.ReadSelection);
     }
 
-    public void OnKey(KeyEvent e, KeySource source)
+    /// <param name="readSelection">False for a key link any web page could send (see ActivationPlanner): it only shows or
+    /// toggles the panel (KeyActionResolver.ForLink), never reads the selection, and takes no part in de-duplicating the
+    /// real key (a link must not swallow a key press that follows it).</param>
+    public void OnKey(KeyEvent e, KeySource source, bool readSelection = true)
     {
         var action = KeyActionResolver.Resolve(e, settings);
         if (source == KeySource.Protocol && action == KeyAction.Voice)
         {
             if (e != KeyEvent.HoldStop) popup.ShowPopup(readSelection: false);
+            return;
+        }
+        if (!readSelection)
+        {
+            action = KeyActionResolver.ForLink(action);
+            log.Info($"key {e} via a link -> {action}");
+            Execute(action, e, readSelection: false);
             return;
         }
         if (!deduper.ShouldHandle(e, source))
@@ -149,12 +159,12 @@ public sealed class ActivationRouter(PopupWindow popup, ActivationSettings setti
         }
         log.Info($"key {e} via {source} -> {action}");
         popup.SetStatus($"Last key: {e} via {source} → {action}");
-        Execute(action, e);
+        Execute(action, e, readSelection);
     }
 
     public void TogglePopup() => popup.Toggle();
 
-    private void Execute(KeyAction action, KeyEvent e = KeyEvent.Tap)
+    private void Execute(KeyAction action, KeyEvent e = KeyEvent.Tap, bool readSelection = true)
     {
         switch (action)
         {
@@ -162,28 +172,28 @@ public sealed class ActivationRouter(PopupWindow popup, ActivationSettings setti
                 VoiceRequested?.Invoke(VoiceCommand.Stop);
                 break;
             case KeyAction.Voice:
-                popup.ShowPopup();
+                popup.ShowPopup(readSelection);
                 VoiceRequested?.Invoke(e == KeyEvent.HoldStart ? VoiceCommand.Start : VoiceCommand.Toggle);
                 break;
             case KeyAction.None:
                 break;
             case KeyAction.TogglePopup:
-                popup.Toggle();
+                popup.Toggle(readSelection);
                 break;
             case KeyAction.NewChat:
                 popup.RequestNewChat();
-                popup.ShowPopup();
+                popup.ShowPopup(readSelection);
                 break;
             case KeyAction.CaptureWindow:
-                popup.ShowPopup();
+                popup.ShowPopup(readSelection);
                 popup.RequestCapture(window: true);
                 break;
             case KeyAction.RegionSelect:
-                popup.ShowPopup();
+                popup.ShowPopup(readSelection);
                 popup.RequestRegionCapture();
                 break;
             default:
-                popup.ShowPopup();
+                popup.ShowPopup(readSelection);
                 break;
         }
     }

@@ -36,13 +36,69 @@ public enum MdStyle { None = 0, Bold = 1, Italic = 2, Code = 4, Strike = 8, Math
 /// </summary>
 public static partial class MarkdownModel
 {
-    // No single-~ subscript: chat answers write "~5 minutes" for "about 5".
-    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
-        .UsePipeTables()
-        .UseEmphasisExtras(EmphasisExtraOptions.Strikethrough | EmphasisExtraOptions.Superscript | EmphasisExtraOptions.Marked | EmphasisExtraOptions.Inserted)
-        .UseMathematics().UseAutoLinks().UseTaskLists().Build();
-
     private const string SvgToken = "HOTLINESVGBLOCK";
+
+    /// <summary>
+    /// Inline parsers Markdig can make rescan to the end of the text from each opening that fails, so a model could make a
+    /// parse take seconds on the UI thread (300 k characters, measured in Release: "&lt;?" 19 s, unclosed links 13.6 s,
+    /// "&lt;!A " 9.5 s, "(http://a" 8.6 s). Too many openings for the text's length turn that parser off for this text; what
+    /// it would have parsed then shows as plain text.
+    /// </summary>
+    [Flags]
+    public enum ParsersOff
+    {
+        None = 0,
+        /// <summary>Links and images ("](").</summary>
+        Links = 1,
+        /// <summary>Inline HTML and &lt;url&gt; autolinks ("&lt;").</summary>
+        Html = 2,
+        /// <summary>Bare URLs (the AutoLinks extension: "://" and "www.").</summary>
+        BareUrls = 4,
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<ParsersOff, MarkdownPipeline> Pipelines = new();
+
+    private static MarkdownPipeline PipelineFor(ParsersOff off) => Pipelines.GetOrAdd(off, o =>
+    {
+        // No single-~ subscript: chat answers write "~5 minutes" for "about 5".
+        var builder = new MarkdownPipelineBuilder()
+            .UsePipeTables()
+            .UseEmphasisExtras(EmphasisExtraOptions.Strikethrough | EmphasisExtraOptions.Superscript | EmphasisExtraOptions.Marked | EmphasisExtraOptions.Inserted)
+            .UseMathematics().UseTaskLists();
+        if (!o.HasFlag(ParsersOff.BareUrls)) builder.UseAutoLinks();
+        if (o.HasFlag(ParsersOff.Links)) builder.InlineParsers.RemoveAll(p => p is Markdig.Parsers.Inlines.LinkInlineParser);
+        if (o.HasFlag(ParsersOff.Html)) builder.InlineParsers.RemoveAll(p => p is Markdig.Parsers.Inlines.AutolinkInlineParser);
+        return builder.Build();
+    });
+
+    /// <summary>More link openings ("](") than this without a ")" after them on their line: parsed without links.</summary>
+    public const int MaxUnclosedLinks = 500;
+
+    /// <summary>A parser's openings times the text's length above this (a rescan that could take ~0.3 s): parsed without it.
+    /// A real answer of 100 k characters with 1,000 links or tags stays under it.</summary>
+    public const long MaxScan = 200_000_000;
+
+    /// <summary>The parsers this text is parsed without (see <see cref="ParsersOff"/>), counted in one pass.</summary>
+    internal static ParsersOff Guard(string text)
+    {
+        long links = 0, unclosed = 0, open = 0, tags = 0, urls = 0; // open: link openings on this line not yet closed
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (c == '\n') { unclosed += open; open = 0; }
+            else if (c == ']' && i + 1 < text.Length && text[i + 1] == '(') { open++; links++; i++; }
+            else if (c == ')' && open > 0) open--;
+            else if (c == '<') tags++;
+            else if (c == ':' && i + 2 < text.Length && text[i + 1] == '/' && text[i + 2] == '/') urls++;
+            else if (c == 'w' && i + 3 < text.Length && text[i + 1] == 'w' && text[i + 2] == 'w' && text[i + 3] == '.') urls++;
+        }
+        unclosed += open;
+        var off = ParsersOff.None;
+        if (unclosed > MaxUnclosedLinks || links * text.Length > MaxScan) off |= ParsersOff.Links;
+        if (tags * text.Length > MaxScan) off |= ParsersOff.Html;
+        if (urls * text.Length > MaxScan) off |= ParsersOff.BareUrls;
+        return off;
+    }
 
     public static IReadOnlyList<MdBlock> Parse(string markdown)
     {
@@ -73,7 +129,8 @@ public static partial class MarkdownModel
         }
         text.Append(source, copied, source.Length - copied);
         MarkdownDocument document;
-        try { document = Markdown.Parse(text.ToString(), Pipeline); }
+        var prepared = text.ToString();
+        try { document = Markdown.Parse(prepared, PipelineFor(Guard(prepared))); }
         catch (ArgumentException) { return [new MdParagraph([new MdText(source, MdStyle.None)])]; } // Markdig's own nesting limit: show the text as it is
         var blocks = Blocks(document, 0);
         // NumberStyles.None: only plain digits (a "-1" typed in the text must not index the list).
@@ -263,7 +320,7 @@ public static partial class MarkdownModel
         if (container is not null && depth >= MaxInlineDepth) { output.Add(new MdText(FlatText(container), baseStyle)); return; }
         // Inline HTML like <kbd>Ctrl</kbd> arrives as separate open/close tags around ordinary text:
         // track which known tags are open and apply their style; unknown tags are hidden (text kept).
-        var openTags = new List<MdStyle>();
+        var openTags = new Dictionary<MdStyle, int>(); // how many of each known tag are open: O(1) per tag (a list was quadratic)
         MdStyle style = baseStyle;
         for (var inline = container?.FirstChild; inline is not null; inline = inline.NextSibling)
         {
@@ -318,8 +375,9 @@ public static partial class MarkdownModel
                     if (name == "br") { output.Add(new MdBreak()); break; }
                     if (HtmlStyles.TryGetValue(name, out var tagStyle))
                     {
-                        if (closing) openTags.Remove(tagStyle); else openTags.Add(tagStyle);
-                        style = openTags.Aggregate(baseStyle, (acc, s2) => acc | s2);
+                        var count = openTags.GetValueOrDefault(tagStyle);
+                        openTags[tagStyle] = closing ? Math.Max(0, count - 1) : count + 1;
+                        style = openTags.Where(p => p.Value > 0).Aggregate(baseStyle, (acc, p) => acc | p.Key);
                     }
                     break; // other tags (span, sup, div...) are dropped; their text stays
                 case HtmlEntityInline entity:
@@ -347,18 +405,26 @@ public static partial class MarkdownModel
         return ((end < 0 ? t : t[..end]).ToLowerInvariant(), closing);
     }
 
-    /// <summary>Joins adjacent text runs with the same style ("a" + " " → "a ").</summary>
+    /// <summary>Joins adjacent text runs with the same style ("a" + " " → "a "), in linear time: a paragraph of 80,000 short lines
+    /// is 160,000 runs, and joining them one string at a time took 10 s.</summary>
     private static IEnumerable<MdInline> Merge(List<MdInline> inlines)
     {
         MdText? pending = null;
+        System.Text.StringBuilder? joined = null; // pending's text once a second run joins it
+        MdText Flush() => joined is null ? pending! : pending! with { Text = joined.ToString() };
         foreach (var i in inlines)
         {
-            if (i is MdText t && pending is not null && pending.Style == t.Style) { pending = pending with { Text = pending.Text + t.Text }; continue; }
-            if (pending is not null) yield return pending;
+            if (i is MdText t && pending is not null && pending.Style == t.Style)
+            {
+                (joined ??= new System.Text.StringBuilder(pending.Text)).Append(t.Text);
+                continue;
+            }
+            if (pending is not null) yield return Flush();
+            joined = null;
             pending = i as MdText;
             if (pending is null) yield return i;
         }
-        if (pending is not null) yield return pending;
+        if (pending is not null) yield return Flush();
     }
 
     private static bool IsSafe(string? url) =>
