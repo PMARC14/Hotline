@@ -50,11 +50,7 @@ public sealed partial class SettingsWindow
         {
             try
             {
-                var source = _selectedConnection!;
-                string? copyId = null;
-                _settings.Update(s => copyId = ConnectionEditor.Duplicate(s.Chat, source).Id);
-                if (_secrets.Get(SecretKeys.ApiKey(source)) is { } key) _secrets.Set(SecretKeys.ApiKey(copyId!), key);
-                _selectedConnection = copyId;
+                _selectedConnection = ConnectionLifecycle.Duplicate(change => _settings.Update(change), _secrets, _selectedConnection!);
                 ShowPage("Connections");
             }
             catch (Exception ex) { Fail("duplicating a connection failed", ex); }
@@ -83,8 +79,7 @@ public sealed partial class SettingsWindow
             if (answer != ContentDialogResult.Primary) return;
             try
             {
-                var problems = _settings.Update(s => ConnectionEditor.Remove(s.Chat, id));
-                if (problems.Count == 0) _secrets.Set(SecretKeys.ApiKey(id), null); // a failed backup/delete keeps the credential
+                ConnectionLifecycle.Remove(change => _settings.Update(change), _secrets, id); // a failed backup/save keeps the credential
                 _selectedConnection = null;
                 ShowPage("Connections"); // before the wait: the old page's buttons still point at the removed connection
                 await _invalidate(id);
