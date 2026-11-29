@@ -14,19 +14,29 @@ public static partial class CliTranscripts
     /// agy keeps each step as a protobuf message in SQLite (steps.step_payload). Read without its schema: a user step
     /// (type 14) holds the text in field 19 › 2, an answer (type 15) in field 20 › 1. Anything else is skipped.
     /// </summary>
-    private static List<HistoryStore.Entry>? ReadAgy(string file, string backendId)
+    private static void ReadAgy(string file, Transcript transcript, CancellationToken ct)
     {
-        if (!File.Exists(file)) return null;
-        var at = new DateTimeOffset(File.GetLastWriteTimeUtc(file), TimeSpan.Zero);
-        var entries = new List<HistoryStore.Entry>();
+        var info = new FileInfo(file);
+        var wal = new FileInfo(file + "-wal");
+        if (!info.Exists || info.Length > MaxReadBytes || (wal.Exists && wal.Length > MaxReadBytes - info.Length)) return;
+        var at = new DateTimeOffset(info.LastWriteTimeUtc, TimeSpan.Zero);
         using var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file, Mode = SqliteOpenMode.ReadOnly, Pooling = false, DefaultTimeout = 1 }.ToString());
         db.Open();
         using var query = db.CreateCommand();
-        query.CommandText = "SELECT step_type, step_payload FROM steps ORDER BY idx";
+        query.CommandText = """
+            SELECT step_type, length(step_payload), CASE WHEN length(step_payload) <= $max THEN step_payload END
+            FROM steps ORDER BY idx
+            """;
+        query.Parameters.AddWithValue("$max", MaxReadBytes);
         using var reader = query.ExecuteReader();
-        while (reader.Read())
+        long remaining = MaxReadBytes;
+        while (true)
         {
-            if (reader.GetValue(0) is not long stepType || reader.GetValue(1) is not byte[] payload) continue; // NULL or odd values
+            ct.ThrowIfCancellationRequested();
+            if (!reader.Read()) break;
+            if (reader.GetValue(1) is long length && (remaining -= length) < 0)
+                throw new InvalidDataException("CLI history exceeds the read budget.");
+            if (reader.GetValue(0) is not long stepType || reader.GetValue(2) is not byte[] payload) continue; // NULL or odd values
             string? text;
             try
             {
@@ -38,9 +48,8 @@ public static partial class CliTranscripts
                 };
             }
             catch (Exception ex) when (ex is IndexOutOfRangeException or FormatException) { continue; } // a malformed step: skip it
-            if (text is not null) Add(entries, stepType == AgyUserStep ? ChatRole.User : ChatRole.Assistant, text, at, backendId);
+            if (text is not null) transcript.Add(stepType == AgyUserStep ? ChatRole.User : ChatRole.Assistant, text, at);
         }
-        return entries;
     }
 
     /// <summary>The first length-delimited field <paramref name="number"/> of a protobuf message, or null.</summary>

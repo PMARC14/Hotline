@@ -44,7 +44,7 @@ public sealed class CliSessionTests : TempDirTest
         await original.SendAsync("remember this", []);
         var cli = new FakeCli("claude");
         var reopened = new ChatController(_ => cli, history, new ManualTimeProvider(), new FileLog(Path.Combine(_dir, "h.log")), _ => keepTranscript);
-        Assert.True(reopened.Resume(original.ConversationId));
+        Assert.True(await reopened.ResumeAsync(original.ConversationId));
         var destination = reopened.DestinationVersion;
         reopened.BackendId = "CLAUDE";
         Assert.Equal(destination, reopened.DestinationVersion);
@@ -82,7 +82,7 @@ public sealed class CliSessionTests : TempDirTest
         Assert.Equal("first", meta.Title);
         Assert.Equal(4, meta.MessageCount);
         var reopened = Two(cli, "cli", api, "fake", history);
-        Assert.True(reopened.Resume(c.ConversationId));
+        Assert.True(await reopened.ResumeAsync(c.ConversationId));
         reopened.BackendId = "cli";
         await reopened.SendAsync("third", []);
         Assert.Null(cli.ResumeSeen.Last());
@@ -154,7 +154,7 @@ public sealed class CliSessionTests : TempDirTest
         var cli = new FakeCli();
         _events.Clear();
         var c = New(cli, history, keepTranscript: false);
-        Assert.True(c.Resume(id));
+        Assert.True(await c.ResumeAsync(id));
         Assert.Empty(c.Messages);
         var resumed = Assert.Single(_events.OfType<ConversationResumed>());
         Assert.Equal(("remember pelican", "cli", false), (resumed.Title, resumed.BackendId, resumed.HasTranscript));
@@ -173,7 +173,7 @@ public sealed class CliSessionTests : TempDirTest
         var id = c.ConversationId;
         c.NewChat();
         c.BackendId = "api";
-        Assert.True(c.Resume(id));
+        Assert.True(await c.ResumeAsync(id));
         Assert.Equal("claude", c.BackendId);
     }
 
@@ -200,7 +200,7 @@ public sealed class CliSessionTests : TempDirTest
         await chat.SendAsync("unrelated CLI question", []);
         var oldSession = chat.CurrentSession;
 
-        Assert.True(chat.Resume(saved.ConversationId));
+        Assert.True(await chat.ResumeAsync(saved.ConversationId));
         Assert.Null(chat.CurrentSession);
         Assert.Equal("cli", chat.BackendId);
         await chat.SendAsync("continue", []);
@@ -228,7 +228,7 @@ public sealed class CliSessionTests : TempDirTest
         {
             var id = c.ConversationId;
             c.NewChat();
-            Assert.True(c.Resume(id));
+            Assert.True(await c.ResumeAsync(id));
         }
         var original = c.CurrentSession;
         c.BackendId = "fake";
@@ -252,32 +252,33 @@ public sealed class CliSessionTests : TempDirTest
     [Theory]
     [InlineData(true)]  // shows its messages from the CLI's own history; Continue in can hand them on
     [InlineData(false)] // without the CLI's history it opens empty, as before
-    public void A_record_only_chat_opens_with_the_clis_own_history_when_there_is_one(bool cliHasHistory)
+    public async Task A_record_only_chat_opens_with_the_clis_own_history_when_there_is_one(bool cliHasHistory)
     {
         var history = History();
         history.SaveMeta("abc", new HistoryStore.Meta("t", DateTimeOffset.UnixEpoch, "cli", "c58f0231-d4eb-4a1b-809c-d805b1a44fdf", @"C:\w", 2));
         var c = New(new FakeCli(), history);
         (string Backend, string Session)? asked = null;
-        c.CliTranscript = (backend, session) =>
+        c.CliTranscript = (backend, session, _) =>
         {
             asked = (backend, session);
-            return cliHasHistory
+            IReadOnlyList<HistoryStore.Entry>? entries = cliHasHistory
                 ? [new("cli-0", ChatRole.User, "hello", DateTimeOffset.UnixEpoch, "cli", []), new("cli-1", ChatRole.Assistant, "hi", DateTimeOffset.UnixEpoch, "cli", [])]
                 : null;
+            return Task.FromResult(entries);
         };
-        Assert.True(c.Resume("abc"));
+        Assert.True(await c.ResumeAsync("abc"));
         Assert.Equal(("cli", "c58f0231-d4eb-4a1b-809c-d805b1a44fdf"), asked);
         Assert.Equal(cliHasHistory ? ["hello", "hi"] : [], c.Messages.Select(m => m.Text));
         Assert.Equal(cliHasHistory, c.HasWholeTranscript);
     }
 
     [Fact]
-    public void A_record_with_a_bad_session_id_is_not_resumable()
+    public async Task A_record_with_a_bad_session_id_is_not_resumable()
     {
         var history = History();
         history.SaveMeta("abc", new HistoryStore.Meta("t", DateTimeOffset.UnixEpoch, "cli", "x; rm -rf /", @"C:\w", 2));
         Assert.Null(history.LoadMeta("abc")!.SessionId);
-        Assert.False(New(new FakeCli(), history).Resume("abc"));
+        Assert.False(await New(new FakeCli(), history).ResumeAsync("abc"));
     }
 
     [Fact]
@@ -288,7 +289,7 @@ public sealed class CliSessionTests : TempDirTest
         await first.SendAsync("remember pelican", []);
         var c = New(new FakeCli(), history, keepTranscript: false);
         Assert.True(c.HasWholeTranscript);
-        c.Resume(first.ConversationId);
+        await c.ResumeAsync(first.ConversationId);
         Assert.False(c.HasWholeTranscript);
         c.NewChat();
         Assert.True(c.HasWholeTranscript);

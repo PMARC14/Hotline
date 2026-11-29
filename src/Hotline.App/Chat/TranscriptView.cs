@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using Hotline.Core.Backends;
 using Hotline.Core.Chat;
 using Hotline.Core.Text;
@@ -41,6 +42,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         /// <summary>Environment.TickCount64 when the answer started or last got text.</summary>
         public long LastTextAt { get; set; } = Environment.TickCount64;
         public string Text { get; set; } = "";
+        public StringBuilder? Deltas { get; set; }
         public string? Error { get; set; }
         public bool Streaming { get; set; } = true;
         public bool Completed { get; set; }
@@ -111,11 +113,11 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
 
     // ---- messages ----------------------------------------------------------------------------
 
-    public void AddUser(ChatMessage message)
+    public void AddUser(ChatMessage message, bool scroll = true)
     {
         _entries.Add(new UserEntry(message));
         AppendUser(message);
-        ScrollToEnd(force: true);
+        if (scroll) ScrollToEnd(force: true);
     }
 
     private void AppendUser(ChatMessage message)
@@ -156,9 +158,20 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
     public void AppendToAnswer(string id, string text, bool replace)
     {
         if (!_assistants.TryGetValue(id, out var view)) return;
-        var next = replace ? text : view.Text + text;
-        if (next != view.Text) view.LastTextAt = Environment.TickCount64; // a repeated snapshot isn't new text
-        view.Text = next;
+        if (replace)
+        {
+            var same = view.Deltas is { Length: > 0 } deltas
+                ? text.StartsWith(view.Text, StringComparison.Ordinal) && deltas.Equals(text.AsSpan(view.Text.Length))
+                : text == view.Text;
+            if (!same) view.LastTextAt = Environment.TickCount64;
+            view.Text = text;
+            view.Deltas = null;
+        }
+        else if (text.Length > 0)
+        {
+            (view.Deltas ??= new StringBuilder()).Append(text);
+            view.LastTextAt = Environment.TickCount64;
+        }
         view.Dirty = true;
         _timer?.Start();
     }
@@ -172,7 +185,6 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         AppendHeader(view);
         Render(view);
         AppendFooter(view, withError: false);
-        ScrollToEnd(force: true);
     }
 
     public void FinishAnswer(string id, bool completed = false)
@@ -254,6 +266,11 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
     /// <summary>Brings the (last) answer's paragraphs up to date with its text.</summary>
     private void Render(AssistantView view)
     {
+        if (view.Deltas is { } deltas)
+        {
+            view.Text += deltas.ToString();
+            view.Deltas = null;
+        }
         var blocks = MarkdownModel.Parse(view.Text);
         var from = MarkdownModel.FirstChangedIndex(view.Blocks, blocks);
         RemoveCaret(view);

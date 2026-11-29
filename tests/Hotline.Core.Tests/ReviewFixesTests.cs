@@ -66,11 +66,11 @@ public sealed class ReviewFixesTests : TempDirTest
         var chat = new ChatController(_ => new FakeBackend(new ChatDelta("a")) { Gate = gate }, store, new ManualTimeProvider(), new FileLog(Path.Combine(_dir, "h.log")));
         var send = chat.SendAsync("q", []);
         Assert.True(chat.IsBusy);
-        Assert.False(chat.Resume("other"));
+        Assert.False(await chat.ResumeAsync("other"));
         gate.SetResult();
         await send;
-        Assert.False(chat.Resume(chat.ConversationId));
-        Assert.True(chat.Resume("other"));
+        Assert.False(await chat.ResumeAsync(chat.ConversationId));
+        Assert.True(await chat.ResumeAsync("other"));
     }
 
     // #5 error text from the "error" field

@@ -123,7 +123,12 @@ public sealed class PanelGeometry
     // ---- resize holds (flyouts) ---------------------------------------------------------------
 
     /// <summary>A flyout opened: the window keeps its size until the last hold ends (see PopupWindow.HoldResize).</summary>
-    public void BeginHold() => _resizeHolds++;
+    public void BeginHold()
+    {
+        if (++_resizeHolds != 1 || !_animating) return;
+        StopAnimation();
+        _resizeHeld = true;
+    }
 
     /// <summary>A hold ended; the last one applies what was asked for meanwhile: display recovery, then placement, else height.</summary>
     public void EndHold()
@@ -137,7 +142,7 @@ public sealed class PanelGeometry
     }
 
     private int _resizeHolds;
-    /// <summary>A resize was asked for during a HoldResize; any real resize settles it.</summary>
+    /// <summary>A resize was interrupted or asked for during a HoldResize; any real resize settles it.</summary>
     private bool _resizeHeld;
     /// <summary>A placement was asked for during a HoldResize; consumed before height when the last hold ends.</summary>
     private bool _placementHeld;
@@ -264,6 +269,7 @@ public sealed class PanelGeometry
     /// <param name="seconds">Since the slide started or the last frame.</param>
     public void OnFrame(double seconds)
     {
+        if (!_animating) return;
         var dt = Math.Clamp(seconds, 0.001, 0.1);
         if (!_window.IsVisible) { StopAnimation(); return; }
         var target = _targetRect.Height;

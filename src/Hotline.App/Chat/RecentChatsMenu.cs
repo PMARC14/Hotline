@@ -35,6 +35,7 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
 
     public void Initialize()
     {
+        popup.Hiding += chat.CancelResume;
         popup.RecentButton.Click += (_, _) => Show("");
         popup.ContinueInButton.Click += (_, _) => ShowContinueMenu(popup.ToolbarAnchor(popup.ContinueInButton)); // or "⋯" when it's in there
     }
@@ -207,12 +208,21 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
         e.Handled = true;
     }
 
-    private void Open(string id)
+    private async void Open(string id)
     {
         _flyout?.Hide();
-        if (id == chat.ConversationId) return; // already open
+        if (id == chat.ConversationId) { chat.CancelResume(); return; } // already open
         if (chat.IsBusy) { notices.Show(Strings.Recent_Busy, InfoBarSeverity.Informational); return; }
-        if (!chat.Resume(id)) notices.Show(Strings.Recent_OpenFailed, InfoBarSeverity.Warning);
+        try
+        {
+            if (!await chat.ResumeAsync(id)) notices.Show(Strings.Recent_OpenFailed, InfoBarSeverity.Warning);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            log.Error("opening a recent chat failed", ex);
+            notices.Show(Strings.Recent_OpenFailed, InfoBarSeverity.Warning);
+        }
     }
 
     /// <summary>"Continue this chat in ▸" (when there is somewhere to go) and "Open history folder".</summary>

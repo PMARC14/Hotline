@@ -19,6 +19,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     private string? _sessionBackendId;
     private bool _partial; // reopened from a record only: the earlier messages are in the CLI, not here
     private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _resumeCts;
     private (string Text, IReadOnlyList<Attachment> Attachments)? _lastFailed;
 
     public event Action<ChatEvent>? Event;
@@ -31,6 +32,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         set
         {
             if (string.Equals(_backendId, value, StringComparison.OrdinalIgnoreCase)) return;
+            CancelResume();
             _backendId = value;
             DestinationVersion++;
         }
@@ -62,9 +64,12 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
 
     public void Cancel() => _cts?.Cancel();
 
+    public void CancelResume() => _resumeCts?.Cancel();
+
     public void NewChat()
     {
         DestinationVersion++;
+        CancelResume();
         var oldTurn = _cts;
         _cts = null; // supersede the old turn now: a send right after must not be swallowed while it unwinds
         oldTurn?.Cancel();
@@ -81,64 +86,103 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     /// (connection id, CLI session id) → that conversation's messages from the CLI's own history, or null (set by the
     /// app; see CliTranscripts and chat.cliTranscripts). Used when reopening a chat Hotline kept only a record of.
     /// </summary>
-    public Func<string, string, IReadOnlyList<HistoryStore.Entry>?>? CliTranscript { get; set; }
+    public Func<string, string, CancellationToken, Task<IReadOnlyList<HistoryStore.Entry>?>>? CliTranscript { get; set; }
 
     /// <summary>
     /// Continues a saved conversation: its messages come back (attachments as "[attached: name]" — their bytes are
     /// never saved) and new turns are appended to the same history. A chat kept in a CLI's history switches back to
     /// that connection and resumes its CLI conversation; others are replayed as context. A chat with only a record
-    /// (no transcript) starts empty in the panel and continues in the CLI's conversation.
+    /// loads from the CLI's history when available, and continues in the CLI's conversation.
     /// </summary>
-    public bool Resume(string conversationId)
+    public async Task<bool> ResumeAsync(string conversationId)
     {
+        CancelResume();
         if (IsBusy || conversationId == ConversationId) return false; // never while answering, never into itself
-        IReadOnlyList<HistoryStore.Entry> entries;
-        HistoryStore.Meta? meta;
+        using var cts = new CancellationTokenSource();
+        _resumeCts = cts;
+        var ct = cts.Token;
         try
         {
-            entries = history?.Load(conversationId) ?? [];
-            meta = history?.LoadMeta(conversationId);
+            (ChatMessage[] Messages, string Title) transcript;
+            HistoryStore.Meta? meta;
+            try
+            {
+                (transcript, meta) = await Task.Run(() =>
+                {
+                    var entries = history?.Load(conversationId, ct) ?? [];
+                    ct.ThrowIfCancellationRequested();
+                    var record = history?.LoadMeta(conversationId);
+                    return (PrepareTranscript(entries, record?.Title, ct), record);
+                }, ct).ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.ForceYielding);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+            {
+                ct.ThrowIfCancellationRequested();
+                log.Error($"could not read conversation {conversationId}", ex);
+                return false;
+            }
+
+            ct.ThrowIfCancellationRequested();
+            var session = meta is { SessionId: { } sid, BackendId: { } owner } && resolveBackend(owner) is not null
+                ? new CliSession(sid, meta.WorkingDirectory ?? "") : null;
+            // A record-only chat can show the messages from the CLI's own history.
+            if (transcript.Messages.Length == 0 && session is not null && CliTranscript is { } load)
+            {
+                var fromCli = await load(meta!.BackendId!, session.Id, ct);
+                ct.ThrowIfCancellationRequested();
+                if (fromCli is { Count: > 0 })
+                    transcript = await Task.Run(() => PrepareTranscript(fromCli, meta.Title, ct), ct);
+            }
+
+            ct.ThrowIfCancellationRequested();
+            var (messages, title) = transcript;
+            if (messages.Length == 0 && session is null) return false; // nothing to show and nothing to resume
+            _resumeCts = null; // switching to the CLI's connection below must not cancel this open
+            _messages.Clear();
+            _messages.AddRange(messages);
+            _lastFailed = null;
+            DestinationVersion++;
+            ConversationId = conversationId;
+            _session = session;
+            _sessionBackendId = session is null ? null : meta!.BackendId;
+            _partial = messages.Length == 0;
+            if (_sessionBackendId is not null) BackendId = _sessionBackendId;
+            Emit(new ConversationReset());
+            Emit(new ConversationResumed(conversationId, title, BackendId, Array.AsReadOnly(messages)));
+            log.Info($"resumed conversation {conversationId} ({messages.Length} messages{(session is null ? "" : $", {_sessionBackendId} session")})");
+            return true;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        finally
         {
-            log.Error($"could not read conversation {conversationId}", ex);
-            return false;
+            if (ReferenceEquals(_resumeCts, cts)) _resumeCts = null;
         }
-        var session = meta is { SessionId: { } sid, BackendId: { } owner } && resolveBackend(owner) is not null
-            ? new CliSession(sid, meta.WorkingDirectory ?? "") : null;
-        // Hotline kept only a record: show the messages from the CLI's own history when it can read them.
-        if (entries.Count == 0 && session is not null && CliTranscript?.Invoke(meta!.BackendId!, session.Id) is { Count: > 0 } fromCli)
-            entries = fromCli;
-        if (entries.Count == 0 && session is null) return false; // nothing to show and nothing to resume
-        _messages.Clear();
-        _lastFailed = null;
-        DestinationVersion++;
-        ConversationId = conversationId;
-        _session = session;
-        _sessionBackendId = session is null ? null : meta!.BackendId;
-        _partial = entries.Count == 0;
-        if (_sessionBackendId is not null) BackendId = _sessionBackendId; // the CLI that holds the conversation
-        Emit(new ConversationReset());
-        foreach (var e in entries)
+    }
+
+    private static (ChatMessage[] Messages, string Title) PrepareTranscript(IReadOnlyList<HistoryStore.Entry> entries,
+        string? title, CancellationToken ct)
+    {
+        var messages = new ChatMessage[entries.Count];
+        string? firstUserText = null;
+        for (var i = 0; i < entries.Count; i++)
         {
+            ct.ThrowIfCancellationRequested();
+            var e = entries[i];
+            if (e.Role == ChatRole.User) firstUserText ??= e.Text;
             var text = e.Attachments.Count == 0 ? e.Text
                 : (e.Text + "\n" + string.Join("\n", e.Attachments.Select(a => $"[attached: {a.Name}]"))).Trim();
-            var message = new ChatMessage(e.Id, e.Role, text, [], e.At, e.BackendId)
+            messages[i] = new ChatMessage(e.Id, e.Role, text, [], e.At, e.BackendId)
             {
                 Completed = e.Role == ChatRole.Assistant ? e.Completed ?? e.Text.Length > 0 : null,
             };
-            _messages.Add(message);
-            Emit(new MessageRestored(message));
         }
-        var title = meta is { Title.Length: > 0 } ? meta.Title : HistoryStore.TitleOf(entries.FirstOrDefault(e => e.Role == ChatRole.User)?.Text ?? "");
-        Emit(new ConversationResumed(conversationId, title, BackendId, entries.Count > 0));
-        log.Info($"resumed conversation {conversationId} ({entries.Count} messages{(session is null ? "" : $", {_sessionBackendId} session")})");
-        return true;
+        ct.ThrowIfCancellationRequested();
+        return (messages, title is { Length: > 0 } ? title : HistoryStore.TitleOf(firstUserText ?? ""));
     }
 
     private async Task SendCoreAsync(string text, IReadOnlyList<Attachment> attachments, bool announce)
     {
         if (IsBusy || (text.Length == 0 && attachments.Count == 0)) return;
+        CancelResume();
 
         var conversationId = ConversationId;
         var assistantId = Ids.New();

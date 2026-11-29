@@ -44,6 +44,8 @@ internal sealed class ChatPresenter
     private string? _chatTitle;
     private string? _lastLook;
     private bool _preparingSend;
+    private int _transcriptVersion;
+    private Task _transcriptRestore = Task.CompletedTask;
 
     private sealed record StagedAction(string Command, IReadOnlyList<Attachment> Attachments, string Tag);
 
@@ -340,11 +342,13 @@ internal sealed class ChatPresenter
     private async Task SendMessageAsync(SendRoute.Message message, IReadOnlyList<Attachment> snapshot, Action commitDraft)
     {
         var destination = _chat.DestinationVersion;
+        var transcriptRestore = _transcriptRestore;
         IReadOnlyList<Attachment> attachments;
         _preparingSend = true;
         try
         {
             var prepared = await _attachments.PrepareForSendAsync(snapshot, _chat.CurrentCapabilities?.Images ?? true);
+            if (prepared is not null) await transcriptRestore; // show restored messages before appending the new turn
             if (!CheckDestination(destination)) return;
             if (prepared is null) return;
             if (!_chat.CanAccept(prepared, out var reason))
@@ -420,14 +424,9 @@ internal sealed class ChatPresenter
                 var failedOn = BackendOf(f.Id);
                 if (IsRealAnswer(f.Id)) _notifier.Finished(failedOn, CurrentChatTitle(), f.Message, failed: true);
                 break;
-            case MessageRestored r when r.Message.Role == ChatRole.User:
-                _transcript.AddUser(r.Message);
-                break;
-            case MessageRestored r:
-                var name = _settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, r.Message.BackendId, StringComparison.OrdinalIgnoreCase))?.Name ?? r.Message.BackendId ?? "";
-                _transcript.RestoreAnswer(r.Message, name, ReportFor(r.Message.BackendId));
-                break;
             case ConversationReset:
+                _transcriptVersion++;
+                _transcriptRestore = Task.CompletedTask;
                 _chatTitle = null;
                 _transcript.Clear();
                 _notices.Clear();
@@ -435,13 +434,46 @@ internal sealed class ChatPresenter
                 break;
             case ConversationResumed resumed:
                 _chatTitle = string.IsNullOrWhiteSpace(resumed.Title) ? null : resumed.Title;
-                if (!resumed.HasTranscript)
+                if (resumed.HasTranscript)
+                    _transcriptRestore = _tasks.RunAsync("restoring transcript", () => RestoreTranscriptAsync(resumed.Messages));
+                else
                 {
                     // Only the record was kept: the earlier messages are in the CLI's own history.
                     var holder = _settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, resumed.BackendId, StringComparison.OrdinalIgnoreCase))?.Name ?? resumed.BackendId ?? "";
                     _notices.Show(L.F(Strings.Chat_ContinuingCli, resumed.Title, holder), InfoBarSeverity.Informational);
                 }
                 break;
+        }
+    }
+
+    private async Task RestoreTranscriptAsync(IReadOnlyList<ChatMessage> messages)
+    {
+        const int batchSize = 16;
+        var version = _transcriptVersion;
+        for (var start = 0; start < messages.Count; start += batchSize)
+        {
+            // Let input and layout run between batches. A reset invalidates queued work for the old chat.
+            var turn = new TaskCompletionSource();
+            if (!_popup.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => turn.SetResult())) return;
+            await turn.Task;
+            if (version != _transcriptVersion) return;
+            for (var i = start; i < Math.Min(start + batchSize, messages.Count); i++)
+            {
+                var message = messages[i];
+                _tasks.Guard("restoring a message", () => RestoreMessage(message));
+            }
+            _transcript.ScrollToEnd(force: start == 0);
+        }
+    }
+
+    private void RestoreMessage(ChatMessage message)
+    {
+        if (message.Role == ChatRole.User)
+            _transcript.AddUser(message, scroll: false);
+        else
+        {
+            var name = _settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, message.BackendId, StringComparison.OrdinalIgnoreCase))?.Name ?? message.BackendId ?? "";
+            _transcript.RestoreAnswer(message, name, ReportFor(message.BackendId));
         }
     }
 

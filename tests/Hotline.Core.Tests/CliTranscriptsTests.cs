@@ -52,7 +52,8 @@ public sealed class CliTranscriptsTests : IDisposable
             """{"type":"user","isMeta":true,"message":{"role":"user","content":"<command-name>/x</command-name>"}}""",
             """{"type":"user","timestamp":"2026-10-15T10:00:00Z","message":{"role":"user","content":"<previous_conversation>\n<turn role=\"user\">\nold\n</turn>\n</previous_conversation>\n\nNew message:\nhello"}}""",
             """{"type":"assistant","timestamp":"2026-10-15T10:00:05Z","message":{"role":"assistant","content":[{"type":"thinking","thinking":"hmm"}]}}""",
-            """{"type":"assistant","timestamp":"2026-10-15T10:00:06Z","message":{"role":"assistant","content":[{"type":"text","text":"Hi there"}]}}""",
+            """{"type":"assistant","timestamp":"2026-10-15T10:00:06Z","message":{"role":"assistant","content":[{"type":"text","text":"Hi"}]}}""",
+            """{"type":"assistant","timestamp":"2026-10-15T10:00:07Z","message":{"role":"assistant","content":[{"type":"text","text":"there"}]}}""",
             """{"type":"user","message":{"role":"user","content":[{"type":"tool_result","content":"ok"}]}}""",
             """{"type":"assistant","isSidechain":true,"message":{"role":"assistant","content":[{"type":"text","text":"subagent"}]}}""",
             """{"type":"user","timestamp":"2026-10-15T10:01:00Z","message":{"role":"user","content":[{"type":"text","text":"and more"},{"type":"image","source":{}}]}}""",
@@ -64,9 +65,39 @@ public sealed class CliTranscriptsTests : IDisposable
             """{"type":"user","message":null}""",
         ]);
         var entries = CliTranscripts.Read(BackendType.ClaudeCode, "s1", _home, "claude");
-        Assert.Equal(["U: hello", "A: Hi there", "U: and more\n[attached: image]", "A: Sure.", "U: [attached: image]", "A: a cat"], Show(entries));
+        Assert.Equal(["U: hello", "A: Hi\n\nthere", "U: and more\n[attached: image]", "A: Sure.", "U: [attached: image]", "A: a cat"], Show(entries));
         Assert.Equal(new DateTimeOffset(2026, 10, 15, 10, 0, 0, TimeSpan.Zero), entries![0].At);
         Assert.All(entries, e => Assert.Equal("claude", e.BackendId));
+    }
+
+    // ---- read limits ------------------------------------------------------------------------------
+
+    [Fact]
+    public void A_cli_transcript_past_the_display_budget_is_not_returned_as_complete()
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(_home, ".claude", "projects", "project")).FullName;
+        File.WriteAllLines(Path.Combine(dir, "oversized.jsonl"), Enumerable.Range(0, 513)
+            .Select(_ => """{"type":"user","message":{"content":"hello"}}"""));
+
+        Assert.Null(CliTranscripts.Read(BackendType.ClaudeCode, "oversized", _home, "claude"));
+    }
+
+    [Fact]
+    public void A_cli_file_past_the_read_budget_is_ignored_even_with_a_valid_first_line()
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(_home, ".claude", "projects", "project")).FullName;
+        var path = Path.Combine(dir, "large.jsonl");
+        File.WriteAllLines(path, ["""{"type":"user","message":{"content":"hello"}}"""]);
+        using (var file = File.OpenWrite(path)) file.SetLength(16 * 1024 * 1024 + 1);
+
+        Assert.Null(CliTranscripts.Read(BackendType.ClaudeCode, "large", _home, "claude"));
+    }
+
+    [Fact]
+    public async Task A_cancelled_cli_read_does_not_return_a_transcript()
+    {
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => CliTranscripts.ReadAsync(
+            BackendType.ClaudeCode, "s1", _home, "claude", new CancellationToken(canceled: true)));
     }
 
     // ---- Codex ------------------------------------------------------------------------------------

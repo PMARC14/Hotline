@@ -33,10 +33,58 @@ public sealed class ChatControllerTests : TempDirTest
         c.NewChat();
         Assert.True(Version() > beforeNew);
         var beforeResume = Version();
-        Assert.False(c.Resume("missing"));
+        Assert.False(await c.ResumeAsync("missing"));
         Assert.Equal(beforeResume, Version());
-        Assert.True(c.Resume(saved));
+        Assert.True(await c.ResumeAsync(saved));
         Assert.True(Version() > beforeResume);
+    }
+
+    [Fact]
+    public async Task New_chat_cancels_a_pending_cli_resume_and_discards_late_messages()
+    {
+        var history = new HistoryStore(Path.Combine(_dir, "history"), new ManualTimeProvider());
+        history.SaveMeta("old", new HistoryStore.Meta("saved", DateTimeOffset.UnixEpoch, "fake", "session-0001", null, 1));
+        var c = New(new FakeBackend(), history);
+        var loaded = new TaskCompletionSource<IReadOnlyList<HistoryStore.Entry>?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+        c.CliTranscript = (_, _, ct) => { started.SetResult(ct); return loaded.Task; };
+
+        var pending = c.ResumeAsync("old");
+        var token = await started.Task.WaitAsync(TestContext.Current.CancellationToken);
+        Assert.False(pending.IsCompleted);
+        c.NewChat();
+        var currentId = c.ConversationId;
+        loaded.SetResult([new("cli-0", ChatRole.User, "old message", DateTimeOffset.UnixEpoch, "fake", [])]);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        Assert.True(token.IsCancellationRequested);
+        Assert.Equal(currentId, c.ConversationId);
+        Assert.Empty(c.Messages);
+        Assert.DoesNotContain(_events, e => e is ConversationResumed);
+    }
+
+    [Fact]
+    public async Task Newer_open_supersedes_a_large_local_restore()
+    {
+        var history = new HistoryStore(Path.Combine(_dir, "history"), new ManualTimeProvider());
+        history.Append("large", new ChatMessage("old", ChatRole.User, "old message", [], DateTimeOffset.UnixEpoch));
+        var path = history.PathFor("large");
+        var line = File.ReadAllText(path);
+        File.WriteAllLines(path, Enumerable.Repeat(line.TrimEnd(), 4096));
+        history.Append("latest", new ChatMessage("new", ChatRole.User, "new message", [], DateTimeOffset.UnixEpoch));
+        var c = New(null, history);
+
+        // Both clicks run before either asynchronous continuation, as on a single UI thread.
+        var scheduler = new ConcurrentExclusiveSchedulerPair().ExclusiveScheduler;
+        var (old, latest) = await Task.Factory.StartNew(() => (c.ResumeAsync("large"), c.ResumeAsync("latest")),
+            TestContext.Current.CancellationToken, TaskCreationOptions.None, scheduler);
+
+        Assert.True(await latest);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => old);
+        Assert.Equal("latest", c.ConversationId);
+        Assert.Equal("new message", Assert.Single(c.Messages).Text);
+        Assert.Single(_events.OfType<ConversationReset>());
+        Assert.Equal("latest", Assert.Single(_events.OfType<ConversationResumed>()).ConversationId);
     }
 
     [Fact]
@@ -219,7 +267,7 @@ public sealed class ChatControllerTests : TempDirTest
 
         var oldTurn = c.SendAsync("old question", []);
         c.NewChat();
-        Assert.True(c.Resume(id));
+        Assert.True(await c.ResumeAsync(id));
         backend = newBackend;
         var newTurn = c.SendAsync("new question", []);
         var afterStart = _events.Count;
@@ -255,8 +303,8 @@ public sealed class ChatControllerTests : TempDirTest
         await send;
 
         c.NewChat();
-        Assert.True(c.Resume(id));
-        var restored = _events.OfType<MessageRestored>().Last().Message;
+        Assert.True(await c.ResumeAsync(id));
+        var restored = Assert.Single(_events.OfType<ConversationResumed>()).Messages.Last();
         Assert.Equal("answer", restored.Text);
         Assert.Equal(!cancelled, restored.Completed);
     }
@@ -264,7 +312,7 @@ public sealed class ChatControllerTests : TempDirTest
     [Theory]
     [InlineData("old answer", true)]
     [InlineData("", false)]
-    public void Legacy_answer_with_text_is_restored_as_completed(string text, bool completed)
+    public async Task Legacy_answer_with_text_is_restored_as_completed(string text, bool completed)
     {
         var history = new HistoryStore(_dir, new ManualTimeProvider());
         var c = New(null, history);
@@ -273,8 +321,8 @@ public sealed class ChatControllerTests : TempDirTest
         Directory.CreateDirectory(_dir);
         File.WriteAllText(history.PathFor(id), oldEntry);
 
-        Assert.True(c.Resume(id));
-        var restored = Assert.Single(_events.OfType<MessageRestored>()).Message;
+        Assert.True(await c.ResumeAsync(id));
+        var restored = Assert.Single(Assert.Single(_events.OfType<ConversationResumed>()).Messages);
         Assert.Equal(completed, restored.Completed);
         Assert.Equal(oldEntry, File.ReadAllText(history.PathFor(id)));
     }

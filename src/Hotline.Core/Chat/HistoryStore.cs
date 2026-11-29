@@ -103,13 +103,21 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
         stream.Write(System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(entry, Json) + "\n"));
     }
 
-    public IReadOnlyList<Entry> Load(string conversationId)
+    public IReadOnlyList<Entry> Load(string conversationId, CancellationToken ct = default)
     {
+        ct.ThrowIfCancellationRequested();
         if (!HistoryIds.IsSafe(conversationId)) return [];
         var path = PathFor(conversationId);
         if (!File.Exists(path)) return [];
         // One damaged line (a crash mid-append, a hand edit) skips only that line, never the whole chat.
-        return File.ReadLines(path).Where(l => !string.IsNullOrWhiteSpace(l)).Select(TryEntry).OfType<Entry>().ToList();
+        var entries = new List<Entry>();
+        foreach (var line in File.ReadLines(path))
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!string.IsNullOrWhiteSpace(line) && TryEntry(line) is { } entry) entries.Add(entry);
+        }
+        ct.ThrowIfCancellationRequested();
+        return entries;
     }
 
     /// <summary>
