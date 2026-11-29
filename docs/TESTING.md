@@ -2,6 +2,10 @@
 
 Run the automatic checks first, then the hands-on checklist for physical input, multi-monitor behavior, and visuals. Logs live in `%USERPROFILE%\.hotline\logs\hotline.log` (**Settings › Advanced › Detailed logging** adds `DEBUG` lines).
 
+**Contents:** [Automatic checks](#1-automatic-checks) | [Hands-on checklist](#2-hands-on-checklist) |
+[Not yet checked by hand](#not-yet-checked-by-hand-063-07-multi-monitor-and-the-2026-11-29-fixes) | [Glossary](#glossary)
+
+
 ## 1. Automatic checks
 
 ```powershell
@@ -60,7 +64,7 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **MCP tools & Continue in**: test that a read-only tool asks unless its server has `trustReadOnlyHints`, vs `Allow once`/`Always`/`Deny`, `ask` rules hiding Always, **Revoke** in Settings › Tools, **Move to Credential Locker** (`backups\<stamp>-save\mcp.json`), server shutdown on exit, App Actions (Click to Do), and **Continue in** targets (CLIs, Open WebUI, `llama.cpp`, LM Studio).
 - [ ] **Notices, guards & Narrator**: clear `shown.firstRun` / `shown.supportNote` in `state.json` and verify one-time notices + `chat.notifyShowsText` on/off toasts. Close Settings during failing saves or open dialogs, toggle flyouts rapidly, quit/relaunch (`hotline://tray`) with one tray icon, and spot-check Narrator names on bar items, remove chips, and Settings rows.
 
-### Not yet checked by hand (0.6.3, 0.7 and multi-monitor fixes)
+### Not yet checked by hand (0.6.3, 0.7, multi-monitor and the 2026-11-29 fixes)
 - [ ] `Ctrl+Shift+F10` then Move or Resize with the arrow keys, Enter and Esc; tray icon by keyboard (Tab to the tray, Enter).
 - [ ] **Capture window** from the Copilot key on a second monitor gives `window-HHmmss.png` of the window you were in; minimized,
       it shows a notice. If not, read the `toggle:` and `deactivated:` lines in `hotline.log`.
@@ -76,5 +80,18 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **Move to Credential Locker** opens its dialog; **Reset the bar** keeps your shortcuts; a height-only Alt-drag keeps the
       chat width growing; a saved width wider than `maxWidth` reopens at that width.
 - [ ] The upgrade notice appears once on the first panel open after upgrading and names the backup folder.
+- [ ] A long answer with a few SVG drawings: small icons show at their own size, the panel stays responsive; a long chat
+      from history reopens without freezing and **Copy last answer** copies it.
+- [ ] A half-written draft, then a Windows quick action: the draft stays and a separate Send appears.
+- [ ] Open the panel during `hotline://selftest` (test links on): the test stops and your chat, draft and bar are untouched.
+- [ ] Edit `toolbar.json` in an editor while Settings is open, then change a shortcut: the "changed on disk" note shows and
+      your edit survives (no file is added beside it).
+- [ ] An MCP server with `${hotline:secret:…}` in `env`: its Always-allowed tools ask once after upgrading, then not again;
+      replacing the secret asks again.
 
 When done, leave Hotline running in the tray with the panel closed.
+
+## Glossary
+
+- *self-test* = `hotline://selftest`, scripted checks in the hidden off-screen panel (needs `diagnostics.testLinks`)
+- *marker file* = `%USERPROFILE%\.hotline\.allow-selftest-extras`, required for the options that read other apps, start servers or run for minutes.
