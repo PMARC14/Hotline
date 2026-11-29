@@ -200,17 +200,21 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     /// <summary>A file's bytes as an attachment (images are normalized to PNG within the size limit).</summary>
     public async Task AddBytesAsync(string name, string? mime, byte[] data)
     {
-        Attachment attachment;
+        if (await CreateFromBytesAsync(name, mime, data) is { } attachment) Add(attachment);
+    }
+
+    public async Task<Attachment?> CreateFromBytesAsync(string name, string? mime, byte[] data)
+    {
         try
         {
-            attachment = AttachmentFactory.IsImage(name, mime)
+            return AttachmentFactory.IsImage(name, mime)
                 ? await AttachmentFactory.FromImageAsync(name, data, Limits,
                     bytes => ImageProcessor.NormalizeAsync(bytes, settings.Chat.MaxImagePixels))
                 : AttachmentFactory.FromBytes(name, string.IsNullOrEmpty(mime) ? null : mime, data, Limits);
         }
-        catch (AttachmentRejectedException ex) { notices.Show(ex.Message, InfoBarSeverity.Warning); return; }
-        catch (Exception ex) when (ex is ArgumentException or COMException) { notices.Show(L.F(Strings.Attach_NotImage, name), InfoBarSeverity.Warning); return; }
-        Add(attachment);
+        catch (AttachmentRejectedException ex) { notices.Show(ex.Message, InfoBarSeverity.Warning); }
+        catch (Exception ex) when (ex is ArgumentException or COMException) { notices.Show(L.F(Strings.Attach_NotImage, name), InfoBarSeverity.Warning); }
+        return null;
     }
 
     /// <summary>The selection from the app you came from, as a chip; replaces the previous selection chip.</summary>
@@ -244,7 +248,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         Refresh();
     }
 
-    private bool Add(Attachment attachment)
+    public bool Add(Attachment attachment)
     {
         try { tray.Add(attachment); }
         catch (AttachmentRejectedException ex) { notices.Show(ex.Message, InfoBarSeverity.Warning); return false; }

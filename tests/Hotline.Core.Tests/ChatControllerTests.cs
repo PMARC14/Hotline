@@ -200,6 +200,85 @@ public sealed class ChatControllerTests : TempDirTest
         Assert.Empty(_events); // nothing to retry in the new chat
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Old_turn_cannot_mutate_reopened_chat_while_a_new_turn_is_busy(bool lateFailure)
+    {
+        var history = new HistoryStore(Path.Combine(_dir, "history"), new ManualTimeProvider());
+        var oldGate = new TaskCompletionSource();
+        var newGate = new TaskCompletionSource();
+        var oldBackend = new FakeBackend(new ChatDelta("old partial")) { Gate = oldGate, SlowCancel = true,
+            Throw = lateFailure ? new BackendException(BackendErrorKind.Failed, "late failure") : null };
+        var newBackend = new FakeBackend(new ChatDelta("new answer")) { Gate = newGate };
+        IChatBackend backend = oldBackend;
+        var c = new ChatController(_ => backend, history, new ManualTimeProvider(), new FileLog(Path.Combine(_dir, "h.log"))) { BackendId = "fake" };
+        c.Event += _events.Add;
+        var id = c.ConversationId;
+        history.Append(id, new ChatMessage("saved", ChatRole.Assistant, "saved answer", [], DateTimeOffset.UnixEpoch));
+
+        var oldTurn = c.SendAsync("old question", []);
+        c.NewChat();
+        Assert.True(c.Resume(id));
+        backend = newBackend;
+        var newTurn = c.SendAsync("new question", []);
+        var afterStart = _events.Count;
+        oldGate.SetResult();
+        await oldTurn;
+        var stillBusy = c.IsBusy;
+        var whileUnwinding = _events.Skip(afterStart).ToArray();
+        var messages = c.Messages.Select(m => m.Text).ToArray();
+        var persisted = history.Load(id).Select(e => e.Text).ToArray();
+        newGate.SetResult();
+        await newTurn;
+
+        Assert.True(stillBusy);
+        Assert.Empty(whileUnwinding);
+        Assert.Equal(["saved answer", "new question"], messages);
+        Assert.Equal(["saved answer"], persisted);
+        Assert.Equal(["saved answer", "new question", "new answer"], history.Load(id).Select(e => e.Text));
+        _events.Clear();
+        await c.RetryAsync();
+        Assert.Empty(_events);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Reopened_answer_retains_completion_state(bool cancelled)
+    {
+        var history = new HistoryStore(Path.Combine(_dir, "history"), new ManualTimeProvider());
+        var c = New(new FakeBackend(new ChatDelta("answer")) { Gate = cancelled ? new TaskCompletionSource() : null }, history);
+        var id = c.ConversationId;
+        var send = c.SendAsync("question", []);
+        if (cancelled) c.Cancel();
+        await send;
+
+        c.NewChat();
+        Assert.True(c.Resume(id));
+        var restored = _events.OfType<MessageRestored>().Last().Message;
+        Assert.Equal("answer", restored.Text);
+        Assert.Equal(!cancelled, restored.Completed);
+    }
+
+    [Theory]
+    [InlineData("old answer", true)]
+    [InlineData("", false)]
+    public void Legacy_answer_with_text_is_restored_as_completed(string text, bool completed)
+    {
+        var history = new HistoryStore(_dir, new ManualTimeProvider());
+        var c = New(null, history);
+        const string id = "legacy";
+        var oldEntry = $$"""{"id":"old","role":"assistant","text":"{{text}}","at":"2026-01-01T00:00:00Z"}""";
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(history.PathFor(id), oldEntry);
+
+        Assert.True(c.Resume(id));
+        var restored = Assert.Single(_events.OfType<MessageRestored>()).Message;
+        Assert.Equal(completed, restored.Completed);
+        Assert.Equal(oldEntry, File.ReadAllText(history.PathFor(id)));
+    }
+
     [Fact]
     public async Task Cancel_before_any_text_keeps_the_question_in_context()
     {

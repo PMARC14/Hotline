@@ -163,10 +163,10 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         _timer?.Start();
     }
 
-    /// <summary>A saved answer from history (complete, no streaming).</summary>
+    /// <summary>A saved answer from history, with its completion status.</summary>
     public void RestoreAnswer(ChatMessage message, string backendName, ReportTarget? report = null)
     {
-        var view = new AssistantView { BackendName = backendName, Report = report, Text = message.Text, Streaming = false };
+        var view = new AssistantView { BackendName = backendName, Report = report, Text = message.Text, Streaming = false, Completed = message.Completed == true };
         _assistants[message.Id] = view;
         _entries.Add(view);
         AppendHeader(view);

@@ -22,7 +22,8 @@ public sealed partial record AppActionRequest(string? QuickAction, string? Text,
     public bool HasInputText { get; init; }
     public bool AutoSend => QuickAction is not null && FromWindows && ProtocolForResults && HasInputText;
 
-    public string DraftAfter(string draft) => QuickAction is { } name && (FromWindows || draft.Length == 0) ? $"/{name}" : draft;
+    public string DraftAfter(string draft) => QuickAction is { } name && (draft.Length == 0 || FromWindows && string.IsNullOrWhiteSpace(draft))
+        ? $"/{name}" : draft;
 
     public Attachment? TextAttachment() => SelectionAttachment.Create(Text, null) is { } attachment
         ? FromWindows ? attachment : attachment with { Name = Strings.Attach_FromLink }
