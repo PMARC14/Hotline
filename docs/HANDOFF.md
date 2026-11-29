@@ -3,8 +3,8 @@
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
 **State:** 0.7 (S1 schema freeze) and refactor steps 1 and 3 are merged to `main`, hand-checked on the owner's desktop PC.
-Promote and Store upload wait for GitHub Actions minutes (no prerelease built since #66). Next work: refactor step 2, then the
-Road to 1.0.
+Refactor steps 1–3 are done. Promote and Store upload wait for GitHub Actions minutes (no prerelease built since #66).
+Next work: Road to 1.0, item 2.
 
 Then read `CLAUDE.md` (working rules) and, if present, `docs/local/HANDOFF-PRIVATE.md` (machine notes). Docs:
 [README](../README.md) (users, Copilot key, translations), [configuration.md](configuration.md) (every file and setting, file
@@ -39,7 +39,7 @@ fixed with a test.
 1.0 = the items below done and one certified Store update in all 17 languages. Formats are settled from 1.0: a compatible change
 is free, a breaking one needs a version bump and a conversion. Agreed order (2026-11-22):
 
-1. Refactor plan steps 1–3 below.
+1. Refactor plan steps 1–3 below (done 2026-11-28).
 2. **E1** security leftovers (see Deferred), multi-monitor and mixed-DPI capture and bar behaviour, **P1** notices in one style and
    panel memory with long chats (measure first).
 3. **F1** chat basics (edit and resend, regenerate, history search, pin, export, context meter), **D2** support bundle, first-run
@@ -57,7 +57,7 @@ From the Neon design review, agreed 2026-11-22: do steps 1-3 before new 1.0 feat
 | # | Change | Cost | When |
 |---|---|---|---|
 | 1 | `Files/JsonFile` (BOM, one case-insensitive `ReadVersion`, merge wrapper); `StateStore` rebuilt on a typed `StateDocument` + `JsonMerge` + `IFileSystem`, one instance injected everywhere (drop the static lock map); spot math into `PanelSpotPolicy` | M | before 1.0 |
-| 2 | **Window part done** (PR `refactor/popup-split`): Core `PanelGeometry` (placement, session spot, height, drags, display change, `WM_DPICHANGED`) behind `IPanelWindow`/`IMonitors`/`IPlacementSource`, Core `PlacementTracker`, `PopupBlurPolicy`; dead width helpers gone. **Left:** a per-open `ShowContext` (changes re-placement while pinned: owner's call); move `OnPanelKey`, `ConnectionLifecycle`, `ModelSelection` (no localized "Default" sentinel), attachment intake and the copy-last-answer rule to Core | L | before 1.0 |
+| 2 | **Done.** Core `PanelGeometry` (placement, session spot, height, drags, display change, `WM_DPICHANGED`) behind `IPanelWindow`/`IMonitors`/`IPlacementSource`, a per-open `ShowContext`, `PlacementTracker`, `PopupBlurPolicy`, `PanelKeyRouter`, `ConnectionLifecycle`, `ModelSelection` (the Default entry known by its place), attachment intake rules, `AnswerRules`; dead width helpers gone | L | before 1.0 |
 | 3 | **Done.** One Core `ToolbarSession` (load, fingerprint, edit, shortcuts, reset, picture staging through `SafeFile`); remove `ChatSettings.Toolbar`, `ToolbarShortcutSession`, `CustomIcons` `.prev` and `PendingPictures` | M | before 1.0 |
 | 4 | Split `ToolbarModel` into model, reader, `JsonObject` writer; move `ChatShortcuts` to `Windowing/PanelShortcuts` | M | after 1.0 |
 | 5 | `SettingsWindow` partials into page classes with a `SettingsPageContext`; split `ToolbarRenderer` (styler, picture loader); shared CLI turn and API tool-round helpers; typed warning codes | M | after 1.0 |

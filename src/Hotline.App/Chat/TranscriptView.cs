@@ -463,8 +463,8 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
 
     public void CopyLastAnswer()
     {
-        var answer = _entries.OfType<AssistantView>().LastOrDefault(v => !v.Superseded && v.Completed && v.Text.Length > 0);
-        if (answer is not null) CopyText(answer.Text);
+        var answer = AnswerRules.LastCopyable(_entries.OfType<AssistantView>().Select(v => (v.Superseded, v.Completed, v.Text)));
+        if (answer is not null) CopyText(answer);
         else notices.Show(Strings.Transcript_NothingToCopy, InfoBarSeverity.Informational);
     }
 

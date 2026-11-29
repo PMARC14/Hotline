@@ -13,7 +13,15 @@ internal sealed class ProviderBar(
     PopupWindow popup, SettingsService settings, ChatController chat, Func<string, ValueTask> invalidate, ModelCatalog models,
     PromptLibrary prompts, Action<string, InfoBarSeverity> notify, FileLog log)
 {
+    /// <summary>The first entry of the model and effort pickers; known by its place (see <see cref="ModelSelection"/>).</summary>
     private static string DefaultLabel => Strings.Common_Default;
+
+    /// <summary>Selects the entry showing <paramref name="text"/> after the default one, or the default (index 0) for null.</summary>
+    private static void SelectAfterDefault(ComboBox box, string? text)
+    {
+        var index = text is null ? -1 : box.Items.Skip(1).Cast<object>().ToList().FindIndex(i => i as string == text);
+        box.SelectedIndex = index < 0 ? 0 : index + 1;
+    }
 
     /// <summary>Effort picker: shown (translated) label → effort level.</summary>
     private readonly Dictionary<string, string> _effortByLabel = [];
@@ -32,7 +40,7 @@ internal sealed class ProviderBar(
         foreach (var f in families) popup.ModelBox.Items.Add(f.Name);
         var located = ModelFamilies.Locate(families, profile?.Model);
         if (!string.IsNullOrWhiteSpace(profile?.Model) && located is null) popup.ModelBox.Items.Add(profile.Model); // typed id
-        popup.ModelBox.SelectedItem = string.IsNullOrWhiteSpace(profile?.Model) ? DefaultLabel : located?.Family.Name ?? profile.Model;
+        SelectAfterDefault(popup.ModelBox, string.IsNullOrWhiteSpace(profile?.Model) ? null : located?.Family.Name ?? profile.Model);
     }
 
     /// <summary>
@@ -63,7 +71,7 @@ internal sealed class ProviderBar(
             popup.EffortBox.Items.Add(label);
         }
         var current = located is { } h ? h.Level : profile.Effort;
-        popup.EffortBox.SelectedItem = current is { Length: > 0 } c && levels.Contains(c) ? L.Effort(c) : DefaultLabel;
+        SelectAfterDefault(popup.EffortBox, current is { Length: > 0 } c && levels.Contains(c) ? L.Effort(c) : null);
     }
 
     private bool _updating;
@@ -77,9 +85,9 @@ internal sealed class ProviderBar(
         popup.ProviderBox.SelectionChanged += (_, _) => NameTip(popup.ProviderBox, Strings.Popup_Provider);
         popup.ModelBox.SelectionChanged += (_, _) => NameTip(popup.ModelBox, Strings.Popup_Model);
         popup.ProviderBox.SelectionChanged += (_, _) => { if (!_updating) OnProviderChanged(); };
-        popup.ModelBox.SelectionChanged += (_, _) => { if (!_updating && popup.ModelBox.SelectedItem is string m) _ = SetModelAsync(m); };
+        popup.ModelBox.SelectionChanged += (_, _) => { if (!_updating && popup.ModelBox.SelectedItem is string m) _ = SetModelAsync(m, popup.ModelBox.SelectedIndex == 0); };
         popup.ModelBox.DropDownOpened += (_, _) => _ = LoadModelsAsync();
-        popup.EffortBox.SelectionChanged += (_, _) => { if (!_updating && popup.EffortBox.SelectedItem is string e) _ = SetEffortAsync(_effortByLabel.GetValueOrDefault(e, e)); };
+        popup.EffortBox.SelectionChanged += (_, _) => { if (!_updating && popup.EffortBox.SelectedItem is string e) _ = SetEffortAsync(_effortByLabel.GetValueOrDefault(e, e), popup.EffortBox.SelectedIndex == 0); };
         popup.PromptMenu.Opening += (_, _) => BuildPromptMenu();
         // Never inside a layout pass: sizing the pickers from a size event fed back into that size (a layout cycle, which
         // stops WinUI drawing the window for good). Queued after layout, once per batch of events.
@@ -203,23 +211,13 @@ internal sealed class ProviderBar(
         Select(id);
     }
 
-    private async Task SetModelAsync(string text)
+    /// <param name="defaultEntry">The picker's first entry ("Default") was picked.</param>
+    private async Task SetModelAsync(string text, bool defaultEntry)
     {
         var profile = Current;
         if (profile is null) return;
-        var families = Families(profile);
-        string? model; string? effort = profile.Effort;
-        if (string.IsNullOrWhiteSpace(text) || text == DefaultLabel) model = null;
-        else if (families.FirstOrDefault(f => f.Name == text) is { } plain && !ConnectionTypes.Of(profile.Type).EffortInModelId)
-            model = plain.Variants[0].Id; // effort is a separate setting (e.g. Claude Code --effort)
-        else if (families.FirstOrDefault(f => f.Name == text) is { } family)
-        {
-            // Keep the current effort level when switching models (nearest level the new model has).
-            var level = ModelFamilies.Locate(families, profile.Model)?.Level is { Length: > 0 } l ? l : profile.Effort;
-            model = ModelFamilies.Resolve(family, level);
-            effort = null; // the level is part of the model id
-        }
-        else model = text.Trim(); // a typed model id
+        var (model, effort) = ModelSelection.ForModelPick(defaultEntry, text, Families(profile), profile.Model, profile.Effort,
+            ConnectionTypes.Of(profile.Type).EffortInModelId);
         if (model == profile.Model && effort == profile.Effort) return;
         var (previousModel, previousEffort) = (profile.Model, profile.Effort);
         try
@@ -240,7 +238,8 @@ internal sealed class ProviderBar(
         }
     }
 
-    private async Task SetEffortAsync(string level)
+    /// <param name="defaultEntry">The picker's first entry ("Default") was picked.</param>
+    private async Task SetEffortAsync(string level, bool defaultEntry)
     {
         var profile = Current;
         if (profile is null) return;
@@ -250,13 +249,13 @@ internal sealed class ProviderBar(
         {
             if (ConnectionTypes.Of(profile.Type).EffortInModelId && ModelFamilies.Locate(Families(profile), profile.Model) is { } hit)
             {
-                var model = ModelFamilies.Resolve(hit.Family, level == DefaultLabel ? null : level);
+                var model = ModelFamilies.Resolve(hit.Family, ModelSelection.EffortForPick(defaultEntry, level));
                 if (model == profile.Model) return;
                 if (settings.Update(_ => profile.Model = model) is { Count: > 0 } saved) throw new IOException(string.Join(" ", saved));
             }
             else
             {
-                var effort = level == DefaultLabel ? null : level;
+                var effort = ModelSelection.EffortForPick(defaultEntry, level);
                 if (effort == profile.Effort) return;
                 if (settings.Update(_ => profile.Effort = effort) is { Count: > 0 } saved) throw new IOException(string.Join(" ", saved));
             }

@@ -23,7 +23,6 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     AttachmentVisuals visuals, PanelTheme theme, UiTasks tasks, FileLog log)
 {
     private static readonly AttachmentLimits Limits = new();
-    private string? _selectionId;
     private bool _regionCaptureOpen;
     private bool _ocrMissingNoted;
 
@@ -181,8 +180,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
             try
             {
                 var size = (await file.GetBasicPropertiesAsync()).Size;
-                var maxInput = AttachmentFactory.IsImage(file.Name, file.ContentType)
-                    ? AttachmentFactory.MaxBitmapInputBytes : (ulong)Limits.MaxImageBytes;
+                var maxInput = AttachmentFactory.MaxInputBytes(file.Name, file.ContentType, Limits);
                 if (size > maxInput)
                 {
                     notices.Show(L.F(Strings.Attach_TooLarge, file.Name, size / (1024 * 1024), maxInput / (1024 * 1024)), InfoBarSeverity.Warning);
@@ -219,14 +217,18 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     public void AttachSelection(string text, string? app)
     {
         if (SelectionAttachment.Create(text, app) is not { } attachment) return;
-        if (_selectionId is { } old)
+        try
         {
-            if (tray.Items.FirstOrDefault(a => a.Id == old) is { } previous && previous.Data.AsSpan().SequenceEqual(attachment.Data)) return;
-            tray.Remove(old);
-            _selectionId = null;
+            if (!tray.SetSelection(attachment)) return; // the same selection again
         }
-        if (Add(attachment)) _selectionId = attachment.Id;
-        else Refresh();
+        catch (AttachmentRejectedException ex)
+        {
+            notices.Show(ex.Message, InfoBarSeverity.Warning);
+            Refresh();
+            return;
+        }
+        Refresh();
+        log.Info($"attachment added: {attachment.Kind} {attachment.Data.Length} bytes");
     }
 
     public void AttachActionText(Hotline.Core.Activation.AppActionRequest action)

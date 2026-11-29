@@ -38,6 +38,8 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **Custom buttons & icons**: add quick-action and text/send buttons with custom `.png` icons; verify icon replacement, missing quick-action notice, and case-insensitive id matching.
 - [ ] **Panel shortcuts**: verify all defaults, Stop (`Esc` and remapped), conflict order (Stop > built-ins > custom), `""` disable, AltGr pass-through, IME composition suppression, and that `toolbar.json` stays `"version": 3`.
 - [ ] **Reset all shortcuts** (Settings › Chat and history, after the shortcut cards): Cancel changes nothing; Reset puts every command back to its default, keeps the bar layout, unknown `shortcuts` keys and custom buttons' shortcuts, and makes one `backups\<stamp>-save\` folder. With `toolbar.json` edited outside meanwhile it saves nothing and shows the reload note. Each card's own button reads **Reset**.
+- [ ] **Show context** (two monitors): open from monitor B's desktop, pin, click monitor A's desktop, then grip menu › **Back to the default spot**: it stays on B. Esc gives focus back to B's desktop; pressed again over an app first, Esc gives focus to that app.
+- [ ] **Default entry by place**: in a translated interface, a model or effort named like the Default label can be picked as itself; typing the label (or English "Default") in Settings › AI connections still means default.
 - [ ] **Default bar**: with no `toolbar.json` (or after **Reset the bar**) bottom-left ends with Copy last answer; an existing file keeps its layout.
 
 ### Files, upgrade, reset, and backup
