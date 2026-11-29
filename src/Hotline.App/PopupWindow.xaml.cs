@@ -177,7 +177,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
 
     /// <summary>The monitor the user was on when the panel opened, when that was a click on a desktop or taskbar (the
     /// remembered app may be on another monitor); otherwise 0. Capture screen grabs this one.</summary>
-    public nint UserMonitor { get; private set; }
+    public nint UserMonitor => _geometry.Context?.UserMonitor ?? 0;
 
     public nint RevalidateCaptureTarget(nint? candidate = null)
     {
@@ -195,10 +195,13 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         _hiddenForDialog = false;
         var fg = hiddenForDialog ? _foreground.RevalidateShowTarget(PreviousForeground) : _foreground.ResolveForShow();
         PreviousForeground = fg;
+        ShowContext? context = null;
         if (!wasShown) // a panel already open (or back from the file picker) keeps its context and its place
         {
             Native.GetCursorPos(out var cursor);
-            UserMonitor = _foreground.PlaceBy == PlaceBy.Cursor ? Native.MonitorFromPoint(cursor, Native.MONITOR_DEFAULTTONEAREST) : 0;
+            var placeBy = _foreground.PlaceBy;
+            context = new ShowContext(placeBy, placeBy == PlaceBy.Cursor ? Native.MonitorFromPoint(cursor, Native.MONITOR_DEFAULTTONEAREST) : 0,
+                _foreground.UserLocation);
         }
         if (fg != 0 && !hiddenForDialog && readSelection)
         {
@@ -215,7 +218,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         }
         // Already open (a tap action other than toggle, the key pressed again) or back from the file picker: it stays where it
         // is; placing it again could move an open chat to the monitor the mouse is on now.
-        if (!wasShown) _geometry.Place();
+        if (context is not null) _geometry.Place(context);
         _shownAtMs = Environment.TickCount64;
         _reclaimed = 0;
         _shows++;
@@ -311,6 +314,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     {
         if (!AppWindow.IsVisible) return;
         Hiding?.Invoke(); // a move ended by the close is part of this open: the pinned/forgotten decision below covers it
+        var location = _geometry.Context?.UserLocation ?? 0; // the desktop or taskbar this open came from (Hidden clears it)
         PlayOpenClose?.Invoke(false);
         _geometry.Hidden(Pinned); // moved but not pinned (or forgotten): the next open uses the default
         // Closed while the panel (or the Copilot key's focus frame, 26H2) has focus: no window would have focus afterwards,
@@ -326,7 +330,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         {
             var prev = _foreground.RevalidateShowTarget(PreviousForeground);
             PreviousForeground = prev;
-            var back = _foreground.UserLocation is var location and not 0 ? location : prev;
+            var back = location != 0 && Native.IsWindow(location) ? location : prev;
             if (back != 0)
             {
                 if (Native.ForceForeground(back)) _log.Info($"focus back to {Native.ClassNameOf(back)}");
@@ -595,7 +599,6 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         if (PreviousForeground != 0) PreviousForeground = _foreground.RevalidateShowTarget(PreviousForeground);
         return PreviousForeground;
     }
-    nint IPlacementSource.UserMonitor => UserMonitor;
     string IPlacementSource.ClassName(nint window) => Native.ClassNameOf(window);
 
     /// <summary>The WinUI window as <see cref="PanelGeometry"/> sees it.</summary>

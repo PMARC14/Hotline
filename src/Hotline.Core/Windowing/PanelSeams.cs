@@ -41,15 +41,22 @@ public interface IMonitors
     MonitorInfo? Valid(nint monitor);
 }
 
-/// <summary>Where the user is when the panel is placed (the App's foreground tracking).</summary>
+/// <summary>
+/// Where the user was when the panel opened, taken once per open so that placing it again (a settings change, Back to the
+/// default spot), capture and giving focus back all agree, whatever takes focus while it is open.
+/// </summary>
+/// <param name="PlaceBy">What an "active monitor" placement follows: the window it opened over, or the cursor.</param>
+/// <param name="UserMonitor">The monitor the user was on after a desktop or taskbar click (placement followed the cursor), else 0.</param>
+/// <param name="UserLocation">That desktop or taskbar window (focus goes back there on close), else 0.</param>
+public sealed record ShowContext(PlaceBy PlaceBy, nint UserMonitor, nint UserLocation);
+
+/// <summary>Where the user is now (the App's foreground tracking): for a placement outside an open (<see cref="ShowContext"/>).</summary>
 public interface IPlacementSource
 {
     /// <summary>What an "active monitor" open follows.</summary>
     PlaceBy PlaceBy { get; }
     /// <summary>The window the panel opened over, revalidated now (and kept), or 0.</summary>
     nint RevalidatePrevious();
-    /// <summary>The monitor the user was on when the panel opened after a desktop or taskbar click, else 0.</summary>
-    nint UserMonitor { get; }
     /// <summary>A window's class name, for the log.</summary>
     string ClassName(nint window);
 }

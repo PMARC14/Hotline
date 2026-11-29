@@ -72,14 +72,23 @@ public sealed class PanelGeometry
         PlaceOnActiveMonitor();
     }
 
-    /// <summary>The panel opens (it wasn't showing): placed on the monitor the user is on, or its pinned spot.</summary>
-    public void Place() => PlaceOnActiveMonitor();
+    /// <summary>The panel opens (it wasn't showing): placed on the monitor the user is on, or its pinned spot. The context holds
+    /// for every placement until the panel closes.</summary>
+    public void Place(ShowContext context)
+    {
+        Context = context;
+        PlaceOnActiveMonitor();
+    }
+
+    /// <summary>Where the user was when the panel opened; null while it is closed.</summary>
+    public ShowContext? Context { get; private set; }
 
     /// <summary>The panel closed: a moved spot is kept only while pinned (and not forgotten); held work is dropped.</summary>
     public void Hidden(bool pinned)
     {
         if (!pinned || _forgetOnHide) _session = null; // moved but not pinned (or forgotten): the next open uses the default
         _forgetOnHide = false;
+        Context = null;
         _displayRecoveryHeld = false;
         _placementHeld = false;
         _resizeHeld = false;
@@ -470,15 +479,16 @@ public sealed class PanelGeometry
                 if (string.Equals(m.Device, wanted, StringComparison.OrdinalIgnoreCase)) return (m, "saved monitor");
             _log.Info($"saved monitor {wanted} isn't connected; using the active one");
         }
+        // While open, where the user was when it opened; otherwise (Settings asking for the opening width) where they are now.
+        var context = Context ?? new ShowContext(_source.PlaceBy, 0, 0);
         // A remembered window may have closed since (stale handle): its monitor/DPI lookups then fail and the
         // popup came out at 100% scale ("occasionally small"). Only trust live windows; otherwise use the cursor.
         var previous = _source.RevalidatePrevious();
         // After a click on another monitor's empty desktop or taskbar, the remembered app is on the wrong monitor: use the cursor.
-        var anchor = _source.PlaceBy == PlaceBy.Cursor ? 0 : previous;
+        var anchor = context.PlaceBy == PlaceBy.Cursor ? 0 : previous;
         var home = anchor != 0 ? _monitors.OfWindow(anchor) : null;
-        // Already open after a desktop/taskbar click: placed again (a settings change, Back to the default spot), it stays on
-        // the monitor it opened on rather than following the mouse.
-        if (home is null && _window.IsVisible && !Offscreen && _monitors.Valid(_source.UserMonitor) is { } opened) home = opened;
+        // Opened after a desktop/taskbar click: placed (again) it stays on the monitor it opened on rather than following the mouse.
+        if (home is null && !Offscreen && _monitors.Valid(context.UserMonitor) is { } opened) home = opened;
         if (home is null)
         {
             if (anchor != 0) _log.Error($"no display area for previous foreground window 0x{anchor:X} ({_source.ClassName(anchor)}); using cursor monitor");
