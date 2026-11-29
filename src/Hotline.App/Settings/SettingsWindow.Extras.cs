@@ -56,12 +56,7 @@ public sealed partial class SettingsWindow
         var button = new Button { Content = Strings.Shortcuts_Reset, IsEnabled = page.Error is null };
         button.Click += async (_, _) =>
         {
-            var confirm = new ContentDialog
-            {
-                Title = Strings.Shortcuts_ResetAllTitle, Content = Strings.Shortcuts_ResetAllConfirm,
-                PrimaryButtonText = Strings.Shortcuts_Reset, CloseButtonText = Strings.Common_Cancel, DefaultButton = ContentDialogButton.Close,
-            };
-            if (await ShowDialogAsync(confirm) != ContentDialogResult.Primary) return;
+            if (!await ConfirmAsync(Strings.Shortcuts_ResetAllTitle, Strings.Shortcuts_ResetAllConfirm, Strings.Shortcuts_Reset)) return;
             try
             {
                 if (Saved(page.ResetShortcuts(), "resetting toolbar shortcuts failed")) ShowPage(_currentPage);
@@ -78,11 +73,7 @@ public sealed partial class SettingsWindow
         if (result.Status == ToolbarSaveStatus.ChangedOnDisk)
         {
             ShowPage(_currentPage);
-            PageHost.Children.Insert(1, new InfoBar
-            {
-                IsOpen = true, IsClosable = true, Severity = InfoBarSeverity.Warning, Margin = new Thickness(0, 0, 0, 8),
-                Message = Strings.Bar_ChangedOnDisk,
-            });
+            Banner(Strings.Bar_ChangedOnDisk, InfoBarSeverity.Warning);
             return false;
         }
         if (result.Error is { } error)

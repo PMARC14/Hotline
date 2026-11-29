@@ -15,6 +15,31 @@ public sealed partial class SettingsWindow
     private bool _dialogOpen;
 
     /// <summary>Only one ContentDialog may be open; a second request is ignored (treated as Cancel).</summary>
+    /// <summary>
+    /// The one confirmation style: a title, what will happen (text is wrapped), the action's own name on the primary button and
+    /// Cancel as the default, so Enter never confirms by accident. True when confirmed.
+    /// </summary>
+    private async Task<bool> ConfirmAsync(string title, object? content, string action) =>
+        await ShowDialogAsync(new ContentDialog
+        {
+            Title = title, Content = content is string text ? new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap } : content,
+            PrimaryButtonText = action, CloseButtonText = Strings.Common_Cancel, DefaultButton = ContentDialogButton.Close,
+        }) == ContentDialogResult.Primary;
+
+    /// <summary>
+    /// The one page notice style: under the page title, 8 px above what follows, closable unless it describes the page's own
+    /// state (a broken file, an override that stays). Returns it (a caller may add an action button).
+    /// </summary>
+    private InfoBar Banner(string message, InfoBarSeverity severity, bool closable = true, string? title = null)
+    {
+        var bar = new InfoBar
+        {
+            IsOpen = true, IsClosable = closable, Severity = severity, Title = title, Message = message, Margin = new Thickness(0, 0, 0, 8),
+        };
+        PageHost.Children.Insert(Math.Min(1, PageHost.Children.Count), bar); // after the title ShowPage adds first
+        return bar;
+    }
+
     private async Task<ContentDialogResult> ShowDialogAsync(ContentDialog dialog)
     {
         if (_dialogOpen) return ContentDialogResult.None;
@@ -60,23 +85,17 @@ public sealed partial class SettingsWindow
         {
             var id = _selectedConnection;
             if (id is null) return;
-            ContentDialogResult answer;
+            bool answer;
             try
             {
                 // The list can have changed under this page (an external reload): a connection that vanished is simply not removed.
                 if (chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase)) is not { } target) return;
-                var dialog = new ContentDialog
-                {
-                    XamlRoot = Root.XamlRoot, Title = Strings.Conn_RemoveTitle,
-                    Content = chat.Connections.Count == 1 // the last one: say what that means before it goes
-                        ? new TextBlock { Text = L.F(Strings.Conn_RemoveLast, target.Name), TextWrapping = TextWrapping.Wrap }
-                        : target.Name,
-                    PrimaryButtonText = Strings.Common_Remove, CloseButtonText = Strings.Common_Cancel, DefaultButton = ContentDialogButton.Close,
-                };
-                answer = await ShowDialogAsync(dialog);
+                answer = await ConfirmAsync(Strings.Conn_RemoveTitle,
+                    chat.Connections.Count == 1 ? L.F(Strings.Conn_RemoveLast, target.Name) : target.Name, // the last one: say what that means
+                    Strings.Common_Remove);
             }
             catch (Exception ex) { Fail("removing a connection failed", ex); return; }
-            if (answer != ContentDialogResult.Primary) return;
+            if (!answer) return;
             try
             {
                 ConnectionLifecycle.Remove(change => _settings.Update(change), _secrets, id); // a failed backup/save keeps the credential
@@ -167,23 +186,18 @@ public sealed partial class SettingsWindow
         {
             try
             {
-                var dialog = new ContentDialog
+                var rules = new ScrollViewer
                 {
-                    XamlRoot = Root.XamlRoot, Title = Strings.Agy_AllowTitle,
-                    Content = new ScrollViewer
+                    MaxHeight = 320,
+                    Content = new TextBlock
                     {
-                        MaxHeight = 320,
-                        Content = new TextBlock
-                        {
-                            TextWrapping = TextWrapping.Wrap,
-                            Text = L.F(Strings.Agy_AllowBody, agySettings,
-                                string.Join("\n", Hotline.Core.Backends.Agy.AgyPermissions.ReadOnlyCommandRules),
-                                string.Join("\n", Hotline.Core.Backends.Agy.AgyPermissions.DenyRules)),
-                        },
+                        TextWrapping = TextWrapping.Wrap,
+                        Text = L.F(Strings.Agy_AllowBody, agySettings,
+                            string.Join("\n", Hotline.Core.Backends.Agy.AgyPermissions.ReadOnlyCommandRules),
+                            string.Join("\n", Hotline.Core.Backends.Agy.AgyPermissions.DenyRules)),
                     },
-                    PrimaryButtonText = Strings.Agy_AddRules, CloseButtonText = Strings.Common_Cancel, DefaultButton = ContentDialogButton.Close,
                 };
-                if (await ShowDialogAsync(dialog) != ContentDialogResult.Primary) return;
+                if (!await ConfirmAsync(Strings.Agy_AllowTitle, rules, Strings.Agy_AddRules)) return;
                 Directory.CreateDirectory(Path.GetDirectoryName(agySettings)!);
                 var json = File.Exists(agySettings) ? File.ReadAllText(agySettings) : null;
                 var updated = Hotline.Core.Backends.Agy.AgyPermissions.AddRules(json,
@@ -221,13 +235,8 @@ public sealed partial class SettingsWindow
             {
                 if (approveAll.IsOn)
                 {
-                    var dialog = new ContentDialog
-                    {
-                        XamlRoot = Root.XamlRoot, Title = Strings.Agy_ApproveAllTitle,
-                        Content = new TextBlock { Text = L.F(Strings.Conn_ApproveAllBody, cliName), TextWrapping = TextWrapping.Wrap },
-                        PrimaryButtonText = Strings.Agy_ApproveAllConfirm, CloseButtonText = Strings.Common_Cancel, DefaultButton = ContentDialogButton.Close,
-                    };
-                    if (await ShowDialogAsync(dialog) != ContentDialogResult.Primary) { reverting = true; approveAll.IsOn = false; return; }
+                    if (!await ConfirmAsync(Strings.Agy_ApproveAllTitle, L.F(Strings.Conn_ApproveAllBody, cliName), Strings.Agy_ApproveAllConfirm))
+                    { reverting = true; approveAll.IsOn = false; return; }
                 }
                 await save(x => x.ApproveAllTools = approveAll.IsOn);
             }

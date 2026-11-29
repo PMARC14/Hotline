@@ -77,11 +77,7 @@ public sealed partial class SettingsWindow : Window
     private void OnSaveFailed(IReadOnlyList<string> problems) => DispatcherQueue.TryEnqueue(() =>
     {
         if (_closed) return;
-        PageHost.Children.Insert(0, new InfoBar
-        {
-            IsOpen = true, IsClosable = true, Severity = InfoBarSeverity.Error, Margin = new Thickness(0, 0, 0, 8),
-            Message = string.Join(" ", problems.Take(3)),
-        });
+        Banner(string.Join(" ", problems.Take(3)), InfoBarSeverity.Error);
     });
 
     private void ApplyTheme()
@@ -293,11 +289,7 @@ public sealed partial class SettingsWindow : Window
     {
         _log.Error(what, ex);
         if (_closed) return;
-        PageHost.Children.Insert(0, new InfoBar
-        {
-            IsOpen = true, IsClosable = true, Severity = InfoBarSeverity.Error, Margin = new Thickness(0, 0, 0, 8),
-            Message = L.F(Strings.Settings_ActionFailed, ex.Message),
-        });
+        Banner(L.F(Strings.Settings_ActionFailed, ex.Message), InfoBarSeverity.Error);
     }
 
     /// <summary>Says when Windows' contrast theme or transparency switch overrides the colours or backdrop chosen here.</summary>
@@ -306,7 +298,7 @@ public sealed partial class SettingsWindow : Window
         var windows = SystemTheme.Colors;
         var message = windows.Contrast is not null ? Strings.Set_Override_Contrast : !windows.Transparency ? Strings.Set_Override_Transparency : null;
         if (message is null) return;
-        PageHost.Children.Insert(1, new InfoBar { IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Informational, Message = message, Margin = new Thickness(0, 0, 0, 8) });
+        Banner(message, InfoBarSeverity.Informational, closable: false);
     }
 
     /// <summary>Choosing Hotline for the Copilot key happens in Windows Settings; this explains it and opens the page.</summary>
@@ -431,14 +423,9 @@ public sealed partial class SettingsWindow : Window
             if (_settings.FileError is { } fileError) lines.Add(fileError + " " + Strings.Settings_NoticeKept);
             lines.AddRange(problems.Take(15).Select(p => Hotline.Core.Diagnostics.LogText.Clean(p).Replace("\n    ", " ")));
             if (problems.Count > 15) lines.Add(L.F(Strings.Settings_AndMore, problems.Count - 15));
-            PageHost.Children.Insert(0, new InfoBar
-            {
-                IsOpen = true, IsClosable = false,
-                Severity = _settings.FileError is not null ? InfoBarSeverity.Error : InfoBarSeverity.Warning,
-                Title = Strings.Advanced_ProblemsTitle,
-                Message = Strings.Advanced_ProblemsBody + "\n" + string.Join("\n", lines),
-                ActionButton = Link(Strings.Common_OpenFolder, () => CliRunner.OpenFolder(folder)),
-            });
+            Banner(Strings.Advanced_ProblemsBody + "\n" + string.Join("\n", lines),
+                _settings.FileError is not null ? InfoBarSeverity.Error : InfoBarSeverity.Warning, closable: false, Strings.Advanced_ProblemsTitle)
+                .ActionButton = Link(Strings.Common_OpenFolder, () => CliRunner.OpenFolder(folder));
         }
         PageHost.Children.Add(Card(Strings.Advanced_SettingsFile, _settingsFile, new StackPanel
         {
@@ -452,13 +439,8 @@ public sealed partial class SettingsWindow : Window
         // Reset, with a backup first; switching between sets of settings is just replacing the files (applied live).
         async Task ResetAsync(bool everything)
         {
-            var dialog = new ContentDialog
-            {
-                XamlRoot = Root.XamlRoot, Title = everything ? Strings.Advanced_ResetAllTitle : Strings.Advanced_ResetTitle,
-                Content = new TextBlock { Text = everything ? Strings.Advanced_ResetAllBody : Strings.Advanced_ResetBody, TextWrapping = TextWrapping.Wrap },
-                PrimaryButtonText = Strings.Advanced_ResetConfirm, CloseButtonText = Strings.Common_Cancel, DefaultButton = ContentDialogButton.Close,
-            };
-            if (await ShowDialogAsync(dialog) != ContentDialogResult.Primary) return;
+            if (!await ConfirmAsync(everything ? Strings.Advanced_ResetAllTitle : Strings.Advanced_ResetTitle,
+                    everything ? Strings.Advanced_ResetAllBody : Strings.Advanced_ResetBody, Strings.Advanced_ResetConfirm)) return;
             try
             {
                 var result = _settings.Reset(everything);
@@ -472,14 +454,13 @@ public sealed partial class SettingsWindow : Window
                     catch (Exception ex) { _log.Error("removing a connection's key failed", ex); }
                 }
                 ShowPage("Advanced");
-                PageHost.Children.Insert(0, result.Failed.Count == 0
-                    ? new InfoBar { IsOpen = true, Severity = InfoBarSeverity.Success, Message = L.F(Strings.Advanced_ResetDone, result.Backup) }
-                    : new InfoBar { IsOpen = true, Severity = InfoBarSeverity.Warning, Message = L.F(Strings.Advanced_ResetPartial, result.Backup, string.Join(", ", result.Failed)) });
+                if (result.Failed.Count == 0) Banner(L.F(Strings.Advanced_ResetDone, result.Backup), InfoBarSeverity.Success);
+                else Banner(L.F(Strings.Advanced_ResetPartial, result.Backup, string.Join(", ", result.Failed)), InfoBarSeverity.Warning);
             }
             catch (Exception ex) // also a credential-store failure; this runs fire-and-forget
             {
                 _log.Error("settings reset failed", ex);
-                PageHost.Children.Insert(0, new InfoBar { IsOpen = true, Severity = InfoBarSeverity.Error, Message = ex.Message });
+                Banner(ex.Message, InfoBarSeverity.Error);
             }
         }
         PageHost.Children.Add(Card(Strings.Advanced_Reset, L.F(Strings.Advanced_Reset_Desc, folder, Hotline.Core.Settings.SettingsReset.DefaultsPath(folder)),

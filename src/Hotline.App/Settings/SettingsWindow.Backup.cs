@@ -246,11 +246,7 @@ public sealed partial class SettingsWindow
     /// </summary>
     private async Task<bool> ConfirmExecutionImportAsync(string review)
     {
-        var dialog = new ContentDialog
-        {
-            XamlRoot = Root.XamlRoot,
-            Title = Strings.Backup_ExecutionTitle,
-            Content = new StackPanel
+        var content = new StackPanel
             {
                 Spacing = 8,
                 Children =
@@ -270,12 +266,8 @@ public sealed partial class SettingsWindow
                         },
                     },
                 },
-            },
-            PrimaryButtonText = Strings.Backup_ImportButton,
-            CloseButtonText = Strings.Common_Cancel,
-            DefaultButton = ContentDialogButton.Close,
-        };
-        return await ShowDialogAsync(dialog) == ContentDialogResult.Primary;
+            };
+        return await ConfirmAsync(Strings.Backup_ExecutionTitle, content, Strings.Backup_ImportButton);
     }
 
     /// <summary>Replaces the status area's content with one InfoBar.</summary>
