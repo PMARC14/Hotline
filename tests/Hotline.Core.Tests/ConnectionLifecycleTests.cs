@@ -34,6 +34,15 @@ public sealed class ConnectionLifecycleTests
     }
 
     [Fact]
+    public void A_copy_gets_the_key_even_when_the_save_reported_problems()
+    {
+        _secrets.Set(SecretKeys.ApiKey("work"), "sk-1");
+        _problems = ["backup failed"]; // as before the move: the copy is in the live settings either way
+        var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work");
+        Assert.Equal("sk-1", _secrets.Get(SecretKeys.ApiKey(copy)));
+    }
+
+    [Fact]
     public void A_copy_of_a_connection_without_a_key_has_none()
     {
         var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work");

@@ -149,7 +149,7 @@ public sealed class PanelGeometryTests : TempDirTest
 
     // The show context: what the open saw holds until it closes, whatever takes focus meanwhile.
     [Fact]
-    public void A_pinned_panel_placed_again_after_a_desktop_click_elsewhere_stays_on_the_monitor_it_opened_on()
+    public void Placed_again_after_a_desktop_click_elsewhere_it_stays_on_the_monitor_it_opened_on()
     {
         _source.Previous = AppOnTall;
         var g = Geometry();
@@ -167,6 +167,29 @@ public sealed class PanelGeometryTests : TempDirTest
         Assert.Equal(800, g.OpeningWidthDip(), 1.0); // closed: where the user is now (the big monitor, at maxWidth; the tall one gives 576)
         Open(g); // the next open takes the cursor
         Assert.True(On(Big, _window.Rect));
+    }
+
+    [Fact]
+    public void Opened_from_a_desktop_it_stays_there_when_the_user_moves_to_an_app_elsewhere()
+    {
+        _source.PlaceBy = PlaceBy.Cursor;
+        _monitors.Cursor = (4000, 100);
+        _openedOn = Tall.Handle;
+        var g = Geometry();
+        Open(g);
+        _source.PlaceBy = PlaceBy.RememberedWindow; // clicked an app on the big monitor meanwhile
+        _source.Previous = AppOnBig;
+        g.BackToDefaultSpot();
+        Assert.True(On(Tall, _window.Rect));
+    }
+
+    [Fact]
+    public void Summoned_again_over_an_app_the_open_forgets_only_where_focus_goes_back()
+    {
+        var g = Geometry();
+        g.Place(new ShowContext(PlaceBy.Cursor, Tall.Handle, 0x300));
+        g.ForgetUserLocation();
+        Assert.Equal(new ShowContext(PlaceBy.Cursor, Tall.Handle, 0), g.Context);
     }
 
     [Fact]

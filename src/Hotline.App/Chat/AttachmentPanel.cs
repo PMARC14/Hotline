@@ -224,7 +224,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         catch (AttachmentRejectedException ex)
         {
             notices.Show(ex.Message, InfoBarSeverity.Warning);
-            Refresh(); // the previous selection chip is gone
+            Refresh();
             return;
         }
         Refresh();

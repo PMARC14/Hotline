@@ -203,6 +203,8 @@ public sealed partial class PopupWindow : Window, IPlacementSource
             context = new ShowContext(placeBy, placeBy == PlaceBy.Cursor ? Native.MonitorFromPoint(cursor, Native.MONITOR_DEFAULTTONEAREST) : 0,
                 _foreground.UserLocation);
         }
+        // Summoned again over an app while open: focus goes back to that app on close, not to the desktop the open came from.
+        else if (!hiddenForDialog && fg != 0) _geometry.ForgetUserLocation();
         if (fg != 0 && !hiddenForDialog && readSelection)
         {
             try { BeforeShow?.Invoke(fg); } // e.g. read the selection there before we take focus (also when pinned open)

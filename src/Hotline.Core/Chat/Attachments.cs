@@ -106,8 +106,8 @@ public sealed class AttachmentTray(AttachmentLimits limits)
 
     /// <summary>
     /// The selection from the app the panel opened over, as one chip: the same text again changes nothing (false); other text
-    /// replaces the previous selection chip (true). Throws <see cref="AttachmentRejectedException"/> when the tray is full,
-    /// after the previous selection chip was removed.
+    /// replaces the previous selection chip (true). Throws <see cref="AttachmentRejectedException"/> when the tray is full of
+    /// other attachments (replacing a chip frees its place, so then nothing was removed).
     /// </summary>
     public bool SetSelection(Attachment selection)
     {

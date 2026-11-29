@@ -83,6 +83,13 @@ public sealed class PanelGeometry
     /// <summary>Where the user was when the panel opened; null while it is closed.</summary>
     public ShowContext? Context { get; private set; }
 
+    /// <summary>The panel was summoned again over an app while open: focus goes back to that app on close, not to the desktop
+    /// or taskbar the open came from. Placement keeps the context.</summary>
+    public void ForgetUserLocation()
+    {
+        if (Context is { UserLocation: not 0 } c) Context = c with { UserLocation = 0 };
+    }
+
     /// <summary>The panel closed: a moved spot is kept only while pinned (and not forgotten); held work is dropped.</summary>
     public void Hidden(bool pinned)
     {

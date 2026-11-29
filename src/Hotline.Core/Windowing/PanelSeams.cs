@@ -42,8 +42,10 @@ public interface IMonitors
 }
 
 /// <summary>
-/// Where the user was when the panel opened, taken once per open so that placing it again (a settings change, Back to the
-/// default spot), capture and giving focus back all agree, whatever takes focus while it is open.
+/// Where the user was when the panel opened, taken once per open: placing it again (a settings change, Back to the default
+/// spot) and capture follow it, not a desktop or taskbar clicked while it is open. The window it opened over is revalidated
+/// live (PreviousForeground); summoning the panel again over an app while open hands focus-back to that app
+/// (<see cref="PanelGeometry.ForgetUserLocation"/>).
 /// </summary>
 /// <param name="PlaceBy">What an "active monitor" placement follows: the window it opened over, or the cursor.</param>
 /// <param name="UserMonitor">The monitor the user was on after a desktop or taskbar click (placement followed the cursor), else 0.</param>
