@@ -829,8 +829,12 @@ The document button picks the system prompt (Settings › Prompts).</value></dat
   <data name="Guide_Memory_Title" xml:space="preserve"><value>Memory</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>/remember and a note saves it for every chat, whichever AI you use. Settings › Chat and history opens memory.md to edit it.</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>History and continuing</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>The clock button, Ctrl+Up in an empty message box, or /resume opens your chats; type to search.
+  <data name="Guide_History_Body" xml:space="preserve"><value>The clock button, Ctrl+Up in an empty message box, or /resume opens your chats; type to search their titles and, after a moment, their messages too.
+Right-click a chat (or press the menu key) to pin it, which keeps it at the top and never deletes it, or to export it as a Markdown file. Export this chat saves the open one.
 A chat with Claude Code, Codex or Antigravity lives in that tool's own history and picks up where it left off. Continue in (in the list, or its button) opens it in a terminal; the other tools are under More….</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>Changing a question</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>The pencil by any of your messages puts it back in the message box: change it and send, and it replaces that message and everything after it. Regenerate under an answer asks its question again.
+The context bar button (add it in Settings › Window › Button rows) fills as the chat uses up what the model can keep in mind; hover it for the numbers.</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>Answers in the background</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>Ask something long and switch away: a Windows notification says when it's ready. Esc stops an answer; while the AI is thinking, the cursor spins.</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>Moving and resizing</value></data>

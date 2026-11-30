@@ -34,7 +34,7 @@ Hotline reports a save conflict when a file changes during a save. See [Backups]
 | `icons\<id>.png` | Custom button images |
 | `sounds\` | `.wav` files for `window.openSound` / `closeSound` (`hotline.wav` placed here) |
 | `history\*.jsonl` | Saved text conversations (pruned after `chat.historyRetentionDays`). CLI chats: only when `keepInHotline` is on |
-| `history\*.meta.json` | CLI chat metadata (title, connection, session ID, folder) used by Recent chats to resume |
+| `history\*.meta.json` | Chat record (title, connection, CLI session ID and folder, `pinned`) used by Recent chats to list and resume; a pinned chat is never pruned |
 | `logs\hotline.log` | Diagnostic log (`toggle:`, `deactivated:`, `settings:`, `FATAL`) |
 | `scratch\` | CLI working files (`agy` agent/images pruned after a day, Codex images, Continue-in handoff files) |
 | `backups\<yyyyMMdd-HHmmss>-<reason>\` | Originals replaced by one `save`, `reset`, `import`, or `upgrade` operation (see [Backups](#backups)) |
@@ -170,7 +170,8 @@ API connections retry HTTP `429`/`503`/`529` up to twice (honoring `Retry-After`
 
 - **Resume & working folder:** Hotline records each CLI session ID and resumes (`agy --conversation`, `claude --resume`, `codex exec resume`). Chats run in your user folder in `chatOnly` mode (`agy` adds `scratch\agy\Hotline` via `--add-dir` and joins the **Hotline** project if present), or `workingDirectory` in `inherit` mode.
 - **Reopened transcripts:** record-only chats read messages read-only from CLI history (`~\.claude\projects`, `~\.codex\sessions`, `~\.gemini\antigravity-cli\conversations`), stripping Hotline's prompt wrappers. Missing files open empty and still resume.
-- **History & Continue in:** `🕘`, `Ctrl+↑` (empty box), or `/resume [filter]` opens Recent chats. **Continue this chat in ▸** opens the active CLI session in your default terminal, or hands off a Markdown export under **More…** to other CLIs/targets.
+- **History & Continue in:** `🕘`, `Ctrl+↑` (empty box), or `/resume [filter]` opens Recent chats. Typing filters by title at once and, after a 300 ms pause, by saved messages (rows show a snippet; record-only CLI chats match by title only). A row's menu (right click, menu key, `Shift+F10`) pins or exports it; pinned chats list at the top, beyond `chat.historyListSize`. **Export this chat** saves the open chat as Markdown.
+- **Edit and regenerate:** the pencil by a message, or **Regenerate** under an answer, drops that turn and everything after it (in the panel and in `history\<id>.jsonl`) and sends again. A CLI chat then continues in a new CLI conversation with the kept turns replayed. Not offered for record-only chats; regenerate needs the question's files (reopened chats keep only their names). **Continue this chat in ▸** opens the active CLI session in your default terminal, or hands off a Markdown export under **More…** to other CLIs/targets.
 
 ## Continue in (chat apps and web pages)
 
@@ -245,7 +246,7 @@ Format `"version": 3`. Edited by Settings › Window › Button rows and Setting
 | `overrides` | Per-item `width`, `outline`, `filled`, `outlineColor`; pickers use `span` instead of `width` |
 | `buttons` | Custom buttons keyed by id (`1–32` chars `[A-Za-z0-9-]`, case-insensitive, up to 24 definitions, 40 items/group) |
 
-Built-in layout ids: `pin`, `captureWindow`, `captureScreen`, `captureRegion`, `effort`, `model`, `provider`, `prompt`, `recent`, `continueIn`, `newChat`, `settings`, `more`, and `copyLastAnswer` (`stop` and `spacer` are reserved).
+Built-in layout ids: `pin`, `captureWindow`, `captureScreen`, `captureRegion`, `effort`, `model`, `provider`, `prompt`, `recent`, `continueIn`, `newChat`, `settings`, `more`, `copyLastAnswer` and `context` (the context meter; not on the default bar) (`stop` and `spacer` are reserved).
 
 - **Width and fill:** a cell is `40 × 36` scaled pixels; buttons are 1 cell high with `width` in `0.5, 1, 2, 3, 4` (shipped default `1`). With `style.fill` (`true` by default), spare row room is shared by button `width` and picker `span` shares; buttons stay at least their cell minimum (half a cell for `0.5`) and overflow into `...` instead. With `fill: false`, items use exact `width`/`span`.
 - **Pickers:** `effort`, `model`, `provider` have default spans `3, 4, 5` (min widths `56, 84, 72` DIPs), shrink then hide in `effort → provider → model` order, and never enter overflow.
@@ -276,6 +277,7 @@ Apply only while the panel has focus. Built-in commands use `toolbar.json` `shor
 | `captureScreen` | `Ctrl+Shift+S` | Capture screen |
 | `continueIn` | `Ctrl+Shift+I` | Open Continue in |
 | `more` | `Ctrl+Shift+O` | Open placed More menu, else first automatic overflow |
+| `context` | `Ctrl+Shift+U` | Show the context meter's numbers (exact when the backend reports usage: Claude Code, Claude API, Gemini, OpenAI, Codex turns without tools; else an estimate) |
 
 Conflict priority: `stop` > built-ins in table order > custom buttons in file order; losers disable with a warning while keeping the requested string. Only `stop` accepts bare typing keys; other commands require `Ctrl`, `Alt`, or `Win` (or `F1–F24`). `Enter` and editing combos (`Ctrl+A/C/V/X/Y/Z`, `Ctrl+Tab`, `Ctrl+Backspace`, `Ctrl+Shift+Z/Tab`) are reserved. `""` disables; `null`/omitted uses default. Repeats (except `stop`), AltGr, and IME composition are ignored.
 
