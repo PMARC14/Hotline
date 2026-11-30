@@ -342,6 +342,16 @@
   <data name="Recent_None" xml:space="preserve"><value>अभी तक कोई सहेजी गई चैट नहीं</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>किसी हाल की चैट के शीर्षक में “{0}” नहीं है।</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>{0} संदेश, अंतिम {1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>पिन करें</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>अनपिन करें</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>पिन किया गया</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>उस चैट को पिन नहीं किया जा सका: उसकी इतिहास फ़ाइल गायब है या लॉक है।</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>निर्यात करें…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>इस चैट को निर्यात करें</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>निर्यात करने के लिए Hotline के पास इस चैट के कोई संदेश नहीं हैं। पहले इसे खोलें: इससे CLI से संदेश पढ़े जाते हैं।</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>{0} सहेजा गया।</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>{0} सहेजा नहीं जा सका: {1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>इतिहास फ़ोल्डर खोलें</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>अभी-अभी</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0} मिनट पहले</value></data>
@@ -349,6 +359,9 @@
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0} दिन पहले</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>आप</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>उत्तर कॉपी करें</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>संपादित करें और फिर से भेजें</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>फिर से बनाएँ</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>फिर से पूछें: इस उत्तर और इसके बाद की हर चीज़ को बदल देता है</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>फिर से प्रयास करें</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>कॉपी किया गया।</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>क्लिपबोर्ड व्यस्त है; फिर से प्रयास करें।</value></data>
@@ -435,6 +448,13 @@
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} में टेक्स्ट</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} चित्र नहीं पढ़ सकता।</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} फ़ाइलें नहीं पढ़ सकता।</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>इस चैट के पहले के संदेश CLI के अपने इतिहास में हैं, इसलिए Hotline उन्हें बदल नहीं सकता। अलग तरह से पूछने के लिए नई चैट शुरू करें।</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline ने {0} को नहीं रखा। संदेश संपादित करें और इसे फिर से संलग्न करें।</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>आपका संदेश संपादित हो रहा है: भेजने पर यह और इसके बाद की हर चीज़ बदल जाएगी।</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline ने {0} को नहीं रखा: यदि उत्तर को इसकी आवश्यकता हो, तो इसे फिर से संलग्न करें।</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>पहले संदेश बॉक्स को भेजें या साफ़ करें, फिर संपादित करें।</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>वह संदेश चैट का हिस्सा नहीं है (उसका उत्तर विफल रहा): «फिर से प्रयास करें» का उपयोग करें, या उसे फिर से भेजें।</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>उस संदेश को बदला नहीं जा सका: इस बीच चैट बदल गई।</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>'{0}' बैकएंड अभी उपलब्ध नहीं है।</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>"{0}" इंस्टॉल नहीं है, इसलिए {1} सर्वर शुरू नहीं हो सकता। {2} इंस्टॉल करें, फिर Hotline फिर से शुरू करें।</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>"{0}" इंस्टॉल नहीं है या PATH में नहीं है, इसलिए {1} सर्वर शुरू नहीं हो सकता। mcp.json में "command" जाँचें।</value></data>
@@ -809,8 +829,12 @@
   <data name="Guide_Memory_Title" xml:space="preserve"><value>मेमोरी</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>/remember और एक नोट इसे हर चैट के लिए सहेजता है, चाहे आप किसी भी AI का उपयोग करें। सेटिंग्स › चैट और इतिहास इसे संपादित करने के लिए memory.md खोलता है।</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>इतिहास और जारी रखना</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>घड़ी का बटन, खाली संदेश बॉक्स में Ctrl+Up, या /resume आपकी चैट खोलता है; खोजने के लिए टाइप करें।
-Claude Code, Codex या Antigravity के साथ की गई चैट उस टूल के अपने इतिहास में रहती है और वहीं से शुरू होती है जहाँ छूटी थी। इसमें जारी रखें (सूची में, या इसका बटन) इसे टर्मिनल में खोलता है; अन्य टूल अधिक… में हैं।</value></data>
+  <data name="Guide_History_Body" xml:space="preserve"><value>घड़ी का बटन, खाली संदेश बॉक्स में Ctrl+Up, या /resume आपकी चैट खोलता है; उनके शीर्षक और थोड़ी देर बाद उनके संदेश भी खोजने के लिए टाइप करें।
+किसी चैट को पिन करने के लिए उस पर राइट-क्लिक करें (या मेनू कुंजी दबाएँ), जिससे वह सबसे ऊपर रहती है और कभी नहीं हटती, या उसे Markdown फ़ाइल के रूप में निर्यात करें। «इस चैट को निर्यात करें» खुली हुई चैट को सहेजता है।
+Claude Code, Codex या Antigravity के साथ की गई चैट उस टूल के अपने इतिहास में रहती है और वहीं से शुरू होती है जहाँ छूटी थी। «इसमें जारी रखें» (सूची में, या इसका बटन) इसे टर्मिनल में खोलता है; अन्य टूल «अधिक…» में हैं।</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>प्रश्न बदलना</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>आपके किसी भी संदेश के पास पेंसिल आइकन उसे वापस संदेश बॉक्स में रखता है: इसे बदलें और भेजें, तो यह उस संदेश और उसके बाद की हर चीज़ को बदल देता है। उत्तर के नीचे «फिर से बनाएँ» उसका प्रश्न फिर से पूछता है।
+संदर्भ बार बटन (इसे सेटिंग्स › विंडो › बटन पंक्तियाँ में जोड़ें) जैसे-जैसे चैट मॉडल की याद रखने की क्षमता का उपयोग करती है, भरता जाता है; संख्याएँ देखने के लिए उस पर कर्सर ले जाएँ।</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>बैकग्राउंड में उत्तर</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>कुछ लंबा पूछें और दूसरे ऐप पर जाएँ: तैयार होने पर एक Windows सूचना बता देगी। Esc किसी उत्तर को रोकता है; जब AI सोच रहा होता है, तो कर्सर घूमता है।</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>स्थानांतरित करना और आकार बदलना</value></data>
@@ -932,6 +956,12 @@ API कुंजियाँ Windows Credential Locker में रखी ज�
   <data name="ContinueSet_TestFailed" xml:space="preserve"><value>कनेक्ट नहीं हो सका: {0}</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>सहेजें</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>नाम और पता या कमांड भरें।</value></data>
+  <data name="Bar_context" xml:space="preserve"><value>उपयोग किया गया संदर्भ</value></data>
+  <data name="Context_Of" xml:space="preserve"><value>{1} में से {0} संदर्भ टोकन उपयोग किए गए ({2})।</value></data>
+  <data name="Context_AboutOf" xml:space="preserve"><value>{1} में से लगभग {0} संदर्भ टोकन उपयोग किए गए ({2})।</value></data>
+  <data name="Context_Tokens" xml:space="preserve"><value>{0} संदर्भ टोकन उपयोग किए गए (मॉडल की विंडो अज्ञात है: कनेक्शन पर contextWindow सेट करें)।</value></data>
+  <data name="Context_AboutTokens" xml:space="preserve"><value>लगभग {0} संदर्भ टोकन उपयोग किए गए (मॉडल की विंडो अज्ञात है: कनेक्शन पर contextWindow सेट करें)।</value></data>
+  <data name="Context_NearlyFull" xml:space="preserve"><value>लगभग भरा हुआ: मॉडल चैट की शुरुआत को भूल सकता है। नई चैट खाली शुरू होती है।</value></data>
   <data name="Bar_copyLastAnswer" xml:space="preserve"><value>पिछला उत्तर कॉपी करें</value></data>
   <data name="Shortcuts_Tooltip" xml:space="preserve"><value>शॉर्टकट: {0}</value></data>
   <data name="Set_Shortcuts_Desc" xml:space="preserve"><value>कुंजियों के नाम अंग्रेज़ी में रखें। F1-F24 के अलावा Ctrl, Alt या Win ज़रूरी है। खाली रखने से अक्षम होता है; रीसेट डिफ़ॉल्ट लौटाता है। toolbar.json में सहेजा जाता है। रोकें और सभी बटनों के संयोजन अलग होने चाहिए।</value></data>

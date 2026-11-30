@@ -342,6 +342,16 @@
   <data name="Recent_None" xml:space="preserve"><value>Збережених чатів поки немає</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>Немає недавнього чату з «{0}» у назві.</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>Повідомлень: {0}, останнє {1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>Закріпити</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>Відкріпити</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>Закріплено</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>Не вдалося закріпити цей чат: файл історії відсутній або заблокований.</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>Експортувати…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>Експортувати цей чат</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>Hotline ще не має повідомлень цього чату для експорту. Спочатку відкрийте його, щоб прочитати їх із CLI.</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>Збережено {0}.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Не вдалося зберегти {0}: {1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>Відкрити папку історії</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>щойно</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0} хв тому</value></data>
@@ -349,6 +359,9 @@
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0} дн. тому</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>Ви</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>Копіювати відповідь</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>Редагувати й надіслати знову</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>Згенерувати знову</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>Запитати ще раз: замінює цю відповідь і все після неї</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>Повторити</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>Скопійовано.</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>Буфер обміну зайнятий; спробуйте ще раз.</value></data>
@@ -435,6 +448,13 @@
   <data name="Attach_TextIn" xml:space="preserve"><value>Текст у {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} не може читати зображення.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} не може читати файли.</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Попередні повідомлення цього чату зберігаються у власній історії CLI, тому Hotline не може їх змінити. Почніть новий чат, щоб запитати інакше.</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline не зберіг {0}. Відредагуйте повідомлення та вкладіть знову.</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>Редагування вашого повідомлення: надсилання замінить його та все після нього.</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline не зберіг {0}: вкладіть знову, якщо це потрібно для відповіді.</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Спочатку надішліть або очистьте поле повідомлення, а потім редагуйте.</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>Це повідомлення не входить до чату (відповідь на нього не вдалася): скористайтеся «Повторити» або надішліть його знову.</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>Не вдалося замінити це повідомлення: чат тим часом змінився.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Серверна частина «{0}» ще недоступна.</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>«{0}» не встановлено, тож сервер {1} не може запуститися. Установіть {2}, а потім перезапустіть Hotline.</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>«{0}» не встановлено або його немає в PATH, тож сервер {1} не може запуститися. Перевірте «command» у mcp.json.</value></data>
@@ -809,8 +829,12 @@
   <data name="Guide_Memory_Title" xml:space="preserve"><value>Пам'ять</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>Команда /remember з приміткою зберігає її для всіх чатів, незалежно від вибраного ШІ. Параметри › Чат та історія відкриває memory.md для редагування.</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>Історія та продовження</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>Кнопка з годинником, Ctrl+Up у порожньому полі повідомлення або /resume відкриває ваші чати; почніть вводити для пошуку.
+  <data name="Guide_History_Body" xml:space="preserve"><value>Кнопка з годинником, Ctrl+Up у порожньому полі повідомлення або /resume відкриває ваші чати; почніть вводити, щоб шукати за назвами, а за мить — і за повідомленнями.
+Клацніть чат правою кнопкою (або натисніть клавішу меню), щоб закріпити його — тоді він залишатиметься вгорі й ніколи не видалиться — або експортувати у файл Markdown. Кнопка «Експортувати цей чат» зберігає відкритий чат.
 Чат із Claude Code, Codex або Antigravity зберігається у власній історії цього інструмента й продовжується з місця зупинки. Пункт «Продовжити в» (у списку або відповідна кнопка) відкриває його в терміналі; інші інструменти доступні в меню «Більше…».</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>Зміна запитання</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>Олівець біля будь-якого вашого повідомлення повертає його в поле повідомлення: змініть і надішліть, і воно замінить це повідомлення та все після нього. «Згенерувати знову» під відповіддю ставить її запитання знову.
+Кнопка індикатора контексту (додайте її в Параметри › Вікно › Рядки кнопок) заповнюється в міру того, як чат використовує обсяг, який модель може утримувати в пам'яті; наведіть на неї, щоб побачити цифри.</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>Відповіді у фоновому режимі</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>Запитайте щось об'ємне та перемкніться на інші справи: сповіщення Windows повідомить, коли відповідь буде готова. Esc зупиняє відповідь; поки ШІ думає, курсор обертається.</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>Переміщення та зміна розміру</value></data>
@@ -932,6 +956,12 @@
   <data name="ContinueSet_TestFailed" xml:space="preserve"><value>Не вдалося підключитися: {0}</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>Зберегти</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Укажіть назву та адресу або команду.</value></data>
+  <data name="Bar_context" xml:space="preserve"><value>Використано контексту</value></data>
+  <data name="Context_Of" xml:space="preserve"><value>Використано {0} з {1} токенів контексту ({2}).</value></data>
+  <data name="Context_AboutOf" xml:space="preserve"><value>Використано приблизно {0} з {1} токенів контексту ({2}).</value></data>
+  <data name="Context_Tokens" xml:space="preserve"><value>Використано {0} токенів контексту (вікно моделі невідоме: задайте contextWindow у підключенні).</value></data>
+  <data name="Context_AboutTokens" xml:space="preserve"><value>Використано приблизно {0} токенів контексту (вікно моделі невідоме: задайте contextWindow у підключенні).</value></data>
+  <data name="Context_NearlyFull" xml:space="preserve"><value>Майже заповнено: модель може забути початок чату. Новий чат починається порожнім.</value></data>
   <data name="Bar_copyLastAnswer" xml:space="preserve"><value>Копіювати останню відповідь</value></data>
   <data name="Shortcuts_Tooltip" xml:space="preserve"><value>Сполучення клавіш: {0}</value></data>
   <data name="Set_Shortcuts_Desc" xml:space="preserve"><value>Назви клавіш залишаються англійськими. Потрібні Ctrl, Alt чи Win, крім F1-F24. Порожнє поле вимикає; Скинути повертає типове значення. Зберігається в toolbar.json. Зупинка й усі кнопки повинні мати різні комбінації.</value></data>

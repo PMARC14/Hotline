@@ -342,6 +342,16 @@ Nega:
   <data name="Recent_None" xml:space="preserve"><value>Nessuna chat salvata</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>Nessuna chat recente ha «{0}» nel titolo.</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>{0} messaggi, ultimo {1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>Aggancia</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>Sgancia</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>Agganciata</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>Impossibile agganciare questa chat: il file della cronologia manca o è bloccato.</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>Esporta…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>Esporta questa chat</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>Hotline non ha messaggi di questa chat da esportare. Aprila prima: così li legge dalla CLI.</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>{0} salvato.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Impossibile salvare {0}: {1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>Apri la cartella della cronologia</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>proprio ora</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0} min fa</value></data>
@@ -349,6 +359,9 @@ Nega:
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0} g fa</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>Tu</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>Copia risposta</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>Modifica e invia di nuovo</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>Rigenera</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>Chiedi di nuovo: sostituisce questa risposta e tutto ciò che segue</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>Riprova</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>Copiato.</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>Gli Appunti sono occupati; riprova.</value></data>
@@ -435,6 +448,13 @@ Nega:
   <data name="Attach_TextIn" xml:space="preserve"><value>Testo in {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} non può leggere le immagini.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} non può leggere i file.</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>I messaggi precedenti di questa chat sono nella cronologia propria della CLI, quindi Hotline non può modificarli. Inizia una nuova chat per chiedere in modo diverso.</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline non ha conservato {0}. Modifica il messaggio e allegalo di nuovo.</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>Modifica del messaggio: l'invio sostituirà questo messaggio e tutto ciò che segue.</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline non ha conservato {0}: allegalo di nuovo se serve per la risposta.</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Invia o svuota prima la casella di messaggio, poi modifica.</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>Quel messaggio non fa parte della chat (la sua risposta non è riuscita): usa Riprova o invialo di nuovo.</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>Impossibile sostituire quel messaggio: la chat è cambiata nel frattempo.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Il backend «{0}» non è ancora disponibile.</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>«{0}» non è installato, quindi il server {1} non può avviarsi. Installa {2}, poi riavvia Hotline.</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>«{0}» non è installato o non è nel PATH, quindi il server {1} non può avviarsi. Controlla «command» in mcp.json.</value></data>
@@ -809,8 +829,12 @@ Il pulsante del documento sceglie il prompt di sistema (Impostazioni › Prompt)
   <data name="Guide_Memory_Title" xml:space="preserve"><value>Memoria</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>/remember e una nota lo salvano per ogni chat, qualunque sia l'IA usata. Impostazioni › Chat e cronologia apre memory.md per modificarlo.</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>Cronologia e ripresa</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>Il pulsante dell'orologio, Ctrl+Up in una casella di messaggio vuota o /resume apre le tue chat; digita per cercare.
+  <data name="Guide_History_Body" xml:space="preserve"><value>Il pulsante dell'orologio, Ctrl+Up in una casella di messaggio vuota o /resume apre le tue chat; digita per cercare nei titoli e, dopo un attimo, anche nei messaggi.
+Fai clic con il pulsante destro del mouse su una chat (o premi il tasto Menu) per agganciarla, così resta in cima e non viene mai eliminata, oppure per esportarla come file Markdown. Esporta questa chat salva quella aperta.
 Una chat con Claude Code, Codex o Antigravity risiede nella cronologia di quello strumento e riprende da dove si era interrotta. Continua in (nell'elenco o tramite il relativo pulsante) la apre in un terminale; gli altri strumenti sono sotto Altro….</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>Modificare una domanda</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>La matita accanto a ogni tuo messaggio lo rimette nella casella di messaggio: modificalo e invialo per sostituire quel messaggio e tutto ciò che segue. Rigenera sotto una risposta ripropone la domanda.
+Il pulsante della barra del contesto (aggiungilo in Impostazioni › Finestra › Righe di pulsanti) si riempie man mano che la chat occupa ciò che il modello può tenere a mente; passaci sopra per vedere i numeri.</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>Risposte in background</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>Fai una domanda lunga e passa ad altro: una notifica di Windows ti avviserà quando la risposta è pronta. Esc interrompe una risposta; mentre l'IA elabora, il cursore ruota.</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>Spostamento e ridimensionamento</value></data>
@@ -932,6 +956,12 @@ Le chiavi API sono conservate in Windows Credential Locker, mai in un file.</val
   <data name="ContinueSet_TestFailed" xml:space="preserve"><value>Connessione non riuscita: {0}</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>Salva</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Inserisci il nome e l'indirizzo o il comando.</value></data>
+  <data name="Bar_context" xml:space="preserve"><value>Contesto usato</value></data>
+  <data name="Context_Of" xml:space="preserve"><value>{0} di {1} token di contesto usati ({2}).</value></data>
+  <data name="Context_AboutOf" xml:space="preserve"><value>Circa {0} di {1} token di contesto usati ({2}).</value></data>
+  <data name="Context_Tokens" xml:space="preserve"><value>{0} token di contesto usati (la finestra del modello è sconosciuta: imposta contextWindow nella connessione).</value></data>
+  <data name="Context_AboutTokens" xml:space="preserve"><value>Circa {0} token di contesto usati (la finestra del modello è sconosciuta: imposta contextWindow nella connessione).</value></data>
+  <data name="Context_NearlyFull" xml:space="preserve"><value>Quasi pieno: il modello potrebbe dimenticare l'inizio della chat. Una nuova chat parte vuota.</value></data>
   <data name="Bar_copyLastAnswer" xml:space="preserve"><value>Copia l'ultima risposta</value></data>
   <data name="Shortcuts_Tooltip" xml:space="preserve"><value>Scorciatoia: {0}</value></data>
   <data name="Set_Shortcuts_Desc" xml:space="preserve"><value>I nomi dei tasti restano in inglese. Serve Ctrl, Alt o Win, tranne per F1-F24. Vuoto disattiva; Ripristina recupera il valore predefinito. Salvato in toolbar.json. Interrompi e tutti i pulsanti devono usare combinazioni diverse.</value></data>

@@ -342,6 +342,16 @@ Từ chối:
   <data name="Recent_None" xml:space="preserve"><value>Chưa có cuộc trò chuyện nào được lưu</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>Không có cuộc trò chuyện gần đây nào có “{0}” trong tiêu đề.</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>{0} tin nhắn, gần nhất {1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>Ghim</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>Bỏ ghim</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>Đã ghim</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>Không thể ghim cuộc trò chuyện đó: tệp lịch sử bị thiếu hoặc đang bị khóa.</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>Xuất…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>Xuất cuộc trò chuyện này</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>Hotline chưa có tin nhắn nào của cuộc trò chuyện này để xuất. Hãy mở cuộc trò chuyện trước để đọc tin nhắn từ CLI.</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>Đã lưu {0}.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Không thể lưu {0}: {1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>Mở thư mục lịch sử</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>vừa xong</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0} phút trước</value></data>
@@ -349,6 +359,9 @@ Từ chối:
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0} ngày trước</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>Bạn</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>Sao chép câu trả lời</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>Sửa và gửi lại</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>Tạo lại</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>Hỏi lại: thay thế câu trả lời này và mọi thứ sau đó</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>Thử lại</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>Đã sao chép.</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>Bảng tạm đang bận; hãy thử lại.</value></data>
@@ -435,6 +448,13 @@ Từ chối:
   <data name="Attach_TextIn" xml:space="preserve"><value>Văn bản trong {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} không đọc được ảnh.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} không đọc được tệp.</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Các tin nhắn trước đó của cuộc trò chuyện này nằm trong lịch sử riêng của CLI nên Hotline không thể thay đổi. Hãy bắt đầu cuộc trò chuyện mới để hỏi khác đi.</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline không giữ lại {0}. Hãy sửa tin nhắn và đính kèm lại.</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>Đang sửa tin nhắn của bạn: gửi đi sẽ thay thế tin nhắn đó và mọi thứ sau nó.</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline không giữ lại {0}: hãy đính kèm lại nếu câu trả lời cần đến.</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Hãy gửi hoặc xóa nội dung trong hộp tin nhắn trước, rồi mới sửa.</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>Tin nhắn đó không thuộc cuộc trò chuyện (câu trả lời đã thất bại): hãy dùng Thử lại hoặc gửi lại.</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>Không thể thay thế tin nhắn đó: cuộc trò chuyện đã thay đổi trong lúc đó.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Backend '{0}' chưa khả dụng.</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>"{0}" chưa được cài đặt, nên máy chủ {1} không thể khởi động. Hãy cài {2}, rồi khởi động lại Hotline.</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>"{0}" chưa được cài đặt hoặc không có trong PATH, nên máy chủ {1} không thể khởi động. Hãy kiểm tra "command" trong mcp.json.</value></data>
@@ -809,8 +829,12 @@ Nút tài liệu dùng để chọn lời nhắc hệ thống (Cài đặt › L
   <data name="Guide_Memory_Title" xml:space="preserve"><value>Bộ nhớ</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>Dùng /remember kèm ghi chú để lưu lại cho mọi cuộc trò chuyện, bất kể bạn dùng AI nào. Cài đặt › Trò chuyện và lịch sử sẽ mở tệp memory.md để chỉnh sửa.</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>Lịch sử và tiếp tục</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>Nút đồng hồ, tổ hợp phím Ctrl+Up trong hộp thông báo trống hoặc /resume sẽ mở các cuộc trò chuyện của bạn; nhập để tìm kiếm.
-Cuộc trò chuyện với Claude Code, Codex hoặc Antigravity nằm trong lịch sử riêng của công cụ đó và sẽ tiếp tục từ vị trí tạm dừng. Mục Tiếp tục trong (trong danh sách hoặc nút tương ứng) sẽ mở cuộc trò chuyện trong cửa sổ dòng lệnh; các công cụ khác nằm trong mục Thêm….</value></data>
+  <data name="Guide_History_Body" xml:space="preserve"><value>Nút đồng hồ, Ctrl+Up trong hộp tin nhắn trống hoặc /resume sẽ mở các cuộc trò chuyện của bạn; nhập để tìm theo tiêu đề và một lát sau là cả nội dung tin nhắn.
+Nhấp chuột phải vào một cuộc trò chuyện (hoặc nhấn phím menu) để ghim — giữ ở trên cùng và không bao giờ bị xóa — hoặc để xuất thành tệp Markdown. Xuất cuộc trò chuyện này sẽ lưu cuộc trò chuyện đang mở.
+Cuộc trò chuyện với Claude Code, Codex hoặc Antigravity nằm trong lịch sử riêng của công cụ đó và tiếp tục từ vị trí tạm dừng. Mục Tiếp tục trong (trong danh sách hoặc nút tương ứng) sẽ mở trong cửa sổ dòng lệnh; các công cụ khác nằm trong mục Thêm….</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>Thay đổi câu hỏi</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>Biểu tượng bút chì cạnh bất kỳ tin nhắn nào của bạn sẽ đưa nó trở lại hộp tin nhắn: sửa rồi gửi, tin nhắn đó và mọi thứ sau nó sẽ được thay thế. Tạo lại bên dưới câu trả lời sẽ hỏi lại câu hỏi đó.
+Nút thanh ngữ cảnh (thêm trong Cài đặt › Cửa sổ › Hàng nút) sẽ đầy dần khi cuộc trò chuyện sử dụng hết lượng ngữ cảnh mà mô hình có thể ghi nhớ; di chuột lên nút để xem số liệu.</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>Trả lời ở chế độ nền</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>Hỏi câu hỏi dài rồi chuyển sang ứng dụng khác: thông báo Windows sẽ cho biết khi câu trả lời đã sẵn sàng. Phím Esc giúp dừng câu trả lời; trong khi AI đang suy nghĩ, con trỏ chuột sẽ quay tròn.</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>Di chuyển và đổi kích thước</value></data>
@@ -932,6 +956,12 @@ Khóa API được lưu giữ trong Windows Credential Locker, không bao giờ 
   <data name="ContinueSet_TestFailed" xml:space="preserve"><value>Không kết nối được: {0}</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>Lưu</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Hãy điền tên và địa chỉ hoặc lệnh.</value></data>
+  <data name="Bar_context" xml:space="preserve"><value>Ngữ cảnh đã dùng</value></data>
+  <data name="Context_Of" xml:space="preserve"><value>Đã dùng {0} trên {1} token ngữ cảnh ({2}).</value></data>
+  <data name="Context_AboutOf" xml:space="preserve"><value>Đã dùng khoảng {0} trên {1} token ngữ cảnh ({2}).</value></data>
+  <data name="Context_Tokens" xml:space="preserve"><value>Đã dùng {0} token ngữ cảnh (chưa rõ cửa sổ của mô hình: hãy đặt contextWindow trên kết nối).</value></data>
+  <data name="Context_AboutTokens" xml:space="preserve"><value>Đã dùng khoảng {0} token ngữ cảnh (chưa rõ cửa sổ của mô hình: hãy đặt contextWindow trên kết nối).</value></data>
+  <data name="Context_NearlyFull" xml:space="preserve"><value>Gần đầy: mô hình có thể quên phần đầu cuộc trò chuyện. Cuộc trò chuyện mới sẽ bắt đầu trống.</value></data>
   <data name="Bar_copyLastAnswer" xml:space="preserve"><value>Sao chép câu trả lời cuối</value></data>
   <data name="Shortcuts_Tooltip" xml:space="preserve"><value>Phím tắt: {0}</value></data>
   <data name="Set_Shortcuts_Desc" xml:space="preserve"><value>Tên phím giữ bằng tiếng Anh. Cần Ctrl, Alt hoặc Win, trừ F1-F24. Để trống sẽ tắt; Đặt lại khôi phục mặc định. Lưu trong toolbar.json. Dừng và mọi nút phải dùng tổ hợp khác nhau.</value></data>
