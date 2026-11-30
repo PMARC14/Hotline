@@ -28,8 +28,23 @@ Neon. Every confirmed finding is fixed with a test.
 ## Release
 
 A push to `main` builds a prerelease. Install the newest (or `scripts/install.sh`), run
-[TESTING.md](TESTING.md) › "Not yet checked by hand", then **Actions › Promote** with its tag. Check the Artifact Signing path
-first (see Deferred). Store: one certified update in all 17 languages shortly before 1.0 ([RELEASING.md](RELEASING.md)).
+[TESTING.md](TESTING.md) › "Not yet checked by hand", then **Actions › Promote** with its tag. Store: one certified update in
+all 17 languages shortly before 1.0 ([RELEASING.md](RELEASING.md)).
+
+**Signing, checked 2026-11-30:** CI signs with the release `.pfx` (repo secrets; no Artifact Signing variables are set). In
+v0.7.9 the bundle and both inner packages carry that certificate (`CN=pmarc14 Hotline Dev`, to 2036) with a timestamp, and the
+thumbprint matches the release's `Hotline.cer`. A local `scripts/install.sh` build uses the dev certificate instead (same
+subject, other thumbprint), so a PC that has only run local builds must trust `Hotline.cer` before a release installs.
+
+**1.0 checklist** (owner steps marked *you*):
+1. Merge the open PRs, then item I. Each push to `main` makes a prerelease.
+2. *You:* trust the release `Hotline.cer` once (Local Machine › Trusted People), install the newest prerelease bundle, run the
+   F1, D2 and I hand checks in TESTING.md, then **Actions › Promote** with that tag.
+3. Store copy: `store/listing.md` has the 1.0 English draft (What's new, two Description lines, feature 13). After I, add its
+   sentence, then translate the changed parts into `store/listings/<language>.md` (Hydrogen, validated like the resx jobs).
+4. Bump `version.txt` to 1.0, merge (prerelease v1.0.0), *you:* hand check, promote, then **Actions › Store** with `1.0.0`
+   and submit in Partner Center by [store/listing.md](../store/listing.md); pictures per language with
+   `scripts/make-store-panels.sh` and `scripts/make-store-localized.sh` (they open the panel: ask first).
 
 ## Road to 1.0
 
@@ -130,7 +145,8 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 
 ## Deferred
 
-- **Security:** the Artifact Signing path signs only the bundle, not its inner packages (needs the Release workflow to verify).
+- **Artifact Signing (unused):** that path in `release.yml` builds the inner packages unsigned and signs only the bundle; if
+  it is ever turned on, sign the two `.msix` files before bundling and verify an install. The `.pfx` path signs both.
 - **Key links:** a plain `hotline://key` link only shows or toggles the panel (`KeyActionResolver.ForLink`, no selection,
   no deduping). If the `WM_APP+1` fast path fails to register, real key presses arrive the same way and get the same
   limits: the log then says `key … via a link`. Gate on the caller package (log it first) if that ever happens.
