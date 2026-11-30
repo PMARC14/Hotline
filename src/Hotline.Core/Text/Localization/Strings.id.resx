@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Buka folder koneksi</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Log</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Buka folder log</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Paket dukungan</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>File zip untuk dilampirkan ke laporan bug: versi Hotline dan Windows, masalah pengaturan, jenis koneksi, dan bagian akhir log. Paket ini tidak pernah berisi obrolan, memori, prompt, kunci, atau detail koneksi Anda, serta nama Anda, nama PC, dan email dihapus.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Buat paket dukungan…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Arsip zip</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>{0} disimpan. Periksa isinya sebelum Anda melampirkannya.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Tidak dapat membuat paket dukungan: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>Prompt sistem adalah file Markdown. Prompt default dipakai oleh setiap koneksi yang tidak memilih prompt sendiri.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Jadikan default</value></data>
@@ -751,6 +757,9 @@ Tolak:
   <data name="Upgrade_Retry" xml:space="preserve"><value>Tidak dapat meningkatkan: {0}. Hotline akan mencoba ulang file ini saat mulai berikutnya.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>Meningkatkan dari 0.6</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>Pada saat pertama kali dijalankan setelah peningkatan, pengaturan lama dan baris tombol kembali ke default bawaan. Hanya koneksi AI default dan urutan koneksi yang dibawa. Koneksi AI dan server MCP dipertahankan; izin MCP lama dihapus. File asli disalin ke backups/&lt;time&gt;-upgrade sebelum konversi. Jika pencadangan gagal, konversi tetap berjalan. File yang tidak dapat dikonversi tetap tidak tersentuh dan dicoba ulang saat mulai berikutnya. Default referensi diperbarui di .defaults saat memulai.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Mendapatkan bantuan</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Ada yang tidak berfungsi? Pengaturan › Lanjutan › Buat paket dukungan menyimpan file zip berisi versi Hotline, masalah pengaturan Anda, dan bagian akhir log; lampirkan ke issue di halaman GitHub Hotline.
+Paket ini tidak pernah berisi obrolan, memori, prompt, kunci, atau detail koneksi Anda, serta nama Anda, nama PC, dan email dihapus. Buka dan periksa isinya sebelum dibagikan.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>Cadangan ini menyertakan nilai lingkungan teks biasa untuk {0}. Gunakan Pindahkan ke Loker Kredensial di Pengaturan &gt; Alat sebelum membagikan cadangan ini.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>Server MCP ini memerlukan rahasia Loker Kredensial di PC ini: {0}. Tambahkan rahasianya di Pengaturan &gt; Alat.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>Versi yang lebih baru dibiarkan tidak tersentuh.</value></data>

@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Ouvrir le dossier des connexions</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Journaux</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Ouvrir le dossier des journaux</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Archive de support</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>Un fichier zip à joindre à un rapport de bug : les versions de Hotline et de Windows, les problèmes de paramètres, les types de connexion et la fin du journal. Elle ne contient jamais vos conversations, votre mémoire, vos prompts, vos clés ou vos détails de connexion, et votre nom, le nom de votre PC et votre adresse e-mail sont retirés.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Créer une archive de support…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Archive zip</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>{0} enregistré. Regardez à l'intérieur avant de le joindre.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Impossible de créer l'archive de support : {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>Les prompts système sont des fichiers Markdown. Le prompt par défaut est utilisé par toute connexion qui n'en choisit pas un.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Modifier</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Définir par défaut</value></data>
@@ -751,6 +757,9 @@ Refuser :
   <data name="Upgrade_Retry" xml:space="preserve"><value>Mise à niveau impossible : {0}. Hotline réessaiera ces fichiers au prochain démarrage.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>Mise à niveau depuis 0.6</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>Au premier démarrage après la mise à niveau, les anciens paramètres et rangées de boutons reviennent aux valeurs par défaut intégrées. Seuls la connexion IA par défaut et l'ordre des connexions sont conservés. Les connexions IA et les serveurs MCP restent en place ; les anciennes approbations MCP sont supprimées. Les fichiers d'origine sont copiés dans backups/&lt;time&gt;-upgrade avant la conversion. Si cette sauvegarde échoue, la conversion a tout de même lieu. Les fichiers impossibles à convertir restent intacts et sont réessayés au prochain démarrage. Les valeurs par défaut de référence sont actualisées dans .defaults au démarrage.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Obtenir de l'aide</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Quelque chose ne fonctionne pas ? Paramètres › Avancé › Créer une archive de support enregistre un zip contenant la version de Hotline, vos problèmes de paramètres et la fin du journal ; joignez-le à un ticket sur la page GitHub de Hotline.
+L'archive ne contient jamais vos conversations, votre mémoire, vos prompts, vos clés ou vos détails de connexion, et votre nom, le nom de votre PC et votre adresse e-mail sont retirés. Ouvrez-la et vérifiez son contenu avant de la partager.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>Cette sauvegarde contient des valeurs d'environnement en texte brut pour {0}. Utilisez Déplacer vers le Gestionnaire d'identification dans Paramètres &gt; Outils avant de la partager.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>Ces serveurs MCP nécessitent des secrets du Gestionnaire d'identification sur ce PC : {0}. Ajoutez leurs secrets dans Paramètres &gt; Outils.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>Une version plus récente n'a pas été modifiée.</value></data>

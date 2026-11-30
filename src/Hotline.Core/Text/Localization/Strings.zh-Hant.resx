@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>開啟連線資料夾</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>記錄檔</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>開啟記錄檔資料夾</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>支援套件</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>要附加到錯誤報告的 zip 檔案：包含 Hotline 與 Windows 版本、設定問題、連線類型以及記錄檔末尾內容。它絕不會包含你的聊天、記憶、提示詞、金鑰或連線詳細資料，且你的名稱、電腦名稱與電子郵件都會被移除。</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>建立支援套件…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip 壓縮檔</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>已儲存 {0}。附加前請先檢視內容。</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>無法建立支援套件：{0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>系統提示詞是 Markdown 檔案。未自行選擇提示詞的連線都會使用預設提示詞。</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>編輯</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>設為預設</value></data>
@@ -751,6 +757,9 @@
   <data name="Upgrade_Retry" xml:space="preserve"><value>無法升級: {0}。Hotline 將在下次啟動時重試這些檔案。</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>從 0.6 升級</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>升級後首次啟動時，舊設定和按鈕列將回復為內建預設值。僅保留預設 AI 連線和連線順序。AI 連線和 MCP 伺服器會保留；舊的 MCP 核准會移除。轉換前，原始檔案會複製到 backups/&lt;time&gt;-upgrade。即使該備份失敗，轉換仍會執行。無法轉換的檔案會維持原狀，並在下次啟動時重試。參考預設值會在啟動時於 .defaults 中重新整理。</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>取得協助</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>有功能無法正常運作嗎？「設定 › 進階 › 建立支援套件」會儲存一個 zip 檔案，內含 Hotline 版本、你的設定問題以及記錄檔末尾內容；請將它附加到 Hotline 的 GitHub 頁面上的 issue。
+支援套件絕不會包含你的聊天、記憶、提示詞、金鑰或連線詳細資料，且你的名稱、電腦名稱與電子郵件都會被移除。分享前請先開啟檢查。</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>此備份包含 {0} 的純文字環境值。分享此備份前，請在 [設定] &gt; [工具] 中使用 [移至認證存放區]。</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>這些 MCP 伺服器需要此電腦上的認證存放區祕密: {0}。請在 [設定] &gt; [工具] 中新增其祕密。</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>較新版本已維持原狀。</value></data>

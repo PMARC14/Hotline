@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Apri la cartella delle connessioni</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Registri</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Apri la cartella dei registri</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Pacchetto di supporto</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>Un file zip da allegare a una segnalazione di bug: versioni di Hotline e Windows, problemi delle impostazioni, tipi di connessione e la fine del registro. Non contiene mai le tue chat, la memoria, i prompt, le chiavi o i dettagli delle connessioni, e il tuo nome, il nome del PC e la tua email vengono rimossi.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Crea pacchetto di supporto…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Archivio zip</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>Salvato {0}. Guardaci dentro prima di allegarlo.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Impossibile creare il pacchetto di supporto: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>I prompt di sistema sono file Markdown. Il prompt predefinito viene usato da ogni connessione che non ne sceglie uno proprio.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Modifica</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Rendi predefinito</value></data>
@@ -751,6 +757,9 @@ Nega:
   <data name="Upgrade_Retry" xml:space="preserve"><value>Impossibile aggiornare: {0}. Hotline riproverà questi file al prossimo avvio.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>Aggiornamento dalla versione 0.6</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>Al primo avvio dopo l'aggiornamento, le vecchie impostazioni e righe di pulsanti tornano ai valori predefiniti integrati. Vengono mantenuti solo la connessione IA predefinita e l'ordine delle connessioni. Connessioni IA e server MCP restano invariati; le vecchie approvazioni MCP vengono rimosse. I file originali vengono copiati in backups/&lt;time&gt;-upgrade prima della conversione. Se il backup non riesce, la conversione viene comunque eseguita. I file non convertibili restano invariati e vengono riprovati al prossimo avvio. I valori predefiniti di riferimento vengono aggiornati in .defaults all'avvio.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Ottenere aiuto</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Qualcosa non funziona? Impostazioni › Avanzate › Crea pacchetto di supporto salva uno zip con la versione di Hotline, i tuoi problemi delle impostazioni e la fine del registro; allegalo a una segnalazione sulla pagina GitHub di Hotline.
+Il pacchetto non contiene mai le tue chat, la memoria, i prompt, le chiavi o i dettagli delle connessioni, e il tuo nome, il nome del PC e la tua email vengono rimossi. Aprilo e controllalo prima di condividerlo.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>Questo backup include valori di ambiente in testo normale per {0}. Usa Sposta in Gestione credenziali in Impostazioni &gt; Strumenti prima di condividerlo.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>Questi server MCP richiedono segreti di Gestione credenziali su questo PC: {0}. Aggiungi i relativi segreti in Impostazioni &gt; Strumenti.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>Una versione più recente è stata lasciata invariata.</value></data>

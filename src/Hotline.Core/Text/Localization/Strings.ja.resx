@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>接続フォルダーを開く</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>ログ</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>ログ フォルダーを開く</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>サポート バンドル</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>バグ報告に添付する zip ファイルです。Hotline と Windows のバージョン、設定の問題、接続の種類、ログの末尾が含まれます。チャット、メモリ、プロンプト、キー、接続の詳細は含まれず、あなたの名前、PC 名、メールアドレスは削除されます。</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>サポート バンドルを作成…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip アーカイブ</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>{0} を保存しました。添付する前に中身を確認してください。</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>サポート バンドルを作成できませんでした: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>システム プロンプトは Markdown ファイルです。独自のプロンプトを選ばない接続では既定のプロンプトが使われます。</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>編集</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>既定にする</value></data>
@@ -751,6 +757,9 @@
   <data name="Upgrade_Retry" xml:space="preserve"><value>アップグレードできませんでした: {0}。Hotline は次回起動時にこれらのファイルを再試行します。</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>0.6 からのアップグレード</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>アップグレード後の初回起動時に、古い設定とボタン行は組み込みの既定値に戻ります。既定の AI 接続と接続順序のみが引き継がれます。AI 接続と MCP サーバーは保持され、古い MCP 承認は削除されます。元のファイルは変換前に backups/&lt;time&gt;-upgrade にコピーされます。そのバックアップが失敗しても、変換は実行されます。変換できないファイルはそのまま残り、次回起動時に再試行されます。参照用の既定値は起動時に .defaults で更新されます。</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>ヘルプを見る</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>うまく動作しないときは、[設定] › [詳細] › [サポート バンドルを作成] を選ぶと、Hotline のバージョン、設定の問題、ログの末尾をまとめた zip を保存します。Hotline の GitHub ページの Issue に添付してください。
+バンドルにチャット、メモリ、プロンプト、キー、接続の詳細は含まれず、あなたの名前、PC 名、メールアドレスは削除されます。共有する前に開いて確認してください。</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>このバックアップには {0} の平文の環境値が含まれています。このバックアップを共有する前に、[設定] &gt; [ツール] で [資格情報ロッカーに移動] を使用してください。</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>次の MCP サーバーにはこの PC 上の資格情報ロッカー シークレットが必要です: {0}。[設定] &gt; [ツール] でシークレットを追加してください。</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>新しいバージョンはそのまま残されました。</value></data>

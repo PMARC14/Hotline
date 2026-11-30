@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>打开连接文件夹</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>日志</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>打开日志文件夹</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>支持包</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>用于附加到错误报告的 zip 文件：包含 Hotline 和 Windows 版本、设置问题、连接类型以及日志末尾内容。它绝不会包含你的聊天、记忆、提示词、密钥或连接详情，且你的姓名、电脑名称和电子邮件都会被移除。</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>创建支持包…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip 压缩包</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>已保存 {0}。附加前请先查看内部内容。</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>无法创建支持包：{0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>系统提示词是 Markdown 文件。未单独选择提示词的连接都会使用默认提示词。</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>编辑</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>设为默认</value></data>
@@ -751,6 +757,9 @@
   <data name="Upgrade_Retry" xml:space="preserve"><value>无法升级: {0}。Hotline 将在下次启动时重试这些文件。</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>从 0.6 升级</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>升级后首次启动时，旧设置和按钮行将恢复为内置默认值。仅保留默认 AI 连接和连接顺序。AI 连接和 MCP 服务器会保留；旧的 MCP 审批将被移除。转换前，原始文件会复制到 backups/&lt;time&gt;-upgrade。即使该备份失败，转换仍会运行。无法转换的文件将保持不变，并在下次启动时重试。参考默认值会在启动时在 .defaults 中刷新。</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>获取帮助</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>遇到问题了吗？“设置 › 高级 › 创建支持包”会保存一个 zip 文件，其中包含 Hotline 版本、你的设置问题以及日志末尾内容；请将其附加到 Hotline 的 GitHub 页面上的 issue 中。
+支持包绝不会包含你的聊天、记忆、提示词、密钥或连接详情，且你的姓名、电脑名称和电子邮件都会被移除。分享前请先打开检查。</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>此备份包含 {0} 的明文环境值。共享此备份前，请在“设置 &gt; 工具”中使用“移至凭据保管库”。</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>这些 MCP 服务器需要此电脑上的凭据保管库机密: {0}。请在“设置 &gt; 工具”中添加其机密。</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>较新版本已保持不变。</value></data>

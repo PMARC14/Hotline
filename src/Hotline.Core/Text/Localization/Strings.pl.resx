@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Otwórz folder połączeń</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Dzienniki</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Otwórz folder dzienników</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Pakiet wsparcia</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>Archiwum zip do załączenia do zgłoszenia błędu: wersje Hotline i Windows, problemy z ustawieniami, typy połączeń oraz koniec dziennika. Nigdy nie zawiera Twoich czatów, pamięci, promptów, kluczy ani szczegółów połączeń, a Twoje imię i nazwisko, nazwa komputera i adres e-mail są usuwane.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Utwórz pakiet wsparcia…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Archiwum zip</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>Zapisano {0}. Zajrzyj do środka przed załączeniem.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Nie udało się utworzyć pakietu wsparcia: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>Prompty systemowe to pliki Markdown. Domyślny prompt jest używany przez każde połączenie, które nie wybiera własnego.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Edytuj</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Ustaw jako domyślny</value></data>
@@ -751,6 +757,9 @@ Zabroń:
   <data name="Upgrade_Retry" xml:space="preserve"><value>Nie można uaktualnić: {0}. Hotline ponowi próbę dla tych plików przy następnym uruchomieniu.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>Uaktualnianie z wersji 0.6</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>Przy pierwszym uruchomieniu po uaktualnieniu stare ustawienia i wiersze przycisków wracają do wbudowanych wartości domyślnych. Przenoszone są tylko domyślne połączenie AI i kolejność połączeń. Połączenia AI i serwery MCP zostają zachowane; stare zatwierdzenia MCP są usuwane. Oryginalne pliki są kopiowane do backups/&lt;time&gt;-upgrade przed konwersją. Jeśli utworzenie kopii zapasowej się nie powiedzie, konwersja i tak zostanie uruchomiona. Pliki, których nie można przekonwertować, pozostają nietknięte i zostaną ponowione przy następnym uruchomieniu. Wzorcowe wartości domyślne są odświeżane w .defaults podczas uruchamiania.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Uzyskiwanie pomocy</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Coś nie działa? Ustawienia › Zaawansowane › Utwórz pakiet wsparcia zapisuje plik zip z wersją Hotline, problemami z ustawieniami i końcem dziennika; dołącz go do zgłoszenia na stronie GitHub Hotline.
+Pakiet nigdy nie zawiera Twoich czatów, pamięci, promptów, kluczy ani szczegółów połączeń, a Twoje imię i nazwisko, nazwa komputera i adres e-mail są usuwane. Otwórz go i sprawdź zawartość przed udostępnieniem.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>Ta kopia zapasowa zawiera wartości zmiennych środowiskowych w postaci zwykłego tekstu dla: {0}. Przed udostępnieniem tej kopii użyj opcji Przenieś do Magazynu poświadczeń w Ustawienia &gt; Narzędzia.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>Te serwery MCP wymagają wpisów tajnych w Magazynie poświadczeń na tym komputerze: {0}. Dodaj ich wpisy tajne w Ustawienia &gt; Narzędzia.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>Nowsza wersja pozostała nietknięta.</value></data>

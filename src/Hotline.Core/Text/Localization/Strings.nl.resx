@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Map met verbindingen openen</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Logboeken</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Map met logboeken openen</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Ondersteuningspakket</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>Een zipbestand om bij een bugrapport te voegen: Hotline- en Windows-versies, instellingenproblemen, verbindingstypen en het einde van het logboek. Het bevat nooit je chats, geheugen, prompts, sleutels of verbindingsgegevens, en je naam, pc-naam en e-mailadres worden eruit gehaald.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Ondersteuningspakket maken…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip-archief</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>{0} opgeslagen. Kijk erin voordat je het bijvoegt.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Kon het ondersteuningspakket niet maken: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>Systeemprompts zijn Markdown-bestanden. De standaardprompt wordt gebruikt door elke verbinding die geen eigen prompt kiest.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Bewerken</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Als standaard instellen</value></data>
@@ -751,6 +757,9 @@ Weigeren:
   <data name="Upgrade_Retry" xml:space="preserve"><value>Kan niet upgraden: {0}. Hotline probeert deze bestanden bij de volgende start opnieuw.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>Upgraden vanaf 0.6</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>Bij de eerste start na de upgrade keren oude instellingen en knoppenrijen terug naar de ingebouwde standaardwaarden. Alleen de standaard AI-verbinding en verbindingsvolgorde worden overgenomen. AI-verbindingen en MCP-servers blijven behouden; oude MCP-goedkeuringen worden verwijderd. Originele bestanden worden vóór conversie gekopieerd naar backups/&lt;time&gt;-upgrade. Als die back-up mislukt, wordt de conversie toch uitgevoerd. Bestanden die niet kunnen worden geconverteerd blijven ongemoeid en worden bij de volgende start opnieuw geprobeerd. Referentiestandaarden worden bij het opstarten vernieuwd in .defaults.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Hulp krijgen</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Werkt er iets niet? Instellingen › Geavanceerd › Ondersteuningspakket maken slaat een zipbestand op met de versie van Hotline, je instellingenproblemen en het einde van het logboek; voeg het toe aan een issue op de GitHub-pagina van Hotline.
+Het pakket bevat nooit je chats, geheugen, prompts, sleutels of verbindingsgegevens, en je naam, pc-naam en e-mailadres worden eruit gehaald. Open het en bekijk het voordat je het deelt.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>Deze back-up bevat omgevingswaarden in platte tekst voor {0}. Gebruik Verplaatsen naar Referentiekluis in Instellingen &gt; Hulpprogramma's voordat je deze back-up deelt.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>Deze MCP-servers hebben geheimen uit de Referentiekluis nodig op deze pc: {0}. Voeg hun geheimen toe in Instellingen &gt; Hulpprogramma's.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>Een nieuwere versie is ongemoeid gelaten.</value></data>
