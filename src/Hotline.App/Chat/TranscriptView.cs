@@ -548,6 +548,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
             Opacity = 0.75, Flyout = new MenuFlyout { Items = { item } },
         };
         ToolTipService.SetToolTip(button, Strings.Transcript_More);
+        AutomationProperties.SetName(button, Strings.Transcript_More);
         return button;
     }
 

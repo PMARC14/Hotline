@@ -2,6 +2,7 @@ using Hotline.App.Chat;
 using Hotline.Core.Chat;
 using Hotline.Core.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Hotline.App.Settings;
@@ -147,6 +148,7 @@ public sealed partial class SettingsWindow
             };
             var play = new Button { Content = new FontIcon { Glyph = "\uE768", FontSize = 12 }, Padding = new Thickness(8, 4, 8, 4) };
             ToolTipService.SetToolTip(play, Strings.Sound_Play);
+            AutomationProperties.SetName(play, Strings.Sound_Play);
             play.Click += (_, _) => Interop.SoundPlayer.Play(get(), folder, _log);
             return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { box, play } };
         }
