@@ -106,7 +106,19 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       `nul`); the panel stays open behind it; the `.md` file has a heading per message with time and connection.
 - [ ] **F1 context meter**: Settings › Window › Button rows: drag **Context used** onto the bar. Its ring fills as the chat
       grows (amber from 80 %, red from 95 %); hover shows "N of M tokens" and its shortcut; **Ctrl+Shift+U** shows the same
-      in a notice. An Ollama connection without `contextWindow` shows tokens only; set `contextWindow` and it shows a ring.
+      in a notice. A local connection (LM Studio, llama.cpp) without `contextWindow` shows tokens only; set `contextWindow` and it shows a ring.
+
+- [ ] **D2 support bundle**: Settings › Advanced › **Create support bundle…**, save it, **Open folder**. Open the zip:
+      `report.txt` and `hotline.log` only; search both for your user name, PC name, email and an API key: none appear
+      (paths read `%USERPROFILE%`).
+- [ ] **D2 first run**: rename `chat.defaultConnection` to `""` (backup first) and open the panel: the card lists the CLIs;
+      **Use an API key…** › Anthropic adds a Claude API connection and opens it in Settings for the key. Send with no
+      connection chosen: the card shows instead of an error. Restore the file.
+- [ ] **D2 accessibility pass** (Narrator on, Ctrl+Win+Enter): a notice is read when it appears (a warning interrupts);
+      "Answer ready" is read when an answer finishes, never the streaming text; every bar button, ✎, Regenerate, More,
+      attachment ✕ and Settings › Window sound ▶ has a name. Accessibility Insights FastPass on the panel and Settings:
+      no missing names. A contrast theme (Win+U › Contrast themes): panel, pickers, notices and Settings use the theme's
+      colours. 200 % scaling and keyboard only (Tab, arrows, Esc, Shift+F10) reach everything in the panel and Settings.
 
 When done, leave Hotline running in the tray with the panel closed.
 
