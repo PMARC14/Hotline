@@ -12,6 +12,9 @@ namespace Hotline.App.Settings;
 public sealed partial class SettingsWindow
 {
     private string? _selectedConnection;
+
+    /// <summary>The connection the Connections page shows next (one just added from the panel).</summary>
+    internal void SelectConnection(string id) => _selectedConnection = id;
     private bool _dialogOpen;
 
     /// <summary>
@@ -29,12 +32,32 @@ public sealed partial class SettingsWindow
     /// The one page notice style: under the page title, 8 px above what follows, closable unless it describes the page's own
     /// state (a broken file, an override that stays). Returns it (a caller may add an action button).
     /// </summary>
-    private InfoBar Banner(string message, InfoBarSeverity severity, bool closable = true, string? title = null)
+    /// <param name="announce">Read to a screen reader (the outcome of a button press; the bar may be scrolled out of view).</param>
+    private InfoBar Banner(string message, InfoBarSeverity severity, bool closable = true, string? title = null, bool announce = false)
     {
         var bar = new InfoBar
         {
             IsOpen = true, IsClosable = closable, Severity = severity, Title = title, Message = message, Margin = new Thickness(0, 0, 0, 8),
         };
+        if (announce)
+        {
+            void Loaded(object sender, RoutedEventArgs e)
+            {
+                bar.Loaded -= Loaded;
+                try
+                {
+                    (Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.FromElement(bar)
+                        ?? Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(bar))?.RaiseNotificationEvent(
+                        Microsoft.UI.Xaml.Automation.Peers.AutomationNotificationKind.ActionCompleted,
+                        severity is InfoBarSeverity.Error or InfoBarSeverity.Warning
+                            ? Microsoft.UI.Xaml.Automation.Peers.AutomationNotificationProcessing.ImportantAll
+                            : Microsoft.UI.Xaml.Automation.Peers.AutomationNotificationProcessing.All,
+                        message, "hotline-settings");
+                }
+                catch (Exception ex) { _log.Error("announcing a banner failed", ex); }
+            }
+            bar.Loaded += Loaded;
+        }
         PageHost.Children.Insert(Math.Min(1, PageHost.Children.Count), bar); // after the title ShowPage adds first
         return bar;
     }

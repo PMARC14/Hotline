@@ -405,10 +405,13 @@ internal sealed class ChatPresenter
         await _chat.SendAsync(message.Text, attachments);
     }
 
-    /// <summary>Tells a screen reader that an answer finished or failed (only while the panel is on screen).</summary>
+    /// <summary>
+    /// Tells a screen reader that an answer finished or failed, only while the panel is in front (behind another app, the
+    /// notifyWhenDone toast says it instead; off screen, a self-test is running).
+    /// </summary>
     private void Announce(string text, bool urgent)
     {
-        if (!_popup.IsShown) return;
+        if (!_popup.IsInFront) return;
         try
         {
             var peer = Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.FromElement(_popup.Input)
@@ -514,10 +517,10 @@ internal sealed class ChatPresenter
                 _transcript.FinishAnswer(c.Id, completed: true);
                 SetBusy(false);
                 _log.Info("chat answer completed");
-                Announce(Strings.Notify_AnswerReady, urgent: false); // the streaming text itself is never read out piece by piece
                 var answeredBy = BackendOf(c.Id);
                 if (IsRealAnswer(c.Id))
                 {
+                    Announce(Strings.Notify_AnswerReady, urgent: false); // the streaming text itself is never read out piece by piece
                     _support.AnswerCompleted();
                     _notifier.Finished(answeredBy, CurrentChatTitle(), _chat.Messages.LastOrDefault(m => m.Id == c.Id)?.Text ?? "", failed: false);
                 }
@@ -533,9 +536,12 @@ internal sealed class ChatPresenter
                 _transcript.FinishAnswer(f.Id);
                 _transcript.ShowError(f.Id, f.Message);
                 SetBusy(false);
-                Announce(f.Message, urgent: true);
                 var failedOn = BackendOf(f.Id);
-                if (IsRealAnswer(f.Id)) _notifier.Finished(failedOn, CurrentChatTitle(), f.Message, failed: true);
+                if (IsRealAnswer(f.Id))
+                {
+                    Announce(f.Message, urgent: true);
+                    _notifier.Finished(failedOn, CurrentChatTitle(), f.Message, failed: true);
+                }
                 break;
             case ConversationRewound r:
                 _transcript.RemoveFrom(r.FromMessageId);

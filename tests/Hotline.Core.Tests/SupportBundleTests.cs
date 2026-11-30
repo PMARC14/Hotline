@@ -144,6 +144,67 @@ public sealed class SupportBundleTests : TempDirTest
     }
 
     [Fact]
+    public void A_log_bigger_than_the_limit_starts_at_a_whole_line_even_without_a_rotated_file()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(LogPath)!);
+        var line = "INFO " + new string('é', 60) + "\n";
+        File.WriteAllText(LogPath, "x" + string.Concat(Enumerable.Repeat(line, 9000))); // the cut lands inside a line
+
+        var log = Bundle()["hotline.log"];
+
+        Assert.StartsWith("INFO ", log);
+        Assert.DoesNotContain('\uFFFD', log);
+        Assert.EndsWith(line, log);
+    }
+
+    [Fact]
+    public void Settings_problems_keep_their_shape_but_never_a_value_a_file_or_a_name()
+    {
+        var facts = Facts with
+        {
+            Problems =
+            [
+                "acme-internal.json: another file already has the id \"acme-internal\", so this file is not used.",
+                "settings.json › tools.approvals.acme-jira/delete_ticket: should be true or false.",
+                "toolbar.json: buttons.acme-standup.text should be text; ignored",
+                "settings.json: window.width: 99999 is outside 320 to 4000; a safe value is used.",
+            ],
+        };
+        var report = SupportBundle.Report(facts, new HotlineSettings());
+
+        Assert.DoesNotContain("acme", report);
+        Assert.Contains("settings.json", report);
+        Assert.Contains("toolbar.json", report);
+        Assert.Contains("window.width: 99999 is outside 320 to 4000", report);
+    }
+
+    [Fact]
+    public void Only_so_many_problems_are_listed()
+    {
+        var report = SupportBundle.Report(Facts with { Problems = [.. Enumerable.Range(0, 500).Select(i => $"problem {i}")] }, new HotlineSettings());
+        Assert.Contains("problem 0", report);
+        Assert.DoesNotContain("problem 499", report);
+        Assert.Contains("more", report);
+    }
+
+    [Fact]
+    public void An_unknown_language_setting_is_not_copied()
+    {
+        var s = new HotlineSettings();
+        s.General.Language = "Pat's own";
+        var report = SupportBundle.Report(Facts, s);
+        Assert.DoesNotContain("own", report);
+        Assert.Contains("general.language = other", report);
+    }
+
+    [Fact]
+    public void Names_next_to_an_underscore_and_url_encoded_profiles_are_scrubbed()
+    {
+        Assert.Equal("[user]_work on [machine]_log at file:///%USERPROFILE%/notes.txt",
+            SupportBundle.Scrub("pat_work on PC1_log at file:///C:/Users/Pat%20Q/notes.txt", new SupportBundle.Identity(@"C:\Users\Pat Q", "pat", "PC1")));
+    }
+
+    [Fact]
     public void The_file_name_has_the_date_and_time()
     {
         Assert.Equal("hotline-support-20261129-2205.zip", SupportBundle.FileName(new DateTimeOffset(2026, 11, 29, 22, 5, 0, TimeSpan.Zero)));

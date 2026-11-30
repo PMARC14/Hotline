@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
 using Hotline.Core.Settings;
+using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Diagnostics;
 
@@ -28,10 +29,14 @@ public static partial class SupportBundle
     public static string FileName(DateTimeOffset now) => $"hotline-support-{now.ToString("yyyyMMdd-HHmm", CultureInfo.InvariantCulture)}.zip";
 
     /// <param name="logPath">The log; its rotated file (<c>.1</c>) is read before it. Missing: an empty log in the bundle.</param>
-    public static void Write(Stream output, string logPath, Facts facts, HotlineSettings settings, Identity identity)
+    public static void Write(Stream output, string logPath, Facts facts, HotlineSettings settings, Identity identity) =>
+        Write(output, logPath, Report(facts, settings), identity);
+
+    /// <param name="report">From <see cref="Report"/>, made where the settings are safe to read (the app's UI thread).</param>
+    public static void Write(Stream output, string logPath, string report, Identity identity)
     {
         using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
-        Add(zip, "report.txt", Scrub(Report(facts, settings), identity));
+        Add(zip, "report.txt", Scrub(report, identity));
         Add(zip, "hotline.log", Scrub(LogTail(logPath), identity));
     }
 
@@ -41,7 +46,10 @@ public static partial class SupportBundle
         writer.Write(text);
     }
 
-    private static string Report(Facts facts, HotlineSettings s)
+    public const int MaxProblems = 50;
+
+    /// <summary>The report's text before scrubbing (<see cref="Write(Stream, string, string, Identity)"/> scrubs it).</summary>
+    public static string Report(Facts facts, HotlineSettings s)
     {
         var sb = new StringBuilder();
         sb.Append("Hotline ").Append(facts.AppVersion).Append(facts.Packaged ? " (packaged)" : " (not packaged)").Append('\n');
@@ -52,7 +60,8 @@ public static partial class SupportBundle
 
         sb.Append("Settings problems:\n");
         if (facts.Problems.Count == 0) sb.Append("  none\n");
-        foreach (var p in facts.Problems) sb.Append("  ").Append(p.ReplaceLineEndings(" ")).Append('\n');
+        foreach (var p in facts.Problems.Take(MaxProblems)) sb.Append("  ").Append(ProblemLine(p)).Append('\n');
+        if (facts.Problems.Count > MaxProblems) sb.Append("  … and ").Append(facts.Problems.Count - MaxProblems).Append(" more\n");
 
         sb.Append("\nConnections (types only):\n");
         if (s.Chat.Connections.Count == 0) sb.Append("  none\n");
@@ -73,7 +82,8 @@ public static partial class SupportBundle
     /// <summary>Settings that say how Hotline behaves and never hold text, paths or names.</summary>
     private static IEnumerable<(string, string)> Allowed(HotlineSettings s)
     {
-        yield return ("general.language", s.General.Language);
+        yield return ("general.language", Languages.Resolve(s.General.Language)?.Name
+            ?? (string.IsNullOrWhiteSpace(s.General.Language) || s.General.Language.Trim().Equals(Languages.System, StringComparison.OrdinalIgnoreCase) ? Languages.System : "other"));
         yield return ("activation.tap", s.Activation.Tap.ToString());
         yield return ("activation.hold", s.Activation.Hold.ToString());
         yield return ("activation.fallbackHotkey", s.Activation.FallbackHotkey is { Length: > 0 } ? "set" : "none");
@@ -105,6 +115,28 @@ public static partial class SupportBundle
         yield return ("diagnostics.testLinks", Bool(s.Diagnostics.TestLinks));
     }
 
+    /// <summary>
+    /// A problem keeps its shape (which setting, what is wrong) but never a value someone typed, a connection file's name, an
+    /// MCP server or tool, or a custom button's id: quoted text becomes "…", the others a placeholder.
+    /// </summary>
+    public static string ProblemLine(string problem)
+    {
+        var text = Quoted().Replace(problem.ReplaceLineEndings(" "), "\"…\"");
+        text = JsonFile().Replace(text, m => KnownFiles.Contains(m.Value, StringComparer.OrdinalIgnoreCase) ? m.Value : "[file].json");
+        return Named().Replace(text, "$1[name]");
+    }
+
+    private static readonly string[] KnownFiles = ["settings.json", "toolbar.json", "mcp.json", "state.json"];
+
+    [GeneratedRegex("\"[^\"]*\"")]
+    private static partial Regex Quoted();
+
+    [GeneratedRegex(@"(?<![\p{L}\p{N}_.\-])[\p{L}\p{N}_.\-]+\.json\b")]
+    private static partial Regex JsonFile();
+
+    [GeneratedRegex(@"\b(tools\.approvals\.|buttons\.|connections[/\\])[^\s.,:;)]+")]
+    private static partial Regex Named();
+
     private static string Bool(bool b) => b ? "true" : "false";
     private static string Int(int i) => i.ToString(CultureInfo.InvariantCulture);
 
@@ -112,21 +144,25 @@ public static partial class SupportBundle
     private static string LogTail(string logPath)
     {
         var bytes = new List<byte>();
+        var cut = false;
         foreach (var file in new[] { logPath + ".1", logPath })
         {
             try
             {
                 using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete); // Hotline may be writing it
-                var skip = Math.Max(0, stream.Length - MaxLogBytes);
+                var length = stream.Length; // read once: the file may grow or be rotated meanwhile
+                var skip = Math.Max(0, length - MaxLogBytes);
+                if (skip > 0) { bytes.Clear(); cut = true; } // this file alone fills the limit
                 stream.Seek(skip, SeekOrigin.Begin);
-                var data = new byte[stream.Length - skip];
-                stream.ReadExactly(data);
-                bytes.AddRange(data);
+                var data = new byte[length - skip];
+                var read = 0;
+                while (read < data.Length && stream.Read(data, read, data.Length - read) is var n and > 0) read += n;
+                bytes.AddRange(data.AsSpan(0, read).ToArray());
             }
             catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or IOException or UnauthorizedAccessException) { }
         }
         var start = Math.Max(0, bytes.Count - MaxLogBytes);
-        if (start > 0)
+        if (start > 0 || cut)
         {
             var newline = bytes.IndexOf((byte)'\n', start);
             start = newline < 0 ? bytes.Count : newline + 1; // a whole line: never half a line or half a character
@@ -145,7 +181,7 @@ public static partial class SupportBundle
         if (me.UserProfile.Length > 3)
         {
             var profile = me.UserProfile.TrimEnd('\\', '/');
-            foreach (var spelling in new[] { profile.Replace("\\", "\\\\"), profile, profile.Replace('\\', '/') }.Distinct())
+            foreach (var spelling in new[] { profile.Replace("\\", "\\\\"), profile, profile.Replace('\\', '/'), profile.Replace('\\', '/').Replace(" ", "%20") }.Distinct())
                 text = Regex.Replace(text, Regex.Escape(spelling) + @"(?![A-Za-z0-9])", "%USERPROFILE%", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         }
         text = Word(text, me.UserName, "[user]");
@@ -153,7 +189,7 @@ public static partial class SupportBundle
     }
 
     private static string Word(string text, string name, string replacement) => name.Trim().Length < 2 ? text
-        : Regex.Replace(text, @"(?<![\p{L}\p{N}_])" + Regex.Escape(name.Trim()) + @"(?![\p{L}\p{N}_])", replacement, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        : Regex.Replace(text, @"(?<![\p{L}\p{N}])" + Regex.Escape(name.Trim()) + @"(?![\p{L}\p{N}])", replacement, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     [GeneratedRegex(@"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")]
     private static partial Regex Email();

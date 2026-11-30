@@ -293,7 +293,7 @@ Import also asks for confirmation when a connection changes endpoint or when it 
 
 ## Support bundle (Settings > Advanced)
 
-**Create support bundle…** saves `hotline-support-<yyyyMMdd-HHmm>.zip` for a bug report. It holds `report.txt` (Hotline, Windows and .NET versions, packaged or not, settings and toolbar problems, each connection's type and a few switches, the bar's item counts, and a fixed list of settings that hold no text, paths or names) and `hotline.log` (the last 1 MB of `hotline.log.1` then `hotline.log`, from a whole line). It reads no other file: never history, `memory.md`, prompts, actions, `mcp.json`, connection files, icons, sounds, `state.json` or API keys. Both files are scrubbed: secret-shaped text (as in the log), emails, the profile folder (shown as `%USERPROFILE%`), and the user and PC names (as whole words).
+**Create support bundle…** saves `hotline-support-<yyyyMMdd-HHmm>.zip` for a bug report. It holds `report.txt` (Hotline, Windows and .NET versions, packaged or not, settings and toolbar problems (at most 50, with quoted values, connection file names, MCP tool names and button ids blanked), each connection's type and a few switches, the bar's item counts, and a fixed list of settings that hold no text, paths or names) and `hotline.log` (the last 1 MB of `hotline.log.1` then `hotline.log`, from a whole line). It reads `toolbar.json` only for its counts and problems, and no other file: never history, `memory.md`, prompts, actions, `mcp.json`, connection files, icons, sounds, `state.json` or API keys. Both files are scrubbed: secret-shaped text (as in the log), emails, the profile folder (shown as `%USERPROFILE%`), and the user and PC names (as whole words).
 
 ## Codex
 

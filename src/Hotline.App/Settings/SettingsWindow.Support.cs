@@ -24,10 +24,10 @@ public sealed partial class SettingsWindow
                 };
                 picker.FileTypeChoices.Add(Strings.Advanced_SupportPickerType, [".zip"]);
                 WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-                if (await picker.PickSaveFileAsync() is not { } file) return;
+                if (await picker.PickSaveFileAsync() is not { } file || _closed) return;
                 create.IsEnabled = false;
-                var facts = SupportFacts();
-                var settings = _settings.Current;
+                // The report is made here: the settings change in place on this thread, never while the zip is written.
+                var report = SupportBundle.Report(SupportFacts(), _settings.Current);
                 var log = Path.Combine(_logsDir, "hotline.log");
                 await Task.Run(() =>
                 {
@@ -36,7 +36,7 @@ public sealed partial class SettingsWindow
                     try
                     {
                         using (var stream = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-                            SupportBundle.Write(stream, log, facts, settings, SupportBundle.Identity.Current);
+                            SupportBundle.Write(stream, log, report, SupportBundle.Identity.Current);
                         File.Move(temp, file.Path, overwrite: true);
                     }
                     finally
@@ -46,8 +46,9 @@ public sealed partial class SettingsWindow
                     }
                 });
                 _log.Info("support bundle created");
+                if (_closed || _currentPage != "Advanced") return; // the window or page changed meanwhile
                 var folder = Path.GetDirectoryName(file.Path)!;
-                var done = Banner(L.F(Strings.Advanced_SupportSaved, file.Name), InfoBarSeverity.Success);
+                var done = Banner(L.F(Strings.Advanced_SupportSaved, file.Name), InfoBarSeverity.Success, announce: true);
                 var open = new Button { Content = Strings.Common_OpenFolder };
                 open.Click += (_, _) => CliRunner.OpenFolder(folder);
                 done.ActionButton = open;
@@ -55,7 +56,7 @@ public sealed partial class SettingsWindow
             catch (Exception ex) // an async event handler: nothing may escape
             {
                 _log.Error("support bundle failed", ex);
-                Banner(L.F(Strings.Advanced_SupportFailed, ex.Message), InfoBarSeverity.Error);
+                if (!_closed && _currentPage == "Advanced") Banner(L.F(Strings.Advanced_SupportFailed, ex.Message), InfoBarSeverity.Error, announce: true);
             }
             finally { create.IsEnabled = true; }
         };

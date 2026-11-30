@@ -66,7 +66,7 @@ internal sealed class NoticeArea(PopupWindow popup, FileLog log)
 
     /// <summary>
     /// Tells a screen reader about a new bar once it is on screen (an InfoBar added later isn't read by itself): warnings and
-    /// errors interrupt, the rest waits its turn. Nothing while the panel is hidden.
+    /// errors go first; every one is read (two bars can arrive together). Nothing while the panel is hidden or off screen.
     /// </summary>
     private void Announce(InfoBar bar)
     {
@@ -75,12 +75,13 @@ internal sealed class NoticeArea(PopupWindow popup, FileLog log)
             bar.Loaded -= Loaded;
             try
             {
-                if (!popup.IsShown) return;
-                var text = string.IsNullOrEmpty(bar.Title) ? bar.Message : $"{bar.Title}. {bar.Message}";
+                if (!popup.IsOnScreen) return;
+                var text = string.Join(". ", new[] { bar.Title, bar.Message }.Where(t => !string.IsNullOrWhiteSpace(t)));
+                if (text.Length == 0) return;
                 var urgent = bar.Severity is InfoBarSeverity.Error or InfoBarSeverity.Warning;
                 (FrameworkElementAutomationPeer.FromElement(bar) ?? FrameworkElementAutomationPeer.CreatePeerForElement(bar))?.RaiseNotificationEvent(
                     AutomationNotificationKind.Other,
-                    urgent ? AutomationNotificationProcessing.ImportantMostRecent : AutomationNotificationProcessing.MostRecent,
+                    urgent ? AutomationNotificationProcessing.ImportantAll : AutomationNotificationProcessing.All,
                     text, "hotline-notice");
             }
             catch (Exception ex) { log.Error("announcing a notice failed", ex); } // never break a notice over it
@@ -164,6 +165,7 @@ internal sealed class NoticeArea(PopupWindow popup, FileLog log)
         details.Children.Add(buttons);
         bar.Content = details;
         Panel.Children.Add(bar);
+        Announce(bar); // read once it loads, after the panel below is up
         if (!popup.IsShown) popup.ShowPopup(readSelection: false);
         timer.Interval = TimeSpan.FromMinutes(5);
         timer.IsRepeating = false;
