@@ -70,16 +70,5 @@ public static class CliHandoff
         $"Continue the conversation saved in \"{file}\" (from Hotline). Read it first, then reply to its last message.";
 
     /// <summary>The chat as Markdown (attachments by name only).</summary>
-    public static string Markdown(string title, IReadOnlyList<ChatMessage> messages)
-    {
-        var sb = new StringBuilder().Append("# ").AppendLine(title.Length > 0 ? title : "Hotline chat").AppendLine();
-        foreach (var m in messages)
-        {
-            sb.Append("## ").AppendLine(m.Role == ChatRole.User ? "User" : "Assistant").AppendLine();
-            sb.AppendLine(m.Text.TrimEnd());
-            foreach (var a in m.Attachments) sb.Append("[attached: ").Append(a.Name).AppendLine("]");
-            sb.AppendLine();
-        }
-        return sb.ToString();
-    }
+    public static string Markdown(string title, IReadOnlyList<ChatMessage> messages) => ChatExport.Markdown(title, messages);
 }

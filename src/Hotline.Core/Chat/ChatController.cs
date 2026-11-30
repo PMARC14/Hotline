@@ -241,14 +241,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             ct.ThrowIfCancellationRequested();
             var e = entries[i];
             if (e.Role == ChatRole.User) firstUserText ??= e.Text;
-            var text = e.Attachments.Count == 0 ? e.Text
-                : (e.Text + "\n" + string.Join("\n", e.Attachments.Select(a => $"[attached: {a.Name}]"))).Trim();
-            messages[i] = new ChatMessage(e.Id, e.Role, text, [], e.At, e.BackendId)
-            {
-                Completed = e.Role == ChatRole.Assistant ? e.Completed ?? e.Text.Length > 0 : null,
-                Typed = e.Attachments.Count == 0 ? null : e.Text,
-                MissingAttachments = e.Attachments.Count == 0 ? [] : e.Attachments.Select(a => a.Name).ToArray(),
-            };
+            messages[i] = e.ToMessage();
         }
         ct.ThrowIfCancellationRequested();
         return (messages, title is { Length: > 0 } ? title : HistoryStore.TitleOf(firstUserText ?? ""));
@@ -376,7 +369,8 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             var first = _messages.FirstOrDefault(m => m.Role == ChatRole.User && m.Text.Trim().Length > 0)?.Text;
             var title = previous?.Title is { Length: > 0 } kept ? kept : HistoryStore.TitleOf(first ?? "");
             var count = Math.Max(_messages.Count, (previous?.MessageCount ?? 0) + added); // the panel may hold only this session's part
-            history.SaveMeta(conversationId, new HistoryStore.Meta(title, clock.GetUtcNow(), backendId, session?.Id, session?.WorkingDirectory, count));
+            history.SaveMeta(conversationId, new HistoryStore.Meta(title, clock.GetUtcNow(), backendId, session?.Id, session?.WorkingDirectory, count,
+                previous?.Pinned == true));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {

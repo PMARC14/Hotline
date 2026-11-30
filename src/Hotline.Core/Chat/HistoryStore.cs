@@ -23,13 +23,32 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
     {
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? Completed { get; init; }
+
+        /// <summary>The message as the panel holds it: files by name in its text ("[attached: name]"), their bytes not kept.</summary>
+        public ChatMessage ToMessage()
+        {
+            var text = Attachments.Count == 0 ? Text
+                : (Text + "\n" + string.Join("\n", Attachments.Select(a => $"[attached: {a.Name}]"))).Trim();
+            return new ChatMessage(Id, Role, text, [], At, BackendId)
+            {
+                Completed = Role == ChatRole.Assistant ? Completed ?? Text.Length > 0 : null,
+                Typed = Attachments.Count == 0 ? null : Text,
+                MissingAttachments = Attachments.Count == 0 ? [] : Attachments.Select(a => a.Name).ToArray(),
+            };
+        }
     }
 
     /// <summary>A chat's record: what Recent chats shows and what resuming its CLI conversation needs.</summary>
-    public sealed record Meta(string Title, DateTimeOffset LastAt, string? BackendId, string? SessionId, string? WorkingDirectory, int MessageCount);
+    /// <param name="Pinned">Listed at the top of the history list and never pruned.</param>
+    public sealed record Meta(string Title, DateTimeOffset LastAt, string? BackendId, string? SessionId, string? WorkingDirectory, int MessageCount,
+        bool Pinned = false);
 
     /// <summary>One line in the Recent menu. HasTranscript false: only the record (the messages are in the CLI's history).</summary>
-    public sealed record Summary(string Id, string Title, DateTimeOffset LastAt, int MessageCount, bool HasTranscript = true, string? BackendId = null);
+    public sealed record Summary(string Id, string Title, DateTimeOffset LastAt, int MessageCount, bool HasTranscript = true, string? BackendId = null,
+        bool Pinned = false);
+
+    /// <summary>The longest search snippet, in characters (without its ellipses).</summary>
+    public const int SnippetLength = 90;
 
     /// <summary>The most recently used conversations, newest first. Unreadable or empty files are skipped.</summary>
     public IReadOnlyList<Summary> Recent(int count)
@@ -43,22 +62,26 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
             if (!latest.TryGetValue(id, out var at) || file.LastWriteTimeUtc > at) latest[id] = file.LastWriteTimeUtc;
         }
         var result = new List<Summary>();
+        var listed = 0;
         foreach (var id in latest.OrderByDescending(kv => kv.Value).Select(kv => kv.Key))
         {
-            if (result.Count >= count) break;
             try
             {
-                var entries = Load(id);
+                // Past the list size only pinned chats still come (their small record says so).
                 var meta = LoadMeta(id);
+                if (listed >= count && meta?.Pinned != true) continue;
+                var entries = Load(id);
                 if (entries.Count > 0)
                 {
                     var first = entries.FirstOrDefault(e => e.Role == ChatRole.User && e.Text.Trim().Length > 0)?.Text ?? entries[0].Text;
                     var title = TitleOf(first);
                     result.Add(new Summary(id, title.Length > 0 ? title : "(attachments)", entries[^1].At, entries.Count, true,
-                        meta?.BackendId ?? entries.LastOrDefault(e => e.BackendId is not null)?.BackendId));
+                        meta?.BackendId ?? entries.LastOrDefault(e => e.BackendId is not null)?.BackendId, meta?.Pinned == true));
                 }
                 else if (meta is not null)
-                    result.Add(new Summary(id, meta.Title.Length > 0 ? meta.Title : "(attachments)", meta.LastAt, meta.MessageCount, false, meta.BackendId));
+                    result.Add(new Summary(id, meta.Title.Length > 0 ? meta.Title : "(attachments)", meta.LastAt, meta.MessageCount, false, meta.BackendId, meta.Pinned));
+                else continue;
+                listed++;
             }
             catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException) { } // this chat only
         }
@@ -179,6 +202,65 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
         return CliSession.IsValidId(meta.SessionId) ? meta : meta with { SessionId = null };
     }
 
+    /// <summary>
+    /// Pins or unpins a chat (its record; one is made from the transcript when there's none). The chat keeps its place
+    /// in the list: the record keeps the chat's last-used time. False when there's no such chat.
+    /// </summary>
+    public bool SetPinned(string conversationId, bool pinned)
+    {
+        if (!HistoryIds.IsSafe(conversationId)) return false;
+        var files = new[] { PathFor(conversationId), MetaPathFor(conversationId) }.Where(File.Exists).ToArray();
+        if (files.Length == 0) return false;
+        var lastUsed = files.Max(File.GetLastWriteTimeUtc);
+        var meta = LoadMeta(conversationId);
+        if (meta is null)
+        {
+            var entries = Load(conversationId);
+            if (entries.Count == 0) return false;
+            meta = new Meta(TitleOf(entries.FirstOrDefault(e => e.Role == ChatRole.User && e.Text.Trim().Length > 0)?.Text ?? ""), entries[^1].At,
+                entries.LastOrDefault(e => e.BackendId is not null)?.BackendId, null, null, entries.Count);
+        }
+        if (meta.Pinned == pinned) return true;
+        SaveMeta(conversationId, meta with { Pinned = pinned });
+        File.SetLastWriteTimeUtc(MetaPathFor(conversationId), lastUsed);
+        return true;
+    }
+
+    /// <summary>
+    /// The chats among <paramref name="ids"/> whose saved messages hold every word of <paramref name="query"/> (any case, in
+    /// any of the messages), each with a snippet around the first match. Chats Hotline kept only a record of have no
+    /// messages here (the list searches their titles). Unreadable chats are skipped.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> Search(IEnumerable<string> ids, string query, CancellationToken ct)
+    {
+        var words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var found = new Dictionary<string, string>();
+        if (words.Length == 0) return found;
+        foreach (var id in ids)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!HistoryIds.IsSafe(id)) continue;
+            IReadOnlyList<Entry> entries;
+            try { entries = Load(id, ct); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+            if (entries.Count == 0) continue;
+            if (!words.All(w => entries.Any(e => e.Text.Contains(w, StringComparison.CurrentCultureIgnoreCase)))) continue;
+            var first = entries.First(e => e.Text.Contains(words[0], StringComparison.CurrentCultureIgnoreCase));
+            found[id] = Snippet(first.Text, words);
+        }
+        return found;
+    }
+
+    /// <summary>One line of <paramref name="text"/> around the first of <paramref name="words"/>, at most <see cref="SnippetLength"/> characters.</summary>
+    public static string Snippet(string text, IReadOnlyList<string> words)
+    {
+        var flat = string.Join(' ', text.Split((char[])['\r', '\n', '\t', ' '], StringSplitOptions.RemoveEmptyEntries));
+        var at = words.Select(w => flat.IndexOf(w, StringComparison.CurrentCultureIgnoreCase)).Where(i => i >= 0).DefaultIfEmpty(0).Min();
+        var start = Math.Max(0, Math.Min(at - SnippetLength / 3, flat.Length - SnippetLength));
+        var length = Math.Min(SnippetLength, flat.Length - start);
+        return (start > 0 ? "…" : "") + flat.Substring(start, length).Trim() + (start + length < flat.Length ? "…" : "");
+    }
+
     public int Prune(int retentionDays)
     {
         if (!Directory.Exists(directory)) return 0;
@@ -188,6 +270,7 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
         foreach (var chat in Directory.EnumerateFiles(directory).Where(f => IdOf(Path.GetFileName(f)) is not null).GroupBy(f => IdOf(Path.GetFileName(f))))
         {
             if (chat.Max(File.GetLastWriteTimeUtc) >= cutoff) continue;
+            if (LoadMeta(chat.Key!)?.Pinned == true) continue; // pinned: kept until unpinned
             foreach (var file in chat)
             {
                 try { File.Delete(file); deleted++; }

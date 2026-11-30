@@ -342,6 +342,16 @@ Deny:
   <data name="Recent_None" xml:space="preserve"><value>No saved chats yet</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>No recent chat has “{0}” in its title.</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>{0} messages, last {1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>Couldn't pin that chat: its history file is missing or locked.</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>Export…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>Export this chat</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>Hotline has no messages of this chat to export. Open it first: that reads them from the CLI.</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>Saved {0}.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Couldn't save {0}: {1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>Open history folder</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>just now</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0} min ago</value></data>

@@ -40,6 +40,7 @@ internal sealed class ChatPresenter
     private readonly SupportNote _support;
     private readonly AnswerNotifier _notifier;
     private readonly ToolbarCustomActions _customButtons;
+    private readonly ChatExporter _exporter;
     private readonly Dictionary<string, string> _answerBackends = [];
     private string? _chatTitle;
     private string? _lastLook;
@@ -67,6 +68,17 @@ internal sealed class ChatPresenter
     /// <summary>Recent conversations from the history (set by the app; null when history is off).</summary>
     public Func<int, IReadOnlyList<HistoryStore.Summary>>? RecentChats { get => _recent.Source; set => _recent.Source = value; }
 
+    /// <summary>The saved chats (set by the app; null when history is off): pinning, searching their messages, exporting.</summary>
+    public HistoryStore? History
+    {
+        set
+        {
+            _recent.SetPinned = value is null ? null : value.SetPinned;
+            _recent.SearchText = value is null ? null : value.Search;
+            _exporter.History = value;
+        }
+    }
+
     /// <summary>"Continue this chat in ▸" targets (set by App).</summary>
     internal ContinueIn? ContinueIn { get => _recent.ContinueIn; set => _recent.ContinueIn = value; }
 
@@ -93,6 +105,8 @@ internal sealed class ChatPresenter
         _firstRun = new FirstRunNote(popup, _notices, state);
         _support = new SupportNote(popup, _notices, settings, state);
         _notifier = new AnswerNotifier(popup, settings, log);
+        _exporter = new ChatExporter(popup, chat, settings, _notices, log, CurrentChatTitle);
+        _recent.ExportRequested = id => _tasks.Run("export a chat", () => _exporter.ExportAsync(id));
         _customButtons = new ToolbarCustomActions(_composer, actions, () => _attachments.Items.Count > 0, _notices, () => _tasks.Run("send", () => SendAsync(plain: true)), log);
         _selfTest = new PanelSelfTest(popup, _transcript, _composer, settings, log, OnChatEvent, () => { _lastLook = null; ApplyAppearance(); }, NewChat,
             (text, app) => _attachments.AttachSelection(text, app), () => _attachments.TakeAll())

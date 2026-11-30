@@ -1,6 +1,7 @@
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
@@ -11,8 +12,10 @@ namespace Hotline.App.Chat;
 /// <summary>
 /// The history list: the 🕘 button, Ctrl+↑ in an empty message box and "/resume [words]" all open it, centered over
 /// the message bar and as wide as it. Saved chats run oldest (top) to newest (bottom); it opens on the newest one other
-/// than the open chat. Typing in its search box filters by title (every word); ↑/↓ move, Enter opens, Esc closes.
-/// "Continue this chat in ▸" and "Open history folder" sit above the list.
+/// than the open chat; pinned chats sit at the top. Typing in its search box filters by title (every word) at once and,
+/// after a pause, by the saved messages too (those rows show where). ↑/↓ move, Enter opens, Esc closes; a row's menu
+/// (right click, the menu key or Shift+F10) pins it or exports it. "Continue this chat in ▸", "Export this chat" and
+/// "Open history folder" sit above the list.
 /// </summary>
 internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, NoticeArea notices, string dataDirectory, FileLog log,
     Func<int> listSize)
@@ -22,6 +25,21 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
 
     /// <summary>Where the current chat can continue in a terminal window (set by the app).</summary>
     public ContinueIn? ContinueIn { get; set; }
+
+    /// <summary>Pins or unpins a saved chat (set by the app): HistoryStore.SetPinned.</summary>
+    public Func<string, bool, bool>? SetPinned { get; set; }
+
+    /// <summary>The full-text search (set by the app): HistoryStore.Search. Runs off the UI thread.</summary>
+    public Func<IEnumerable<string>, string, CancellationToken, IReadOnlyDictionary<string, string>>? SearchText { get; set; }
+
+    /// <summary>"Export…": a saved chat by id, or the open chat (null).</summary>
+    public Action<string?>? ExportRequested { get; set; }
+
+    /// <summary>How long typing pauses before the saved messages are searched.</summary>
+    private static readonly TimeSpan SearchPause = TimeSpan.FromMilliseconds(300);
+    private IReadOnlyDictionary<string, string>? _matches;
+    private string _matchesQuery = "";
+    private CancellationTokenSource? _searchCts;
 
 
     private Flyout? _flyout;
@@ -95,7 +113,11 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
             _hold!.ShowAt(popup.Composer, new FlyoutShowOptions { Placement = FlyoutPlacementMode.Top });
             if (!flyout.IsOpen) return;
             _all = await Task.Run(() => source(Math.Clamp(listSize(), 10, 5000))); // reads each chat's file: off the UI thread
-            if (flyout.IsOpen) Fill(_search.Text); // what has been typed by now
+            if (flyout.IsOpen)
+            {
+                Fill(_search.Text); // what has been typed by now
+                QueueSearch(_search.Text);
+            }
         }
         catch (Exception ex) // async void: nothing may escape (an unreadable history folder, a WinUI refusal)
         {
@@ -111,7 +133,7 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
     private Flyout Build()
     {
         _search = new TextBox { PlaceholderText = Strings.History_Search };
-        _search.TextChanged += (_, _) => Fill(_search.Text);
+        _search.TextChanged += (_, _) => { Fill(_search.Text); QueueSearch(_search.Text); };
         _search.PreviewKeyDown += OnSearchKey;
         _list = new ListView { SelectionMode = ListViewSelectionMode.Single, IsItemClickEnabled = true, MaxHeight = 360 };
         // ListViewItems added directly: ItemClick reports their content (the row), which carries the chat id too.
@@ -147,7 +169,12 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
             _search.SelectionStart = _search.Text.Length;
             if (_list.SelectedItem is { } selected) _list.ScrollIntoView(selected, ScrollIntoViewAlignment.Default);
         };
-        flyout.Closed += (_, _) => popup.Input.Focus(FocusState.Programmatic);
+        flyout.Closed += (_, _) =>
+        {
+            _searchCts?.Cancel();
+            (_matches, _matchesQuery) = (null, "");
+            popup.Input.Focus(FocusState.Programmatic);
+        };
         return flyout;
 
         static void AddRow(Grid g, FrameworkElement e, int row) { Grid.SetRow(e, row); g.Children.Add(e); }
@@ -155,23 +182,14 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
 
     private void Fill(string query)
     {
-        var view = HistoryList.Build(_all, chat.ConversationId, query);
+        var view = HistoryList.Build(_all, chat.ConversationId, query, _matchesQuery == query.Trim() ? _matches : null);
         _list.Items.Clear();
         foreach (var c in view.Items)
         {
-            if (_rows.TryGetValue(c.Id, out var cached)) { _list.Items.Add(cached); continue; }
-            var row = new Grid { ColumnSpacing = 12, Tag = c.Id };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var title = new TextBlock { Text = c.Title, TextTrimming = TextTrimming.CharacterEllipsis };
-            if (c.Id == chat.ConversationId) title.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold; // the open chat
-            var ago = new TextBlock { Text = Ago(c.LastAt), Opacity = 0.6 };
-            Grid.SetColumn(ago, 1);
-            row.Children.Add(title);
-            row.Children.Add(ago);
-            var item = new ListViewItem { Content = row, Tag = c.Id };
-            ToolTipService.SetToolTip(item, L.F(Strings.Recent_Tip, c.MessageCount, c.LastAt.ToLocalTime()));
-            _rows[c.Id] = item;
+            var snippet = view.Snippets.GetValueOrDefault(c.Id);
+            if (snippet is null && _rows.TryGetValue(c.Id, out var cached)) { _list.Items.Add(cached); continue; }
+            var item = Row(c, snippet);
+            if (snippet is null) _rows[c.Id] = item; // rows with a snippet change with the search
             _list.Items.Add(item);
         }
         _list.SelectedIndex = view.Selected;
@@ -181,7 +199,102 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
         _list.Visibility = view.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>The search box keeps the keyboard: ↑/↓ move through the list, Enter opens, Esc closes.</summary>
+    /// <summary>One chat: 📌 when pinned, its title, how long ago; under it, where the search words are (text matches).</summary>
+    private ListViewItem Row(HistoryStore.Summary c, string? snippet)
+    {
+        var row = new Grid { ColumnSpacing = 8, Tag = c.Id };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        row.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        if (c.Pinned)
+        {
+            var pin = new FontIcon { Glyph = Glyphs.Pinned, FontSize = 12, Opacity = 0.7 };
+            AutomationProperties.SetName(pin, Strings.Recent_Pinned);
+            row.Children.Add(pin);
+        }
+        var title = new TextBlock { Text = c.Title, TextTrimming = TextTrimming.CharacterEllipsis };
+        if (c.Id == chat.ConversationId) title.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold; // the open chat
+        Grid.SetColumn(title, 1);
+        var ago = new TextBlock { Text = Ago(c.LastAt), Opacity = 0.6 };
+        Grid.SetColumn(ago, 2);
+        row.Children.Add(title);
+        row.Children.Add(ago);
+        if (snippet is not null)
+        {
+            var where = new TextBlock { Text = snippet, FontSize = 12, Opacity = 0.7, TextTrimming = TextTrimming.CharacterEllipsis };
+            Grid.SetRow(where, 1);
+            Grid.SetColumn(where, 1);
+            Grid.SetColumnSpan(where, 2);
+            row.Children.Add(where);
+        }
+        var item = new ListViewItem { Content = row, Tag = c.Id, ContextFlyout = RowMenu(c) };
+        ToolTipService.SetToolTip(item, L.F(Strings.Recent_Tip, c.MessageCount, c.LastAt.ToLocalTime()));
+        AutomationProperties.SetName(item, c.Pinned ? $"{Strings.Recent_Pinned}: {c.Title}" : c.Title);
+        return item;
+    }
+
+    /// <summary>A row's menu: Pin or Unpin, Export….</summary>
+    private MenuFlyout RowMenu(HistoryStore.Summary c)
+    {
+        var menu = new MenuFlyout();
+        _ = new FlyoutHold(popup, menu);
+        if (SetPinned is not null)
+        {
+            var pin = new MenuFlyoutItem { Text = c.Pinned ? Strings.Recent_Unpin : Strings.Recent_Pin, Icon = new FontIcon { Glyph = c.Pinned ? Glyphs.Pin : Glyphs.Pinned } };
+            pin.Click += (_, _) => TogglePin(c.Id);
+            menu.Items.Add(pin);
+        }
+        if (ExportRequested is { } export)
+        {
+            var item = new MenuFlyoutItem { Text = Strings.Recent_Export, Icon = new FontIcon { Glyph = Glyphs.Document } };
+            item.Click += (_, _) => { _flyout?.Hide(); export(c.Id); };
+            menu.Items.Add(item);
+        }
+        return menu;
+    }
+
+    private void TogglePin(string id)
+    {
+        if (SetPinned is not { } setPinned || _all.FirstOrDefault(s => s.Id == id) is not { } chat) return;
+        var pinned = !chat.Pinned;
+        bool done;
+        try { done = setPinned(id, pinned); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log.Error("pinning a chat failed", ex);
+            done = false;
+        }
+        if (!done) { notices.Show(Strings.Recent_PinFailed, InfoBarSeverity.Warning); return; }
+        _all = _all.Select(s => s.Id == id ? s with { Pinned = pinned } : s).ToList();
+        _rows.Remove(id);
+        Fill(_search.Text);
+        _search.Focus(FocusState.Programmatic);
+    }
+
+    /// <summary>After a pause in typing: search the saved messages (off the UI thread), then show those chats too.</summary>
+    private async void QueueSearch(string query)
+    {
+        _searchCts?.Cancel();
+        if (SearchText is not { } search || query.Trim().Length == 0 || _all.Count == 0) return;
+        using var cts = new CancellationTokenSource();
+        _searchCts = cts;
+        var ids = _all.Select(c => c.Id).ToArray();
+        try
+        {
+            await Task.Delay(SearchPause, cts.Token);
+            var found = await Task.Run(() => search(ids, query, cts.Token), cts.Token);
+            if (cts.IsCancellationRequested || _flyout?.IsOpen != true) return;
+            (_matches, _matchesQuery) = (found, query.Trim());
+            if (_search.Text.Trim() == _matchesQuery) Fill(_search.Text);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex) { log.Error("searching the history failed", ex); } // async void: nothing may escape
+        finally { if (ReferenceEquals(_searchCts, cts)) _searchCts = null; }
+    }
+
+    /// <summary>The search box keeps the keyboard: ↑/↓ move through the list, Enter opens, Esc closes, the menu key opens the row's menu.</summary>
     private void OnSearchKey(object sender, KeyRoutedEventArgs e)
     {
         var count = _list.Items.Count;
@@ -200,6 +313,10 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
                 break;
             case VirtualKey.Escape:
                 _flyout?.Hide();
+                break;
+            case VirtualKey.Application:
+            case VirtualKey.F10 when Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down):
+                if (_list.SelectedItem is ListViewItem { ContextFlyout: { } rowMenu } row) rowMenu.ShowAt(row);
                 break;
             default:
                 return;
@@ -241,6 +358,12 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
                 },
                 Flyout = menu,
             });
+        }
+        if (ExportRequested is { } export && chat.Messages.Count > 0)
+        {
+            var current = new Button { Content = Strings.Recent_ExportCurrent };
+            current.Click += (_, _) => { _flyout?.Hide(); export(null); };
+            _actions.Children.Add(current);
         }
         var folder = new Button { Content = Strings.Recent_OpenFolder };
         folder.Click += (_, _) => { _flyout?.Hide(); popup.HidePopup(); CliRunner.OpenFolder(Path.Combine(dataDirectory, "history")); };
