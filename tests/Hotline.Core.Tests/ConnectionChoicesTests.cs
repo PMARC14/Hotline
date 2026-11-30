@@ -24,4 +24,12 @@ public class ConnectionChoicesTests
     [Fact]
     public void Only_CLI_connections_are_offered()
         => Assert.All(ConnectionChoices.Clis, t => Assert.True(ConnectionTypes.IsCli(t)));
+
+    [Fact]
+    public void An_api_key_can_be_for_each_cloud_service_and_never_a_cli()
+    {
+        Assert.Equal([BackendType.Anthropic, BackendType.Gemini, BackendType.OpenAiCompatible], ConnectionChoices.ApiKeys);
+        Assert.All(ConnectionChoices.ApiKeys, t => Assert.False(ConnectionTypes.IsCli(t)));
+        Assert.All(ConnectionChoices.ApiKeys, t => Assert.True(ConnectionTypes.Of(t).Has(ConnectionField.ApiKey) && !ConnectionTypes.Of(t).ApiKeyOptional));
+    }
 }

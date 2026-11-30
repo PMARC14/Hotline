@@ -50,9 +50,16 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
             button.Click += (_, _) => Pick(type);
             buttons.Children.Add(button);
         }
-        var apiKey = new Button { Content = Strings.Choose_ApiKey };
-        apiKey.Click += (_, _) => openConnectionSettings();
-        buttons.Children.Add(apiKey);
+        // An API key: pick the service, and Settings opens on that new connection for its key.
+        var apiMenu = new MenuFlyout();
+        foreach (var type in ConnectionChoices.ApiKeys)
+        {
+            var item = new MenuFlyoutItem { Text = ConnectionTypes.Of(type).DisplayName };
+            item.Click += (_, _) => { Pick(type); openConnectionSettings(); };
+            apiMenu.Items.Add(item);
+        }
+        _ = new FlyoutHold(popup, apiMenu); // the panel keeps its size and stays open while the menu is up
+        buttons.Children.Add(new DropDownButton { Content = Strings.Choose_ApiKey, Flyout = apiMenu });
         var copilotKey = new HyperlinkButton { Content = Strings.Choose_CopilotKey, Padding = new Thickness(0, 2, 0, 2) };
         copilotKey.Click += (_, _) => _ = CopilotKeySettings.OpenAsync(log);
         var panel = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 12) };
