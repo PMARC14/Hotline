@@ -5,6 +5,7 @@ using Hotline.Core.Chat;
 using Hotline.Core.Text;
 using Hotline.Core.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
@@ -30,6 +31,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
 
     private sealed class AssistantView : Entry
     {
+        public required string Id { get; init; }
         public required string BackendName { get; init; }
         /// <summary>The provider's report page, offered in the answer's ⋯ menu (null: no menu).</summary>
         public ReportTarget? Report { get; init; }
@@ -57,6 +59,11 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
     private RenderTimer? _timer;
     private RenderTimer? _thinkingTimer;
     private readonly ScrollFollow _follow = new();
+
+    /// <summary>A user message's ✎ button: edit and resend (set by the presenter; null: no button).</summary>
+    public Action<ChatMessage>? EditRequested { get; set; }
+    /// <summary>An answer's Regenerate button, with the answer's id (null: no button).</summary>
+    public Action<string>? RegenerateRequested { get; set; }
 
     public bool IsEmpty => _block is null || _block.Blocks.Count == 0;
     public int ParagraphCount => _block.Blocks.Count;
@@ -111,6 +118,22 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         }
     }
 
+    /// <summary>Edit and resend, regenerate: the user message <paramref name="messageId"/> and everything after it go.</summary>
+    public void RemoveFrom(string messageId)
+    {
+        var index = _entries.FindIndex(e => e is UserEntry u && u.Message.Id == messageId);
+        if (index < 0) return;
+        _timer?.Stop();
+        _thinkingTimer?.Stop();
+        foreach (var view in _entries.Skip(index).OfType<AssistantView>())
+        {
+            RemoveCaret(view);
+            _assistants.Remove(view.Id);
+        }
+        _entries.RemoveRange(index, _entries.Count - index);
+        Rebuild(); // the dropped messages' paragraphs sit among the kept ones' spacing: render the rest again
+    }
+
     // ---- messages ----------------------------------------------------------------------------
 
     public void AddUser(ChatMessage message, bool scroll = true)
@@ -125,6 +148,8 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         _block.Blocks.Add(Spacer());
         var label = new Paragraph { TextAlignment = TextAlignment.Right, FontSize = 11, Foreground = theme.Style.Accent, Margin = new Thickness(80, 0, 0, 2) };
         label.Inlines.Add(new Run { Text = Strings.Transcript_You });
+        if (EditRequested is { } edit)
+            label.Inlines.Add(new InlineUIContainer { Child = SmallButton(Glyphs.Edit, null, Strings.Transcript_Edit, () => edit(message), margin: new Thickness(4, 0, 0, -4)) });
         _block.Blocks.Add(label);
         if (message.Text.Length > 0)
         {
@@ -142,7 +167,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
 
     public void StartAnswer(string id, string backendName, ReportTarget? report = null)
     {
-        var view = new AssistantView { BackendName = backendName, Report = report, Dirty = true };
+        var view = new AssistantView { Id = id, BackendName = backendName, Report = report, Dirty = true };
         _assistants[id] = view;
         _entries.Add(view);
         AppendHeader(view);
@@ -179,7 +204,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
     /// <summary>A saved answer from history, with its completion status.</summary>
     public void RestoreAnswer(ChatMessage message, string backendName, ReportTarget? report = null)
     {
-        var view = new AssistantView { BackendName = backendName, Report = report, Text = message.Text, Streaming = false, Completed = message.Completed == true };
+        var view = new AssistantView { Id = message.Id, BackendName = backendName, Report = report, Text = message.Text, Streaming = false, Completed = message.Completed == true };
         _assistants[message.Id] = view;
         _entries.Add(view);
         AppendHeader(view);
@@ -221,6 +246,9 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         {
             var p = new Paragraph { Margin = new Thickness(0, 0, 0, 2) };
             p.Inlines.Add(new InlineUIContainer { Child = CopyButton(() => view.Text, Strings.Transcript_CopyResponse) });
+            if (RegenerateRequested is { } regenerate)
+                p.Inlines.Add(new InlineUIContainer { Child = SmallButton(Glyphs.Refresh, Strings.Transcript_Regenerate, Strings.Transcript_RegenerateTip,
+                    () => popup.DispatcherQueue.TryEnqueue(() => regenerate(view.Id))) }); // after the click: regenerating rebuilds the transcript
             if (view.Report is { } report) p.Inlines.Add(new InlineUIContainer { Child = MoreButton(report) });
             _block.Blocks.Add(p);
         }
@@ -475,6 +503,23 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         };
         ToolTipService.SetToolTip(button, tooltip);
         button.Click += (_, _) => CopyText(text());
+        return button;
+    }
+
+    /// <summary>A quiet icon button for the transcript (✎ on a message, Regenerate under an answer).</summary>
+    private static Button SmallButton(string glyph, string? label, string tooltip, Action click, Thickness? margin = null)
+    {
+        var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Children = { new FontIcon { Glyph = glyph, FontSize = 12 } } };
+        if (label is not null) content.Children.Add(new TextBlock { Text = label, FontSize = 12 });
+        var button = new Button
+        {
+            Content = content, Padding = label is null ? new Thickness(4, 2, 4, 2) : new Thickness(8, 3, 8, 3),
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), BorderThickness = new Thickness(0), Opacity = 0.75,
+            Margin = margin ?? new Thickness(0),
+        };
+        ToolTipService.SetToolTip(button, tooltip);
+        AutomationProperties.SetName(button, tooltip);
+        button.Click += (_, _) => click();
         return button;
     }
 

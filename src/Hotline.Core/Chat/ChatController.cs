@@ -62,6 +62,79 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
 
     public Task RetryAsync() => _lastFailed is { } f ? SendCoreAsync(f.Text, f.Attachments, announce: false) : Task.CompletedTask;
 
+    /// <summary>
+    /// Edit and resend: whether the user message <paramref name="userMessageId"/> can be replaced (never while answering
+    /// or opening a chat; never in a chat reopened from a record only, whose earlier turns live in the CLI).
+    /// </summary>
+    public bool CanRewind(string userMessageId, out string? reason)
+    {
+        reason = null;
+        if (IsBusy || _resumeCts is not null) return false;
+        if (_partial) { reason = Strings.Chat_RewindRecordOnly; return false; }
+        return _messages.Any(m => m.Id == userMessageId && m.Role == ChatRole.User);
+    }
+
+    /// <summary>
+    /// Regenerate: whether the question before the answer <paramref name="answerId"/> (null: the last answer) can be sent
+    /// again as it was. A failed last turn is Retry's.
+    /// </summary>
+    public bool CanRegenerate(string? answerId, out string? reason)
+    {
+        reason = null;
+        if (_partial) { reason = Strings.Chat_RewindRecordOnly; return false; }
+        if (QuestionFor(answerId) is not { } question || !CanRewind(question.Id, out reason)) return false;
+        if (question.MissingAttachments.Count == 0) return true;
+        reason = L.F(Strings.Chat_RegenerateMissingFiles, string.Join(", ", question.MissingAttachments));
+        return false;
+    }
+
+    private ChatMessage? QuestionFor(string? answerId)
+    {
+        if (answerId is null)
+            return _lastFailed is null ? _messages.LastOrDefault(m => m.Role == ChatRole.User) : null;
+        var index = _messages.FindIndex(m => m.Id == answerId && m.Role == ChatRole.Assistant);
+        return index > 0 && _messages[index - 1].Role == ChatRole.User ? _messages[index - 1] : null;
+    }
+
+    /// <summary>Drops the answer (null: the last one) and everything after it, and asks its question again with the same attachments.</summary>
+    public Task<bool> RegenerateAsync(string? answerId = null) => CanRegenerate(answerId, out _) && QuestionFor(answerId) is { } question
+        ? RewindAndSendAsync(question.Id, question.Typed ?? question.Text, question.Attachments)
+        : Task.FromResult(false);
+
+    /// <summary>
+    /// Edit and resend, regenerate: drops the user message <paramref name="userMessageId"/> and everything after it (from
+    /// the panel and the saved transcript), then sends <paramref name="text"/> in its place. A CLI chat continues in a new
+    /// CLI conversation that gets the kept turns replayed: its old one still holds the dropped turns.
+    /// </summary>
+    /// <returns>False when nothing was rewound (see <see cref="CanRewind"/>).</returns>
+    public async Task<bool> RewindAndSendAsync(string userMessageId, string text, IReadOnlyList<Attachment> attachments)
+    {
+        text = text.Trim();
+        if (!CanRewind(userMessageId, out _) || (text.Length == 0 && attachments.Count == 0)) return false;
+        var index = _messages.FindIndex(m => m.Id == userMessageId);
+        _messages.RemoveRange(index, _messages.Count - index);
+        _lastFailed = null;
+        _session = null;
+        _sessionBackendId = null;
+        DestinationVersion++;
+        RewindHistory(ConversationId, userMessageId);
+        Emit(new ConversationRewound(userMessageId));
+        await SendCoreAsync(text, attachments, announce: true);
+        return true;
+    }
+
+    private void RewindHistory(string conversationId, string fromMessageId)
+    {
+        if (history is null) return;
+        try
+        {
+            history.TruncateFrom(conversationId, fromMessageId);
+            if (history.LoadMeta(conversationId) is { } meta) // the record counts only what's left, and no longer names the old CLI conversation
+                history.SaveMeta(conversationId, meta with { MessageCount = _messages.Count, SessionId = null, WorkingDirectory = null });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log.Error("history rewind failed", ex); }
+    }
+
     public void Cancel() => _cts?.Cancel();
 
     public void CancelResume() => _resumeCts?.Cancel();
@@ -173,6 +246,8 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             messages[i] = new ChatMessage(e.Id, e.Role, text, [], e.At, e.BackendId)
             {
                 Completed = e.Role == ChatRole.Assistant ? e.Completed ?? e.Text.Length > 0 : null,
+                Typed = e.Attachments.Count == 0 ? null : e.Text,
+                MissingAttachments = e.Attachments.Count == 0 ? [] : e.Attachments.Select(a => a.Name).ToArray(),
             };
         }
         ct.ThrowIfCancellationRequested();

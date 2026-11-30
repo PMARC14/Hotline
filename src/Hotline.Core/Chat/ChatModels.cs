@@ -15,6 +15,10 @@ public sealed record ChatMessage(
     string Id, ChatRole Role, string Text, IReadOnlyList<Attachment> Attachments, DateTimeOffset At, string? BackendId = null)
 {
     public bool? Completed { get; init; }
+    /// <summary>What the user typed (null: <see cref="Text"/>). A reopened message's text also names files whose bytes weren't kept.</summary>
+    public string? Typed { get; init; }
+    /// <summary>Files this message had that weren't kept (reopened from history): it can't be sent again as it was.</summary>
+    public IReadOnlyList<string> MissingAttachments { get; init; } = [];
 }
 
 /// <summary>

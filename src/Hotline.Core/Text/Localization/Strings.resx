@@ -349,6 +349,9 @@ Deny:
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0} d ago</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>You</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>Copy response</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>Edit and resend</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>Regenerate</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>Ask again: replaces this answer and everything after it</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>Retry</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>Copied.</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>The clipboard is busy; try again.</value></data>
@@ -435,6 +438,12 @@ Deny:
   <data name="Attach_TextIn" xml:space="preserve"><value>Text in {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} can't read images.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} can't read files.</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>This chat's earlier messages are in the CLI's own history, so Hotline can't change them. Start a new chat to ask differently.</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline didn't keep {0}. Edit the message and attach it again.</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>Editing your message: sending replaces it and everything after it.</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline didn't keep {0}: attach it again if the answer needs it.</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Send or clear the message box first, then edit.</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>Couldn't replace that message: the chat changed meanwhile.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>The '{0}' backend isn't available yet.</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>"{0}" isn't installed, so the {1} server can't start. Install {2}, then restart Hotline.</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>"{0}" isn't installed or isn't on PATH, so the {1} server can't start. Check "command" in mcp.json.</value></data>

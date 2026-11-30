@@ -134,6 +134,29 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
         catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException) { return null; }
     }
 
+    /// <summary>
+    /// Edit and resend, regenerate: drops the message <paramref name="messageId"/> and every line after it, rewriting the
+    /// file in one replace. Lines before it stay as they were (a damaged one too). False when the chat has no transcript
+    /// or the message isn't in it.
+    /// </summary>
+    public bool TruncateFrom(string conversationId, string messageId)
+    {
+        if (!HistoryIds.IsSafe(conversationId)) return false;
+        var path = PathFor(conversationId);
+        if (!File.Exists(path)) return false;
+        var kept = new System.Text.StringBuilder();
+        foreach (var line in File.ReadAllLines(path)) // read whole: the replace below needs the file closed
+        {
+            if (!string.IsNullOrWhiteSpace(line) && TryEntry(line) is { } entry && entry.Id == messageId)
+            {
+                DurableFile.WriteText(path, kept.ToString());
+                return true;
+            }
+            kept.Append(line).Append('\n');
+        }
+        return false;
+    }
+
     public void SaveMeta(string conversationId, Meta meta)
     {
         if (!HistoryIds.IsSafe(conversationId)) return;

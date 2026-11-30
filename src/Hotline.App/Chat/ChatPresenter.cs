@@ -46,6 +46,9 @@ internal sealed class ChatPresenter
     private bool _preparingSend;
     private int _transcriptVersion;
     private Task _transcriptRestore = Task.CompletedTask;
+    /// <summary>Edit and resend: the message the box replaces, while the chat stays where it was.</summary>
+    private (string MessageId, long Destination)? _editing;
+    private const string EditTag = "edit-message";
 
     private sealed record StagedAction(string Command, IReadOnlyList<Attachment> Attachments, string Tag);
 
@@ -102,6 +105,8 @@ internal sealed class ChatPresenter
     {
         ApplyAppearance();
         _transcript.Initialize();
+        _transcript.EditRequested = BeginEdit;
+        _transcript.RegenerateRequested = Regenerate;
         _composer.Initialize();
         _attachments.Initialize();
         _voice.Initialize();
@@ -334,12 +339,13 @@ internal sealed class ChatPresenter
                 {
                     if (staged is null) _attachments.Consume(snapshot);
                     ClearDraft();
-                });
+                }, fromBox: staged is null);
                 return;
         }
     }
 
-    private async Task SendMessageAsync(SendRoute.Message message, IReadOnlyList<Attachment> snapshot, Action commitDraft)
+    /// <param name="fromBox">The message box's own text (a message being edited is replaced; a staged quick action never is).</param>
+    private async Task SendMessageAsync(SendRoute.Message message, IReadOnlyList<Attachment> snapshot, Action commitDraft, bool fromBox)
     {
         var destination = _chat.DestinationVersion;
         var transcriptRestore = _transcriptRestore;
@@ -362,7 +368,68 @@ internal sealed class ChatPresenter
         commitDraft();
         if (message.Action is { } action) _log.Info($"quick action /{action}");
         _log.Info($"chat send via {_chat.BackendId}: {message.Text.Length} chars, {attachments.Count} attachment(s)");
+        if (fromBox && TakeEdit() is { } editing)
+        {
+            _log.Info("chat edit and resend");
+            if (!await _chat.RewindAndSendAsync(editing, message.Text, attachments)) _notices.Show(Strings.Chat_EditFailed, InfoBarSeverity.Warning);
+            return;
+        }
         await _chat.SendAsync(message.Text, attachments);
+    }
+
+    // ---- edit and resend, regenerate --------------------------------------------------------------
+
+    /// <summary>✎ on a message: its text and files go back in the box; sending replaces it and everything after it.</summary>
+    private void BeginEdit(ChatMessage message)
+    {
+        if (!_chat.CanRewind(message.Id, out var reason))
+        {
+            _notices.Show(reason ?? Strings.Recent_Busy, InfoBarSeverity.Informational);
+            return;
+        }
+        if (_editing is null && HasDraft)
+        {
+            _notices.Show(Strings.Chat_EditDraftFirst, InfoBarSeverity.Informational); // never throw away what's being written
+            return;
+        }
+        _attachments.TakeAll();
+        foreach (var a in message.Attachments) _attachments.Add(a);
+        _composer.Text = message.Typed ?? message.Text;
+        _editing = (message.Id, _chat.DestinationVersion);
+        var note = message.MissingAttachments.Count == 0 ? Strings.Chat_Editing
+            : Strings.Chat_Editing + " " + L.F(Strings.Chat_EditingMissingFiles, string.Join(", ", message.MissingAttachments));
+        _notices.ShowTagged(EditTag, null, note, InfoBarSeverity.Informational, closable: false, action: (Strings.Common_Cancel, CancelEdit));
+        _popup.Input.Focus(FocusState.Programmatic);
+    }
+
+    private void CancelEdit()
+    {
+        if (_editing is null) return;
+        _editing = null;
+        _notices.Remove(EditTag);
+        _composer.Text = "";
+        _attachments.TakeAll();
+    }
+
+    /// <summary>The message being edited, if the chat is still the one it was in (then the edit ends either way).</summary>
+    private string? TakeEdit()
+    {
+        if (_editing is not { } editing) return null;
+        _editing = null;
+        _notices.Remove(EditTag);
+        return editing.Destination == _chat.DestinationVersion ? editing.MessageId : null;
+    }
+
+    private void Regenerate(string answerId)
+    {
+        if (!_chat.CanRegenerate(answerId, out var reason))
+        {
+            _notices.Show(reason ?? Strings.Recent_Busy, InfoBarSeverity.Informational);
+            return;
+        }
+        CancelEdit();
+        _log.Info("chat regenerate");
+        _tasks.Run("regenerate", () => _chat.RegenerateAsync(answerId));
     }
 
     // ---- chat events ------------------------------------------------------------------------------
@@ -424,7 +491,12 @@ internal sealed class ChatPresenter
                 var failedOn = BackendOf(f.Id);
                 if (IsRealAnswer(f.Id)) _notifier.Finished(failedOn, CurrentChatTitle(), f.Message, failed: true);
                 break;
+            case ConversationRewound r:
+                _transcript.RemoveFrom(r.FromMessageId);
+                break;
             case ConversationReset:
+                _editing = null;
+                _notices.Remove(EditTag);
                 _transcriptVersion++;
                 _transcriptRestore = Task.CompletedTask;
                 _chatTitle = null;

@@ -11,6 +11,8 @@ public sealed record AssistantStatus(string Id, string Message) : ChatEvent;
 public sealed record AssistantCancelled(string Id) : ChatEvent;
 public sealed record AssistantFailed(string Id, BackendErrorKind Kind, string Message) : ChatEvent;
 public sealed record ConversationReset : ChatEvent;
+/// <summary>Edit and resend, regenerate: the message <see cref="FromMessageId"/> and everything after it are gone.</summary>
+public sealed record ConversationRewound(string FromMessageId) : ChatEvent;
 /// <summary>
 /// A saved chat was reopened with its messages in order. <see cref="HasTranscript"/> false: Hotline kept
 /// only its record; the earlier messages are in the CLI's own history.
