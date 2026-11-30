@@ -195,7 +195,7 @@ public sealed class ToolbarEditorTests
     {
         var m = ToolbarEditor.Hide(Grid, "pin");
         Assert.Equal(["captureWindow", "captureScreen"], m.Items(BL));
-        Assert.Equal(["pin", "effort", "model", "provider", "more", "copyLastAnswer"], ToolbarEditor.Hidden(m)); // optional buttons are not placed by default
+        Assert.Equal(["pin", "effort", "model", "provider", "more", "copyLastAnswer", "context"], ToolbarEditor.Hidden(m)); // optional buttons are not placed by default
         foreach (var q in Enum.GetValues<Quadrant>())
         {
             var shown = ToolbarEditor.Show(m, "pin", q);
@@ -594,5 +594,21 @@ public sealed class ToolbarEditorTests
         }
         Assert.True(changed > 1500, $"only {changed} of 7200 edits changed the model");
         Assert.True(invalidActions > 150, $"only {invalidActions} edits tried an invalid quick action name");
+    }
+
+    [Fact]
+    public void The_schema_reserves_every_built_in_id_for_custom_buttons()
+    {
+        static IEnumerable<string> Patterns(System.Text.Json.Nodes.JsonNode? node) => node switch
+        {
+            System.Text.Json.Nodes.JsonObject o => (o["propertyNames"]?["pattern"]?.GetValue<string>() is { } p ? [p] : Array.Empty<string>())
+                .Concat(o.SelectMany(kv => Patterns(kv.Value))),
+            System.Text.Json.Nodes.JsonArray a => a.SelectMany(Patterns),
+            _ => [],
+        };
+        var schema = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "schemas", "toolbar.v3.schema.json")));
+        var pattern = Patterns(schema).Single(p => p.Contains("[Pp][Ii][Nn]", StringComparison.Ordinal));
+        Assert.All(ToolbarModel.BuiltIn.Append("stop"), id => Assert.DoesNotMatch(pattern, id));
+        Assert.Matches(pattern, "myButton");
     }
 }

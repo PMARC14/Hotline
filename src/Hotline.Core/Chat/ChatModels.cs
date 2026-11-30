@@ -15,14 +15,20 @@ public sealed record ChatMessage(
     string Id, ChatRole Role, string Text, IReadOnlyList<Attachment> Attachments, DateTimeOffset At, string? BackendId = null)
 {
     public bool? Completed { get; init; }
+    /// <summary>What the user typed (null: <see cref="Text"/>). A reopened message's text also names files whose bytes weren't kept.</summary>
+    public string? Typed { get; init; }
+    /// <summary>Files this message had that weren't kept (reopened from history): it can't be sent again as it was.</summary>
+    public IReadOnlyList<string> MissingAttachments { get; init; } = [];
 }
 
 /// <summary>
 /// A streamed piece of an answer. <paramref name="ResetBefore"/>: discard what was shown so far (the backend restarted
 /// its answer). <paramref name="Status"/>: a passing note for the panel (e.g. "retrying in 4 s"), not part of the answer.
-/// <paramref name="Session"/>: the CLI conversation this chat now lives in (no text).
+/// <paramref name="Session"/>: the CLI conversation this chat now lives in (no text). <paramref name="Usage"/>: how much of
+/// the context the turn used, as the backend counts it (no text; the last one in a turn counts).
 /// </summary>
-public readonly record struct ChatDelta(string Text, bool ResetBefore = false, string? Status = null, CliSession? Session = null)
+public readonly record struct ChatDelta(string Text, bool ResetBefore = false, string? Status = null, CliSession? Session = null,
+    TokenUsage? Usage = null)
 {
     public static ChatDelta StatusNote(string message) => new("", Status: message);
 }

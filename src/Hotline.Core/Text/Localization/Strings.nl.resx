@@ -342,6 +342,16 @@ Weigeren:
   <data name="Recent_None" xml:space="preserve"><value>Nog geen opgeslagen chats</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>Geen recente chat heeft ‘{0}’ in de titel.</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>{0} berichten, laatste {1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>Vastmaken</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>Losmaken</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>Vastgemaakt</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>Kon die chat niet vastmaken: het geschiedenisbestand ontbreekt of is vergrendeld.</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>Exporteren…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>Deze chat exporteren</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>Hotline heeft geen berichten van deze chat om te exporteren. Open de chat eerst: dan worden ze uit de CLI gelezen.</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>{0} opgeslagen.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Kon {0} niet opslaan: {1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>Map met geschiedenis openen</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>zojuist</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0} min geleden</value></data>
@@ -349,6 +359,9 @@ Weigeren:
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0} d geleden</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>Jij</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>Antwoord kopiëren</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>Bewerken en opnieuw verzenden</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>Opnieuw genereren</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>Opnieuw vragen: vervangt dit antwoord en alles erna</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>Opnieuw proberen</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>Gekopieerd.</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>Het klembord is bezet; probeer het opnieuw.</value></data>
@@ -435,6 +448,13 @@ Weigeren:
   <data name="Attach_TextIn" xml:space="preserve"><value>Tekst in {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} kan geen afbeeldingen lezen.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} kan geen bestanden lezen.</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Eerdere berichten van deze chat staan in de eigen geschiedenis van de CLI, dus Hotline kan ze niet wijzigen. Start een nieuwe chat om het anders te vragen.</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline heeft {0} niet bewaard. Bewerk het bericht en voeg het opnieuw bij.</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>Je bericht bewerken: verzenden vervangt dit bericht en alles erna.</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline heeft {0} niet bewaard: voeg het opnieuw bij als het antwoord het nodig heeft.</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Verzend of maak het berichtvak eerst leeg en bewerk daarna.</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>Dat bericht hoort niet bij de chat (het antwoord is mislukt): gebruik Opnieuw proberen of verzend het opnieuw.</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>Kon dat bericht niet vervangen: de chat is intussen veranderd.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>De backend '{0}' is nog niet beschikbaar.</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>"{0}" is niet geïnstalleerd, dus de server {1} kan niet starten. Installeer {2} en start Hotline daarna opnieuw.</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>"{0}" is niet geïnstalleerd of staat niet in PATH, dus de server {1} kan niet starten. Controleer "command" in mcp.json.</value></data>
@@ -809,8 +829,12 @@ De documentknop kiest de systeemprompt (Instellingen › Prompts).</value></data
   <data name="Guide_Memory_Title" xml:space="preserve"><value>Geheugen</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>/remember en een notitie slaat dit op voor elke chat, welke AI je ook gebruikt. Instellingen › Chat en geschiedenis opent memory.md om het te bewerken.</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>Geschiedenis en doorgaan</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>De klokknop, Ctrl+Up in een leeg berichtvak of /resume opent je chats; typ om te zoeken.
+  <data name="Guide_History_Body" xml:space="preserve"><value>De klokknop, Ctrl+Up in een leeg berichtvak of /resume opent je chats; typ om in de titels en, na een ogenblik, ook in de berichten te zoeken.
+Klik met de rechtermuisknop op een chat (of druk op de menutoets) om deze vast te maken, zodat hij bovenaan blijft en nooit wordt verwijderd, of om hem als Markdown-bestand te exporteren. Deze chat exporteren slaat de geopende chat op.
 Een chat met Claude Code, Codex of Antigravity bevindt zich in de eigen geschiedenis van die tool en gaat verder waar deze gebleven was. Doorgaan in (in de lijst of via de bijbehorende knop) opent deze in een terminal; de andere tools staan onder Meer….</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>Een vraag wijzigen</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>Het potlood bij elk van je berichten zet het terug in het berichtvak: pas het aan en verzend, dan vervangt het dat bericht en alles erna. Opnieuw genereren onder een antwoord stelt de vraag opnieuw.
+De knop voor de contextbalk (voeg deze toe in Instellingen › Venster › Knoppenrijen) loopt vol naarmate de chat verbruikt wat het model kan onthouden; zweef erover voor de aantallen.</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>Antwoorden op de achtergrond</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>Stel een lange vraag en schakel over naar iets anders: een Windows-melding geeft aan wanneer het antwoord klaar is. Esc stopt een antwoord; terwijl de AI nadenkt, draait de cursor.</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>Verplaatsen en formaat wijzigen</value></data>
@@ -932,6 +956,12 @@ API-sleutels worden bewaard in Windows Credential Locker, nooit in een bestand.<
   <data name="ContinueSet_TestFailed" xml:space="preserve"><value>Geen verbinding: {0}</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>Opslaan</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Vul de naam en het adres of de opdracht in.</value></data>
+  <data name="Bar_context" xml:space="preserve"><value>Gebruikte context</value></data>
+  <data name="Context_Of" xml:space="preserve"><value>{0} van {1} contexttokens gebruikt ({2}).</value></data>
+  <data name="Context_AboutOf" xml:space="preserve"><value>Ongeveer {0} van {1} contexttokens gebruikt ({2}).</value></data>
+  <data name="Context_Tokens" xml:space="preserve"><value>{0} contexttokens gebruikt (het venster van het model is onbekend: stel contextWindow in op de verbinding).</value></data>
+  <data name="Context_AboutTokens" xml:space="preserve"><value>Ongeveer {0} contexttokens gebruikt (het venster van het model is onbekend: stel contextWindow in op de verbinding).</value></data>
+  <data name="Context_NearlyFull" xml:space="preserve"><value>Bijna vol: het model kan het begin van de chat vergeten. Een nieuwe chat begint leeg.</value></data>
   <data name="Bar_copyLastAnswer" xml:space="preserve"><value>Laatste antwoord kopiëren</value></data>
   <data name="Shortcuts_Tooltip" xml:space="preserve"><value>Sneltoets: {0}</value></data>
   <data name="Set_Shortcuts_Desc" xml:space="preserve"><value>Toetsnamen blijven Engels. Ctrl, Alt of Win is vereist, behalve bij F1-F24. Leeg schakelt uit; Herstellen zet de standaard terug. Opgeslagen in toolbar.json. Stoppen en alle knoppen moeten verschillende combinaties gebruiken.</value></data>

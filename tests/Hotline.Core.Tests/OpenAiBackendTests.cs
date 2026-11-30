@@ -29,6 +29,19 @@ public sealed class OpenAiBackendTests : TempDirTest
     }
 
     [Fact]
+    public async Task Reports_the_usage_chunk_that_has_no_choices()
+    {
+        var (b, _, secrets) = New(new ConnectionProfile { Id = "oa", Name = "OpenAI", Type = BackendType.OpenAiCompatible, Endpoint = "https://api.openai.com/v1", Model = "gpt-x" },
+            (_, _) => Sse(Chunk("Hi"), """{"choices":[{"delta":{},"finish_reason":"stop"}]}""",
+                """{"choices":[],"usage":{"prompt_tokens":700,"completion_tokens":20,"total_tokens":720}}""", "[DONE]"));
+        secrets.Set(SecretKeys.ApiKey("oa"), "sk-test");
+        var deltas = new List<ChatDelta>();
+        await foreach (var d in b.StreamAsync([U("1", "hi")], default)) deltas.Add(d);
+        Assert.Equal("Hi", string.Concat(deltas.Select(d => d.Text)));
+        Assert.Equal(new TokenUsage(720, null), deltas.Single(d => d.Usage is not null).Usage);
+    }
+
+    [Fact]
     public async Task Streams_chat_completions_with_system_prompt_history_and_key()
     {
         var (b, handler, secrets) = New(new ConnectionProfile { Id = "oa", Name = "OpenRouter", Type = BackendType.OpenAiCompatible, Endpoint = "https://openrouter.ai/api/v1/", Model = "x/model", Effort = "high" },

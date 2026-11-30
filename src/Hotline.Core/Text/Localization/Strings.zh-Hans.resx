@@ -342,6 +342,16 @@
   <data name="Recent_None" xml:space="preserve"><value>还没有保存的聊天</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>没有标题中含有“{0}”的最近聊天。</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>{0} 条消息,最后一条:{1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>固定</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>取消固定</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>已固定</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>无法固定该聊天：其历史记录文件缺失或已锁定。</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>导出…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>导出此聊天</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>Hotline 还没有此聊天的消息可导出。请先打开它，以便从 CLI 读取消息。</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>已保存 {0}。</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>无法保存 {0}：{1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>打开记录文件夹</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>刚刚</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0} 分钟前</value></data>
@@ -349,6 +359,9 @@
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0} 天前</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>你</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>复制回答</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>编辑并重新发送</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>重新生成</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>再问一次：替换此回答及其后面的所有内容</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>重试</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>已复制。</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>剪贴板正忙,请重试。</value></data>
@@ -435,6 +448,13 @@
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} 中的文本</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} 无法读取图像。</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} 无法读取文件。</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>此聊天较早的消息保存在 CLI 自己的历史记录中，因此 Hotline 无法更改它们。请开始新聊天以换一种方式提问。</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline 未保留 {0}。请编辑消息并重新附加。</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>正在编辑你的消息：发送后将替换该消息及其后面的所有内容。</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline 未保留 {0}：如果回答需要，请重新附加。</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>请先发送或清空消息框，然后再编辑。</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>该消息不属于此聊天（其回答失败）：请使用“重试”，或重新发送。</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>无法替换该消息：聊天在此期间已发生变化。</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>后端“{0}”暂不可用。</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>未安装“{0}”,因此 {1} 服务器无法启动。请安装 {2},然后重启 Hotline。</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>未安装“{0}”或其不在 PATH 中,因此 {1} 服务器无法启动。请检查 mcp.json 中的“command”。</value></data>
@@ -809,8 +829,12 @@
   <data name="Guide_Memory_Title" xml:space="preserve"><value>记忆</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>输入 /remember 加上备注即可在每次聊天中保存该内容，无论使用哪种 AI。设置 › 聊天和记录可打开 memory.md 进行编辑。</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>历史记录与继续</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>时钟按钮、在空消息框中按 Ctrl+Up 或输入 /resume 均可打开历史聊天；键入即可搜索。
+  <data name="Guide_History_Body" xml:space="preserve"><value>时钟按钮、在空消息框中按 Ctrl+Up 或输入 /resume 均可打开你的聊天；键入即可搜索标题，稍等片刻还可搜索消息内容。
+右键单击聊天（或按菜单键）可将其固定（保持在顶部且永不删除），或将其导出为 Markdown 文件。“导出此聊天”会保存当前打开的聊天。
 与 Claude Code、Codex 或 Antigravity 的聊天会保存在该工具自带的历史记录中，并从上次中断处继续。“在…中继续”（位于列表中或其按钮）可在终端中将其打开；其他工具位于“更多…”下。</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>更改问题</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>任意一条你的消息旁的铅笔图标可将其放回消息框：修改并发送后，它会替换该消息及其后面的所有内容。回答下方的“重新生成”会重新提出该问题。
+上下文条按钮（可在 设置 › 窗口 › 按钮行 中添加）会随着聊天占用模型可记住的容量而逐渐填满；将鼠标悬停在上面可查看具体数值。</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>后台回答</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>提出较长的问题后可切至其他应用：回答准备就绪时 Windows 通知会提醒你。按 Esc 可停止回答；AI 思考时，光标会旋转。</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>移动与调整大小</value></data>
@@ -932,6 +956,12 @@ API 密钥保存在 Windows Credential Locker 中，绝不会写入文件.</valu
   <data name="ContinueSet_TestFailed" xml:space="preserve"><value>无法连接:{0}</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>保存</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>请填写名称以及地址或命令。</value></data>
+  <data name="Bar_context" xml:space="preserve"><value>已用上下文</value></data>
+  <data name="Context_Of" xml:space="preserve"><value>已用 {0} / {1} 个上下文 token（{2}）。</value></data>
+  <data name="Context_AboutOf" xml:space="preserve"><value>已用约 {0} / {1} 个上下文 token（{2}）。</value></data>
+  <data name="Context_Tokens" xml:space="preserve"><value>已用 {0} 个上下文 token（模型窗口大小未知：请在连接中设置 contextWindow）。</value></data>
+  <data name="Context_AboutTokens" xml:space="preserve"><value>已用约 {0} 个上下文 token（模型窗口大小未知：请在连接中设置 contextWindow）。</value></data>
+  <data name="Context_NearlyFull" xml:space="preserve"><value>即将用满：模型可能会忘记聊天的开头部分。新聊天将从空白开始。</value></data>
   <data name="Bar_copyLastAnswer" xml:space="preserve"><value>复制上一条回答</value></data>
   <data name="Shortcuts_Tooltip" xml:space="preserve"><value>快捷键：{0}</value></data>
   <data name="Set_Shortcuts_Desc" xml:space="preserve"><value>按键名称使用英文。除 F1-F24 外，需要 Ctrl、Alt 或 Win。留空禁用；重置恢复默认值。保存在 toolbar.json 中。停止和所有按钮必须使用不同组合。</value></data>

@@ -342,6 +342,16 @@ Deny:
   <data name="Recent_None" xml:space="preserve"><value>No saved chats yet</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>No recent chat has “{0}” in its title.</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>{0} messages, last {1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>Unpin</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>Pinned</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>Couldn't pin that chat: its history file is missing or locked.</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>Export…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>Export this chat</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>Hotline has no messages of this chat to export. Open it first: that reads them from the CLI.</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>Saved {0}.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Couldn't save {0}: {1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>Open history folder</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>just now</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0} min ago</value></data>
@@ -349,6 +359,9 @@ Deny:
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0} d ago</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>You</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>Copy response</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>Edit and resend</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>Regenerate</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>Ask again: replaces this answer and everything after it</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>Retry</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>Copied.</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>The clipboard is busy; try again.</value></data>
@@ -435,6 +448,13 @@ Deny:
   <data name="Attach_TextIn" xml:space="preserve"><value>Text in {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} can't read images.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} can't read files.</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>This chat's earlier messages are in the CLI's own history, so Hotline can't change them. Start a new chat to ask differently.</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline didn't keep {0}. Edit the message and attach it again.</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>Editing your message: sending replaces it and everything after it.</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline didn't keep {0}: attach it again if the answer needs it.</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Send or clear the message box first, then edit.</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>That message isn't part of the chat (its answer failed): use Retry, or send it again.</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>Couldn't replace that message: the chat changed meanwhile.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>The '{0}' backend isn't available yet.</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>"{0}" isn't installed, so the {1} server can't start. Install {2}, then restart Hotline.</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>"{0}" isn't installed or isn't on PATH, so the {1} server can't start. Check "command" in mcp.json.</value></data>
@@ -810,8 +830,12 @@ The document button picks the system prompt (Settings › Prompts).</value></dat
   <data name="Guide_Memory_Title" xml:space="preserve"><value>Memory</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>/remember and a note saves it for every chat, whichever AI you use. Settings › Chat and history opens memory.md to edit it.</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>History and continuing</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>The clock button, Ctrl+Up in an empty message box, or /resume opens your chats; type to search.
+  <data name="Guide_History_Body" xml:space="preserve"><value>The clock button, Ctrl+Up in an empty message box, or /resume opens your chats; type to search their titles and, after a moment, their messages too.
+Right-click a chat (or press the menu key) to pin it, which keeps it at the top and never deletes it, or to export it as a Markdown file. Export this chat saves the open one.
 A chat with Claude Code, Codex or Antigravity lives in that tool's own history and picks up where it left off. Continue in (in the list, or its button) opens it in a terminal; the other tools are under More….</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>Changing a question</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>The pencil by any of your messages puts it back in the message box: change it and send, and it replaces that message and everything after it. Regenerate under an answer asks its question again.
+The context bar button (add it in Settings › Window › Button rows) fills as the chat uses up what the model can keep in mind; hover it for the numbers.</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>Answers in the background</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>Ask something long and switch away: a Windows notification says when it's ready. Esc stops an answer; while the AI is thinking, the cursor spins.</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>Moving and resizing</value></data>
@@ -932,6 +956,12 @@ API keys are kept in Windows Credential Locker, never in a file.</value></data>
   <data name="ContinueSet_TestFailed" xml:space="preserve"><value>Couldn't connect: {0}</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>Save</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Fill in the name and the address or command.</value></data>
+  <data name="Bar_context" xml:space="preserve"><value>Context used</value></data>
+  <data name="Context_Of" xml:space="preserve"><value>{0} of {1} tokens of context used ({2}).</value></data>
+  <data name="Context_AboutOf" xml:space="preserve"><value>About {0} of {1} tokens of context used ({2}).</value></data>
+  <data name="Context_Tokens" xml:space="preserve"><value>{0} tokens of context used (the model's window is unknown: set contextWindow on the connection).</value></data>
+  <data name="Context_AboutTokens" xml:space="preserve"><value>About {0} tokens of context used (the model's window is unknown: set contextWindow on the connection).</value></data>
+  <data name="Context_NearlyFull" xml:space="preserve"><value>Nearly full: the model may forget the start of the chat. A new chat starts empty.</value></data>
   <data name="Bar_copyLastAnswer" xml:space="preserve"><value>Copy last answer</value></data>
   <data name="Shortcuts_Tooltip" xml:space="preserve"><value>Shortcut: {0}</value></data>
   <data name="Set_Shortcuts_Desc" xml:space="preserve"><value>Toolbar shortcuts use English key names and require Ctrl, Alt or Win, except F1-F24. Blank disables; Reset restores the default. Saved in toolbar.json. Stop, built-ins and custom buttons must use different combinations.</value></data>

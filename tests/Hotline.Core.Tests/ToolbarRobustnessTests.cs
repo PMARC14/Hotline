@@ -120,7 +120,8 @@ public sealed class ToolbarRobustnessTests
         var canShrink = f.Right.Length > 0 && f.Right[^1] > f.Overflow * 1.5;
         var smallest = f.Width(0, Math.Max(0, f.Right.Length - 1), shrunk: canShrink);
         // Two compact right buttons can fit where replacing one with the wider menu button would not.
-        if (Math.Min(f.Width(0, 0), smallest) <= room)
+        // A whole row narrower than the "⋯" button that would replace it (one half-width button) fits where the menu can't.
+        if (Math.Min(Math.Min(f.Width(0, 0), smallest), f.Width(f.Left.Length, 0)) <= room)
         {
             Assert.True(f.Used <= room + 1e-9, $"{where}: uses {f.Used} of {room} ({fit})");
             // The right group gave up no more than it had to: one more button back would not fit (with the pickers' room if kept).

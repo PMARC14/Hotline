@@ -137,6 +137,21 @@ public sealed class CliResumeTests : TempDirTest
         Assert.DoesNotContain("--resume", _factory.Started[1].Args);
     }
 
+    [Fact]
+    public async Task Claude_after_a_rewind_starts_a_new_session_and_replays_the_kept_turns()
+    {
+        _factory.Create = () => new FakeLineProcess { Respond = _ => ClaudeAnswer(SessionA, "ok") };
+        var backend = Claude();
+        await Collect(backend.StreamAsync([U("1", "one")], default));
+        backend.Resume = new CliSession(SessionA, "");
+        await Collect(backend.StreamAsync([U("1", "one"), A("2", "ok"), U("3", "two")], default));
+        backend.Resume = null; // regenerate "two": the old session still holds its answer
+        await Collect(backend.StreamAsync([U("1", "one"), A("2", "ok"), U("5", "two")], default));
+        Assert.Equal(2, _factory.Started.Count);
+        Assert.DoesNotContain("--resume", _factory.Started[1].Args);
+        Assert.Contains("previous_conversation", _factory.Started[1].Process.Written.Single());
+    }
+
     // ---- Antigravity
 
     private static IEnumerable<string> AgyAnswer(string session, string text) =>
@@ -177,6 +192,21 @@ public sealed class CliResumeTests : TempDirTest
         await Collect(Agy().StreamAsync([U("1", "hi")], default));
         var args = _factory.Started[0].Args;
         Assert.Equal(["--project", "0f6c2d1e-aaaa-4bbb-8ccc-123456789abc"], args.Skip(args.ToList().IndexOf("--project")).Take(2));
+    }
+
+    [Fact]
+    public async Task Agy_after_a_rewind_starts_a_new_conversation_and_replays_the_kept_turns()
+    {
+        _factory.Create = () => new FakeLineProcess { Respond = _ => AgyAnswer(SessionA, "ok") };
+        var backend = Agy();
+        await Collect(backend.StreamAsync([U("1", "one")], default));
+        backend.Resume = new CliSession(SessionA, "");
+        await Collect(backend.StreamAsync([U("1", "one"), A("2", "ok"), U("3", "two")], default));
+        backend.Resume = null; // edit "two": the old conversation still holds its answer
+        await Collect(backend.StreamAsync([U("1", "one"), A("2", "ok"), U("5", "two, edited")], default));
+        Assert.Equal(2, _factory.Started.Count);
+        Assert.DoesNotContain("--conversation", _factory.Started[1].Args);
+        Assert.Contains(_factory.Started[1].Process.Written, w => w.Contains("Conversation so far"));
     }
 
     [Fact]

@@ -12,4 +12,6 @@ internal static class Glyphs
     public static readonly string Pin = char.ConvertFromUtf32(0xE718);
     public static readonly string More = char.ConvertFromUtf32(0xE712);
     public static readonly string Flag = char.ConvertFromUtf32(0xE7C1);
+    public static readonly string Edit = char.ConvertFromUtf32(0xE70F);
+    public static readonly string Refresh = char.ConvertFromUtf32(0xE72C);
 }

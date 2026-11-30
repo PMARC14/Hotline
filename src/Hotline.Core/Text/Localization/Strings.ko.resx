@@ -342,6 +342,16 @@
   <data name="Recent_None" xml:space="preserve"><value>저장된 채팅이 아직 없습니다</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>제목에 “{0}”이(가) 들어간 최근 채팅이 없습니다.</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>메시지 {0}개, 최근: {1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>고정</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>고정 해제</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>고정됨</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>해당 채팅을 고정할 수 없습니다: 기록 파일이 없거나 잠겨 있습니다.</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>내보내기…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>이 채팅 내보내기</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>내보낼 이 채팅의 메시지가 Hotline에 없습니다. 먼저 채팅을 열어 CLI에서 읽어 오세요.</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>{0} 저장됨.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>{0}을(를) 저장할 수 없습니다: {1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>기록 폴더 열기</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>방금</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0}분 전</value></data>
@@ -349,6 +359,9 @@
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0}일 전</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>나</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>답변 복사</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>편집 후 다시 보내기</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>다시 생성</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>다시 묻기: 이 답변과 그 이후 내용을 모두 바꿉니다</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>다시 시도</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>복사했습니다.</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>클립보드가 사용 중입니다. 다시 시도하세요.</value></data>
@@ -435,6 +448,13 @@
   <data name="Attach_TextIn" xml:space="preserve"><value>{0}의 텍스트</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0}은(는) 이미지를 읽을 수 없습니다.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0}은(는) 파일을 읽을 수 없습니다.</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>이 채팅의 이전 메시지는 CLI 자체 기록에 있어 Hotline에서 바꿀 수 없습니다. 다르게 질문하려면 새 채팅을 시작하세요.</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline이 {0}을(를) 보관하지 않았습니다. 메시지를 편집해 다시 첨부하세요.</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>내 메시지 편집 중: 보내면 이 메시지와 그 이후 내용이 모두 바뀝니다.</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline이 {0}을(를) 보관하지 않았습니다: 답변에 필요하면 다시 첨부하세요.</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>먼저 메시지 상자를 보내거나 비운 다음 편집하세요.</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>해당 메시지는 채팅에 포함되지 않습니다(답변 실패): '다시 시도'를 사용하거나 다시 보내세요.</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>해당 메시지를 바꿀 수 없습니다: 그사이에 채팅이 변경되었습니다.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>'{0}' 백엔드는 아직 사용할 수 없습니다.</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>"{0}"이(가) 설치되어 있지 않아 {1} 서버를 시작할 수 없습니다. {2}을(를) 설치한 다음 Hotline을 다시 시작하세요.</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>"{0}"이(가) 설치되어 있지 않거나 PATH에 없어 {1} 서버를 시작할 수 없습니다. mcp.json의 "command"를 확인하세요.</value></data>
@@ -809,8 +829,12 @@
   <data name="Guide_Memory_Title" xml:space="preserve"><value>메모리</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>/remember와 메모를 입력하면 어떤 AI를 사용하든 모든 채팅에 저장됩니다. 설정 › 채팅 및 기록에서 memory.md를 열어 편집할 수 있습니다.</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>기록 및 계속하기</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>시계 단추, 빈 메시지 상자에서 Ctrl+Up 또는 /resume을 사용하여 채팅을 열 수 있으며, 입력하여 검색할 수 있습니다.
-Claude Code, Codex 또는 Antigravity와의 채팅은 해당 도구 자체 기록에 유지되며 중단한 지점부터 다시 시작됩니다. '다음에서 계속'(목록 또는 해당 단추)을 누르면 터미널에서 열리며, 다른 도구는 자세히…에 있습니다.</value></data>
+  <data name="Guide_History_Body" xml:space="preserve"><value>시계 단추, 빈 메시지 상자에서 Ctrl+Up, 또는 /resume을 사용하면 채팅이 열립니다. 입력하면 제목을 검색하고 잠시 후 메시지 내용도 검색합니다.
+채팅을 마우스 오른쪽 단추로 클릭하거나(또는 메뉴 키를 눌러) 고정하면 맨 위에 유지되며 삭제되지 않고, Markdown 파일로 내보낼 수도 있습니다. '이 채팅 내보내기'는 열려 있는 채팅을 저장합니다.
+Claude Code, Codex 또는 Antigravity와의 채팅은 해당 도구 자체 기록에 유지되며 중단한 지점부터 이어집니다. '다음에서 계속'(목록 또는 해당 단추)을 누르면 터미널에서 열리며, 다른 도구는 '자세히…'에 있습니다.</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>질문 바꾸기</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>내 메시지 옆의 연필 아이콘을 누르면 해당 메시지가 메시지 상자로 다시 들어갑니다. 고쳐서 보내면 그 메시지와 이후 내용이 모두 바뀝니다. 답변 아래의 '다시 생성'은 그 질문을 다시 묻습니다.
+컨텍스트 막대 단추(설정 › 창 › 단추 행에서 추가)는 채팅이 모델이 기억할 수 있는 용량을 사용할수록 채워집니다. 마우스를 올리면 수치를 볼 수 있습니다.</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>백그라운드 응답</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>긴 질문을 입력하고 다른 작업을 하세요. 답변이 준비되면 Windows 알림으로 알려 드립니다. Esc를 누르면 답변이 중단되며, AI가 생각하는 동안에는 커서가 회전합니다.</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>이동 및 크기 조정</value></data>
@@ -932,6 +956,12 @@ API 키는 Windows Credential Locker에 보관되며, 파일에는 절대 저장
   <data name="ContinueSet_TestFailed" xml:space="preserve"><value>연결할 수 없음: {0}</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>저장</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>이름과 주소 또는 명령을 입력하세요.</value></data>
+  <data name="Bar_context" xml:space="preserve"><value>사용된 컨텍스트</value></data>
+  <data name="Context_Of" xml:space="preserve"><value>컨텍스트 {1}토큰 중 {0}토큰 사용됨({2}).</value></data>
+  <data name="Context_AboutOf" xml:space="preserve"><value>컨텍스트 {1}토큰 중 약 {0}토큰 사용됨({2}).</value></data>
+  <data name="Context_Tokens" xml:space="preserve"><value>컨텍스트 {0}토큰 사용됨(모델의 창 크기를 알 수 없음: 연결에서 contextWindow를 설정하세요).</value></data>
+  <data name="Context_AboutTokens" xml:space="preserve"><value>컨텍스트 약 {0}토큰 사용됨(모델의 창 크기를 알 수 없음: 연결에서 contextWindow를 설정하세요).</value></data>
+  <data name="Context_NearlyFull" xml:space="preserve"><value>거의 가득 참: 모델이 채팅의 앞부분을 잊을 수 있습니다. 새 채팅은 비어 있는 상태로 시작합니다.</value></data>
   <data name="Bar_copyLastAnswer" xml:space="preserve"><value>마지막 답변 복사</value></data>
   <data name="Shortcuts_Tooltip" xml:space="preserve"><value>바로 가기: {0}</value></data>
   <data name="Set_Shortcuts_Desc" xml:space="preserve"><value>키 이름은 영어로 씁니다. F1-F24 외에는 Ctrl, Alt 또는 Win이 필요합니다. 빈칸은 비활성화, 초기화는 기본값 복원입니다. toolbar.json에 저장됩니다. 중지와 모든 버튼은 서로 다른 조합을 써야 합니다.</value></data>

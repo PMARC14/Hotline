@@ -69,6 +69,7 @@ internal sealed class ToolbarRenderer
             ["continueIn"] = popup.ContinueInButton, ["newChat"] = popup.NewChatButton, ["settings"] = popup.SettingsButton,
             [ToolbarModel.MoreId] = _moreItem,
             ["copyLastAnswer"] = popup.CopyLastAnswerButton,
+            ["context"] = popup.ContextButton,
         };
         // Clicking a bar button leaves keyboard focus in the message box: with 26H2 the Copilot key's keystrokes reached a
         // focused pin button and turned pinning off.
@@ -475,7 +476,7 @@ internal sealed class ToolbarRenderer
         }
         var button = _builtIn[id];
         var text = L.Get("Bar_" + id);
-        var icon = new FontIcon { Glyph = button.Content as string ?? "" };
+        var icon = new FontIcon { Glyph = button.Content as string ?? button.Tag as string ?? "" }; // Tag: a button that shows more than a glyph
         if (button is ToggleButton toggle)
         {
             var item = new ToggleMenuFlyoutItem { Text = text, Icon = icon, IsChecked = toggle.IsChecked == true };

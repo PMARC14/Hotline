@@ -45,6 +45,15 @@ public sealed class AnthropicBackendTests : TempDirTest
         new() { Id = "claude-api", Name = "Claude API", Type = BackendType.Anthropic, Model = model, Effort = effort };
 
     [Fact]
+    public async Task Reports_the_context_the_answer_used()
+    {
+        var (b, _) = New(Claude(), _ => Stream(texts: ["Hi"]));
+        var deltas = new List<ChatDelta>();
+        await foreach (var d in b.StreamAsync([U("1", "hi")], default)) deltas.Add(d);
+        Assert.Equal(new TokenUsage(5 + 3, null), deltas.Single(d => d.Usage is not null).Usage); // the prompt, then the final output count
+    }
+
+    [Fact]
     public async Task Max_tokens_keeps_the_text_and_adds_a_note()
     {
         var (b, _) = New(Claude(), _ => Stream("max_tokens", "Partial"));

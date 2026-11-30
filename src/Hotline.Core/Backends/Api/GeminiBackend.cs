@@ -35,6 +35,7 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
 
         var offered = await ToolLoop.ToolsFor(profile, tools, ct);
         var contents = Contents(conversation);
+        int? used = null; // the last request's context use (usageMetadata.totalTokenCount: the prompt and the answer)
         for (var round = 0; ; round++)
         {
             var modelParts = new JsonArray();
@@ -60,6 +61,9 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
                     if (root.TryGetProperty("promptFeedback", out var feedback) && feedback.ValueKind == JsonValueKind.Object
                         && Str(feedback, "blockReason") is { } reason)
                         throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_Blocked, ApiCommon.Name(profile), reason));
+                    if (root.TryGetProperty("usageMetadata", out var meta) && meta.ValueKind == JsonValueKind.Object
+                        && meta.TryGetProperty("totalTokenCount", out var total) && total.ValueKind == JsonValueKind.Number && total.TryGetInt32(out var count) && count >= 0)
+                        used = count;
                     if (!root.TryGetProperty("candidates", out var candidates) || candidates.ValueKind != JsonValueKind.Array
                         || candidates.GetArrayLength() == 0 || candidates[0].ValueKind != JsonValueKind.Object) continue;
                     var candidate = candidates[0];
@@ -94,11 +98,16 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
                     yield return ChatDelta.StatusNote(Strings.Api_AnswerCutOff);
                 if (finishReason == "MAX_TOKENS")
                     yield return ChatDelta.StatusNote(L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finishReason));
+                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
                 yield break;
             }
             if (finishReason != "STOP")
                 throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finishReason ?? "EOF"));
-            if (offered.Count == 0) yield break;
+            if (offered.Count == 0)
+            {
+                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
+                yield break;
+            }
             contents.Add(new JsonObject { ["role"] = "model", ["parts"] = modelParts });
             var responses = new JsonArray();
             foreach (var (name, id, args) in calls)
@@ -118,6 +127,7 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
             if (round + 1 >= ToolLoop.MaxRounds)
             {
                 yield return new ChatDelta(ToolLoop.RoundLimitNote);
+                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
                 yield break;
             }
         }

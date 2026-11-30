@@ -342,6 +342,16 @@ Reddet:
   <data name="Recent_None" xml:space="preserve"><value>Henüz kaydedilmiş sohbet yok</value></data>
   <data name="Recent_NoMatch" xml:space="preserve"><value>Başlığında “{0}” geçen yakın tarihli sohbet yok.</value></data>
   <data name="Recent_Tip" xml:space="preserve"><value>{0} ileti, son {1:g}</value></data>
+  <data name="Recent_Pin" xml:space="preserve"><value>Sabitle</value></data>
+  <data name="Recent_Unpin" xml:space="preserve"><value>Sabitlemeyi kaldır</value></data>
+  <data name="Recent_Pinned" xml:space="preserve"><value>Sabitlendi</value></data>
+  <data name="Recent_PinFailed" xml:space="preserve"><value>Bu sohbet sabitlenemedi: geçmiş dosyası eksik veya kilitli.</value></data>
+  <data name="Recent_Export" xml:space="preserve"><value>Dışa aktar…</value></data>
+  <data name="Recent_ExportCurrent" xml:space="preserve"><value>Bu sohbeti dışa aktar</value></data>
+  <data name="Export_Nothing" xml:space="preserve"><value>Hotline'da bu sohbete ait dışa aktarılacak ileti yok. Önce sohbeti açın: bu, iletileri CLI'dan okur.</value></data>
+  <data name="Export_PickerType" xml:space="preserve"><value>Markdown</value></data>
+  <data name="Export_Saved" xml:space="preserve"><value>{0} kaydedildi.</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>{0} kaydedilemedi: {1}</value></data>
   <data name="Recent_OpenFolder" xml:space="preserve"><value>Geçmiş klasörünü aç</value></data>
   <data name="Recent_JustNow" xml:space="preserve"><value>az önce</value></data>
   <data name="Recent_MinutesAgo" xml:space="preserve"><value>{0} dk önce</value></data>
@@ -349,6 +359,9 @@ Reddet:
   <data name="Recent_DaysAgo" xml:space="preserve"><value>{0} g önce</value></data>
   <data name="Transcript_You" xml:space="preserve"><value>Siz</value></data>
   <data name="Transcript_CopyResponse" xml:space="preserve"><value>Yanıtı kopyala</value></data>
+  <data name="Transcript_Edit" xml:space="preserve"><value>Düzenle ve yeniden gönder</value></data>
+  <data name="Transcript_Regenerate" xml:space="preserve"><value>Yeniden oluştur</value></data>
+  <data name="Transcript_RegenerateTip" xml:space="preserve"><value>Yeniden sor: bu yanıtı ve sonrasındaki her şeyi değiştirir</value></data>
   <data name="Transcript_Retry" xml:space="preserve"><value>Yeniden dene</value></data>
   <data name="Transcript_Copied" xml:space="preserve"><value>Kopyalandı.</value></data>
   <data name="Transcript_ClipboardBusy" xml:space="preserve"><value>Pano meşgul; yeniden deneyin.</value></data>
@@ -435,6 +448,13 @@ Reddet:
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} içindeki metin</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} görüntüleri okuyamaz.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} dosyaları okuyamaz.</value></data>
+  <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Bu sohbetin önceki iletileri CLI'ın kendi geçmişindedir, bu nedenle Hotline bunları değiştiremez. Farklı sormak için yeni bir sohbet başlatın.</value></data>
+  <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline {0} dosyasını saklamadı. İletiyi düzenleyip yeniden ekleyin.</value></data>
+  <data name="Chat_Editing" xml:space="preserve"><value>İletiniz düzenleniyor: göndermek bu iletiyi ve sonrasındaki her şeyi değiştirir.</value></data>
+  <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline {0} dosyasını saklamadı: yanıtın ihtiyacı varsa yeniden ekleyin.</value></data>
+  <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Önce ileti kutusunu gönderin veya temizleyin, ardından düzenleyin.</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>Bu mesaj sohbetin parçası değil (yanıtı başarısız oldu): Yeniden dene'yi kullan veya tekrar gönder.</value></data>
+  <data name="Chat_EditFailed" xml:space="preserve"><value>Bu ileti değiştirilemedi: sohbet bu sırada değişti.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>'{0}' arka ucu henüz kullanılamıyor.</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>"{0}" yüklü değil, bu yüzden {1} sunucusu başlayamıyor. {2} yükleyin, ardından Hotline'ı yeniden başlatın.</value></data>
   <data name="Mcp_Missing" xml:space="preserve"><value>"{0}" yüklü değil veya PATH'te yok, bu yüzden {1} sunucusu başlayamıyor. mcp.json içindeki "command" değerini kontrol edin.</value></data>
@@ -809,8 +829,12 @@ Belge düğmesi sistem istemini seçer (Ayarlar › İstemler).</value></data>
   <data name="Guide_Memory_Title" xml:space="preserve"><value>Bellek</value></data>
   <data name="Guide_Memory_Body" xml:space="preserve"><value>/remember ve bir not, hangi AI'ı kullanırsanız kullanın bunu her sohbet için kaydeder. Ayarlar › Sohbet ve geçmiş, düzenlemeniz için memory.md dosyasını açar.</value></data>
   <data name="Guide_History_Title" xml:space="preserve"><value>Geçmiş ve devam etme</value></data>
-  <data name="Guide_History_Body" xml:space="preserve"><value>Saat düğmesi, boş bir ileti kutusunda Ctrl+Up veya /resume sohbetlerinizi açar; aramak için yazın.
-Claude Code, Codex veya Antigravity ile yapılan bir sohbet, o aracın kendi geçmişinde yer alır ve kaldığı yerden devam eder. Şurada devam et (listede veya düğmesinde) bir terminalde açar; diğer araçlar Daha fazla… altındadır.</value></data>
+  <data name="Guide_History_Body" xml:space="preserve"><value>Saat düğmesi, boş bir ileti kutusunda Ctrl+Up veya /resume sohbetlerinizi açar; başlıklarını ve bir an sonra iletilerini de aramak için yazın.
+Bir sohbeti en üstte tutup hiç silinmemesi için sabitlemek veya Markdown dosyası olarak dışa aktarmak üzere üzerine sağ tıklayın (ya da menü tuşuna basın). Bu sohbeti dışa aktar, açık olanı kaydeder.
+Claude Code, Codex veya Antigravity ile yapılan bir sohbet, o aracın kendi geçmişinde yer alır ve kaldığı yerden devam eder. Şurada devam et (listede veya düğmesinde) onu bir terminalde açar; diğer araçlar Daha fazla… altındadır.</value></data>
+  <data name="Guide_Change_Title" xml:space="preserve"><value>Bir soruyu değiştirme</value></data>
+  <data name="Guide_Change_Body" xml:space="preserve"><value>Herhangi bir iletinizin yanındaki kalem onu ileti kutusuna geri koyar: değiştirip gönderdiğinizde o iletiyi ve sonrasındaki her şeyi değiştirir. Bir yanıtın altındaki Yeniden oluştur, sorusunu yeniden sorar.
+Bağlam çubuğu düğmesi (Ayarlar › Pencere › Düğme satırları içinden ekleyin) sohbet modelin aklında tutabildiklerini kullandıkça dolar; sayıları görmek için üzerine gelin.</value></data>
   <data name="Guide_Background_Title" xml:space="preserve"><value>Arka planda yanıtlar</value></data>
   <data name="Guide_Background_Body" xml:space="preserve"><value>Uzun bir soru sorun ve başka bir uygulamaya geçin: hazır olduğunda bir Windows bildirimi haber verir. Esc yanıtı durdurur; AI düşünürken imleç döner.</value></data>
   <data name="Guide_Move_Title" xml:space="preserve"><value>Taşıma ve yeniden boyutlandırma</value></data>
@@ -932,6 +956,12 @@ API anahtarları Windows Credential Locker içinde saklanır, asla bir dosyada t
   <data name="ContinueSet_TestFailed" xml:space="preserve"><value>Bağlanılamadı: {0}</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>Kaydet</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Adı ve adresi ya da komutu girin.</value></data>
+  <data name="Bar_context" xml:space="preserve"><value>Kullanılan bağlam</value></data>
+  <data name="Context_Of" xml:space="preserve"><value>{1} bağlam belirtecinden {0} kadarı kullanıldı ({2}).</value></data>
+  <data name="Context_AboutOf" xml:space="preserve"><value>{1} bağlam belirtecinden yaklaşık {0} kadarı kullanıldı ({2}).</value></data>
+  <data name="Context_Tokens" xml:space="preserve"><value>{0} bağlam belirteci kullanıldı (modelin penceresi bilinmiyor: bağlantıda contextWindow değerini ayarlayın).</value></data>
+  <data name="Context_AboutTokens" xml:space="preserve"><value>Yaklaşık {0} bağlam belirteci kullanıldı (modelin penceresi bilinmiyor: bağlantıda contextWindow değerini ayarlayın).</value></data>
+  <data name="Context_NearlyFull" xml:space="preserve"><value>Neredeyse dolu: model sohbetin başını unutabilir. Yeni bir sohbet boş başlar.</value></data>
   <data name="Bar_copyLastAnswer" xml:space="preserve"><value>Son yanıtı kopyala</value></data>
   <data name="Shortcuts_Tooltip" xml:space="preserve"><value>Kısayol: {0}</value></data>
   <data name="Set_Shortcuts_Desc" xml:space="preserve"><value>Tuş adları İngilizce kalır. F1-F24 dışında Ctrl, Alt veya Win gerekir. Boş alan devre dışı bırakır; Sıfırla varsayılanı geri getirir. toolbar.json dosyasına kaydedilir. Durdur ve tüm düğmeler farklı birleşimler kullanmalıdır.</value></data>

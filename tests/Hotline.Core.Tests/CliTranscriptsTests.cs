@@ -16,7 +16,7 @@ public sealed class CliTranscriptsTests : IDisposable
     }
 
     private static string[] Show(IReadOnlyList<HistoryStore.Entry>? entries) =>
-        [.. (entries ?? []).Select(e => $"{(e.Role == ChatRole.User ? "U" : "A")}: {e.Text}")];
+        [.. (entries ?? []).Select(e => $"{(e.Role == ChatRole.User ? "U" : "A")}: {e.ToMessage().Text}")];
 
     // ---- unwrapping what Hotline sent -----------------------------------------------------------
 
@@ -38,6 +38,16 @@ public sealed class CliTranscriptsTests : IDisposable
         var sent = Hotline.Core.Backends.Agy.AgyProtocol.ComposePrompt("what's my name?", [], [], [],
             "Be brief.\n\n## Notes the user saved about themselves\n- name: Pat");
         Assert.Equal("what's my name?", CliTranscripts.Unwrap(sent));
+    }
+
+    [Fact]
+    public void Replayed_earlier_turns_are_read_back_in_both_wordings()
+    {
+        var claude = "<previous_conversation>\n<turn role=\"user\">\nfirst\n[attached: a.txt]\n</turn>\n<turn role=\"assistant\">\nline 1\n</turn> not the end\n</turn>\n</previous_conversation>\n\nNew message:\nnext";
+        Assert.Equal([(ChatRole.User, "first\n[attached: a.txt]"), (ChatRole.Assistant, "line 1\n</turn> not the end")], CliTranscripts.Replayed(claude));
+        var agy = "Instructions for this conversation:\nbe brief\n\nConversation so far (for context):\r\nUser: hi\r\nAssistant: two\r\nlines\r\n\r\nNew message:\r\nnext";
+        Assert.Equal([(ChatRole.User, "hi"), (ChatRole.Assistant, "two\nlines")], CliTranscripts.Replayed(agy));
+        Assert.Empty(CliTranscripts.Replayed("just a message"));
     }
 
     // ---- Claude Code ------------------------------------------------------------------------------
@@ -65,8 +75,13 @@ public sealed class CliTranscriptsTests : IDisposable
             """{"type":"user","message":null}""",
         ]);
         var entries = CliTranscripts.Read(BackendType.ClaudeCode, "s1", _home, "claude");
-        Assert.Equal(["U: hello", "A: Hi\n\nthere", "U: and more\n[attached: image]", "A: Sure.", "U: [attached: image]", "A: a cat"], Show(entries));
+        // The replayed earlier turn shows too (a session Hotline started after a rewind or a connection switch).
+        Assert.Equal(["U: old", "U: hello", "A: Hi\n\nthere", "U: and more\n[attached: image]", "A: Sure.", "U: [attached: image]", "A: a cat"], Show(entries));
         Assert.Equal(new DateTimeOffset(2026, 10, 15, 10, 0, 0, TimeSpan.Zero), entries![0].At);
+        // Files are known by name, so Regenerate can say they weren't kept.
+        var more = entries[3].ToMessage();
+        Assert.Equal("and more", more.Typed);
+        Assert.Equal(["image"], more.MissingAttachments);
         Assert.All(entries, e => Assert.Equal("claude", e.BackendId));
     }
 

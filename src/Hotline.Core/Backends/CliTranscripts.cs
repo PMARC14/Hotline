@@ -90,9 +90,19 @@ public static partial class CliTranscripts
 
         public void Add(ChatRole role, string raw, DateTimeOffset at)
         {
-            var text = role == ChatRole.User ? Unwrap(raw) : raw.Trim();
+            // A session Hotline started with earlier turns replayed (after a rewind or a connection switch): show them too.
+            if (role == ChatRole.User && _entries.Count == 0 && _answer.Length == 0)
+                foreach (var (replayedRole, replayed) in Replayed(raw)) Add(replayedRole, replayed, at, unwrap: false);
+            Add(role, raw, at, unwrap: true);
+        }
+
+        private void Add(ChatRole role, string raw, DateTimeOffset at, bool unwrap)
+        {
+            var text = role == ChatRole.User && unwrap ? Unwrap(raw) : raw.Trim();
             if (text.Length == 0 && role == ChatRole.User && raw.Trim().Length > 0) text = "[attachment]";
             if (text.Length == 0) return;
+            IReadOnlyList<HistoryStore.AttachmentInfo> files = [];
+            if (role == ChatRole.User) (text, files) = SplitAttached(text);
             var continuing = role == ChatRole.Assistant && _answer.Length > 0;
             _textChars += text.Length + (continuing ? 2 : 0);
             if (_textChars > MaxTextChars || (!continuing && _entries.Count >= MaxMessages))
@@ -103,7 +113,7 @@ public static partial class CliTranscripts
                 return;
             }
             FlushAnswer();
-            _entries.Add(new HistoryStore.Entry($"cli-{_entries.Count}", role, role == ChatRole.User ? text : "", at, backendId, []));
+            _entries.Add(new HistoryStore.Entry($"cli-{_entries.Count}", role, role == ChatRole.User ? text : "", at, backendId, files));
             if (role == ChatRole.Assistant) _answer.Append(text);
         }
 
@@ -143,6 +153,51 @@ public static partial class CliTranscripts
         // Hotline's stand-in for "attachments only" isn't something the user typed.
         text = string.Join("\n", text.Split('\n').Where(l => l.Trim() is not ("Please look at the attached file(s)." or "Please look at the attachment(s)."))).Trim();
         return string.Join("\n", new[] { text }.Concat(attached.Select(a => $"[attached: {a}]")).Where(s => s.Length > 0));
+    }
+
+    /// <summary>
+    /// "[attached: name]" lines at the end of a user message become its files (by name; their bytes aren't kept), so a
+    /// reopened chat knows which files Regenerate would miss, as for a chat Hotline kept itself.
+    /// </summary>
+    private static (string Text, IReadOnlyList<HistoryStore.AttachmentInfo> Files) SplitAttached(string text)
+    {
+        var lines = text.Split('\n').ToList();
+        var files = new List<HistoryStore.AttachmentInfo>();
+        while (lines.Count > 0 && AttachedLine().Match(lines[^1]) is { Success: true } m)
+        {
+            var name = m.Groups[1].Value;
+            files.Insert(0, new HistoryStore.AttachmentInfo(name, name == "image" ? AttachmentKind.Image : AttachmentKind.Text, ""));
+            lines.RemoveAt(lines.Count - 1);
+        }
+        return files.Count == 0 ? (text, []) : (string.Join("\n", lines).Trim(), files);
+    }
+
+    /// <summary>The earlier turns Hotline replayed at the start of a fresh CLI session (Claude Code and Codex, or agy's wording).</summary>
+    public static IReadOnlyList<(ChatRole Role, string Text)> Replayed(string sent)
+    {
+        var text = sent.ReplaceLineEndings("\n");
+        var turns = new List<(ChatRole, string)>();
+        const string claudeStart = "<previous_conversation>\n", claudeEnd = "</previous_conversation>\n\nNew message:\n";
+        const string agyStart = "Conversation so far (for context):\n", agyEnd = "\n\nNew message:\n";
+        int start, end;
+        if ((start = text.IndexOf(claudeStart, StringComparison.Ordinal)) >= 0
+            && (end = text.LastIndexOf(claudeEnd, StringComparison.Ordinal)) > start)
+        {
+            foreach (Match m in ReplayedTurn().Matches(text[(start + claudeStart.Length)..end]))
+                turns.Add((m.Groups[1].Value == "user" ? ChatRole.User : ChatRole.Assistant, m.Groups[2].Value.Trim()));
+        }
+        else if ((start = text.IndexOf(agyStart, StringComparison.Ordinal)) >= 0
+            && (end = text.LastIndexOf(agyEnd, StringComparison.Ordinal)) > start)
+        {
+            foreach (var line in text[(start + agyStart.Length)..end].Split('\n'))
+            {
+                if (line.StartsWith("User: ", StringComparison.Ordinal)) turns.Add((ChatRole.User, line["User: ".Length..]));
+                else if (line.StartsWith("Assistant: ", StringComparison.Ordinal)) turns.Add((ChatRole.Assistant, line["Assistant: ".Length..]));
+                else if (turns.Count > 0) turns[^1] = (turns[^1].Item1, turns[^1].Item2 + "\n" + line); // a turn of several lines
+            }
+            for (var i = 0; i < turns.Count; i++) turns[i] = (turns[i].Item1, turns[i].Item2.Trim());
+        }
+        return turns;
     }
 
     private static IEnumerable<string> ReadLines(string file, CancellationToken ct)
@@ -192,4 +247,10 @@ public static partial class CliTranscripts
 
     [GeneratedRegex(@"Attached images \([^\n]*\):\n((?:- [^\n]*\n?)+)\n?")]
     private static partial Regex AttachedImages();
+
+    [GeneratedRegex(@"^\[attached: (.+)\]$")]
+    private static partial Regex AttachedLine();
+
+    [GeneratedRegex("<turn role=\"(user|assistant)\">\n(.*?)\n</turn>\n(?=<turn role=\"|$)", RegexOptions.Singleline)]
+    private static partial Regex ReplayedTurn();
 }

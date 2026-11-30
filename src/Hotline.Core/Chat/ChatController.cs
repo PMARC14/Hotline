@@ -22,6 +22,9 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     private CancellationTokenSource? _resumeCts;
     private (string Text, IReadOnlyList<Attachment> Attachments)? _lastFailed;
 
+    /// <summary>The last finished turn's usage as its backend counted it (null: none since the chat began, reopened or rewound).</summary>
+    public ContextMeter.Report? LastUsage { get; private set; }
+
     public event Action<ChatEvent>? Event;
     public string ConversationId { get; private set; } = Ids.New();
     private string _backendId = "";
@@ -62,6 +65,90 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
 
     public Task RetryAsync() => _lastFailed is { } f ? SendCoreAsync(f.Text, f.Attachments, announce: false) : Task.CompletedTask;
 
+    /// <summary>
+    /// Edit and resend: whether the user message <paramref name="userMessageId"/> can be replaced (never while answering
+    /// or opening a chat; never in a chat reopened from a record only, whose earlier turns live in the CLI).
+    /// </summary>
+    public bool CanRewind(string userMessageId, out string? reason)
+    {
+        reason = null;
+        if (IsBusy || _resumeCts is not null) { reason = Strings.Recent_Busy; return false; }
+        if (_partial) { reason = Strings.Chat_RewindRecordOnly; return false; }
+        return _messages.Any(m => m.Id == userMessageId && m.Role == ChatRole.User);
+    }
+
+    /// <summary>
+    /// Regenerate: whether the question before the answer <paramref name="answerId"/> (null: the last answer) can be sent
+    /// again as it was. A failed last turn is Retry's.
+    /// </summary>
+    public bool CanRegenerate(string? answerId, out string? reason)
+    {
+        reason = null;
+        if (_partial) { reason = Strings.Chat_RewindRecordOnly; return false; }
+        if (QuestionFor(answerId) is not { } question || !CanRewind(question.Id, out reason)) return false;
+        if (question.MissingAttachments.Count == 0) return true;
+        reason = L.F(Strings.Chat_RegenerateMissingFiles, string.Join(", ", question.MissingAttachments));
+        return false;
+    }
+
+    private ChatMessage? QuestionFor(string? answerId)
+    {
+        if (answerId is null)
+            return _lastFailed is null ? _messages.LastOrDefault(m => m.Role == ChatRole.User) : null;
+        var index = _messages.FindIndex(m => m.Id == answerId && m.Role == ChatRole.Assistant);
+        return index > 0 && _messages[index - 1].Role == ChatRole.User ? _messages[index - 1] : null;
+    }
+
+    /// <summary>Drops the answer (null: the last one) and everything after it, and asks its question again with the same attachments.</summary>
+    public Task<bool> RegenerateAsync(string? answerId = null) => CanRegenerate(answerId, out _) && QuestionFor(answerId) is { } question
+        ? RewindAndSendAsync(question.Id, question.Typed ?? question.Text, question.Attachments)
+        : Task.FromResult(false);
+
+    /// <summary>
+    /// Edit and resend, regenerate: drops the user message <paramref name="userMessageId"/> and everything after it (from
+    /// the panel and the saved transcript), then sends <paramref name="text"/> in its place. A CLI chat continues in a new
+    /// CLI conversation that gets the kept turns replayed: its old one still holds the dropped turns.
+    /// </summary>
+    /// <returns>False when nothing was rewound (see <see cref="CanRewind"/>).</returns>
+    public async Task<bool> RewindAndSendAsync(string userMessageId, string text, IReadOnlyList<Attachment> attachments)
+    {
+        text = text.Trim();
+        if (!CanRewind(userMessageId, out _) || (text.Length == 0 && attachments.Count == 0)) return false;
+        var index = _messages.FindIndex(m => m.Id == userMessageId);
+        _messages.RemoveRange(index, _messages.Count - index);
+        _lastFailed = null;
+        LastUsage = null;
+        _session = null;
+        _sessionBackendId = null;
+        DestinationVersion++;
+        RewindHistory(ConversationId, userMessageId);
+        Emit(new ConversationRewound(userMessageId));
+        await SendCoreAsync(text, attachments, announce: true);
+        return true;
+    }
+
+    private void RewindHistory(string conversationId, string fromMessageId)
+    {
+        if (history is null) return;
+        try
+        {
+            history.TruncateFrom(conversationId, fromMessageId);
+            // The record counts only what's left, and a new first message gives the chat a new title. A transcript kept
+            // here no longer goes with the old CLI conversation; a chat with only a record keeps naming it until the new
+            // turn names its own (if that fails, reopening still finds the old one instead of nothing).
+            var kept = File.Exists(history.PathFor(conversationId));
+            if (history.LoadMeta(conversationId) is { } meta)
+                history.SaveMeta(conversationId, meta with
+                {
+                    Title = _messages.Count == 0 ? "" : meta.Title,
+                    MessageCount = _messages.Count,
+                    SessionId = kept ? null : meta.SessionId,
+                    WorkingDirectory = kept ? null : meta.WorkingDirectory,
+                });
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log.Error("history rewind failed", ex); }
+    }
+
     public void Cancel() => _cts?.Cancel();
 
     public void CancelResume() => _resumeCts?.Cancel();
@@ -75,6 +162,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         oldTurn?.Cancel();
         _messages.Clear();
         _lastFailed = null;
+        LastUsage = null;
         _session = null; // a new chat is a new conversation for every connection, CLIs included
         _sessionBackendId = null;
         _partial = false;
@@ -141,6 +229,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             _messages.Clear();
             _messages.AddRange(messages);
             _lastFailed = null;
+            LastUsage = null;
             DestinationVersion++;
             ConversationId = conversationId;
             _session = session;
@@ -168,12 +257,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             ct.ThrowIfCancellationRequested();
             var e = entries[i];
             if (e.Role == ChatRole.User) firstUserText ??= e.Text;
-            var text = e.Attachments.Count == 0 ? e.Text
-                : (e.Text + "\n" + string.Join("\n", e.Attachments.Select(a => $"[attached: {a.Name}]"))).Trim();
-            messages[i] = new ChatMessage(e.Id, e.Role, text, [], e.At, e.BackendId)
-            {
-                Completed = e.Role == ChatRole.Assistant ? e.Completed ?? e.Text.Length > 0 : null,
-            };
+            messages[i] = e.ToMessage();
         }
         ct.ThrowIfCancellationRequested();
         return (messages, title is { Length: > 0 } ? title : HistoryStore.TitleOf(firstUserText ?? ""));
@@ -193,6 +277,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         bool OwnsTurn() => ReferenceEquals(_cts, cts);
         void Current(ChatEvent e) { if (OwnsTurn()) Emit(e); }
         var reply = new StringBuilder();
+        TokenUsage? usage = null;
         IChatBackend? backend = null;
         try
         {
@@ -229,6 +314,11 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
                     Current(new AssistantStatus(assistantId, status));
                     continue;
                 }
+                if (d.Usage is { } counted)
+                {
+                    usage = counted;
+                    continue;
+                }
                 if (d.Session is { } session)
                 {
                     if (CliSession.IsValidId(session.Id))
@@ -242,7 +332,11 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
                 reply.Append(d.Text);
                 Current(new AssistantDelta(assistantId, d.Text, d.ResetBefore));
             }
-            if (OwnsTurn()) Keep(conversationId, user, assistantId, backend, reply.ToString(), completed: true);
+            if (OwnsTurn())
+            {
+                Keep(conversationId, user, assistantId, backend, reply.ToString(), completed: true);
+                if (usage is not null) LastUsage = new ContextMeter.Report(usage, backend.Id, _messages.Count);
+            }
             Current(new AssistantCompleted(assistantId));
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested && backend is not null)
@@ -301,7 +395,8 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             var first = _messages.FirstOrDefault(m => m.Role == ChatRole.User && m.Text.Trim().Length > 0)?.Text;
             var title = previous?.Title is { Length: > 0 } kept ? kept : HistoryStore.TitleOf(first ?? "");
             var count = Math.Max(_messages.Count, (previous?.MessageCount ?? 0) + added); // the panel may hold only this session's part
-            history.SaveMeta(conversationId, new HistoryStore.Meta(title, clock.GetUtcNow(), backendId, session?.Id, session?.WorkingDirectory, count));
+            history.SaveMeta(conversationId, new HistoryStore.Meta(title, clock.GetUtcNow(), backendId, session?.Id, session?.WorkingDirectory, count,
+                previous?.Pinned == true));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
         {

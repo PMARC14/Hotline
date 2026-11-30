@@ -88,6 +88,25 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       your edit survives (no file is added beside it).
 - [ ] An MCP server with `${hotline:secret:…}` in `env`: its Always-allowed tools ask once after upgrading, then not again;
       replacing the secret asks again.
+- [ ] **F1 edit**: in an API chat of three turns, click ✎ by the second message: its text (and files) go to the box with an
+      "Editing" notice. Change it, press Enter: the second and third turns are replaced by one new turn. ✎ again, then
+      **Cancel**: the box empties and nothing changes. With a half-written draft, ✎ says to send or clear it first.
+- [ ] **F1 edit, special cases**: ✎ while an answer streams says to wait. Start an edit, switch the connection, send: the
+      message is still replaced (not added at the end). Edit the first message: Recent chats shows the new title.
+- [ ] **F1 regenerate**: **Regenerate** under the last answer asks again and replaces it; under an earlier answer it drops
+      everything after it. After a failed answer only **Retry** is offered. Reopen a chat whose question had an image:
+      Regenerate says the file wasn't kept.
+- [ ] **F1 CLI chat**: in a Claude Code chat (default `keepInHotline` off) of two turns, edit the second message: the answer
+      comes from a new CLI conversation that still knows turn one. Close the panel, reopen the chat from Recent chats: all
+      kept turns show (turn one too). Do the same with Codex and agy.
+- [ ] **F1 history**: in Recent chats type a word that's only inside a message: after a moment the chat shows with a
+      snippet. Right-click a chat (or Shift+F10 / the Menu key) › **Pin**: it moves to the top with a pin; Unpin puts it back.
+      The list stays open throughout.
+- [ ] **F1 export**: row menu › **Export…** and **Export this chat** open a save dialog with a safe name (try a chat titled
+      `nul`); the panel stays open behind it; the `.md` file has a heading per message with time and connection.
+- [ ] **F1 context meter**: Settings › Window › Button rows: drag **Context used** onto the bar. Its ring fills as the chat
+      grows (amber from 80 %, red from 95 %); hover shows "N of M tokens" and its shortcut; **Ctrl+Shift+U** shows the same
+      in a notice. An Ollama connection without `contextWindow` shows tokens only; set `contextWindow` and it shows a ring.
 
 When done, leave Hotline running in the tray with the panel closed.
 

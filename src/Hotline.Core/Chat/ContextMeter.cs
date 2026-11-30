@@ -1,0 +1,70 @@
+namespace Hotline.Core.Chat;
+
+/// <summary>
+/// What a backend says the last turn used: <paramref name="Tokens"/> in the model's context (the prompt with the whole chat,
+/// plus the answer), and the window when it says (Claude Code does).
+/// </summary>
+public sealed record TokenUsage(int Tokens, int? Window);
+
+/// <summary>
+/// The context meter: how full the model's context window is. A backend's own count (the last turn's usage) is used while
+/// the chat is as it was then; otherwise, and for backends that report nothing, an estimate from the messages
+/// (about four characters a token, a fixed cost per image) that leaves out the backend's own instructions and tools.
+/// The window: what the backend reports, else the connection's <c>contextWindow</c>, else a guess from the model name.
+/// </summary>
+public static class ContextMeter
+{
+    /// <summary>The estimate's cost of one image (a large picture on Claude is about 1,600 tokens).</summary>
+    public const int ImageTokens = 1_600;
+
+    public enum Level { Ok, High, Full }
+
+    /// <summary>The last reported usage, the connection that reported it and how many messages the chat had then.</summary>
+    public sealed record Report(TokenUsage Usage, string BackendId, int MessageCount);
+
+    /// <summary>A reading: <paramref name="Window"/> null when unknown (the meter shows tokens only).</summary>
+    public sealed record Reading(int Tokens, int? Window, bool Estimated)
+    {
+        public double? Fraction => Window is > 0 and var w ? (double)Tokens / w : null;
+        public Level LevelOf => Fraction switch { >= 0.95 => Level.Full, >= 0.8 => Level.High, _ => Level.Ok };
+    }
+
+    public static int Estimate(IEnumerable<ChatMessage> messages)
+    {
+        long chars = 0, images = 0;
+        foreach (var m in messages)
+        {
+            chars += m.Text.Length;
+            foreach (var a in m.Attachments)
+                if (a.Kind == AttachmentKind.Image) images++;
+                else chars += a.Data.Length; // UTF-8 bytes: close enough to characters for an estimate
+        }
+        return (int)Math.Min(int.MaxValue, (chars + 3) / 4 + images * ImageTokens);
+    }
+
+    public static int? WindowFor(string? model, int? configured, int? reported)
+    {
+        if (reported is > 0) return reported;
+        if (configured is > 0) return configured;
+        if (string.IsNullOrWhiteSpace(model)) return null;
+        var m = model.Trim().ToLowerInvariant();
+        if (m.Contains("[1m]", StringComparison.Ordinal)) return 1_000_000;
+        // A starting point for well-known families; a connection's contextWindow overrides it.
+        if (m.StartsWith("claude", StringComparison.Ordinal) || m is "opus" or "sonnet" or "haiku" or "default") return 200_000;
+        if (m.StartsWith("gemini", StringComparison.Ordinal)) return 1_048_576;
+        if (m.StartsWith("gpt-5", StringComparison.Ordinal)) return 400_000;
+        return null;
+    }
+
+    /// <param name="last">The controller's <see cref="ChatController.LastUsage"/>.</param>
+    /// <param name="window">The window for the chat's connection when nothing was reported (<see cref="WindowFor"/>).</param>
+    public static Reading Read(IReadOnlyList<ChatMessage> messages, Report? last, string backendId, int? window)
+    {
+        if (last is not null && string.Equals(last.BackendId, backendId, StringComparison.OrdinalIgnoreCase) && last.MessageCount <= messages.Count)
+        {
+            var added = last.MessageCount == messages.Count ? 0 : Estimate(messages.Skip(last.MessageCount));
+            return new Reading(last.Usage.Tokens + added, last.Usage.Window is > 0 ? last.Usage.Window : window, Estimated: added > 0);
+        }
+        return new Reading(Estimate(messages), window, Estimated: true);
+    }
+}
