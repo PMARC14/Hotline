@@ -160,6 +160,7 @@ Format `"version": 1`. The file stem is the connection id (case-insensitive, 1�
 | `agent` | `agy` | Custom agent in `chatOnly` mode (default `hotline`) |
 | `images` | APIs | Model reads images (`false` default for `local`, `true` otherwise; `false` sends OCR text) |
 | `maxTokens` | APIs | Max output tokens (empty = model default; Anthropic: `64000`) |
+| `contextWindow` | any | Context window in tokens for the context meter (`1000–100000000`; empty = what the backend reports, else a guess from the model name; file-only) |
 | `temperature` | Gemini, OpenAI, `local` | `0–2` (omitted on OpenAI APIs when `effort` is set; always sent to `local`) |
 | `refusalFallback` | Anthropic | Re-serve safety-declined requests with a suitable model (default `true`) |
 

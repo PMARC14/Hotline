@@ -47,14 +47,14 @@ public sealed class ConnectionOptionsTests : TempDirTest
         var body = await Send(new ConnectionProfile { Id = "oa", Type = BackendType.OpenAiCompatible, Endpoint = "https://api.openai.com/v1", Model = "gpt-x", MaxTokens = 2000, Temperature = 0.3 });
         Assert.Equal(2000, body.GetProperty("max_completion_tokens").GetInt32());
         Assert.False(body.TryGetProperty("max_tokens", out _));
-        Assert.Equal(0.3, body.GetProperty("temperature").GetDouble());
+        Assert.Equal(0.3, body.GetProperty("temperature").GetDouble());        Assert.True(body.GetProperty("stream_options").GetProperty("include_usage").GetBoolean()); // the context meter's count
     }
 
     [Fact]
     public async Task Other_openai_style_servers_get_max_tokens()
     {
         var body = await Send(new ConnectionProfile { Id = "or", Type = BackendType.OpenAiCompatible, Endpoint = "https://openrouter.ai/api/v1", Model = "m", MaxTokens = 500 });
-        Assert.Equal(500, body.GetProperty("max_tokens").GetInt32());
+        Assert.Equal(500, body.GetProperty("max_tokens").GetInt32());        Assert.False(body.TryGetProperty("stream_options", out _)); // other servers may refuse it
     }
 
     [Fact]
@@ -119,5 +119,18 @@ public sealed class ConnectionOptionsTests : TempDirTest
         var p = Assert.Single(new SettingsStore(_dir).Load().Chat.Connections, b => b.Id == "x");
         Assert.Null(p.MaxTokens);
         Assert.Equal(2, p.Temperature);
+    }
+
+    [Theory]
+    [InlineData("32768", 32_768)]
+    [InlineData("10", null)]          // below 1,000: not a window
+    [InlineData("\"big\"", null)]
+    public void Context_window_is_read_from_the_connection_file(string value, int? expected)
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, "connections"));
+        File.WriteAllText(Path.Combine(_dir, "connections", "x.json"),
+            $$"""{ "version": 1, "type": "local", "name": "x", "contextWindow": {{value}} }""");
+        var p = Assert.Single(new SettingsStore(_dir).Load().Chat.Connections, b => b.Id == "x");
+        Assert.Equal(expected, p.ContextWindow);
     }
 }

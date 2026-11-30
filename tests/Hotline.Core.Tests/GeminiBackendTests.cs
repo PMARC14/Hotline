@@ -36,6 +36,17 @@ public sealed class GeminiBackendTests : TempDirTest
     private static ConnectionProfile Gemini(string? model = "gemini-3.8-flash") => new() { Id = "g", Name = "Gemini API", Type = BackendType.Gemini, Model = model };
 
     [Fact]
+    public async Task Reports_the_last_total_token_count()
+    {
+        var (backend, _) = New(Gemini(), _ => Sse(
+            """{"candidates":[{"content":{"role":"model","parts":[{"text":"Hi"}]}}],"usageMetadata":{"promptTokenCount":90,"totalTokenCount":95}}""",
+            """{"candidates":[{"finishReason":"STOP"}],"usageMetadata":{"promptTokenCount":90,"candidatesTokenCount":12,"totalTokenCount":102}}"""));
+        var deltas = new List<ChatDelta>();
+        await foreach (var delta in backend.StreamAsync([new("1", ChatRole.User, "hi", [], Now)], default)) deltas.Add(delta);
+        Assert.Equal(new TokenUsage(102, null), deltas.Single(d => d.Usage is not null).Usage);
+    }
+
+    [Fact]
     public async Task MAX_TOKENS_keeps_plain_answer_and_yields_a_localized_status_note()
     {
         var (backend, _) = New(Gemini(), _ => Sse(Part("Partial answer."), """{"candidates":[{"finishReason":"MAX_TOKENS"}]}"""));

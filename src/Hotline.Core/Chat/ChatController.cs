@@ -22,6 +22,9 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     private CancellationTokenSource? _resumeCts;
     private (string Text, IReadOnlyList<Attachment> Attachments)? _lastFailed;
 
+    /// <summary>The last finished turn's usage as its backend counted it (null: none since the chat began, reopened or rewound).</summary>
+    public ContextMeter.Report? LastUsage { get; private set; }
+
     public event Action<ChatEvent>? Event;
     public string ConversationId { get; private set; } = Ids.New();
     private string _backendId = "";
@@ -114,6 +117,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         var index = _messages.FindIndex(m => m.Id == userMessageId);
         _messages.RemoveRange(index, _messages.Count - index);
         _lastFailed = null;
+        LastUsage = null;
         _session = null;
         _sessionBackendId = null;
         DestinationVersion++;
@@ -148,6 +152,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         oldTurn?.Cancel();
         _messages.Clear();
         _lastFailed = null;
+        LastUsage = null;
         _session = null; // a new chat is a new conversation for every connection, CLIs included
         _sessionBackendId = null;
         _partial = false;
@@ -214,6 +219,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             _messages.Clear();
             _messages.AddRange(messages);
             _lastFailed = null;
+            LastUsage = null;
             DestinationVersion++;
             ConversationId = conversationId;
             _session = session;
@@ -261,6 +267,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         bool OwnsTurn() => ReferenceEquals(_cts, cts);
         void Current(ChatEvent e) { if (OwnsTurn()) Emit(e); }
         var reply = new StringBuilder();
+        TokenUsage? usage = null;
         IChatBackend? backend = null;
         try
         {
@@ -297,6 +304,11 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
                     Current(new AssistantStatus(assistantId, status));
                     continue;
                 }
+                if (d.Usage is { } counted)
+                {
+                    usage = counted;
+                    continue;
+                }
                 if (d.Session is { } session)
                 {
                     if (CliSession.IsValidId(session.Id))
@@ -310,7 +322,11 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
                 reply.Append(d.Text);
                 Current(new AssistantDelta(assistantId, d.Text, d.ResetBefore));
             }
-            if (OwnsTurn()) Keep(conversationId, user, assistantId, backend, reply.ToString(), completed: true);
+            if (OwnsTurn())
+            {
+                Keep(conversationId, user, assistantId, backend, reply.ToString(), completed: true);
+                if (usage is not null) LastUsage = new ContextMeter.Report(usage, backend.Id, _messages.Count);
+            }
             Current(new AssistantCompleted(assistantId));
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested && backend is not null)

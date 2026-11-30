@@ -32,6 +32,7 @@ internal static class LenientReader
     private static readonly Dictionary<string, SettingRange> Ranges = new(SettingsRanges.All)
     {
         ["ConnectionProfile.MaxTokens"] = new(1, 1_000_000, null),
+        ["ConnectionProfile.ContextWindow"] = new(1_000, 100_000_000, null),
         ["ConnectionProfile.Temperature"] = new(0, 2, null),
     };
 

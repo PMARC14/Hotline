@@ -39,6 +39,11 @@ public sealed class CodexTurnParser
                 ThreadId = Str(root, "thread_id");
                 break;
             case "item.started" or "item.updated" or "item.completed"
+                when root.TryGetProperty("item", out var tool) && tool.ValueKind == JsonValueKind.Object
+                     && Str(tool, "type") is { } kind && kind is not ("agent_message" or "reasoning"):
+                _usedTools = true;
+                break;
+            case "item.started" or "item.updated" or "item.completed"
                 when root.TryGetProperty("item", out var item) && item.ValueKind == JsonValueKind.Object
                      && Str(item, "type") == "agent_message" && Str(item, "text") is { } text:
                 var id = Str(item, "id") ?? ""; // codex always sends one; without it, treat the updates as one message
@@ -52,6 +57,9 @@ public sealed class CodexTurnParser
                 break;
             case "turn.completed":
                 Completed = true;
+                // Its usage adds up every request of the turn: only a turn without tools made just one, the context.
+                if (!_usedTools && root.TryGetProperty("usage", out var usage) && Int(usage, "input_tokens") is { } input)
+                    yield return new ChatDelta("", Usage: new TokenUsage(input + (Int(usage, "output_tokens") ?? 0), null));
                 break;
             case "turn.failed":
                 Completed = true;
@@ -65,6 +73,11 @@ public sealed class CodexTurnParser
                 break;
         }
     }
+
+    private bool _usedTools;
+
+    private static int? Int(JsonElement e, string name) =>
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) && n >= 0 ? n : null;
 
     private static string? Str(JsonElement e, string name) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

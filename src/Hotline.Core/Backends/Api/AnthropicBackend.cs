@@ -47,6 +47,8 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
         };
         var offered = await ToolLoop.ToolsFor(profile, tools, ct);
         var messages = Messages(conversation);
+        long? input = null, output = 0; // the last request's context use (its prompt with the cache, and its answer)
+        TokenUsage? Usage() => input is { } i ? new TokenUsage((int)Math.Min(int.MaxValue, i + (output ?? 0)), null) : null;
         for (var round = 0; ; round++)
         {
             var parameters = Build(messages, model, offered);
@@ -67,7 +69,13 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
                     }
                     catch (Exception ex) when (Map(ex, ct) is { } mapped) { throw mapped; }
 
-                    if (ev.TryPickContentBlockStart(out var start))
+                    if (ev.TryPickStart(out var begun))
+                    {
+                        var usage = begun.Message.Usage;
+                        input = usage.InputTokens + (usage.CacheCreationInputTokens ?? 0) + (usage.CacheReadInputTokens ?? 0);
+                        output = usage.OutputTokens;
+                    }
+                    else if (ev.TryPickContentBlockStart(out var start))
                     {
                         var block = new Block();
                         if (start.ContentBlock.TryPickBetaToolUse(out var tu)) { block.Type = "tool_use"; block.Id = tu.ID; block.Name = tu.Name; }
@@ -90,11 +98,15 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
                         else if (delta.Delta.TryPickThinking(out var thinking)) block?.Text.Append(thinking.Thinking);
                         else if (delta.Delta.TryPickSignature(out var signature) && block is not null) block.Signature = signature.Signature;
                     }
-                    else if (ev.TryPickDelta(out var messageDelta) && messageDelta.Delta.StopReason is { } stop)
+                    else if (ev.TryPickDelta(out var messageDelta))
                     {
-                        stopReason = stop.Raw();
-                        if (stopReason == "refusal")
-                            throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_Refused, ApiCommon.Name(profile)));
+                        output = messageDelta.Usage.OutputTokens;
+                        if (messageDelta.Delta.StopReason is { } stop)
+                        {
+                            stopReason = stop.Raw();
+                            if (stopReason == "refusal")
+                                throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_Refused, ApiCommon.Name(profile)));
+                        }
                     }
                 }
             }
@@ -103,7 +115,11 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
             if (stopReason == "max_tokens")
                 yield return ChatDelta.StatusNote(L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), stopReason));
             var toolUses = blocks.Values.Where(b => b.Type == "tool_use").ToList();
-            if (stopReason != "tool_use" || toolUses.Count == 0 || offered.Count == 0) yield break;
+            if (stopReason != "tool_use" || toolUses.Count == 0 || offered.Count == 0)
+            {
+                if (Usage() is { } done) yield return new ChatDelta("", Usage: done);
+                yield break;
+            }
 
             // Send the assistant turn back exactly as streamed (thinking blocks keep their signatures), then the results.
             // Whitespace-only text blocks are dropped: the API rejects them ("text content blocks must contain non-whitespace text").
@@ -128,6 +144,7 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
             if (round + 1 >= ToolLoop.MaxRounds)
             {
                 yield return new ChatDelta(ToolLoop.RoundLimitNote);
+                if (Usage() is { } done) yield return new ChatDelta("", Usage: done);
                 yield break;
             }
         }

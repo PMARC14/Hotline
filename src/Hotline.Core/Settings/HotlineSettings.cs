@@ -167,6 +167,9 @@ public sealed class ConnectionProfile
     /// <summary>API connections: most tokens one answer may use. Null = the model's default (Claude API: 64000).</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? MaxTokens { get; set; }
+    /// <summary>The model's context window in tokens, for the context meter. Null = what the backend reports, else a guess from the model name.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ContextWindow { get; set; }
     /// <summary>Gemini, OpenAI-compatible and local connections: sampling temperature (0–2). Null = the model's default.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public double? Temperature { get; set; }

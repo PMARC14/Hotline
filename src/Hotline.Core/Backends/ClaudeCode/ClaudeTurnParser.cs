@@ -7,13 +7,17 @@ namespace Hotline.Core.Backends.ClaudeCode;
 /// <summary>
 /// Turns Claude Code stream-json lines for one turn into answer text. Text arrives as stream_event text_delta pieces
 /// (thinking is not shown); a turn with tool use has several assistant messages, joined with a blank line. The
-/// "result" line ends the turn. Without partial messages, the assistant message text is used instead.
+/// "result" line ends the turn. Without partial messages, the assistant message text is used instead. The turn's
+/// context use is its last message's (the prompt with its cache, plus that message's output), sent with the result
+/// along with the window Claude Code reports.
 /// </summary>
 public sealed class ClaudeTurnParser
 {
     private readonly StringBuilder _shown = new();
     private bool _messageHasText;
     private bool _sawDeltas;
+    private int? _input;
+    private int _output;
 
     public bool Completed { get; private set; }
     public string? Error { get; private set; }
@@ -38,6 +42,10 @@ public sealed class ClaudeTurnParser
                 {
                     case "message_start":
                         _messageHasText = false;
+                        if (ev.TryGetProperty("message", out var started) && started.ValueKind == JsonValueKind.Object) Count(started);
+                        break;
+                    case "message_delta" when ev.TryGetProperty("usage", out var later) && Int(later, "output_tokens") is { } output:
+                        _output = output;
                         break;
                     case "content_block_delta" when ev.TryGetProperty("delta", out var delta) && Str(delta, "type") == "text_delta":
                         var piece = Str(delta, "text") ?? "";
@@ -52,6 +60,7 @@ public sealed class ClaudeTurnParser
                 break;
 
             case "assistant" when !_sawDeltas && root.TryGetProperty("message", out var message) && message.TryGetProperty("content", out var content):
+                Count(message);
                 foreach (var block in content.EnumerateArray())
                 {
                     if (Str(block, "type") != "text" || Str(block, "text") is not { Length: > 0 } text) continue;
@@ -75,9 +84,27 @@ public sealed class ClaudeTurnParser
                     yield break;
                 }
                 if (_shown.Length == 0 && result.Length > 0) yield return new ChatDelta(result);
+                if (_input is { } input) yield return new ChatDelta("", Usage: new TokenUsage(input + _output, Window(root)));
                 break;
         }
     }
+
+    /// <summary>A message's usage: what the prompt took (new, cache written, cache read) and the output so far.</summary>
+    private void Count(JsonElement message)
+    {
+        if (!message.TryGetProperty("usage", out var usage) || Int(usage, "input_tokens") is not { } input) return;
+        _input = input + (Int(usage, "cache_creation_input_tokens") ?? 0) + (Int(usage, "cache_read_input_tokens") ?? 0);
+        _output = Int(usage, "output_tokens") ?? 0;
+    }
+
+    /// <summary>The window from the result's modelUsage (the largest, when it names several models).</summary>
+    private static int? Window(JsonElement result) =>
+        result.TryGetProperty("modelUsage", out var models) && models.ValueKind == JsonValueKind.Object
+            ? models.EnumerateObject().Select(m => Int(m.Value, "contextWindow")).Max()
+            : null;
+
+    private static int? Int(JsonElement e, string name) =>
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) && n >= 0 ? n : null;
 
     private static string? Str(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;

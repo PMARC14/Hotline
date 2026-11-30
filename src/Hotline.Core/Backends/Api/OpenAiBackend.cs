@@ -41,6 +41,7 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
 
         var offered = await ToolLoop.ToolsFor(profile, tools, ct);
         var messages = Messages(conversation);
+        int? used = null; // the last request's context use (usage.total_tokens), when the server sends one
         for (var round = 0; ; round++)
         {
             var calls = new SortedDictionary<int, PendingCall>();
@@ -65,6 +66,10 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
                     if (root.ValueKind != JsonValueKind.Object) continue; // a proxy's odd chunk
                     if (root.TryGetProperty("error", out _))
                         throw new BackendException(BackendErrorKind.Failed, $"{ApiCommon.Name(profile)}: {ApiCommon.ErrorMessage(data)}");
+                    // The usage chunk (OpenAI with include_usage: empty choices; many servers send it unasked).
+                    if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object
+                        && usage.TryGetProperty("total_tokens", out var total) && total.ValueKind == JsonValueKind.Number && total.TryGetInt32(out var count) && count >= 0)
+                        used = count;
                     if (!root.TryGetProperty("choices", out var choices) || choices.ValueKind != JsonValueKind.Array || choices.GetArrayLength() == 0
                         || choices[0].ValueKind != JsonValueKind.Object) continue;
                     if (choices[0].TryGetProperty("finish_reason", out var fr) && fr.ValueKind == JsonValueKind.String) finish = fr.GetString();
@@ -98,7 +103,11 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
             // A text answer that hit the token limit is kept, and says so (Gemini's MAX_TOKENS does the same).
             if ((calls.Count == 0 || offered.Count == 0) && finish is "length")
                 yield return ChatDelta.StatusNote(L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finish));
-            if (calls.Count == 0 || offered.Count == 0) yield break;
+            if (calls.Count == 0 || offered.Count == 0)
+            {
+                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
+                yield break;
+            }
             // Never run tool calls from a cut-off stream: their arguments may be incomplete.
             if (finish is "length" or "content_filter")
                 throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_ToolStopped, ApiCommon.Name(profile), finish));
@@ -138,6 +147,8 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
     private HttpRequestMessage Request(string endpoint, string? key, JsonArray messages, IReadOnlyList<ToolSpec> offered)
     {
         var body = new JsonObject { ["stream"] = true, ["messages"] = messages.DeepClone() };
+        // OpenAI sends the usage of a stream only when asked; other servers may refuse the field (they often send it anyway).
+        if (IsOpenAi(endpoint)) body["stream_options"] = new JsonObject { ["include_usage"] = true };
         if (!string.IsNullOrWhiteSpace(profile.Model)) body["model"] = profile.Model.Trim();
         var effort = profile.Effort?.Trim().ToLowerInvariant() is "low" or "medium" or "high" ? profile.Effort.Trim().ToLowerInvariant() : null;
         if (effort is not null)

@@ -110,6 +110,13 @@
       "default": null,
       "description": "Maximum tokens per answer for API connections (unit: tokens)."
     },
+    "contextWindow": {
+      "type": ["integer", "null"],
+      "minimum": 1000,
+      "maximum": 100000000,
+      "default": null,
+      "description": "The model's context window for the context meter; null uses what the backend reports, else a guess from the model name (unit: tokens)."
+    },
     "temperature": {
       "type": ["number", "null"],
       "minimum": 0,

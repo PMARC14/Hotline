@@ -339,6 +339,7 @@ public sealed class SettingsStore
         {
             if (string.IsNullOrWhiteSpace(b.Name)) b.Name = b.Id;
             if (b.MaxTokens is { } max) b.MaxTokens = max < 1 ? null : Math.Min(max, 1_000_000);
+            if (b.ContextWindow is { } window) b.ContextWindow = window < 1_000 ? null : Math.Min(window, 100_000_000);
             if (b.Temperature is { } t) b.Temperature = double.IsFinite(t) ? Math.Clamp(t, 0, 2) : null;
         }
         s.Chat.Order ??= [];
