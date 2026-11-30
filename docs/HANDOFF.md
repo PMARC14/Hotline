@@ -2,15 +2,14 @@
 
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
-**State:** 0.7 (S1 schema freeze) and refactor steps 1 and 3 are merged to `main`, hand-checked on the owner's desktop PC.
-Refactor steps 1–3 are done. Promote and Store upload wait for GitHub Actions minutes (no prerelease built since #66).
-Next work: Road to 1.0, item 2.
+**State:** 0.7 plus the 1.0 groundwork is merged to `main` (#67–#81): refactor steps 1–3 and Road item 2 (security, panel
+memory, notices, multi-monitor). No prerelease since #66 (GitHub Actions minutes ran out). Next work: Road to 1.0, item 3.
 
 Then read `CLAUDE.md` (working rules) and, if present, `docs/local/HANDOFF-PRIVATE.md` (machine notes). Docs:
 [README](../README.md) (users, Copilot key, translations), [configuration.md](configuration.md) (every file and setting, file
 rules), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](RELEASING.md) (versions, signing, Store).
 
-**Contents:** [State](#state) | [Finish 0.7](#finish-07) | [Road to 1.0](#road-to-10) | [Refactor plan](#refactor-plan) |
+**Contents:** [State](#state) | [Release](#release) | [Road to 1.0](#road-to-10) | [Refactor plan](#refactor-plan) |
 [Architecture](#architecture) | [Rules](#rules) | [Hard-won facts](#hard-won-facts) | [Deferred](#deferred) | [Glossary](#glossary)
 
 ## State
@@ -18,50 +17,46 @@ rules), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](RELEASI
 | Item | Value |
 |---|---|
 | Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases; **Actions › Promote** makes one stable |
-| Branch | `main` at 0.7 (`version.txt` 0.7, 3,239 Core tests green; `bash scripts/ci-local.sh --repeat 3` while Actions minutes are out); `personal/gemini-web` is the owner's own build, kept merged with `main`, never merged into it |
-| Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next upload 0.7.0.0 (bundle built locally, carried by hand) |
+| Branch | `main` (`version.txt` 0.7, 3,402 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3` while Actions minutes are out; `personal/gemini-web` is the owner's own build, kept merged with `main`, never merged into it |
+| Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next upload shortly before 1.0 (no Store bundles before then) |
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a
-one-time upgrade. Reviews on 2026-11-22: Sol (U1, Core), Argon (App), Astra and Neon (whole codebase); every confirmed finding is
-fixed with a test.
+one-time upgrade. Reviews: 2026-11-22 Sol, Argon, Astra and Neon; 2026-11-29 Astra (whole codebase, twice), Sonnet and agy
+Neon. Every confirmed finding is fixed with a test.
 
-## Finish 0.7
+## Release
 
-1. **Hand tests on the new PC:** install the newest prerelease from GitHub (or `scripts/install.sh`), then run
-   [TESTING.md](TESTING.md) › "Not yet checked by hand". Ask before `smoke.ps1` (keystrokes) or screen captures.
-2. **Promote** that prerelease (**Actions › Promote** with its tag) once the hand tests pass.
-3. **Store upload** of 0.7.0.0: rebuild if code changed (`scripts/build-msix.sh --store --arch all --version 0.7.0.0` with the
-   identity values in `store.yml`), paste the listings from `store/listing.md` and `store/listings/`, reuse the images in
-   `artifacts/store/<lang>/` (git-ignored; `fr/screenshot-4.png` still shows the old clipped label, kept for now).
+When Actions minutes are back: a push to `main` builds a prerelease. Install it (or `scripts/install.sh`), run
+[TESTING.md](TESTING.md) › "Not yet checked by hand", then **Actions › Promote** with its tag. Check the Artifact Signing path
+first (see Deferred). Store: one certified update in all 17 languages shortly before 1.0 ([RELEASING.md](RELEASING.md)).
 
 ## Road to 1.0
 
 1.0 = the items below done and one certified Store update in all 17 languages. Formats are settled from 1.0: a compatible change
 is free, a breaking one needs a version bump and a conversion. Agreed order (2026-11-22):
 
-1. Refactor plan steps 1–3 below (done 2026-11-28).
-2. **Done 2026-11-29** except panel memory: **E1** security (#74; MCP read-only tools ask unless the server is trusted),
-   multi-monitor and mixed-DPI capture and bar (owner hand-checked), **P1** notices in one style (#75). Left: panel memory
-   with long chats (measure first).
-3. **F1** chat basics (edit and resend, regenerate, history search, pin, export, context meter), **D2** support bundle, first-run
-   flow, accessibility pass, **I** local-model presets.
-4. Release: Store update with all languages, signing fix from E1, then 1.0.
+1. **Done 2026-11-28:** refactor steps 1–3.
+2. **Done 2026-11-29:** **E1** security (key links, Markdown parse guard, MCP read-only trust, key ownership on import, MCP
+   secrets, credential-bound grants), multi-monitor and mixed-DPI capture and bar (owner hand-checked), **P1** notices in one
+   style and panel memory (SVG drawings rasterized at their shown size: 200 turns 6.8 GB -> 523 MB).
+3. **Next:** **F1** chat basics (edit and resend, regenerate, history search, pin, export, context meter), **D2** support
+   bundle, first-run flow, accessibility pass, **I** local-model presets.
+4. Release: signing check, prerelease and promote, Store update in all languages, then 1.0.
 
 Moved to 1.1 (additive, free under the format rules): **N** customization (profiles, sync, themes), **K** read-aloud,
-**L** `hotline ask` CLI, **J** web search and MCP gallery, **H** PDF and Office text. Windows agent connectors (`odr.exe mcp list`,
+**L** `hotline ask` CLI, **J** web search and MCP gallery, **H** PDF and Office text, **X** plugin support (owner idea
+2026-11-29; first plugin: a usage meter per backend, e.g. CLI and API quota). Windows agent connectors (`odr.exe mcp list`,
 needs build 26220.7262+ with Experimental agentic features on) ship as preview if they can't be tested.
 
 ## Refactor plan
 
-From the Neon design review, agreed 2026-11-22: do steps 1-3 before new 1.0 features. Each step keeps the build and tests green.
+Steps 1–3 (JsonFile and StateStore, the PopupWindow split into Core `PanelGeometry` and friends, ToolbarSession) are done.
+Left, after 1.0:
 
-| # | Change | Cost | When |
-|---|---|---|---|
-| 1 | `Files/JsonFile` (BOM, one case-insensitive `ReadVersion`, merge wrapper); `StateStore` rebuilt on a typed `StateDocument` + `JsonMerge` + `IFileSystem`, one instance injected everywhere (drop the static lock map); spot math into `PanelSpotPolicy` | M | before 1.0 |
-| 2 | **Done.** Core `PanelGeometry` (placement, session spot, height, drags, display change, `WM_DPICHANGED`) behind `IPanelWindow`/`IMonitors`/`IPlacementSource`, a per-open `ShowContext`, `PlacementTracker`, `PopupBlurPolicy`, `PanelKeyRouter`, `ConnectionLifecycle`, `ModelSelection` (the Default entry known by its place), attachment intake rules, `AnswerRules`; dead width helpers gone | L | before 1.0 |
-| 3 | **Done.** One Core `ToolbarSession` (load, fingerprint, edit, shortcuts, reset, picture staging through `SafeFile`); remove `ChatSettings.Toolbar`, `ToolbarShortcutSession`, `CustomIcons` `.prev` and `PendingPictures` | M | before 1.0 |
-| 4 | Split `ToolbarModel` into model, reader, `JsonObject` writer; move `ChatShortcuts` to `Windowing/PanelShortcuts` | M | after 1.0 |
-| 5 | `SettingsWindow` partials into page classes with a `SettingsPageContext`; split `ToolbarRenderer` (styler, picture loader); shared CLI turn and API tool-round helpers; typed warning codes | M | after 1.0 |
+| # | Change | Cost |
+|---|---|---|
+| 4 | Split `ToolbarModel` into model, reader, `JsonObject` writer; move `ChatShortcuts` to `Windowing/PanelShortcuts` | M |
+| 5 | `SettingsWindow` partials into page classes with a `SettingsPageContext`; split `ToolbarRenderer` (styler, picture loader); shared CLI turn and API tool-round helpers; typed warning codes | M |
 
 Keep: config vs state separation, embedded defaults as the single source, pure toolbar planning in Core, launch-bound grants and
 secret scrubbing, the single-`RichTextBlock` transcript.
