@@ -46,6 +46,13 @@ public static class LogText
         return cut ? $"{clean} … (truncated {message.Length - MaxLength} chars)" : clean;
     }
 
+    /// <summary>Only the secret rules of <see cref="Clean"/>, for a whole text kept as it is (a log copied into a support bundle).</summary>
+    public static string Redact(string text)
+    {
+        foreach (var (pattern, replacement) in Secrets) text = pattern.Replace(text, replacement);
+        return text;
+    }
+
     // Written as numbers: NEL and the Unicode line/paragraph separators end a line for the C# compiler even inside a character literal.
     private static bool IsBreak(char c) => c is '\r' or '\n' || c == (char)0x85 || c == (char)0x2028 || c == (char)0x2029;
 
