@@ -243,7 +243,7 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
         if (SetPinned is not null)
         {
             var pin = new MenuFlyoutItem { Text = c.Pinned ? Strings.Recent_Unpin : Strings.Recent_Pin, Icon = new FontIcon { Glyph = c.Pinned ? Glyphs.Pin : Glyphs.Pinned } };
-            pin.Click += (_, _) => TogglePin(c.Id);
+            pin.Click += (_, _) => _list.DispatcherQueue.TryEnqueue(() => TogglePin(c.Id)); // after the menu closes: the list it lives in is rebuilt
             menu.Items.Add(pin);
         }
         if (ExportRequested is { } export)

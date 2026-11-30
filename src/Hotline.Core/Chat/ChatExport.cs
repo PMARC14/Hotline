@@ -44,13 +44,16 @@ public static class ChatExport
         var invalid = Path.GetInvalidFileNameChars();
         var name = string.Join(' ', new string(title.Select(c => invalid.Contains(c) || char.IsControl(c) ? ' ' : c).ToArray())
             .Split(' ', StringSplitOptions.RemoveEmptyEntries));
-        if (name.Length > MaxFileNameLength) name = name[..MaxFileNameLength];
+        if (name.Length > MaxFileNameLength) name = name[..(char.IsHighSurrogate(name[MaxFileNameLength - 1]) ? MaxFileNameLength - 1 : MaxFileNameLength)];
         name = name.TrimEnd('.', ' ', '…');
         if (name.Trim('.').Length == 0) name = "Hotline chat";
         var stem = name.Split('.')[0].Trim().ToUpperInvariant();
         if (stem is "CON" or "PRN" or "AUX" or "NUL" || (stem.Length == 4 && (stem.StartsWith("COM", StringComparison.Ordinal)
             || stem.StartsWith("LPT", StringComparison.Ordinal)) && stem[3] is >= '0' and <= '9'))
-            name += " chat";
+        {
+            var dot = name.IndexOf('.'); // Windows reads the name up to its first dot: the suffix goes before it
+            name = dot < 0 ? name + " chat" : name[..dot].TrimEnd() + " chat" + name[dot..];
+        }
         return name + ".md";
     }
 }

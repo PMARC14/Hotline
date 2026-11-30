@@ -81,7 +81,7 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
                 else if (meta is not null)
                     result.Add(new Summary(id, meta.Title.Length > 0 ? meta.Title : "(attachments)", meta.LastAt, meta.MessageCount, false, meta.BackendId, meta.Pinned));
                 else continue;
-                listed++;
+                if (meta?.Pinned != true) listed++; // pinned chats come on top of the list size
             }
             catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException or NotSupportedException or InvalidOperationException) { } // this chat only
         }
@@ -270,7 +270,8 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
         foreach (var chat in Directory.EnumerateFiles(directory).Where(f => IdOf(Path.GetFileName(f)) is not null).GroupBy(f => IdOf(Path.GetFileName(f))))
         {
             if (chat.Max(File.GetLastWriteTimeUtc) >= cutoff) continue;
-            if (LoadMeta(chat.Key!)?.Pinned == true) continue; // pinned: kept until unpinned
+            try { if (LoadMeta(chat.Key!)?.Pinned == true) continue; } // pinned: kept until unpinned
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; } // unreadable: maybe pinned, keep it
             foreach (var file in chat)
             {
                 try { File.Delete(file); deleted++; }

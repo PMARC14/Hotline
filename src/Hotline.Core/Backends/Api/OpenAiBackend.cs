@@ -135,6 +135,7 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
             if (round + 1 >= ToolLoop.MaxRounds)
             {
                 yield return new ChatDelta(ToolLoop.RoundLimitNote);
+                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
                 yield break;
             }
         }

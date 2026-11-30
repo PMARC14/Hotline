@@ -40,7 +40,7 @@ internal sealed class ContextMeterView(PopupWindow popup, ChatController chat, H
                 _ => "AccentFillColorDefaultBrush",
             }) is { } brush) _ring.Foreground = brush;
         _text = Describe(reading);
-        ToolTipService.SetToolTip(popup.ContextButton, _text);
+        ToolTipService.SetToolTip(popup.ContextButton, popup.ShortcutTip("context", _text));
         AutomationProperties.SetName(popup.ContextButton, _text);
     }
 

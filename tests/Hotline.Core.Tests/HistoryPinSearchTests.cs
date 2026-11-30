@@ -49,6 +49,37 @@ public sealed class HistoryPinSearchTests : TempDirTest
     }
 
     [Fact]
+    public void Recent_pinned_chats_do_not_use_up_the_list_size()
+    {
+        var store = Store();
+        for (var i = 0; i < 2; i++)
+        {
+            store.Append($"old{i}", U($"old {i}"));
+            File.SetLastWriteTimeUtc(store.PathFor($"old{i}"), DateTime.UtcNow.AddDays(-5 - i));
+        }
+        for (var i = 0; i < 2; i++)
+        {
+            store.Append($"pin{i}", U($"pin {i}"));
+            store.SetPinned($"pin{i}", true);
+        }
+
+        Assert.Equal(["old0", "old1", "pin0", "pin1"], store.Recent(2).Select(s => s.Id).Order());
+    }
+
+    [Fact]
+    public void A_chat_whose_record_cannot_be_read_is_not_pruned()
+    {
+        var store = Store();
+        store.Append("locked", U("maybe pinned"));
+        store.SetPinned("locked", true);
+        foreach (var f in Directory.EnumerateFiles(Path.Combine(_dir, "history"))) File.SetLastWriteTimeUtc(f, DateTime.UtcNow.AddDays(-40));
+        var meta = Directory.EnumerateFiles(Path.Combine(_dir, "history"), "*.meta.json").Single();
+        using (new FileStream(meta, FileMode.Open, FileAccess.Read, FileShare.None)) // another program holds it
+            Assert.Equal(0, store.Prune(retentionDays: 30));
+        Assert.True(File.Exists(store.PathFor("locked")));
+    }
+
+    [Fact]
     public async Task Sending_in_a_pinned_chat_keeps_it_pinned()
     {
         var store = Store();

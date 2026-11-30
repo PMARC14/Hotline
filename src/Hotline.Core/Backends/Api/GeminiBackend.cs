@@ -103,7 +103,11 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
             }
             if (finishReason != "STOP")
                 throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finishReason ?? "EOF"));
-            if (offered.Count == 0) yield break;
+            if (offered.Count == 0)
+            {
+                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
+                yield break;
+            }
             contents.Add(new JsonObject { ["role"] = "model", ["parts"] = modelParts });
             var responses = new JsonArray();
             foreach (var (name, id, args) in calls)
@@ -123,6 +127,7 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
             if (round + 1 >= ToolLoop.MaxRounds)
             {
                 yield return new ChatDelta(ToolLoop.RoundLimitNote);
+                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
                 yield break;
             }
         }

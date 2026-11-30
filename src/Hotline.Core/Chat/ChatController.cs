@@ -72,7 +72,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     public bool CanRewind(string userMessageId, out string? reason)
     {
         reason = null;
-        if (IsBusy || _resumeCts is not null) return false;
+        if (IsBusy || _resumeCts is not null) { reason = Strings.Recent_Busy; return false; }
         if (_partial) { reason = Strings.Chat_RewindRecordOnly; return false; }
         return _messages.Any(m => m.Id == userMessageId && m.Role == ChatRole.User);
     }
@@ -133,8 +133,18 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         try
         {
             history.TruncateFrom(conversationId, fromMessageId);
-            if (history.LoadMeta(conversationId) is { } meta) // the record counts only what's left, and no longer names the old CLI conversation
-                history.SaveMeta(conversationId, meta with { MessageCount = _messages.Count, SessionId = null, WorkingDirectory = null });
+            // The record counts only what's left, and a new first message gives the chat a new title. A transcript kept
+            // here no longer goes with the old CLI conversation; a chat with only a record keeps naming it until the new
+            // turn names its own (if that fails, reopening still finds the old one instead of nothing).
+            var kept = File.Exists(history.PathFor(conversationId));
+            if (history.LoadMeta(conversationId) is { } meta)
+                history.SaveMeta(conversationId, meta with
+                {
+                    Title = _messages.Count == 0 ? "" : meta.Title,
+                    MessageCount = _messages.Count,
+                    SessionId = kept ? null : meta.SessionId,
+                    WorkingDirectory = kept ? null : meta.WorkingDirectory,
+                });
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log.Error("history rewind failed", ex); }
     }

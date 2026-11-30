@@ -48,8 +48,8 @@ internal sealed class ChatPresenter
     private bool _preparingSend;
     private int _transcriptVersion;
     private Task _transcriptRestore = Task.CompletedTask;
-    /// <summary>Edit and resend: the message the box replaces, while the chat stays where it was.</summary>
-    private (string MessageId, long Destination)? _editing;
+    /// <summary>Edit and resend: the message the box replaces (cleared when another chat opens; another connection is fine).</summary>
+    private string? _editing;
     private const string EditTag = "edit-message";
 
     private sealed record StagedAction(string Command, IReadOnlyList<Attachment> Attachments, string Tag);
@@ -368,6 +368,7 @@ internal sealed class ChatPresenter
     {
         var destination = _chat.DestinationVersion;
         var transcriptRestore = _transcriptRestore;
+        var editing = fromBox ? _editing : null;
         IReadOnlyList<Attachment> attachments;
         _preparingSend = true;
         try
@@ -376,6 +377,12 @@ internal sealed class ChatPresenter
             if (prepared is not null) await transcriptRestore; // show restored messages before appending the new turn
             if (!CheckDestination(destination)) return;
             if (prepared is null) return;
+            if (fromBox && _editing != editing) return; // the edit was cancelled or another began meanwhile: the box changed with it
+            if (editing is not null && !_chat.CanRewind(editing, out var why))
+            {
+                Refuse(why); // the edit and its draft stay
+                return;
+            }
             if (!_chat.CanAccept(prepared, out var reason))
             {
                 _notices.Show(reason!, InfoBarSeverity.Warning); // draft stays in the box
@@ -387,8 +394,10 @@ internal sealed class ChatPresenter
         commitDraft();
         if (message.Action is { } action) _log.Info($"quick action /{action}");
         _log.Info($"chat send via {_chat.BackendId}: {message.Text.Length} chars, {attachments.Count} attachment(s)");
-        if (fromBox && TakeEdit() is { } editing)
+        if (editing is not null)
         {
+            _editing = null;
+            _notices.Remove(EditTag);
             _log.Info("chat edit and resend");
             if (!await _chat.RewindAndSendAsync(editing, message.Text, attachments)) _notices.Show(Strings.Chat_EditFailed, InfoBarSeverity.Warning);
             return;
@@ -410,17 +419,20 @@ internal sealed class ChatPresenter
         _attachments.TakeAll();
         foreach (var a in message.Attachments) _attachments.Add(a);
         _composer.Text = message.Typed ?? message.Text;
-        _editing = (message.Id, _chat.DestinationVersion);
+        _editing = message.Id;
         var note = message.MissingAttachments.Count == 0 ? Strings.Chat_Editing
             : Strings.Chat_Editing + " " + L.F(Strings.Chat_EditingMissingFiles, string.Join(", ", message.MissingAttachments));
         _notices.ShowTagged(EditTag, null, note, InfoBarSeverity.Informational, closable: false, action: (Strings.Common_Cancel, CancelEdit));
         _popup.Input.Focus(FocusState.Programmatic);
     }
 
-    /// <summary>Not while an answer streams or a reopened chat's messages are still being shown (a rewind would race the restore).</summary>
+    /// <summary>
+    /// Not while an answer streams, a message is being prepared for sending, or a reopened chat's messages are still being
+    /// shown (a rewind would race them).
+    /// </summary>
     private bool CanChangeTurns()
     {
-        if (!_chat.IsBusy && _transcriptRestore.IsCompleted) return true;
+        if (!_chat.IsBusy && !_preparingSend && _transcriptRestore.IsCompleted) return true;
         _notices.Show(Strings.Recent_Busy, InfoBarSeverity.Informational);
         return false;
     }
@@ -434,20 +446,11 @@ internal sealed class ChatPresenter
 
     private void CancelEdit()
     {
-        if (_editing is null) return;
+        if (_editing is null) return; // a send under way sees the edit gone and stops
         _editing = null;
         _notices.Remove(EditTag);
         _composer.Text = "";
         _attachments.TakeAll();
-    }
-
-    /// <summary>The message being edited, if the chat is still the one it was in (then the edit ends either way).</summary>
-    private string? TakeEdit()
-    {
-        if (_editing is not { } editing) return null;
-        _editing = null;
-        _notices.Remove(EditTag);
-        return editing.Destination == _chat.DestinationVersion ? editing.MessageId : null;
     }
 
     private void Regenerate(string answerId)
@@ -519,6 +522,7 @@ internal sealed class ChatPresenter
                 break;
             case ConversationRewound r:
                 _transcript.RemoveFrom(r.FromMessageId);
+                if (_chat.Messages.Count == 0) _chatTitle = null; // the first message changes: so does the title
                 break;
             case ConversationReset:
                 _editing = null;

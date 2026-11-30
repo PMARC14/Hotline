@@ -171,9 +171,44 @@ public sealed class ChatRewindTests : TempDirTest
         Assert.Equal(["first", "answer"], history.Load(c.ConversationId).Select(e => e.Text));
     }
 
+    [Fact]
+    public async Task A_cli_chat_with_only_a_record_still_names_its_old_conversation_if_the_resend_fails()
+    {
+        var backend = new SessionBackend();
+        var (c, history) = New(backend, keepTranscript: false);
+        await c.SendAsync("one", []);
+        await c.SendAsync("two", []);
+        Assert.False(File.Exists(history.PathFor(c.ConversationId)));
+        backend.Fail = true;
+
+        Assert.True(await c.RewindAndSendAsync(c.Messages[2].Id, "two again", []));
+
+        var meta = history.LoadMeta(c.ConversationId)!;
+        Assert.Equal("session-0001", meta.SessionId); // reopening finds the old conversation, not nothing
+        Assert.Equal(@"C:\work", meta.WorkingDirectory);
+        Assert.Equal(2, meta.MessageCount);
+
+        backend.Fail = false;
+        await c.RetryAsync();
+        Assert.Equal("session-0002", history.LoadMeta(c.ConversationId)!.SessionId);
+    }
+
+    [Fact]
+    public async Task Editing_the_first_message_gives_the_chat_its_new_title()
+    {
+        var (c, history) = New(new FakeBackend(new ChatDelta("answer")));
+        await c.SendAsync("wrong question", []);
+        Assert.Equal("wrong question", history.LoadMeta(c.ConversationId)!.Title);
+
+        Assert.True(await c.RewindAndSendAsync(c.Messages[0].Id, "real question", []));
+
+        Assert.Equal("real question", history.LoadMeta(c.ConversationId)!.Title);
+    }
+
     private sealed class SessionBackend : IChatBackend, ICliSessionBackend
     {
         private int _next;
+        public bool Fail { get; set; }
         public string Id => "fake";
         public string DisplayName => "Fake CLI";
         public BackendCapabilities Capabilities => new(true, true);
@@ -184,6 +219,7 @@ public sealed class ChatRewindTests : TempDirTest
         {
             Resumes.Add(Resume);
             await Task.Yield();
+            if (Fail) throw new BackendException(BackendErrorKind.ServerDown, "down");
             yield return new ChatDelta("", Session: Resume ?? new CliSession($"session-{++_next:0000}", "C:\\work"));
             yield return new ChatDelta("ok");
         }

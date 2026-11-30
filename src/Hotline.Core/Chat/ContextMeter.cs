@@ -63,7 +63,7 @@ public static class ContextMeter
         if (last is not null && string.Equals(last.BackendId, backendId, StringComparison.OrdinalIgnoreCase) && last.MessageCount <= messages.Count)
         {
             var added = last.MessageCount == messages.Count ? 0 : Estimate(messages.Skip(last.MessageCount));
-            return new Reading(last.Usage.Tokens + added, last.Usage.Window ?? window, Estimated: added > 0);
+            return new Reading(last.Usage.Tokens + added, last.Usage.Window is > 0 ? last.Usage.Window : window, Estimated: added > 0);
         }
         return new Reading(Estimate(messages), window, Estimated: true);
     }

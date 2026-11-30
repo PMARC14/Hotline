@@ -39,7 +39,8 @@ public sealed class ChatExportTests
     [InlineData("Trip to Rome", "Trip to Rome")]
     [InlineData("a/b\\c:d*e?f\"g<h>i|j", "a b c d e f g h i j")]
     [InlineData("CON", "CON chat")]
-    [InlineData("nul.txt", "nul.txt chat")]
+    [InlineData("nul.txt", "nul chat.txt")]
+    [InlineData("CON .log", "CON chat.log")]
     [InlineData("  ...  ", "Hotline chat")]
     [InlineData("tail dots...", "tail dots")]
     public void File_names_are_safe(string title, string expected)
@@ -52,5 +53,7 @@ public sealed class ChatExportTests
     {
         var name = ChatExport.FileName(new string('x', 300));
         Assert.True(name.Length <= ChatExport.MaxFileNameLength + 3);
+        var emoji = ChatExport.FileName(new string('x', ChatExport.MaxFileNameLength - 1) + "😀 more");
+        Assert.DoesNotContain(emoji, char.IsSurrogate); // never half a character
     }
 }
