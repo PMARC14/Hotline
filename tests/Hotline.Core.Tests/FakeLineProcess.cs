@@ -45,12 +45,14 @@ public sealed class FakeLineProcess : ILineProcess
 public sealed class FakeLineProcessFactory : ILineProcessFactory
 {
     public List<(string Exe, IReadOnlyList<string> Args, string Cwd, FakeLineProcess Process)> Started { get; } = [];
+    public List<IReadOnlyDictionary<string, string>?> Environments { get; } = [];
     public Func<FakeLineProcess>? Create { get; set; }
 
-    public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory)
+    public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null)
     {
         var p = Create?.Invoke() ?? new FakeLineProcess();
         Started.Add((exe, args, workingDirectory, p));
+        Environments.Add(environment);
         return p;
     }
 }

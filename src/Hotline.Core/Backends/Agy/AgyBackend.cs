@@ -161,7 +161,7 @@ public sealed class AgyBackend(ConnectionProfile profile, Func<string?> locateEx
         if (resume is not null) args.AddRange(["--conversation", resume.Id]);
         // Group new chat-only conversations in the "Hotline" project when it exists; leave the user's own folders alone.
         else if (!inherit && projects is not null) args.AddRange(projects.ArgsFor(workspace.Root));
-        _process = processes.Start(exe, args, cwd);
+        _process = processes.Start(exe, args, cwd, AgyProtocol.Environment(profile));
         _cwd = cwd;
         _sessionId = null;
         log.Info($"agy started: {exe} {string.Join(' ', args)}");
