@@ -453,6 +453,7 @@ Deny:
   <data name="Chat_Editing" xml:space="preserve"><value>Editing your message: sending replaces it and everything after it.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline didn't keep {0}: attach it again if the answer needs it.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Send or clear the message box first, then edit.</value></data>
+  <data name="Chat_EditGone" xml:space="preserve"><value>That message isn't part of the chat (its answer failed): use Retry, or send it again.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Couldn't replace that message: the chat changed meanwhile.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>The '{0}' backend isn't available yet.</value></data>
   <data name="Mcp_MissingKnown" xml:space="preserve"><value>"{0}" isn't installed, so the {1} server can't start. Install {2}, then restart Hotline.</value></data>

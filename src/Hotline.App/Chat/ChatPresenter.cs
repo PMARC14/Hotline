@@ -401,11 +401,7 @@ internal sealed class ChatPresenter
     /// <summary>✎ on a message: its text and files go back in the box; sending replaces it and everything after it.</summary>
     private void BeginEdit(ChatMessage message)
     {
-        if (!_chat.CanRewind(message.Id, out var reason))
-        {
-            _notices.Show(reason ?? Strings.Recent_Busy, InfoBarSeverity.Informational);
-            return;
-        }
+        if (!CanChangeTurns() || !_chat.CanRewind(message.Id, out var reason) && Refuse(reason)) return;
         if (_editing is null && HasDraft)
         {
             _notices.Show(Strings.Chat_EditDraftFirst, InfoBarSeverity.Informational); // never throw away what's being written
@@ -419,6 +415,21 @@ internal sealed class ChatPresenter
             : Strings.Chat_Editing + " " + L.F(Strings.Chat_EditingMissingFiles, string.Join(", ", message.MissingAttachments));
         _notices.ShowTagged(EditTag, null, note, InfoBarSeverity.Informational, closable: false, action: (Strings.Common_Cancel, CancelEdit));
         _popup.Input.Focus(FocusState.Programmatic);
+    }
+
+    /// <summary>Not while an answer streams or a reopened chat's messages are still being shown (a rewind would race the restore).</summary>
+    private bool CanChangeTurns()
+    {
+        if (!_chat.IsBusy && _transcriptRestore.IsCompleted) return true;
+        _notices.Show(Strings.Recent_Busy, InfoBarSeverity.Informational);
+        return false;
+    }
+
+    /// <summary>Says why a message can't be changed; true (refused) always.</summary>
+    private bool Refuse(string? reason)
+    {
+        _notices.Show(reason ?? Strings.Chat_EditGone, InfoBarSeverity.Informational); // no reason: not in the chat (a failed turn)
+        return true;
     }
 
     private void CancelEdit()
@@ -441,11 +452,7 @@ internal sealed class ChatPresenter
 
     private void Regenerate(string answerId)
     {
-        if (!_chat.CanRegenerate(answerId, out var reason))
-        {
-            _notices.Show(reason ?? Strings.Recent_Busy, InfoBarSeverity.Informational);
-            return;
-        }
+        if (!CanChangeTurns() || !_chat.CanRegenerate(answerId, out var reason) && Refuse(reason)) return;
         CancelEdit();
         _log.Info("chat regenerate");
         _tasks.Run("regenerate", () => _chat.RegenerateAsync(answerId));
