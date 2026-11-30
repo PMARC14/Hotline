@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Open connections folder</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Logs</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Open logs folder</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Support bundle</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>A zip to attach to a bug report: Hotline and Windows versions, settings problems, connection types and the end of the log. It never holds your chats, memory, prompts, keys or connection details, and your name, PC name and email are taken out.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Create support bundle…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip archive</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>Saved {0}. Look inside before you attach it.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Couldn't create the support bundle: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>System prompts are Markdown files. The default prompt is used by every connection that doesn't pick its own.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Make default</value></data>
