@@ -32,7 +32,8 @@
         "captureWindow": { "type": ["string", "null"], "default": "Ctrl+Shift+W", "description": "Capture foreground window shortcut (unit: hotkey string)." },
         "captureScreen": { "type": ["string", "null"], "default": "Ctrl+Shift+S", "description": "Capture screen shortcut (unit: hotkey string)." },
         "continueIn": { "type": ["string", "null"], "default": "Ctrl+Shift+I", "description": "Open Continue this chat in menu shortcut (unit: hotkey string)." },
-        "more": { "type": ["string", "null"], "default": "Ctrl+Shift+O", "description": "Open overflow/more menu shortcut (unit: hotkey string)." }
+        "more": { "type": ["string", "null"], "default": "Ctrl+Shift+O", "description": "Open overflow/more menu shortcut (unit: hotkey string)." },
+        "context": { "type": ["string", "null"], "default": "Ctrl+Shift+U", "description": "Show the context meter's details shortcut (unit: hotkey string)." }
       }
     },
     "top": {

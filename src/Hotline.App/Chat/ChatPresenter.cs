@@ -41,6 +41,7 @@ internal sealed class ChatPresenter
     private readonly AnswerNotifier _notifier;
     private readonly ToolbarCustomActions _customButtons;
     private readonly ChatExporter _exporter;
+    private readonly ContextMeterView _meter;
     private readonly Dictionary<string, string> _answerBackends = [];
     private string? _chatTitle;
     private string? _lastLook;
@@ -106,6 +107,7 @@ internal sealed class ChatPresenter
         _support = new SupportNote(popup, _notices, settings, state);
         _notifier = new AnswerNotifier(popup, settings, log);
         _exporter = new ChatExporter(popup, chat, settings, _notices, log, CurrentChatTitle);
+        _meter = new ContextMeterView(popup, chat, settings, _notices);
         _recent.ExportRequested = id => _tasks.Run("export a chat", () => _exporter.ExportAsync(id));
         _customButtons = new ToolbarCustomActions(_composer, actions, () => _attachments.Items.Count > 0, _notices, () => _tasks.Run("send", () => SendAsync(plain: true)), log);
         _selfTest = new PanelSelfTest(popup, _transcript, _composer, settings, log, OnChatEvent, () => { _lastLook = null; ApplyAppearance(); }, NewChat,
@@ -128,8 +130,10 @@ internal sealed class ChatPresenter
         _firstRun.Initialize();
         _support.Initialize();
         _notifier.Initialize();
+        _meter.Initialize();
 
         _chat.Event += e => _tasks.Guard("chat event", () => OnChatEvent(e));
+        _chat.Event += e => { if (e is not (AssistantDelta or AssistantStatus or AssistantStarted)) _tasks.Guard("context meter", _meter.Refresh); };
         _composer.SendRequested += OnEnter;
         _composer.SendButtonClicked += () => { if (_chat.IsBusy) _chat.Cancel(); else _tasks.Run("send", SendAsync); }; // Stop while answering
         _popup.Root.PreviewKeyDown += OnPanelKey;
@@ -182,6 +186,7 @@ internal sealed class ChatPresenter
         _composer.ApplyAppearance();
         if (_lastLook is not null && _theme.Look != _lastLook) _transcript.Rebuild();
         _lastLook = _theme.Look;
+        _meter?.Refresh(); // a connection's contextWindow may have changed
     }
 
     public void NewChat()

@@ -15,7 +15,8 @@
     "captureWindow": "Ctrl+Shift+W",
     "captureScreen": "Ctrl+Shift+S",
     "continueIn": "Ctrl+Shift+I",
-    "more": "Ctrl+Shift+O"
+    "more": "Ctrl+Shift+O",
+    "context": "Ctrl+Shift+U"
   },
   "top": {
     "left": ["effort"],
