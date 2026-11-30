@@ -59,6 +59,17 @@ is free, a breaking one needs a version bump and a conversion. Agreed order (202
    TESTING.md). **Next:** **D2** support bundle, first-run flow, accessibility pass, **I** local-model presets.
 4. Release: signing check, prerelease and promote, Store update in all languages, then 1.0.
 
+**Item I plan (2026-11-30; owner sets up LM Studio and llama.cpp in a separate chat first).** Today the "Local model" type
+defaults to `http://127.0.0.1:8080/v1`, lists models from `/v1/models` and has no first-run help. Planned: (1) presets in
+Settings › Add, "LM Studio" (`127.0.0.1:1234/v1`) and "llama.cpp" (`127.0.0.1:8080/v1`), filling name and endpoint of the
+one Local type; (2) the first-run card probes those loopback addresses (short timeout, never the network; extra ones in a
+file setting `chat.localServers`) and offers each server that answers; (3) when `contextWindow` is unset, read it from
+llama.cpp `/props` (`n_ctx`) or LM Studio `/api/v0/models`; (4) a refused connection says how to start that server; (5) a
+Guide section in all languages and TESTING.md checks. Core tests use fake servers. Open question: probe on every first-run
+card (recommended: loopback only, cheap) or only on a button. Setup: `winget install ElementLabs.LMStudio` (Developer ›
+Start server) or `winget install ggml.llamacpp` (`llama-server -m model.gguf -ngl 99 -c 16384`); both run on AMD GPUs
+through Vulkan. Never Ollama.
+
 Moved to 1.1 (additive, free under the format rules): **N** customization (profiles, sync, themes), **K** read-aloud,
 **L** `hotline ask` CLI, **J** web search and MCP gallery, **H** PDF and Office text, **X** plugin support (owner idea
 2026-11-29; first plugin: a usage meter per backend, e.g. CLI and API quota). Windows agent connectors (`odr.exe mcp list`,
