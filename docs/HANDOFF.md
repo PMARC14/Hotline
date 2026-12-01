@@ -73,7 +73,7 @@ through Vulkan. Never Ollama.
 
 Moved to 1.1 (additive, free under the format rules): **N** customization (profiles, sync, themes), **K** read-aloud,
 **L** `hotline ask` CLI, **J** web search and MCP gallery, **H** PDF and Office text, **X** plugin support (owner idea
-2026-11-29; first plugin: a usage meter per backend, e.g. CLI and API quota). Windows agent connectors (`odr.exe mcp list`,
+2026-11-29; first plugin and example: a usage meter, off by default, flyout first; design in [design-x-plugins.md](design-x-plugins.md)). Windows agent connectors (`odr.exe mcp list`,
 needs build 26220.7262+ with Experimental agentic features on) ship as preview if they can't be tested.
 
 ## Refactor plan
