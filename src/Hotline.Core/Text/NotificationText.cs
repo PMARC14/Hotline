@@ -18,7 +18,26 @@ public static partial class NotificationText
         return s[..cut].TrimEnd() + "…";
     }
 
+    /// <summary>
+    /// A finished answer as a screen reader should hear it: the words and code without Markdown marks, link text without the
+    /// address, cut at about <paramref name="max"/> characters (at a word) with <paramref name="more"/> after it.
+    /// </summary>
+    public static string Spoken(string markdown, int max, string more)
+    {
+        var s = Fence().Replace(markdown ?? "", " ");
+        s = Link().Replace(s, "$1");
+        s = Marks().Replace(s, "");
+        s = Control().Replace(s, " ");
+        s = Space().Replace(s, " ").Trim();
+        if (s.Length <= max) return s;
+        var cut = s.LastIndexOf(' ', max);
+        if (cut < max / 2) cut = char.IsHighSurrogate(s[max - 1]) ? max - 1 : max;
+        return s[..cut].TrimEnd() + " " + more;
+    }
+
     [GeneratedRegex(@"```.*?(```|$)", RegexOptions.Singleline)] private static partial Regex CodeBlock();
+    // A code fence line (with its language), not the code.
+    [GeneratedRegex(@"(?m)^\s*```[^\n]*$")] private static partial Regex Fence();
     [GeneratedRegex(@"\$\$.*?(\$\$|$)", RegexOptions.Singleline)] private static partial Regex MathBlock();
     [GeneratedRegex(@"!?\[([^\]]*)\]\([^)]*\)")] private static partial Regex Link();
     // Emphasis underscores only at word edges, so snake_case names survive.

@@ -143,7 +143,7 @@ public static class PanelSpotPolicy
     /// <summary>A copy with a blank monitor mode normalised to <c>active</c>.</summary>
     public static PanelAnchor CloneAnchor(PanelAnchor anchor) => new()
     {
-        Monitor = string.IsNullOrWhiteSpace(anchor.Monitor) ? PanelAnchor.Active : anchor.Monitor,
+        Monitor = string.IsNullOrWhiteSpace(anchor.Monitor) ? PanelAnchor.Mouse : anchor.Monitor,
         X = anchor.X,
         Y = anchor.Y,
     };

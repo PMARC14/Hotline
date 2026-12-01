@@ -129,6 +129,12 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **Context meter after a model switch**: on a Claude Code chat, answer once (the ring shows Claude's window), then
       pick a model with a different window (e.g. `sonnet[1m]`) in the model picker: the ring uses
       the new model's window at once, and the tooltip shows the count as an estimate.
+- [ ] **Opens under the mouse**: with `window.anchor.monitor` set to `mouse` (the new default; an existing settings.json keeps
+      `active` until changed in Settings › Window › Monitor), point at the other monitor and press the key: it opens there,
+      whichever app had focus. Move the mouse back while it is open: it stays.
+- [ ] **Narrator reads answers** (Narrator on): a finished answer is read as plain text (no asterisks or link addresses), a
+      long one stops with "(continues in the chat)". Ctrl+Shift+A reads the last answer again; with no answer it says so.
+      Settings › Chat › **Read answers to screen readers** off: only "Answer ready".
 
 When done, leave Hotline running in the tray with the panel closed.
 

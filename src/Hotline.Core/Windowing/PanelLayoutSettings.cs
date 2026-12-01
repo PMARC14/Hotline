@@ -24,7 +24,7 @@ public readonly record struct PanelLayoutSettings(
         ArgumentNullException.ThrowIfNull(settings);
         var anchor = settings.Anchor;
         return new PanelLayoutSettings(
-            anchor?.Monitor ?? PanelAnchor.Active,
+            anchor?.Monitor ?? PanelAnchor.Mouse,
             anchor?.X ?? 0.5,
             anchor?.Y ?? 0.8,
             settings.Width,

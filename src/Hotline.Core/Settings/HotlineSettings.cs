@@ -199,6 +199,8 @@ public sealed class ChatSettings
     public bool SaveHistory { get; set; } = SettingsDefaults.Get<bool>("chat", "saveHistory");
     /// <summary>A Windows notification when an answer finishes while the panel is hidden or another app is in front.</summary>
     public bool NotifyWhenDone { get; set; } = SettingsDefaults.Get<bool>("chat", "notifyWhenDone");
+    /// <summary>A screen reader hears the finished answer (true) or only "Answer ready".</summary>
+    public bool ReadAnswers { get; set; } = SettingsDefaults.Get<bool>("chat", "readAnswers");
     /// <summary>Include answer text in completion notifications.</summary>
     public bool NotifyShowsText { get; set; } = SettingsDefaults.Get<bool>("chat", "notifyShowsText");
     /// <summary>How many saved chats the history list reads (each is opened for its title). settings.json only.</summary>
@@ -238,12 +240,12 @@ public enum GrowMode { Grow, Full }
 public enum GrowDirection { Auto, Up, Down }
 
 /// <summary>
-/// The panel's home spot. Monitor: "active" (where you're working), "primary", or a monitor's device name (falls back
+/// The panel's home spot. Monitor: "mouse" (under the pointer, the default), "active" (the app last used), "primary", or a monitor's device name (falls back
 /// to active when it isn't connected). X/Y: fractions of the monitor's free work area (0 = left/top, 1 = right/bottom).
 /// </summary>
 public sealed class PanelAnchor
 {
-    public const string Active = "active", Primary = "primary";
+    public const string Active = "active", Primary = "primary", Mouse = "mouse";
     public string Monitor { get; set; } = SettingsDefaults.Anchor<string>("monitor");
     public double X { get; set; } = SettingsDefaults.Anchor<double>("x");
     public double Y { get; set; } = SettingsDefaults.Anchor<double>("y");

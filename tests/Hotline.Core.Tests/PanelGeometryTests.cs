@@ -66,7 +66,7 @@ public sealed class PanelGeometryTests : TempDirTest
 
     private readonly Monitors _monitors = new();
     private readonly Source _source = new();
-    private readonly WindowSettings _settings = new();
+    private readonly WindowSettings _settings = new() { Anchor = new PanelAnchor { Monitor = PanelAnchor.Active } }; // these tests follow the app
     private Window _window = null!;
 
     private PanelGeometry Geometry(GrowMode mode = GrowMode.Grow)
@@ -191,6 +191,25 @@ public sealed class PanelGeometryTests : TempDirTest
         g.ForgetUserLocation();
         Assert.Equal(new ShowContext(PlaceBy.Cursor, Tall.Handle, 0), g.Context);
     }
+
+    [Fact]
+    public void With_the_mouse_anchor_it_opens_under_the_pointer_and_stays_there_while_open()
+    {
+        _settings.Anchor = new PanelAnchor { Monitor = PanelAnchor.Mouse };
+        _source.Previous = AppOnBig; // the app last used is on the other monitor
+        _monitors.Cursor = (4000, 100); // the pointer is on the tall one
+        var g = Geometry();
+        g.Place(new ShowContext(_source.PlaceBy, 0, 0, CursorMonitor: Tall.Handle));
+        _window.IsVisible = true;
+        Assert.True(On(Tall, _window.Rect));
+
+        _monitors.Cursor = (100, 100); // the mouse moved on: an open chat doesn't follow it
+        g.BackToDefaultSpot();
+        Assert.True(On(Tall, _window.Rect));
+    }
+
+    [Fact]
+    public void The_mouse_is_the_default_anchor_monitor() => Assert.Equal(PanelAnchor.Mouse, new HotlineSettings().Window.Anchor.Monitor);
 
     [Fact]
     public void A_primary_or_named_anchor_monitor_wins_over_where_the_user_is()

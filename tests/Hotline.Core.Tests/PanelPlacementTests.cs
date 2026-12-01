@@ -97,7 +97,7 @@ public class PanelPlacementTests : TempDirTest
         var s = new SettingsStore(_dir).Load();
         Assert.Equal(0.8, s.Window.Anchor.Y);
         Assert.Contains("verticalPosition", File.ReadAllText(Path.Combine(_dir, SettingsStore.FileName)));
-        Assert.Equal((GrowDirection.Auto, new PanelWidth(40, true), (int?)null, "active"), (s.Window.GrowDirection, s.Window.Width, s.Window.ChatHeight, s.Window.Anchor.Monitor));
+        Assert.Equal((GrowDirection.Auto, new PanelWidth(40, true), (int?)null, "mouse"), (s.Window.GrowDirection, s.Window.Width, s.Window.ChatHeight, s.Window.Anchor.Monitor));
     }
 
     [Fact]

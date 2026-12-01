@@ -494,6 +494,9 @@ public sealed class PanelGeometry
     {
         var wanted = _resolvedSpot.Anchor.Monitor;
         if (string.Equals(wanted, PanelAnchor.Primary, StringComparison.OrdinalIgnoreCase)) return (_monitors.Primary, "primary");
+        // Under the pointer when it opened (so an open chat never follows the mouse), else under it now (Settings asking).
+        if (string.Equals(wanted, PanelAnchor.Mouse, StringComparison.OrdinalIgnoreCase))
+            return (_monitors.Valid(Context?.CursorMonitor ?? 0) ?? _monitors.AtCursor(), "mouse");
         if (!string.Equals(wanted, PanelAnchor.Active, StringComparison.OrdinalIgnoreCase))
         {
             foreach (var m in _monitors.All)

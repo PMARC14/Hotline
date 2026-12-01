@@ -239,6 +239,8 @@
                     Content="&#xE713;" ToolTipService.ToolTip="{local:Loc Key=Bar_settings}" AutomationProperties.Name="{local:Loc Key=Bar_settings}" />
             <Button x:Name="CopyLastAnswerButton" x:FieldModifier="internal" Style="{StaticResource ToolbarButton}"
                     Content="&#xE8C8;" ToolTipService.ToolTip="{local:Loc Key=Bar_copyLastAnswer}" AutomationProperties.Name="{local:Loc Key=Bar_copyLastAnswer}" />
+            <Button x:Name="ReadAnswerButton" x:FieldModifier="internal" Style="{StaticResource ToolbarButton}"
+                    Content="&#xE767;" ToolTipService.ToolTip="{local:Loc Key=Bar_readAnswer}" AutomationProperties.Name="{local:Loc Key=Bar_readAnswer}" />
             <!-- The context meter (Chat/ContextMeterView sets its ring); Tag: its glyph in the overflow menu. -->
             <Button x:Name="ContextButton" x:FieldModifier="internal" Style="{StaticResource ToolbarButton}" Tag="&#xE9D2;"
                     ToolTipService.ToolTip="{local:Loc Key=Bar_context}" AutomationProperties.Name="{local:Loc Key=Bar_context}" />

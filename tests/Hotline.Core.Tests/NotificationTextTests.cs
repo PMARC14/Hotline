@@ -25,6 +25,20 @@ public class NotificationTextTests
         => Assert.Equal(expected, NotificationText.Snippet(text, max: max));
 
     [Fact]
+    public void Spoken_keeps_the_words_and_the_code_but_no_marks_or_addresses()
+    {
+        var text = "## Answer\n\n**Yes**, use `git rebase`:\n\n```bash\ngit rebase main\n```\n\n- see [the docs](https://git-scm.com)";
+        Assert.Equal("Answer Yes, use git rebase: git rebase main see the docs", NotificationText.Spoken(text, 2000, "(more)"));
+    }
+
+    [Fact]
+    public void Spoken_is_cut_at_a_word_and_says_there_is_more()
+    {
+        Assert.Equal("one two (continues in the chat)", NotificationText.Spoken("one two three four", 9, "(continues in the chat)"));
+        Assert.Equal("short", NotificationText.Spoken("short", 9, "(more)"));
+    }
+
+    [Fact]
     public void Snippet_of_nothing_is_empty_and_drops_control_characters()
     {
         Assert.Equal("", NotificationText.Snippet(""));

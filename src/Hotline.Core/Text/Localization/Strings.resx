@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>Text only, in your .hotline folder.</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>Notify when an answer finishes in the background</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>A Windows notification when an answer finishes while the panel is hidden or another app is in front. Click it to open the answer.</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>Read answers to screen readers</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>Narrator and other screen readers hear the finished answer as plain text, cut after about 2,000 characters. Off: they hear only "Answer ready". Read last answer (Ctrl+Shift+A) reads it again.</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>Scaled pixels (200–4000) or a share of the work area (20%–90%).</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>Scaled pixels (200–4000) or a share of the work area (20%–90%); blank keeps the opening width.</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>Scaled pixels (DIPs).</value></data>
@@ -697,7 +699,7 @@ Deny:
   <data name="Set_PositionX" xml:space="preserve"><value>Horizontal position</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>Where the panel opens across the screen: 0 = left, 0.5 = centred, 1 = right. Hold Alt and drag the grip to move it, then right-click the grip to save the spot.</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>Monitor</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (the monitor you're working on), primary, or a monitor's name (saved by the grip's Save as default)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse (the monitor under the pointer), active (the monitor of the app you last used), primary, or a monitor's name (saved by the grip's Save as default)</value></data>
   <data name="Set_FixedWidth" xml:space="preserve"><value>Width</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = automatic (the width percentage above). In real pixels; Windows display scaling is ignored. Hold Alt and drag a side edge to resize.</value></data>
   <data name="Set_ChatHeight" xml:space="preserve"><value>Chat height</value></data>
@@ -966,6 +968,9 @@ API keys are kept in Windows Credential Locker, never in a file.</value></data>
   <data name="ContinueSet_Save" xml:space="preserve"><value>Save</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Fill in the name and the address or command.</value></data>
   <data name="Bar_context" xml:space="preserve"><value>Context used</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>Read last answer</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>(continues in the chat)</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>No answer to read yet.</value></data>
   <data name="Context_Of" xml:space="preserve"><value>{0} of {1} tokens of context used ({2}).</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>About {0} of {1} tokens of context used ({2}).</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>{0} tokens of context used (the model's window is unknown: set contextWindow on the connection).</value></data>

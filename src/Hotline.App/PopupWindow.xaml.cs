@@ -206,8 +206,8 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         {
             Native.GetCursorPos(out var cursor);
             var placeBy = _foreground.PlaceBy;
-            context = new ShowContext(placeBy, placeBy == PlaceBy.Cursor ? Native.MonitorFromPoint(cursor, Native.MONITOR_DEFAULTTONEAREST) : 0,
-                _foreground.UserLocation);
+            var cursorMonitor = Native.MonitorFromPoint(cursor, Native.MONITOR_DEFAULTTONEAREST);
+            context = new ShowContext(placeBy, placeBy == PlaceBy.Cursor ? cursorMonitor : 0, _foreground.UserLocation, cursorMonitor);
         }
         // Summoned again over an app while open: focus goes back to that app on close, not to the desktop the open came from.
         else if (!hiddenForDialog && fg != 0) _geometry.ForgetUserLocation();
