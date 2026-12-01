@@ -1,6 +1,7 @@
 # Design note: plugins and the usage meter (1.1, item X)
 
-Status: draft 2026-11-30, not built. Owner idea 2026-11-29: plugin support, first plugin a usage meter per backend.
+Status: design agreed 2026-12-01, not built. Owner idea 2026-11-29: plugin support, first plugin a usage meter per backend,
+doubling as the example for anyone who wants to add something of their own to Hotline.
 
 ## Goal
 
@@ -37,8 +38,10 @@ A folder under `%USERPROFILE%\.hotline\plugins\<id>\` with `plugin.json`:
 
 ## The usage meter plugin
 
-Ships in the Hotline package as `plugins/usage-meter` (enabled by default only if the owner decides so). Sources, all
-zero-cost (no model turn):
+**The example plugin.** Its source lives in the repo as `samples/plugins/usage-meter/` with a short README that walks
+through the manifest, the protocol and testing a plugin by hand, so it is the template for custom plugins. The package
+includes it built, **off by default**: every refresh runs a `/usage` command on each CLI, which nobody should pay for
+without asking. Sources, all without a model turn:
 
 | Backend | Source | Notes |
 |---|---|---|
@@ -48,23 +51,27 @@ zero-cost (no model turn):
 | Anthropic / OpenAI APIs | the `*-ratelimit-*` response headers of the last request | Hotline passes them in a `{"op":"observed"}` line; no extra request |
 | Gemini API, local | none | shows nothing |
 
-Results are cached (`refreshSeconds`, at least 60) and never fetched while the panel is hidden.
+It fetches only when asked (the flyout opens), at most once per `refreshSeconds` (at least 60) per backend; never in the
+background and never while the panel is hidden.
 
 ## In Hotline
 
-- **Bar item `usage`** (reserved id in `toolbar.v3` schema): a small ring per backend, like the context meter; hover shows
-  "Claude: 42 % of 5 h, resets 18:00"; click opens a flyout with every meter. Hidden when no plugin provides meters.
+- **Flyout first:** the context meter's flyout (click, or its shortcut) gains a section per enabled meter plugin, e.g.
+  "Claude: 42 % of 5 h, resets 18:00", with a Refresh button. Nothing shows while no plugin is enabled.
+- **Bar item later:** `usage` is reserved in the `toolbar.v3` schema now, so a later bar item (a ring per backend) needs no
+  format change.
 - **Settings › Plugins:** list, enable, show command line, last error, Open folder. A Guide section in all languages.
 - **Core:** `Plugins/PluginManifest` (lenient reader, versioned like other files), `Plugins/PluginHost` (start, hello,
   poll, restart with backoff, stop on hide), `Plugins/MeterReading`. All testable with a fake line process.
 
-## Open questions for the owner
+## Decisions (owner, 2026-12-01)
 
-1. Ship the usage meter enabled by default, or off until turned on?
-2. Bar item or only a flyout from the context meter?
-3. Is a separate executable acceptable, or should the first plugin be built into Hotline behind the same interface?
+1. The usage meter is **off by default**: refreshing means calling `/usage` on the CLIs.
+2. **Flyout first**, bar item later.
+3. It is a **separate program and the example plugin**: source in `samples/plugins/`, the template for custom plugins.
 
 ## Order of work
 
-Manifest and host (Core, TDD) → usage-meter plugin (Claude, Codex, agy) → bar item and flyout → Settings › Plugins and Guide
-→ API headers → review (Opus: process trust) → hand checks.
+Manifest and host (Core, TDD) → usage-meter sample (Claude, Codex, agy) with its README → context meter flyout section →
+Settings › Plugins and Guide (all languages) → API headers → review (Opus: process trust) → hand checks → later, the bar
+item.
