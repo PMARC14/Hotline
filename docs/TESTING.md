@@ -123,6 +123,8 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       no missing names. A contrast theme (Win+U › Contrast themes): panel, pickers, notices and Settings use the theme's
       colours. 200 % scaling and keyboard only (Tab, arrows, Esc, Shift+F10) reach everything in the panel and Settings.
 
+- [ ] **Quick close**: click into File Explorer, press the key (the panel opens on that monitor), press it again within a second
+      (it closes), then once more: it opens again, and typing after the close goes to Explorer, never to a hidden panel.
 - [ ] **Child processes**: start an agy or Claude Code chat and, while it answers, open Task Manager › Details. End task on
       `Hotline.App.exe`: the CLI (`agy`, `claude`, `node`, `codex`) and anything under it are gone within a few seconds.
       Restart Hotline, chat with a CLI, an MCP tool and the model list (Settings › Test): all work as before.

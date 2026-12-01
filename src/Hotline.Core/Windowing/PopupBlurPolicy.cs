@@ -42,9 +42,10 @@ public static class PopupBlurPolicy
     public static bool IsClickAway(bool visible, bool pinned, nint foreground, nint panel, string foregroundClass, Func<bool> ours) =>
         visible && pinned && foreground != 0 && foreground != panel && !ShellSurfaces.IsShell(foregroundClass) && !ours();
 
-    /// <summary>Take focus back instead of hiding: right after opening, once per show (three times on the first show after launch).</summary>
-    public static bool ReclaimsFocus(long sinceShownMs, int reclaimed, int shows) =>
-        sinceShownMs < ReclaimWindowMs && reclaimed < (shows <= 1 ? 3 : 1);
+    /// <summary>Take focus back instead of hiding: right after opening, once per show (three times on the first show after
+    /// launch), and only while the panel is still open (a quick close by the key is no lost focus).</summary>
+    public static bool ReclaimsFocus(bool open, long sinceShownMs, int reclaimed, int shows) =>
+        open && sinceShownMs < ReclaimWindowMs && reclaimed < (shows <= 1 ? 3 : 1);
 
     /// <summary>Focus went elsewhere: hide, unless it came back, isn't there yet, or went to a console Hotline started.</summary>
     public static BlurAction Consider(bool visible, bool hideOnBlur, int modal, bool pinned, nint foreground, nint panel, bool retried,

@@ -230,6 +230,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         _shownAtMs = Environment.TickCount64;
         _reclaimed = 0;
         _shows++;
+        _open = true;
         Activate();
         if (!Native.ForceForeground(Hwnd)) _log.Error("could not take foreground; typing goes elsewhere until the panel is clicked");
         Shown?.Invoke();
@@ -277,6 +278,8 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     }
 
     private long _shownAtMs;
+    /// <summary>Between a show and a hide (AppWindow.IsVisible can lag behind a hide that is under way).</summary>
+    private bool _open;
     private int _reclaimed;
     private int _shows;
     private long _consoleReclaimLaunch = long.MinValue;
@@ -330,6 +333,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     public void HidePopup()
     {
         if (!AppWindow.IsVisible) return;
+        _open = false;
         Hiding?.Invoke(); // a move ended by the close is part of this open: the pinned/forgotten decision below covers it
         var location = _geometry.Context?.UserLocation ?? 0; // the desktop or taskbar this open came from (Hidden clears it)
         PlayOpenClose?.Invoke(false);
@@ -359,7 +363,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     }
 
     /// <summary>Hides for a system dialog (file picker) without counting as a user dismissal.</summary>
-    public void HideForDialog() { _hiddenForDialog = true; AppWindow.Hide(); }
+    public void HideForDialog() { _hiddenForDialog = true; _open = false; AppWindow.Hide(); }
     private bool _hiddenForDialog; // the next show is the panel coming back: no open sound
 
     /// <param name="readSelection">False when the toggle came from a link any web page could send.</param>
@@ -473,11 +477,12 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         // On a cold start (Hotline launched by the key) Windows can hand focus back to the previous window right
         // after we appear. That isn't the user clicking away: take focus back instead of hiding (once per show; up to
         // three times on the first show after launch, when focus can bounce more than once).
-        if (PopupBlurPolicy.ReclaimsFocus(Environment.TickCount64 - _shownAtMs, _reclaimed, _shows))
+        if (PopupBlurPolicy.ReclaimsFocus(_open, Environment.TickCount64 - _shownAtMs, _reclaimed, _shows))
         {
             _reclaimed++;
             _log.Info("lost focus right after opening; taking it back");
-            DispatcherQueue.TryEnqueue(() => { if (AppWindow.IsVisible && !Native.ForceForeground(Hwnd)) _log.Error("could not take focus back"); });
+            // Closed meanwhile (the key pressed again): never give focus to a hidden panel.
+            DispatcherQueue.TryEnqueue(() => { if (_open && AppWindow.IsVisible && !Native.ForceForeground(Hwnd)) _log.Error("could not take focus back"); });
             return;
         }
         ConsiderBlur(retried: false);
