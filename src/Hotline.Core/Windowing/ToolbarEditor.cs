@@ -13,7 +13,7 @@ public static class ToolbarEditor
     /// <summary>Changes an explicit override. Empty disables; null resets to the shipped default.</summary>
     public static ToolbarModel SetShortcut(ToolbarModel model, string id, string? text)
     {
-        var command = Settings.ChatShortcuts.Defaults.Keys.FirstOrDefault(k => k.Equals(id, StringComparison.OrdinalIgnoreCase));
+        var command = Windowing.PanelShortcuts.Defaults.Keys.FirstOrDefault(k => k.Equals(id, StringComparison.OrdinalIgnoreCase));
         if (command is null) return model;
         var map = model.Shortcuts is null ? new System.Text.Json.Nodes.JsonObject() : (System.Text.Json.Nodes.JsonObject)model.Shortcuts.DeepClone();
         foreach (var key in map.Select(p => p.Key).Where(k => k.Equals(id, StringComparison.OrdinalIgnoreCase)).ToList()) map.Remove(key);
@@ -27,7 +27,7 @@ public static class ToolbarEditor
     public static ToolbarModel ResetShortcuts(ToolbarModel model)
     {
         if (model.Shortcuts is null) return model;
-        bool Known(string key) => Settings.ChatShortcuts.Defaults.Keys.Any(k => k.Equals(key, StringComparison.OrdinalIgnoreCase));
+        bool Known(string key) => Windowing.PanelShortcuts.Defaults.Keys.Any(k => k.Equals(key, StringComparison.OrdinalIgnoreCase));
         if (!model.Shortcuts.Any(p => Known(p.Key))) return model;
         var map = (System.Text.Json.Nodes.JsonObject)model.Shortcuts.DeepClone();
         foreach (var key in map.Select(p => p.Key).Where(Known).ToList()) map.Remove(key);

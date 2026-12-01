@@ -1,12 +1,12 @@
 using System.Collections.ObjectModel;
 using Hotline.Core.Activation;
+using Hotline.Core.Settings;
 using Hotline.Core.Text.Localization;
-using Hotline.Core.Windowing;
 
-namespace Hotline.Core.Settings;
+namespace Hotline.Core.Windowing;
 
 /// <summary>Panel commands in priority order: Stop, built-ins in shipped order, then custom buttons in file order.</summary>
-public static class ChatShortcuts
+public static class PanelShortcuts
 {
     public static IReadOnlyDictionary<string, string> Defaults { get; } = new ReadOnlyDictionary<string, string>(
         ToolbarModel.DefaultTree()["shortcuts"]!.AsObject().ToDictionary(p => p.Key, p => p.Value!.GetValue<string>()));

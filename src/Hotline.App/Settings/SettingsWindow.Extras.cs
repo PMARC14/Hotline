@@ -33,7 +33,7 @@ public sealed partial class SettingsWindow
         void Save(string? value)
         {
             // Reset (null) is checked too: the default may be taken by another command meanwhile.
-            if (!Accept(value ?? Hotline.Core.Settings.ChatShortcuts.Defaults.GetValueOrDefault(id, ""))) return;
+            if (!Accept(value ?? Hotline.Core.Windowing.PanelShortcuts.Defaults.GetValueOrDefault(id, ""))) return;
             try
             {
                 if (!Saved(page.SetShortcut(id, value), "saving toolbar shortcut failed")) return;

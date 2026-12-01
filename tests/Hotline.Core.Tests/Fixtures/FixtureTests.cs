@@ -312,8 +312,8 @@ public sealed class FixtureTests
 
         var fileShortcuts = shortcuts
             .ToDictionary(p => p.Key, p => p.Value!.GetValue<string>());
-        Assert.Equal(ChatShortcuts.Defaults.Count, fileShortcuts.Count);
-        foreach (var (id, combo) in ChatShortcuts.Defaults)
+        Assert.Equal(PanelShortcuts.Defaults.Count, fileShortcuts.Count);
+        foreach (var (id, combo) in PanelShortcuts.Defaults)
         {
             Assert.True(fileShortcuts.TryGetValue(id, out var actual), $"Defaults/toolbar.json shortcuts missing '{id}'.");
             Assert.Equal(combo, actual);

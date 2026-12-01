@@ -115,7 +115,7 @@ public sealed class ToolbarSessionTests : TempDirTest
         var session = Open("""{"version":3,"future":1,"shortcuts":{"PIN":"Ctrl+K","recent":"","stop":"Ctrl+Q","laterCommand":"Ctrl+L"},"bottom":{"left":["settings"]},"buttons":{"mine":{"label":"Mine","text":"hi","shortcut":"Ctrl+Shift+Y"}}}""");
         var result = session.ResetShortcuts();
         Assert.Equal(ToolbarSaveStatus.Saved, result.Status);
-        foreach (var (id, text) in Hotline.Core.Settings.ChatShortcuts.Defaults) Assert.Equal(text, session.Model.ShortcutText(id));
+        foreach (var (id, text) in Hotline.Core.Windowing.PanelShortcuts.Defaults) Assert.Equal(text, session.Model.ShortcutText(id));
         var tree = JsonNode.Parse(Disk)!;
         var map = tree["shortcuts"]!.AsObject();
         Assert.Equal(["laterCommand"], map.Select(p => p.Key));

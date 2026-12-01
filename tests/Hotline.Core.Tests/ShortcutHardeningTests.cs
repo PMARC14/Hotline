@@ -56,7 +56,7 @@ public sealed class ShortcutHardeningTests : TempDirTest
     public void Settings_conflicts_include_defaults_restored_for_invalid_values()
     {
         var model = ToolbarModel.Resolve("""{"version":3,"shortcuts":{"model":"Space"}}""");
-        Assert.False(ChatShortcuts.CanBind(model, "pin", "Ctrl+M"));
+        Assert.False(PanelShortcuts.CanBind(model, "pin", "Ctrl+M"));
     }
 
     [Fact]
@@ -117,9 +117,9 @@ public sealed class ShortcutHardeningTests : TempDirTest
     public void Toolbar_bindings_require_a_non_shift_modifier(string text)
     {
         var warnings = new List<string>();
-        Assert.Equal("Ctrl+P", ChatShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
+        Assert.Equal("Ctrl+P", PanelShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
         Assert.Single(warnings);
-        var buttons = ChatShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
+        var buttons = PanelShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
         Assert.Null(buttons[0].Shortcut);
         Assert.Equal(2, warnings.Count);
         Assert.True(Hotkey.TryParseShortcut(text, out _)); // Stop retains its rule.
@@ -141,9 +141,9 @@ public sealed class ShortcutHardeningTests : TempDirTest
     {
         Assert.False(Hotkey.TryParseToolbarShortcut(text, out _));
         var warnings = new List<string>();
-        Assert.Equal("Ctrl+P", ChatShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
+        Assert.Equal("Ctrl+P", PanelShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
         Assert.Single(warnings);
-        var buttons = ChatShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
+        var buttons = PanelShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
         Assert.Null(buttons[0].Shortcut);
         Assert.Equal(2, warnings.Count);
         Assert.True(Hotkey.TryParseShortcut(text, out var key));
@@ -153,7 +153,7 @@ public sealed class ShortcutHardeningTests : TempDirTest
     [Fact]
     public void Every_default_toolbar_binding_is_allowed()
     {
-        foreach (var (id, text) in ChatShortcuts.Defaults) Assert.True(ChatShortcuts.TryParse(id, text, out _), id + ": " + text);
+        foreach (var (id, text) in PanelShortcuts.Defaults) Assert.True(PanelShortcuts.TryParse(id, text, out _), id + ": " + text);
         Assert.True(Hotkey.TryParseToolbarShortcut("Ctrl+Shift+V", out _)); // only the exact editing combos are taken
     }
 
@@ -219,7 +219,7 @@ public sealed class ShortcutHardeningTests : TempDirTest
     public void Case_insensitive_duplicate_ids_use_last_value_with_warning()
     {
         var warnings = new List<string>();
-        var result = ChatShortcuts.Normalize([new("PIN", "Ctrl+K"), new("pin", "Ctrl+Q")], "Esc", warnings.Add);
+        var result = PanelShortcuts.Normalize([new("PIN", "Ctrl+K"), new("pin", "Ctrl+Q")], "Esc", warnings.Add);
         Assert.Equal("Ctrl+Q", result["pin"]);
         Assert.Single(warnings);
     }

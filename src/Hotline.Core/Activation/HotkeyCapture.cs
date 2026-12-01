@@ -27,7 +27,7 @@ public static class HotkeyCapture
         if (!stop && held == HotkeyModifiers.None && virtualKey == VkEsc) return new(Outcome.Cancel);
         if (!stop && held == HotkeyModifiers.None && virtualKey is VkBackspace or VkDelete) return new(Outcome.Clear);
         var text = new Hotkey(held, virtualKey).ToString();
-        var valid = stop ? Settings.ChatShortcuts.TryParse("stop", text, out var parsed)
+        var valid = stop ? Windowing.PanelShortcuts.TryParse("stop", text, out var parsed)
             : panel ? Hotkey.TryParseToolbarShortcut(text, out parsed) : Hotkey.TryParse(text, out parsed);
         if (valid && parsed == new Hotkey(held, virtualKey)) return new(Outcome.Bound, text);
         // Text the setting can't hold back (an unnamed key) is refused; a nameable key alone needs a modifier.

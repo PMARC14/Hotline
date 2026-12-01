@@ -79,12 +79,13 @@ needs build 26220.7262+ with Experimental agentic features on) ship as preview i
 ## Refactor plan
 
 Steps 1–3 (JsonFile and StateStore, the PopupWindow split into Core `PanelGeometry` and friends, ToolbarSession) are done.
-Left, after 1.0:
+Step 4 (2026-11-30): `ToolbarModel` is one partial record in three files (model, `.Reading`, `.Writing`), and the shortcut
+rules are `Windowing/PanelShortcuts` (was `Settings/ChatShortcuts`). The writer stays hand-formatted text (one row per line
+for people editing the file); a `JsonObject` writer would lose that layout. Left:
 
 | # | Change | Cost |
 |---|---|---|
-| 4 | Split `ToolbarModel` into model, reader, `JsonObject` writer; move `ChatShortcuts` to `Windowing/PanelShortcuts` | M |
-| 5 | `SettingsWindow` partials into page classes with a `SettingsPageContext`; split `ToolbarRenderer` (styler, picture loader); shared CLI turn and API tool-round helpers; typed warning codes | M |
+| 5 | `SettingsWindow` partials into page classes with a `SettingsPageContext`; shared CLI turn and API tool-round helpers; typed warning codes (the `ToolbarRenderer` split into `.Style` and `CustomButtonPicture` is done) | M |
 
 Keep: config vs state separation, embedded defaults as the single source, pure toolbar planning in Core, launch-bound grants and
 secret scrubbing, the single-`RichTextBlock` transcript.
