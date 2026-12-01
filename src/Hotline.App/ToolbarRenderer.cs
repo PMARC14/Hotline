@@ -102,7 +102,7 @@ internal sealed class ToolbarRenderer
 
     private Hotline.Core.Settings.ChatSettings _chatSettings = new();
     private IReadOnlyList<string> _shortcutWarnings = [];
-    private IReadOnlyDictionary<string, string> _shortcuts = Hotline.Core.Settings.ChatShortcuts.Defaults;
+    private IReadOnlyDictionary<string, string> _shortcuts = Hotline.Core.Windowing.PanelShortcuts.Defaults;
     public IReadOnlyDictionary<string, string> Shortcuts => _shortcuts;
 
     public string ShortcutTip(string id, string text) => _shortcuts.TryGetValue(id, out var combo) && combo.Length > 0

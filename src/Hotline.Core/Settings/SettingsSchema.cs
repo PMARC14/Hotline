@@ -1,6 +1,7 @@
 using Hotline.Core.Activation;
 using Hotline.Core.Text.Localization;
 using Hotline.Core.Theming;
+using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Settings;
 
@@ -199,11 +200,11 @@ public static class SettingsSchema
         Choice(SettingsPage.Chat, nameof(Strings.Set_Selection), nameof(Strings.Set_Selection_Desc),
             [(AttachSelectionMode.Auto, nameof(Strings.Set_Selection_Auto)), (AttachSelectionMode.Clipboard, nameof(Strings.Set_Selection_Clipboard)), (AttachSelectionMode.Off, nameof(Strings.Set_Selection_Off))],
             s => s.Chat.AttachSelection, (s, v) => s.Chat.AttachSelection = v),
-        .. ChatShortcuts.Defaults.Select(pair => new ShortcutItem(SettingsPage.Chat, pair.Key == "stop" ? nameof(Strings.Set_Stop) : "Bar_" + pair.Key,
+        .. PanelShortcuts.Defaults.Select(pair => new ShortcutItem(SettingsPage.Chat, pair.Key == "stop" ? nameof(Strings.Set_Stop) : "Bar_" + pair.Key,
             pair.Key == "stop" ? nameof(Strings.Set_Stop_Desc) : nameof(Strings.Set_Shortcuts_Desc), pair.Key, pair.Value)
         {
-            Validate = v => string.IsNullOrWhiteSpace(v) || ChatShortcuts.TryParse(pair.Key, v, out _),
-            ValidateFor = (toolbar, v) => ChatShortcuts.CanBind(toolbar, pair.Key, v),
+            Validate = v => string.IsNullOrWhiteSpace(v) || PanelShortcuts.TryParse(pair.Key, v, out _),
+            ValidateFor = (toolbar, v) => PanelShortcuts.CanBind(toolbar, pair.Key, v),
             Invalid = nameof(Strings.Shortcuts_InvalidOrConflict),
         }),
         new ResetShortcutsItem(SettingsPage.Chat, nameof(Strings.Shortcuts_ResetAll), nameof(Strings.Shortcuts_ResetAll_Desc)),

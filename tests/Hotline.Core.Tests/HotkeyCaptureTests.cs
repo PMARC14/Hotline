@@ -34,7 +34,7 @@ public class HotkeyCaptureTests
         if (text.EndsWith("Enter")) key = new(text.StartsWith("Ctrl") ? HotkeyModifiers.Control : HotkeyModifiers.None, 0x0D);
         else Assert.True(Hotkey.TryParseShortcut(text, out key));
         var capture = HotkeyCapture.Press(key.Modifiers, key.VirtualKey, panel: true, stop: true);
-        var accepted = Settings.ChatShortcuts.TryParse("stop", text, out var expected);
+        var accepted = Windowing.PanelShortcuts.TryParse("stop", text, out var expected);
         Assert.Equal(accepted ? HotkeyCapture.Outcome.Bound : HotkeyCapture.Outcome.Unsupported, capture.Outcome);
         if (accepted) Assert.Equal(expected.ToString(), capture.Text);
     }

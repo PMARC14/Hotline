@@ -4,7 +4,7 @@ using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests;
 
-public sealed class ChatShortcutTests
+public sealed class PanelShortcutsTests
 {
     private static ToolbarModel Read(string map) => ToolbarModel.Resolve("{\"version\":3,\"shortcuts\":" + map + "}");
 
@@ -42,25 +42,25 @@ public sealed class ChatShortcutTests
     public void Bad_map_defaults_and_null_defaults_silently(string value, bool warns)
     {
         var model = Read(value);
-        Assert.Equal(ChatShortcuts.Defaults, model.EffectiveShortcuts());
+        Assert.Equal(PanelShortcuts.Defaults, model.EffectiveShortcuts());
         Assert.Equal(warns, model.Warnings.Count > 0);
     }
 
     [Fact]
     public void Defaults_cover_stop_and_all_panel_commands_without_conflicts()
     {
-        Assert.Equal(ToolbarModel.BuiltIn.Append("stop").Order(), ChatShortcuts.Defaults.Keys.Order());
-        Assert.Equal(ChatShortcuts.Defaults, Read("{}").EffectiveShortcuts());
-        Assert.Equal("Esc", ChatShortcuts.Defaults["stop"]);
-        var copy = ChatShortcuts.CreateDefaults();
+        Assert.Equal(ToolbarModel.BuiltIn.Append("stop").Order(), PanelShortcuts.Defaults.Keys.Order());
+        Assert.Equal(PanelShortcuts.Defaults, Read("{}").EffectiveShortcuts());
+        Assert.Equal("Esc", PanelShortcuts.Defaults["stop"]);
+        var copy = PanelShortcuts.CreateDefaults();
         copy["pin"] = "Ctrl+Q";
-        Assert.Equal("Ctrl+P", ChatShortcuts.Defaults["pin"]);
+        Assert.Equal("Ctrl+P", PanelShortcuts.Defaults["pin"]);
     }
 
     [Fact]
     public void Settings_rows_edit_reset_and_validate_every_command_in_toolbar()
     {
-        foreach (var (id, combo) in ChatShortcuts.Defaults)
+        foreach (var (id, combo) in PanelShortcuts.Defaults)
         {
             var row = Assert.IsType<ShortcutItem>(SettingsSchema.Items.Single(i => i is ShortcutItem t && t.Id == id));
             Assert.Equal(combo, row.Default);

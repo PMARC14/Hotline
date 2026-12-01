@@ -180,7 +180,7 @@ public sealed class ToolbarReviewTests : TempDirTest
         var model = Put("{\"version\":3,\"shortcuts\":{\"stop\":\"" + combo + "\"}}");
         Assert.Equal("Esc", model.EffectiveShortcuts()["stop"]);
         Assert.Single(model.Warnings);
-        Assert.False(ChatShortcuts.CanBind(model, "stop", combo));
+        Assert.False(PanelShortcuts.CanBind(model, "stop", combo));
     }
 
     [Fact]
