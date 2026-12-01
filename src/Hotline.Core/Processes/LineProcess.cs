@@ -21,13 +21,14 @@ public interface ILineProcess : IAsyncDisposable
 
 public interface ILineProcessFactory
 {
-    ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory);
+    /// <param name="environment">Variables set on top of Hotline's own environment (null: none).</param>
+    ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null);
 }
 
 public sealed class SystemLineProcessFactory(Action<Process>? onStarted = null) : ILineProcessFactory
 {
-    public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory) =>
-        new SystemLineProcess(exe, args, workingDirectory, onStarted);
+    public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null) =>
+        new SystemLineProcess(exe, args, workingDirectory, onStarted, environment: environment);
 }
 
 public sealed class SystemLineProcess : ILineProcess
@@ -40,7 +41,8 @@ public sealed class SystemLineProcess : ILineProcess
     private readonly BoundedLineReader _stdout;
     private readonly string _name;
 
-    public SystemLineProcess(string exe, IReadOnlyList<string> args, string workingDirectory, Action<Process>? onStarted, int maxLineChars = MaxLineChars)
+    public SystemLineProcess(string exe, IReadOnlyList<string> args, string workingDirectory, Action<Process>? onStarted, int maxLineChars = MaxLineChars,
+        IReadOnlyDictionary<string, string>? environment = null)
     {
         _name = Path.GetFileNameWithoutExtension(exe);
         var psi = new ProcessStartInfo(exe)
@@ -56,6 +58,7 @@ public sealed class SystemLineProcess : ILineProcess
             StandardErrorEncoding = Encoding.UTF8,
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
+        foreach (var (name, value) in environment ?? new Dictionary<string, string>()) psi.Environment[name] = value;
         ProcessLaunches.Noted();
         _process = Process.Start(psi) ?? throw new InvalidOperationException($"Could not start {exe}");
         try

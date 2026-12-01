@@ -155,6 +155,7 @@ Format `"version": 1`. The file stem is the connection id (case-insensitive, 1â€
 | `args` | CLIs | Replaces default launch flags (required stream/isolation flags stay; approval flags like `--yolo`/`--trust` are stripped) |
 | `extraArgs` | CLIs | Array of extra CLI arguments; permission and isolation filters still apply |
 | `keepCliSessions` | CLIs | `true` (default): one conversation per chat in CLI history; `false`: Hotline keeps and replays |
+| `autoUpdate` | agy | `false` (default): Hotline sets `AGY_CLI_DISABLE_AUTO_UPDATE=1`, so agy runs no background updater (it opens a console window); update with `agy update`. `true`: agy updates itself |
 | `keepInHotline` | CLIs | `false` (default): keep only metadata when `keepCliSessions` is on; `true`: also store messages in `history\` |
 | `continueIn` | any | Per-connection Continue-in targets (`[]` = none; omitted = shared `chat.continueIn`) |
 | `agent` | `agy` | Custom agent in `chatOnly` mode (default `hotline`) |

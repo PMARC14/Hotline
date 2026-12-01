@@ -29,7 +29,7 @@ public static class ConnectionEditor
         {
             Id = UniqueId(chat, source.Id), Type = source.Type, Name = UniqueName(chat, source.Name + " (copy)"),
             Model = source.Model, Effort = source.Effort, Endpoint = source.Endpoint, CliPath = source.CliPath,
-            Agent = source.Agent, ExtraArgs = source.ExtraArgs is null ? null : [.. source.ExtraArgs], Args = source.Args is null ? null : [.. source.Args], KeepCliSessions = source.KeepCliSessions, KeepInHotline = source.KeepInHotline, MaxTokens = source.MaxTokens, ContextWindow = source.ContextWindow, Temperature = source.Temperature, Images = source.Images, RefusalFallback = source.RefusalFallback, Tools = source.Tools, // ApproveAllTools is never copied: it needs its own confirmation
+            Agent = source.Agent, ExtraArgs = source.ExtraArgs is null ? null : [.. source.ExtraArgs], Args = source.Args is null ? null : [.. source.Args], KeepCliSessions = source.KeepCliSessions, KeepInHotline = source.KeepInHotline, AutoUpdate = source.AutoUpdate, MaxTokens = source.MaxTokens, ContextWindow = source.ContextWindow, Temperature = source.Temperature, Images = source.Images, RefusalFallback = source.RefusalFallback, Tools = source.Tools, // ApproveAllTools is never copied: it needs its own confirmation
             WorkingDirectory = source.WorkingDirectory, Prompt = source.Prompt,
         };
         chat.Connections.Insert(chat.Connections.IndexOf(source) + 1, copy);

@@ -72,6 +72,11 @@
       "default": true,
       "description": "Keep CLI conversation in the CLI's own session store (unit: boolean)."
     },
+    "autoUpdate": {
+      "type": ["boolean", "null"],
+      "default": false,
+      "description": "agy only: let agy update itself in the background; off sets AGY_CLI_DISABLE_AUTO_UPDATE=1 (unit: boolean)."
+    },
     "keepInHotline": {
       "type": ["boolean", "null"],
       "default": false,

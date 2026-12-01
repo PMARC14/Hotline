@@ -43,6 +43,13 @@ public static class AgyProtocol
         return sb.ToString();
     }
 
+    /// <summary>
+    /// agy's environment on top of Hotline's: unless the connection's autoUpdate is on, agy's background updater is off
+    /// (each run otherwise may start a detached updater that opens a console window).
+    /// </summary>
+    public static IReadOnlyDictionary<string, string>? Environment(ConnectionProfile p) =>
+        p.AutoUpdate ? null : new Dictionary<string, string> { ["AGY_CLI_DISABLE_AUTO_UPDATE"] = "1" };
+
     public static IReadOnlyList<string> BuildArgs(ConnectionProfile p, string? addDir = null)
     {
         var args = new List<string> { "--input-format", "stream-json", "--output-format", "stream-json", "-p=" };

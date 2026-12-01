@@ -39,6 +39,19 @@ public sealed class AgyBackendTests : TempDirTest
     }
 
     [Fact]
+    public async Task Agy_runs_without_its_background_updater_unless_the_connection_allows_it()
+    {
+        _factory.Create = () => new FakeLineProcess { Respond = _ => Answer("ok") };
+        await using (var quiet = New())
+            await Collect(quiet.StreamAsync([U("1", "hi")], default));
+        Assert.Equal("1", _factory.Environments[^1]!["AGY_CLI_DISABLE_AUTO_UPDATE"]);
+
+        await using (var updating = New(profile: new ConnectionProfile { Id = "agy", Name = "agy", Agent = "hotline", AutoUpdate = true }))
+            await Collect(updating.StreamAsync([U("1", "hi")], default));
+        Assert.Null(_factory.Environments[^1]);
+    }
+
+    [Fact]
     public async Task First_turn_starts_agy_in_workspace_and_streams_answer()
     {
         _factory.Create = () => new FakeLineProcess { Respond = _ => Answer("Hello!") };
