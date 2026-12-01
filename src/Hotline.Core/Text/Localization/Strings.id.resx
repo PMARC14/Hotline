@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>Hanya teks, di folder .hotline Anda.</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>Beri tahu saat jawaban selesai di latar belakang</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>Notifikasi Windows saat jawaban selesai ketika panel tersembunyi atau aplikasi lain berada di depan. Klik untuk membuka jawabannya.</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>Bacakan jawaban ke pembaca layar</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>Narator dan pembaca layar lainnya mendengar jawaban yang selesai sebagai teks biasa, dipotong setelah sekitar 2.000 karakter. Nonaktif: hanya mendengar "Jawaban siap". Baca jawaban terakhir (Ctrl+Shift+A) membacakannya lagi.</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>Piksel berskala (200–4000) atau bagian dari area kerja (20%–90%).</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>Piksel berskala (200–4000) atau bagian dari area kerja (20%–90%); kosongkan untuk mempertahankan lebar awal.</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>Piksel berskala (DIP).</value></data>
@@ -807,7 +809,7 @@ Paket ini tidak pernah berisi obrolan, memori, prompt, kunci, atau detail koneks
   <data name="Set_FixedWidth" xml:space="preserve"><value>Lebar</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = otomatis (persentase lebar di atas). Dalam piksel sebenarnya; penskalaan tampilan Windows diabaikan. Tahan Alt dan seret tepi samping untuk mengubah ukuran.</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>Monitor</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (monitor yang sedang Anda gunakan), primary, atau nama monitor (disimpan melalui Simpan sebagai default pada pegangan)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse (monitor di bawah penunjuk), active (monitor aplikasi yang terakhir digunakan), primary, atau nama monitor (disimpan melalui "Simpan sebagai default" pada pegangan)</value></data>
   <data name="Set_PositionX" xml:space="preserve"><value>Posisi horizontal</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>Tempat panel terbuka di layar: 0 = kiri, 0,5 = tengah, 1 = kanan. Tahan Alt dan tarik pegangan untuk memindahkan, lalu klik kanan untuk menyimpan posisi.</value></data>
   <data name="Sound_Close" xml:space="preserve"><value>Saat panel ditutup</value></data>
@@ -966,6 +968,9 @@ Kunci API disimpan di Windows Credential Locker, tidak pernah di dalam file.</va
   <data name="ContinueSet_Save" xml:space="preserve"><value>Simpan</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Isi nama dan alamat atau perintah.</value></data>
   <data name="Bar_context" xml:space="preserve"><value>Konteks terpakai</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>Baca jawaban terakhir</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>(berlanjut di obrolan)</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>Belum ada jawaban untuk dibaca.</value></data>
   <data name="Context_Of" xml:space="preserve"><value>{0} dari {1} token konteks terpakai ({2}).</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>Sekitar {0} dari {1} token konteks terpakai ({2}).</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>{0} token konteks terpakai (jendela model tidak diketahui: atur contextWindow pada koneksi).</value></data>

@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>Alleen tekst, in je .hotline-map.</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>Melden wanneer een antwoord op de achtergrond klaar is</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>Een Windows-melding wanneer een antwoord klaar is terwijl het paneel verborgen is of een andere app op de voorgrond staat. Klik erop om het antwoord te openen.</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>Antwoorden voorlezen aan schermlezers</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>Verteller en andere schermlezers horen het voltooide antwoord als platte tekst, afgekapt na ongeveer 2.000 tekens. Uit: ze horen alleen 'Antwoord gereed'. Laatste antwoord voorlezen (Ctrl+Shift+A) leest het opnieuw voor.</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>Geschaalde pixels (200–4000) of een deel van het werkgebied (20%–90%).</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>Geschaalde pixels (200–4000) of een deel van het werkgebied (20%–90%); leeg laat de beginbreedte staan.</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>Geschaalde pixels (DIP's).</value></data>
@@ -807,7 +809,7 @@ Het pakket bevat nooit je chats, geheugen, prompts, sleutels of verbindingsgegev
   <data name="Set_FixedWidth" xml:space="preserve"><value>Breedte</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = automatisch (het bovenstaande breedtepercentage). In werkelijke pixels; Windows-weergaveschaling wordt genegeerd. Houd Alt ingedrukt en sleep een zijkant om het formaat te wijzigen.</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>Beeldscherm</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (het beeldscherm waarop u werkt), primary of de naam van een beeldscherm (opgeslagen via Als standaard opslaan op de greep)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse (het beeldscherm onder de aanwijzer), active (het beeldscherm van de app die je het laatst gebruikte), primary of de naam van een beeldscherm (opgeslagen via 'Opslaan als standaard' op de greep)</value></data>
   <data name="Set_PositionX" xml:space="preserve"><value>Horizontale positie</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>Waar het paneel op het scherm opent: 0 = links, 0,5 = gecentreerd, 1 = rechts. Houd Alt ingedrukt en sleep de greep om te verplaatsen, en klik met de rechtermuisknop om de positie op te slaan.</value></data>
   <data name="Sound_Close" xml:space="preserve"><value>Wanneer het paneel sluit</value></data>
@@ -966,6 +968,9 @@ API-sleutels worden bewaard in Windows Credential Locker, nooit in een bestand.<
   <data name="ContinueSet_Save" xml:space="preserve"><value>Opslaan</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Vul de naam en het adres of de opdracht in.</value></data>
   <data name="Bar_context" xml:space="preserve"><value>Gebruikte context</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>Laatste antwoord voorlezen</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>(vervolg in de chat)</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>Nog geen antwoord om voor te lezen.</value></data>
   <data name="Context_Of" xml:space="preserve"><value>{0} van {1} contexttokens gebruikt ({2}).</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>Ongeveer {0} van {1} contexttokens gebruikt ({2}).</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>{0} contexttokens gebruikt (het venster van het model is onbekend: stel contextWindow in op de verbinding).</value></data>

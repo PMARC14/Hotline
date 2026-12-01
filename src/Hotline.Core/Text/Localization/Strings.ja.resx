@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>テキストのみ、.hotline フォルダーに保存します。</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>バックグラウンドで回答が完了したら通知する</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>パネルが非表示のときや別のアプリが前面にあるときに回答が完了すると、Windows の通知を表示します。クリックすると回答を開きます。</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>スクリーン リーダーで回答を読み上げる</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>ナレーターやその他のスクリーン リーダーは、完了した回答を約 2,000 文字で切り詰めたプレーン テキストとして読み上げます。オフ: 「回答の準備ができました」のみ読み上げます。最後の回答を読み上げる (Ctrl+Shift+A) でもう一度読み上げます。</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>スケーリングされたピクセル (200～4000) または作業領域に対する割合 (20%～90%)。</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>スケーリングされたピクセル (200～4000) または作業領域に対する割合 (20%～90%)。空欄の場合は開いたときの幅が維持されます。</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>スケーリングされたピクセル (DIP)。</value></data>
@@ -807,7 +809,7 @@
   <data name="Set_FixedWidth" xml:space="preserve"><value>幅</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = 自動 (上記の幅の割合)。実ピクセル単位。Windowsの表示スケールは無視されます。Altキーを押しながら端をドラッグしてサイズを変更します。</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>モニター</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (作業中のモニター)、primary、またはモニター名 (グリップの [既定として保存] で保存)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse (ポインターの下のモニター)、active (最後に使用したアプリのモニター)、primary、またはモニター名 (グリッパーの [既定として保存] で保存)</value></data>
   <data name="Set_PositionX" xml:space="preserve"><value>水平位置</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>画面上のパネルの表示位置: 0 = 左、0.5 = 中央、1 = 右。Alt を押しながらグリップをドラッグして移動し、右クリックで位置を保存します。</value></data>
   <data name="Sound_Close" xml:space="preserve"><value>パネルを閉じたとき</value></data>
@@ -966,6 +968,9 @@ API キーは Windows Credential Locker に保管され、ファイルに保存�
   <data name="ContinueSet_Save" xml:space="preserve"><value>保存</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>名前と、アドレスまたはコマンドを入力してください。</value></data>
   <data name="Bar_context" xml:space="preserve"><value>使用コンテキスト</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>最後の回答を読み上げる</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>(チャットに続きます)</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>読み上げる回答がまだありません。</value></data>
   <data name="Context_Of" xml:space="preserve"><value>コンテキスト {1} トークン中 {0} トークンを使用 ({2})。</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>コンテキスト {1} トークン中 約 {0} トークンを使用 ({2})。</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>コンテキスト {0} トークンを使用 (モデルのコンテキスト サイズが不明です: 接続で contextWindow を設定してください)。</value></data>

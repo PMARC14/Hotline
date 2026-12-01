@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>Chỉ văn bản, trong thư mục .hotline của bạn.</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>Thông báo khi câu trả lời hoàn tất trong nền</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>Thông báo của Windows khi câu trả lời hoàn tất trong lúc bảng bị ẩn hoặc một ứng dụng khác ở phía trước. Bấm vào để mở câu trả lời.</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>Đọc câu trả lời cho trình đọc màn hình</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>Trình tường thuật và các trình đọc màn hình khác nghe câu trả lời hoàn chỉnh dưới dạng văn bản thuần túy, bị cắt sau khoảng 2.000 ký tự. Tắt: chỉ nghe "Câu trả lời đã sẵn sàng". Đọc câu trả lời cuối (Ctrl+Shift+A) sẽ đọc lại.</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>Pixel theo tỷ lệ (200–4000) hoặc phần của vùng làm việc (20%–90%).</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>Pixel theo tỷ lệ (200–4000) hoặc phần của vùng làm việc (20%–90%); để trống sẽ giữ nguyên chiều rộng khi mở.</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>Pixel theo tỷ lệ (DIP).</value></data>
@@ -807,7 +809,7 @@ Gói này không bao giờ chứa cuộc trò chuyện, bộ nhớ, lời nhắc
   <data name="Set_FixedWidth" xml:space="preserve"><value>Chiều rộng</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = tự động (phần trăm chiều rộng ở trên). Theo pixel thực tế; bỏ qua tỷ lệ thu phóng màn hình Windows. Giữ Alt và kéo cạnh bên để đổi kích thước.</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>Màn hình</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (màn hình bạn đang làm việc), primary hoặc tên của màn hình (được lưu bởi Lưu làm mặc định của chốt kéo)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse (màn hình dưới con trỏ), active (màn hình của ứng dụng bạn dùng gần nhất), primary hoặc tên màn hình (được lưu qua "Lưu làm mặc định" trên tay nắm)</value></data>
   <data name="Set_PositionX" xml:space="preserve"><value>Vị trí nằm ngang</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>Nơi bảng điều khiển mở trên màn hình: 0 = bên trái, 0.5 = ở giữa, 1 = bên phải. Giữ Alt và kéo chốt để di chuyển, sau đó nhấp chuột phải để lưu vị trí.</value></data>
   <data name="Sound_Close" xml:space="preserve"><value>Khi đóng bảng điều khiển</value></data>
@@ -966,6 +968,9 @@ Khóa API được lưu giữ trong Windows Credential Locker, không bao giờ 
   <data name="ContinueSet_Save" xml:space="preserve"><value>Lưu</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Hãy điền tên và địa chỉ hoặc lệnh.</value></data>
   <data name="Bar_context" xml:space="preserve"><value>Ngữ cảnh đã dùng</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>Đọc câu trả lời cuối</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>(tiếp tục trong cuộc trò chuyện)</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>Chưa có câu trả lời để đọc.</value></data>
   <data name="Context_Of" xml:space="preserve"><value>Đã dùng {0} trên {1} token ngữ cảnh ({2}).</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>Đã dùng khoảng {0} trên {1} token ngữ cảnh ({2}).</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>Đã dùng {0} token ngữ cảnh (chưa rõ cửa sổ của mô hình: hãy đặt contextWindow trên kết nối).</value></data>
