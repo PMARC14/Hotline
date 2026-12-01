@@ -145,9 +145,9 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 - PowerShell 5.1 reads `0x80000003` as negative: pass `[uint32]2147483651`. OpenSSL on Windows writes `\r\n`: strip `\r` from
   password files. MCP SDK `StreamClientTransport(serverInput, serverOutput)`: the first stream is the server's stdin.
 - Child processes: only `CreateNoWindow = true` avoids a console; never wrap in `cmd /c`; kill whole trees (job object).
-  Start CLIs and MCP servers with `ChildProcess.Start(psi, job)`, never `Process.Start`: it creates them inside the
-  kill-on-close job and gives each only its own pipe ends (`PROC_THREAD_ATTRIBUTE_HANDLE_LIST`), so two children started
-  together never keep each other's output open.
+  Start CLIs and MCP servers with `ChildProcess.Start(psi, job)`, anything else with `ProcessLaunches.Start`, never a bare
+  `Process.Start`: children are created inside the kill-on-close job with only their own pipe ends
+  (`PROC_THREAD_ATTRIBUTE_HANDLE_LIST`), and the shared launch lock keeps any other program from inheriting them.
 
 **The CLIs**
 - Histories: Claude Code `~/.claude/projects/<folder>/<session>.jsonl`; Codex `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`;
@@ -169,9 +169,9 @@ secret scrubbing, the single-`RichTextBlock` transcript.
   jitter; `FramePx` is read before the panel moves to its monitor; keyboard Move and Resize stay on the current monitor.
 - **SVG drawings** are rasterized at the scale of the monitor where they first load; moved to a higher-DPI monitor they
   look soft (re-rasterize on `XamlRoot.Changed` if it matters).
-- **Processes:** CLIs and MCP servers are created inside the job (`ChildProcess`); the Continue-in terminal and Shell
-  opens use `Process.Start` and stay outside it on purpose. Those can still inherit a pipe end during the brief moment a
-  child is being created (no shared lock with .NET); harmless unless one starts at that exact moment and stays open.
+- **Processes:** CLIs and MCP servers are created inside the job (`ChildProcess`); the Continue-in terminal and Explorer
+  use `ProcessLaunches.Start` and stay outside it on purpose. Every Hotline launch holds `ProcessLaunches.Gate`, so none
+  inherits a child's pipe; a library calling `Process.Start` on its own would bypass it (none does today).
 - **Context meter:** pinning reads and writes the small record on the UI thread.
 - **Windows AI:** code to the stable `LanguageModel` surface, never a model name; hidden unless probed supported.
 
