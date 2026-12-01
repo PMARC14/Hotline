@@ -25,6 +25,9 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     /// <summary>The last finished turn's usage as its backend counted it (null: none since the chat began, reopened or rewound).</summary>
     public ContextMeter.Report? LastUsage { get; private set; }
 
+    /// <summary>The model a connection uses now (null: its default), noted with each reported usage (the context meter).</summary>
+    public Func<string, string?>? ModelOf { get; init; }
+
     public event Action<ChatEvent>? Event;
     public string ConversationId { get; private set; } = Ids.New();
     private string _backendId = "";
@@ -279,6 +282,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         var reply = new StringBuilder();
         TokenUsage? usage = null;
         IChatBackend? backend = null;
+        var model = ModelOf?.Invoke(BackendId); // the model this turn runs on
         try
         {
             if (announce) Current(new UserMessageAdded(user));
@@ -335,7 +339,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             if (OwnsTurn())
             {
                 Keep(conversationId, user, assistantId, backend, reply.ToString(), completed: true);
-                if (usage is not null) LastUsage = new ContextMeter.Report(usage, backend.Id, _messages.Count);
+                if (usage is not null) LastUsage = new ContextMeter.Report(usage, backend.Id, _messages.Count, model);
             }
             Current(new AssistantCompleted(assistantId));
         }

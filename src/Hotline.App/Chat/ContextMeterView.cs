@@ -31,7 +31,7 @@ internal sealed class ContextMeterView(PopupWindow popup, ChatController chat, H
     {
         var profile = settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, chat.BackendId, StringComparison.OrdinalIgnoreCase));
         var reading = ContextMeter.Read(chat.Messages, chat.LastUsage, chat.BackendId,
-            ContextMeter.WindowFor(profile?.Model, profile?.ContextWindow, null));
+            ContextMeter.WindowFor(profile?.Model, profile?.ContextWindow, null), profile?.Model);
         _ring.Value = reading.Fraction is { } f ? Math.Clamp(f * 100, 0, 100) : 0;
         if (Brush(reading.LevelOf switch
             {

@@ -174,6 +174,7 @@ public partial class App : Application
             id => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase)) is not { } profile || ConnectionTypes.HotlineKeepsTranscript(profile))
         {
             BackendId = settings.Chat.DefaultBackend,
+            ModelOf = id => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase))?.Model,
             // A chat Hotline kept only a record of shows its messages from the CLI's own history (chat.cliTranscripts).
             CliTranscript = (backendId, sessionId, ct) => settings.Chat.CliTranscripts
                 && settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, backendId, StringComparison.OrdinalIgnoreCase)) is { } owner
