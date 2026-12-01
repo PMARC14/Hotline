@@ -60,7 +60,8 @@ public static class ContextMeter
     /// <param name="last">The controller's <see cref="ChatController.LastUsage"/>.</param>
     /// <param name="window">The window for the chat's connection when nothing was reported (<see cref="WindowFor"/>).</param>
     /// <param name="model">The model chosen now. After a switch, the count stays (the same chat, counted by another model, so
-    /// an estimate) but the reported window was the old model's: <paramref name="window"/> is used instead.</param>
+    /// an estimate) but the reported window was the old model's: <paramref name="window"/> is used instead. Picking by name
+    /// the model the default already was also counts as a switch (Hotline can't tell); the next answer reports again.</param>
     public static Reading Read(IReadOnlyList<ChatMessage> messages, Report? last, string backendId, int? window, string? model = null)
     {
         if (last is not null && string.Equals(last.BackendId, backendId, StringComparison.OrdinalIgnoreCase) && last.MessageCount <= messages.Count)

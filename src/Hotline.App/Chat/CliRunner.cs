@@ -75,8 +75,7 @@ internal static class CliRunner
             // OpenableFolder has no '"' and no trailing '\', so the quotes can't be broken out of.
             var psi = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"))
             { UseShellExecute = false, Arguments = "\"" + folder + "\"" };
-            Hotline.Core.Processes.ProcessLaunches.Noted();
-            Process.Start(psi)?.Dispose();
+            ProcessLaunches.Start(psi)?.Dispose();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
@@ -86,8 +85,7 @@ internal static class CliRunner
     {
         var psi = new ProcessStartInfo(exe) { UseShellExecute = false };
         psi.ArgumentList.Add(argument);
-        Hotline.Core.Processes.ProcessLaunches.Noted();
-        Process.Start(psi)?.Dispose();
+        ProcessLaunches.Start(psi)?.Dispose();
     }
 
     /// <summary>Folders whose files Hotline opens: its data folder (and the pre-1.0 one), agy's settings folder.</summary>

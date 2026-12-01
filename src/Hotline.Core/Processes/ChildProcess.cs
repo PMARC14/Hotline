@@ -19,6 +19,8 @@ public sealed class ChildProcess : IDisposable
     private readonly SafeProcessHandle? _handle; // the in-job path
     private readonly Task _exited;
     private RegisteredWaitHandle? _wait;
+    private ExitWait? _exitWait;
+    private volatile bool _disposed;
 
     public int Id { get; }
     public StreamWriter StandardInput { get; }
@@ -28,9 +30,8 @@ public sealed class ChildProcess : IDisposable
     /// <summary>Whether it was created inside the job (false: started normally, or not Windows).</summary>
     public bool CreatedInJob => _handle is not null;
 
-    /// <summary>For tests: create suspended, add to the job, then resume (the path taken when Windows refuses the job list).</summary>
-    internal static bool ForceSuspendedStart { get => t_forceSuspended; set => t_forceSuspended = value; }
-    [ThreadStatic] private static bool t_forceSuspended; // per thread: Start runs on the caller's thread, and test classes run in parallel
+    /// <summary>For tests: created in the job through the job list (false: the suspended start was used).</summary>
+    internal bool ViaJobList { get; private init; }
 
     private ChildProcess(Process process)
     {
@@ -50,26 +51,36 @@ public sealed class ChildProcess : IDisposable
         StandardOutput = output;
         StandardError = error;
         var exited = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        _wait = ThreadPool.RegisterWaitForSingleObject(new ExitWait(handle), (_, _) => exited.TrySetResult(), null, Timeout.Infinite, executeOnlyOnce: true);
+        // The wait has its own copy of the handle: closing ours on Dispose can't leave it waiting on a reused handle value.
+        _exitWait = new ExitWait(handle);
+        _wait = ThreadPool.RegisterWaitForSingleObject(_exitWait, (_, _) => exited.TrySetResult(), null, Timeout.Infinite, executeOnlyOnce: true);
         _exited = exited.Task;
     }
 
     /// <summary>
-    /// Starts <paramref name="psi"/>'s program with its arguments, working directory, environment and stream encodings (stdout
-    /// and stderr are always redirected; stdin is closed at once unless <see cref="ProcessStartInfo.RedirectStandardInput"/>).
+    /// Starts <paramref name="psi"/>'s program with its <see cref="ProcessStartInfo.ArgumentList"/>, working directory,
+    /// environment and stream encodings (stdout and stderr are always redirected; stdin is closed at once unless
+    /// <see cref="ProcessStartInfo.RedirectStandardInput"/>).
     /// </summary>
     /// <param name="onStarted">Only on the Process.Start path, right after the start (it adds the process to a job). If it
     /// throws, the process is killed and the exception passes on.</param>
-    public static ChildProcess Start(ProcessStartInfo psi, KillOnCloseJob? job = null, Action<Process>? onStarted = null)
+    public static ChildProcess Start(ProcessStartInfo psi, KillOnCloseJob? job = null, Action<Process>? onStarted = null) =>
+        Start(psi, job, onStarted, forceSuspendedStart: false);
+
+    /// <param name="forceSuspendedStart">For tests: create suspended, add to the job, then resume (the path taken when
+    /// Windows refuses the job list).</param>
+    internal static ChildProcess Start(ProcessStartInfo psi, KillOnCloseJob? job, Action<Process>? onStarted, bool forceSuspendedStart)
     {
+        if (!string.IsNullOrEmpty(psi.Arguments)) throw new ArgumentException("Use ArgumentList: Arguments is not passed on.", nameof(psi));
         ProcessLaunches.Noted();
-        if (OperatingSystem.IsWindows() && job is { Handle: not 0 }) return StartInJob(psi, job.Handle);
+        if (OperatingSystem.IsWindows() && job is { Handle: not 0 }) return StartInJob(psi, job.Handle, forceSuspendedStart);
         var wantsInput = psi.RedirectStandardInput;
         psi.UseShellExecute = false;
         psi.RedirectStandardInput = true;
         psi.RedirectStandardOutput = true;
         psi.RedirectStandardError = true;
-        var process = Process.Start(psi) ?? throw new InvalidOperationException($"Could not start {psi.FileName}");
+        Process process;
+        lock (ProcessLaunches.Gate) process = Process.Start(psi) ?? throw new InvalidOperationException($"Could not start {psi.FileName}");
         try { onStarted?.Invoke(process); }
         catch
         {
@@ -84,7 +95,16 @@ public sealed class ChildProcess : IDisposable
         return child;
     }
 
-    public bool HasExited => _handle is null ? _process!.HasExited : WaitForSingleObject(_handle, 0) == WAIT_OBJECT_0;
+    /// <summary>True once it has exited, and after <see cref="Dispose"/>.</summary>
+    public bool HasExited
+    {
+        get
+        {
+            if (_disposed) return true;
+            try { return _handle is null ? _process!.HasExited : WaitForSingleObject(_handle, 0) == WAIT_OBJECT_0; }
+            catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException) { return true; } // disposed meanwhile
+        }
+    }
 
     /// <summary>The exit code; throws <see cref="InvalidOperationException"/> while it runs.</summary>
     public int ExitCode
@@ -92,7 +112,7 @@ public sealed class ChildProcess : IDisposable
         get
         {
             if (_handle is null) return _process!.ExitCode;
-            if (!HasExited || !GetExitCodeProcess(_handle, out var code)) throw new InvalidOperationException("The process is still running.");
+            if (_disposed || !HasExited || !GetExitCodeProcess(_handle, out var code)) throw new InvalidOperationException("The exit code is not available.");
             return unchecked((int)code);
         }
     }
@@ -102,25 +122,32 @@ public sealed class ChildProcess : IDisposable
 
     public Task WaitForExitAsync(CancellationToken ct) => _exited.WaitAsync(ct);
 
-    /// <summary>Kills it and everything it started (the parts that can be killed; the job has the rest).</summary>
+    /// <summary>Kills it and everything it started (the parts that can be killed; the job has the rest). Never throws.</summary>
     public void KillTree()
     {
+        if (HasExited) return;
         if (_handle is null)
         {
-            try { if (!_process!.HasExited) _process.Kill(entireProcessTree: true); }
+            try { _process!.Kill(entireProcessTree: true); }
             catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or AggregateException or NotSupportedException) { }
             return;
         }
-        if (HasExited) return;
-        // Our handle keeps the id from being reused, so this is still our process.
-        try { using var p = Process.GetProcessById(Id); p.Kill(entireProcessTree: true); }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception or AggregateException or NotSupportedException) { }
-        if (!HasExited) TerminateProcess(_handle, 1);
+        try
+        {
+            // Our handle keeps the id from being reused, so this is still our process.
+            try { using var p = Process.GetProcessById(Id); p.Kill(entireProcessTree: true); }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception or AggregateException or NotSupportedException) { }
+            if (!HasExited) TerminateProcess(_handle, 1);
+        }
+        catch (ObjectDisposedException) { } // disposed on another thread meanwhile
     }
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
         Interlocked.Exchange(ref _wait, null)?.Unregister(null);
+        Interlocked.Exchange(ref _exitWait, null)?.Dispose(); // closed once the thread pool lets go of it
         foreach (var stream in new IDisposable[] { StandardInput, StandardOutput, StandardError })
             try { stream.Dispose(); }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException) { }
@@ -132,56 +159,80 @@ public sealed class ChildProcess : IDisposable
 
     private static readonly int[] NotRetried = [2, 3, 5, 193, 206, 267]; // missing, no access, not a program, too long, bad folder
 
-    private static ChildProcess StartInJob(ProcessStartInfo psi, nint job)
+    private static ChildProcess StartInJob(ProcessStartInfo psi, nint job, bool forceSuspended)
     {
         SafeFileHandle? inRead = null, inWrite = null, outRead = null, outWrite = null, errRead = null, errWrite = null;
+        SafeProcessHandle? process = null;
+        var viaJobList = false;
         try
         {
-            (inRead, inWrite) = Pipe(childReads: true);
-            (outRead, outWrite) = Pipe(childReads: false);
-            (errRead, errWrite) = Pipe(childReads: false);
             var commandLine = (CommandLine.Build(psi.FileName, psi.ArgumentList) + "\0").ToCharArray();
             var environment = Marshal.StringToHGlobalUni(EnvironmentBlock(psi.Environment));
             var info = default(PROCESS_INFORMATION);
             try
             {
-                var created = !ForceSuspendedStart && Create(psi, commandLine, environment, job, inRead, outWrite, errWrite, suspended: false, out info);
-                if (!created)
+                // Under the launch lock from the moment the child's ends are inheritable until they are closed again.
+                lock (ProcessLaunches.Gate)
                 {
-                    var error = ForceSuspendedStart ? 0 : Marshal.GetLastWin32Error();
-                    if (NotRetried.Contains(error)) throw StartError(psi, error);
-                    // Windows refused the job list: start it suspended, add it, then let it run.
-                    if (!Create(psi, commandLine, environment, 0, inRead, outWrite, errWrite, suspended: true, out info))
-                        throw StartError(psi, Marshal.GetLastWin32Error());
-                    if (!AssignProcessToJobObject(job, info.hProcess))
+                    (inRead, inWrite) = Pipe(childReads: true);
+                    (outRead, outWrite) = Pipe(childReads: false);
+                    (errRead, errWrite) = Pipe(childReads: false);
+                    var error = forceSuspended ? -1 : Create(psi, commandLine, environment, job, inRead, outWrite, errWrite, suspended: false, out info);
+                    viaJobList = error == 0;
+                    if (error != 0)
                     {
-                        var assignError = Marshal.GetLastWin32Error();
-                        TerminateProcess(new SafeProcessHandle(info.hProcess, ownsHandle: false), 1);
-                        CloseHandle(info.hThread);
-                        CloseHandle(info.hProcess);
-                        throw StartError(psi, assignError);
+                        if (NotRetried.Contains(error)) throw StartError(psi, error);
+                        // Windows refused the job list: start it suspended, add it, then let it run.
+                        error = Create(psi, commandLine, environment, 0, inRead, outWrite, errWrite, suspended: true, out info);
+                        if (error != 0) throw StartError(psi, error);
+                        process = new SafeProcessHandle(info.hProcess, ownsHandle: true);
+                        try
+                        {
+                            if (!AssignProcessToJobObject(job, info.hProcess)) throw StartError(psi, Marshal.GetLastWin32Error());
+                            if (ResumeThread(info.hThread) == uint.MaxValue) throw StartError(psi, Marshal.GetLastWin32Error());
+                        }
+                        catch
+                        {
+                            TerminateProcess(process, 1);
+                            throw;
+                        }
+                        finally { CloseHandle(info.hThread); }
                     }
-                    ResumeThread(info.hThread);
+                    else
+                    {
+                        process = new SafeProcessHandle(info.hProcess, ownsHandle: true);
+                        CloseHandle(info.hThread);
+                    }
+                    // The child has its ends now; ours must go, or its output would never reach end of file.
+                    inRead.Dispose(); outWrite.Dispose(); errWrite.Dispose();
                 }
             }
             finally { Marshal.FreeHGlobal(environment); }
-            CloseHandle(info.hThread);
-            // The child has its ends now; ours must go, or its output would never reach end of file.
-            inRead.Dispose(); outWrite.Dispose(); errWrite.Dispose();
-            var input = new StreamWriter(new FileStream(inWrite, FileAccess.Write, 4096, isAsync: false),
-                psi.StandardInputEncoding ?? new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)) { AutoFlush = true };
+            var input = new StreamWriter(new FileStream(inWrite, FileAccess.Write, 4096, isAsync: false), WithoutPreamble(psi.StandardInputEncoding)) { AutoFlush = true };
             var output = new StreamReader(new FileStream(outRead, FileAccess.Read, 4096, isAsync: false), psi.StandardOutputEncoding ?? Encoding.UTF8);
             var errors = new StreamReader(new FileStream(errRead, FileAccess.Read, 4096, isAsync: false), psi.StandardErrorEncoding ?? Encoding.UTF8);
-            var child = new ChildProcess(new SafeProcessHandle(info.hProcess, ownsHandle: true), info.dwProcessId, input, output, errors);
+            var child = new ChildProcess(process, info.dwProcessId, input, output, errors) { ViaJobList = viaJobList };
             if (!psi.RedirectStandardInput) child.StandardInput.Dispose(); // the program reads end of file
             return child;
         }
         catch
         {
+            if (process is not null) { TerminateProcess(process, 1); process.Dispose(); } // set up halfway: never leave it running
             foreach (var h in new[] { inRead, inWrite, outRead, outWrite, errRead, errWrite }) h?.Dispose();
             throw;
         }
     }
+
+    /// <summary>The stdin encoding without a byte order mark (Process.Start drops it too; a BOM would break the first line).</summary>
+    private static Encoding WithoutPreamble(Encoding? encoding) => encoding switch
+    {
+        null => new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
+        { Preamble.Length: 0 } => encoding,
+        UTF8Encoding => new UTF8Encoding(false),
+        UnicodeEncoding u => new UnicodeEncoding(bigEndian: u.CodePage == 1201, byteOrderMark: false),
+        UTF32Encoding u => new UTF32Encoding(bigEndian: u.CodePage == 12001, byteOrderMark: false),
+        _ => encoding,
+    };
 
     private static Win32Exception StartError(ProcessStartInfo psi, int error) =>
         new(error, $"Could not start '{psi.FileName}': {new Win32Exception(error).Message}");
@@ -200,9 +251,12 @@ public sealed class ChildProcess : IDisposable
         return (read, write);
     }
 
-    private static bool Create(ProcessStartInfo psi, char[] commandLine, nint environment, nint job, SafeFileHandle stdin, SafeFileHandle stdout,
+    /// <summary>CreateProcessW with the handle list (and the job list when <paramref name="job"/> isn't 0).</summary>
+    /// <returns>0, or the Win32 error, read right where it happened.</returns>
+    private static int Create(ProcessStartInfo psi, char[] commandLine, nint environment, nint job, SafeFileHandle stdin, SafeFileHandle stdout,
         SafeFileHandle stderr, bool suspended, out PROCESS_INFORMATION info)
     {
+        info = default;
         var count = job == 0 ? 1 : 2;
         nint size = 0;
         InitializeProcThreadAttributeList(0, count, 0, ref size);
@@ -212,8 +266,7 @@ public sealed class ChildProcess : IDisposable
         var added = new[] { false, false, false };
         try
         {
-            info = default;
-            if (!InitializeProcThreadAttributeList(list, count, 0, ref size)) return false;
+            if (!InitializeProcThreadAttributeList(list, count, 0, ref size)) return Marshal.GetLastWin32Error();
             try
             {
                 foreach (var (handle, i) in new[] { (stdin, 0), (stdout, 1), (stderr, 2) })
@@ -221,11 +274,11 @@ public sealed class ChildProcess : IDisposable
                     handle.DangerousAddRef(ref added[i]);
                     Marshal.WriteIntPtr(handles, i * IntPtr.Size, handle.DangerousGetHandle());
                 }
-                if (!UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles, 3 * IntPtr.Size, 0, 0)) return false;
+                if (!UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles, 3 * IntPtr.Size, 0, 0)) return Marshal.GetLastWin32Error();
                 if (job != 0)
                 {
                     Marshal.WriteIntPtr(jobs, job);
-                    if (!UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST, jobs, IntPtr.Size, 0, 0)) return false;
+                    if (!UpdateProcThreadAttribute(list, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST, jobs, IntPtr.Size, 0, 0)) return Marshal.GetLastWin32Error();
                 }
                 var startup = new STARTUPINFOEX { lpAttributeList = list };
                 startup.StartupInfo.cb = Marshal.SizeOf<STARTUPINFOEX>();
@@ -235,7 +288,9 @@ public sealed class ChildProcess : IDisposable
                 startup.StartupInfo.hStdError = stderr.DangerousGetHandle();
                 var flags = EXTENDED_STARTUPINFO_PRESENT | CREATE_UNICODE_ENVIRONMENT | (psi.CreateNoWindow ? CREATE_NO_WINDOW : 0) | (suspended ? CREATE_SUSPENDED : 0);
                 var folder = string.IsNullOrEmpty(psi.WorkingDirectory) ? null : psi.WorkingDirectory;
-                return ProcessNative.CreateProcess(null, commandLine, 0, 0, inheritHandles: true, flags, environment, folder, ref startup, out info);
+                if (ProcessNative.CreateProcess(null, commandLine, 0, 0, inheritHandles: true, flags, environment, folder, ref startup, out info)) return 0;
+                var error = Marshal.GetLastWin32Error();
+                return error == 0 ? -1 : error;
             }
             finally { DeleteProcThreadAttributeList(list); }
         }
@@ -261,9 +316,15 @@ public sealed class ChildProcess : IDisposable
         return sb.Append('\0').ToString();
     }
 
+    /// <summary>The process handle, duplicated into a handle this wait owns.</summary>
     private sealed class ExitWait : WaitHandle
     {
-        public ExitWait(SafeProcessHandle process) => SafeWaitHandle = new SafeWaitHandle(process.DangerousGetHandle(), ownsHandle: false);
+        public ExitWait(SafeProcessHandle process)
+        {
+            var me = GetCurrentProcess();
+            if (!DuplicateHandle(me, process, me, out var copy, 0, false, DUPLICATE_SAME_ACCESS)) throw new Win32Exception(Marshal.GetLastWin32Error());
+            SafeWaitHandle = copy;
+        }
     }
 }
 

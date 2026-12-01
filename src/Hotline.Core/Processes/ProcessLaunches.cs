@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Hotline.Core.Processes;
 
 /// <summary>
@@ -14,4 +16,18 @@ public static class ProcessLaunches
 
     /// <summary>When the last launch happened (TickCount64), to tell launches apart.</summary>
     public static long Last => Interlocked.Read(ref _lastMs);
+
+    /// <summary>
+    /// Held by every launch Hotline makes. A <see cref="ChildProcess"/> keeps its pipe ends inheritable only inside it, and
+    /// Process.Start lets a program inherit every inheritable handle: outside the lock, a terminal started from Continue in
+    /// could take a CLI's output pipe and keep it open after the CLI ends.
+    /// </summary>
+    internal static readonly Lock Gate = new();
+
+    /// <summary>Process.Start for a program Hotline doesn't talk to (a terminal, Explorer), under <see cref="Gate"/>.</summary>
+    public static Process? Start(ProcessStartInfo psi)
+    {
+        Noted();
+        lock (Gate) return Process.Start(psi);
+    }
 }

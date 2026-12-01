@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using Hotline.Core.Processes;
 
 namespace Hotline.Core.Tests;
@@ -13,11 +14,7 @@ public sealed class ChildProcessTests : IDisposable
 
     public ChildProcessTests() => _job = new KillOnCloseJob(_errors.Add);
 
-    public void Dispose()
-    {
-        ChildProcess.ForceSuspendedStart = false;
-        _job.Dispose();
-    }
+    public void Dispose() => _job.Dispose();
 
     private static ProcessStartInfo Psi(string exe, params string[] args)
     {
@@ -38,6 +35,7 @@ public sealed class ChildProcessTests : IDisposable
         if (!OperatingSystem.IsWindows()) return;
         using var p = ChildProcess.Start(Psi("findstr.exe", "^"), _job);
         Assert.True(p.CreatedInJob);
+        Assert.True(p.ViaJobList); // created in it, not added afterwards
         Assert.True(_job.Owns((uint)p.Id));
         await p.StandardInput.WriteLineAsync("hello");
         p.StandardInput.Close();
@@ -62,6 +60,84 @@ public sealed class ChildProcessTests : IDisposable
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         await p.WaitForExitAsync(cts.Token);
         await grandchild.WaitForExitAsync(cts.Token);
+    }
+
+    [Fact]
+    public async Task A_child_inherits_only_its_own_pipes()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        // An inheritable pipe end of Hotline's own, open while the child starts: the child must not get a copy.
+        var attributes = new ProcessNative.SECURITY_ATTRIBUTES { nLength = Marshal.SizeOf<ProcessNative.SECURITY_ATTRIBUTES>(), bInheritHandle = 1 };
+        Assert.True(ProcessNative.CreatePipe(out var read, out var write, ref attributes, 0));
+        using var reader = new FileStream(read, FileAccess.Read, 1, isAsync: false);
+        using var p = ChildProcess.Start(Psi("findstr.exe", "^"), _job); // stays running
+        write.Dispose();
+        var eof = Task.Run(() => reader.Read(new byte[1], 0, 1));
+        Assert.Same(eof, await Task.WhenAny(eof, Task.Delay(TimeSpan.FromSeconds(10)))); // a copy in the child would block here
+        Assert.Equal(0, await eof);
+        p.KillTree();
+    }
+
+    [Fact]
+    public async Task Programs_started_meanwhile_never_take_a_childs_pipes()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var others = new List<Process>();
+        try
+        {
+            using var stop = new CancellationTokenSource();
+            var starting = Task.Run(() =>
+            {
+                // Long-lived programs started the plain way (as Continue in does) while children start.
+                for (var i = 0; i < 6 && !stop.IsCancellationRequested; i++)
+                {
+                    var psi = new ProcessStartInfo("ping.exe") { UseShellExecute = false, CreateNoWindow = true };
+                    psi.ArgumentList.Add("-n"); psi.ArgumentList.Add("30"); psi.ArgumentList.Add("127.0.0.1");
+                    if (ProcessLaunches.Start(psi) is { } other) lock (others) others.Add(other);
+                }
+            });
+            for (var i = 0; i < 6; i++)
+            {
+                using var child = ChildProcess.Start(Psi("cmd.exe", "/c", "echo done"), _job);
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+                Assert.Equal("done", (await child.StandardOutput.ReadToEndAsync(cts.Token)).Trim()); // end of file: nobody else holds it
+            }
+            await starting;
+        }
+        finally
+        {
+            lock (others) foreach (var o in others) { try { o.Kill(); } catch (Exception) { } o.Dispose(); }
+        }
+    }
+
+    [Fact]
+    public void A_disposed_child_reads_as_exited_and_kill_does_nothing()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var p = ChildProcess.Start(Psi("findstr.exe", "^"), _job);
+        p.KillTree();
+        p.Dispose();
+        Assert.True(p.HasExited);
+        p.KillTree(); // no exception
+    }
+
+    [Fact]
+    public void Arguments_as_one_string_are_refused()
+    {
+        var psi = Psi("cmd.exe");
+        psi.Arguments = "/c echo hi";
+        Assert.Throws<ArgumentException>(() => ChildProcess.Start(psi, _job));
+    }
+
+    [Fact]
+    public async Task A_stdin_encoding_with_a_byte_order_mark_writes_none()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var psi = Psi("powershell.exe", "-NoProfile", "-Command", "$l = [Console]::In.ReadLine(); [Console]::Out.WriteLine($l.Length)");
+        psi.StandardInputEncoding = Encoding.UTF8; // emits a BOM by default
+        using var p = ChildProcess.Start(psi, _job);
+        await p.StandardInput.WriteLineAsync("abc");
+        Assert.Equal("3", (await Line(p))?.Trim());
     }
 
     [Fact]
@@ -105,8 +181,8 @@ public sealed class ChildProcessTests : IDisposable
     public void When_Windows_refuses_the_job_list_the_child_still_starts_in_the_job()
     {
         if (!OperatingSystem.IsWindows()) return;
-        ChildProcess.ForceSuspendedStart = true;
-        using var p = ChildProcess.Start(Psi("findstr.exe", "^"), _job);
+        using var p = ChildProcess.Start(Psi("findstr.exe", "^"), _job, null, forceSuspendedStart: true);
+        Assert.False(p.ViaJobList);
         Assert.True(_job.Owns((uint)p.Id));
         p.KillTree();
     }
