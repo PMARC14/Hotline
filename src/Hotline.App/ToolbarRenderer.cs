@@ -21,7 +21,7 @@ namespace Hotline.App;
 /// custom buttons are made anew on every apply (with their picture when they have one, see <see cref="CustomButtonPicture"/>). When a row is too narrow its last left buttons move into a "⋯" menu
 /// (<see cref="Fit"/>, run after layout by ProviderBar). What goes where is decided in <see cref="ToolbarPlan"/>.
 /// </summary>
-internal sealed class ToolbarRenderer
+internal sealed partial class ToolbarRenderer
 {
     private sealed class Row(Grid grid, Button more)
     {
@@ -334,109 +334,6 @@ internal sealed class ToolbarRenderer
         return button.Parent is not null && button.ActualWidth > 0 ? button : _popup.Input;
     }
 
-    // ---- style ----
-
-    /// <summary>The panel theme's accent (#RRGGBB: Hotline's purple, the Windows accent when matching is on, or the user's
-    /// own); the default outline colour. Set by the theme (<see cref="SetAccent"/>), never read from Windows here.</summary>
-    private string? _accent;
-
-    /// <summary>Takes the theme's accent and redraws the outlines when it changed.</summary>
-    public void SetAccent(string? hex)
-    {
-        if (_accent == hex) return;
-        _accent = ToolbarAccent.Theme = hex;
-        if (Model is { } model) Restyle(model);
-    }
-
-    private void Restyle(ToolbarModel model)
-    {
-        var accent = AccentOutline();
-        foreach (var (id, button) in _builtIn) ApplyStyle(button, model.EffectiveStyle(id), ToolbarPlan.Metrics(model, id), accent);
-        foreach (var (id, (button, _)) in _customButtons) ApplyStyle(button, model.EffectiveStyle(id), ToolbarPlan.Metrics(model, id), accent);
-        foreach (var (id, box) in _pickers) ApplyPickerStyle(id, box, model.EffectiveStyle(id), accent);
-        // The automatic "⋯" starts at one cell, whatever the bar's width; the fitted width below shares the row's room.
-        var overflowStyle = model.Style with { Width = 1 };
-        ApplyStyle(_top.More, overflowStyle, ToolbarPlan.Metrics(overflowStyle), accent);
-        ApplyStyle(_bottom.More, overflowStyle, ToolbarPlan.Metrics(overflowStyle), accent);
-        // ApplyStyle set each style's own width: the fitted widths win until the next fit.
-        ApplyWidths(_top);
-        ApplyWidths(_bottom);
-    }
-
-    /// <summary>The outline's thickness: drawn inside the button's fixed width and height, so it never changes the layout.</summary>
-    private static readonly Thickness OutlineThickness = new(1.5);
-
-    private void ApplyStyle(ButtonBase button, ButtonStyle style, ButtonMetrics size, Windows.UI.Color accent)
-    {
-        var key = (button is ToggleButton ? "ToolbarToggle" : "ToolbarButton") + (style.Outline == true ? "Outline" : "") + (style.Filled == true ? "Filled" : "");
-        if (_popup.Root.Resources[key] is Style look && button.Style != look) button.Style = look;
-        // The size is the item's whole cell; the button is that less the inset on each side, so touching cells keep a visible gap.
-        var (width, height) = (ToolbarPlan.Inner(size.Width), ToolbarPlan.Inner(size.Height));
-        var inset = new Thickness(ToolbarPlan.CellInset);
-        if (button.Margin != inset) button.Margin = inset;
-        if (button.Width != width) button.Width = width;
-        if (button.Height != height) button.Height = height;
-        if (button.FontSize != size.FontSize) button.FontSize = size.FontSize;
-        // The outline in a colour (the file's #RRGGBB, validated by Resolve, or the accent) over the style's grey border: a
-        // brush made from parsed bytes, never markup. Hover and pressed keep the template's own states.
-        if (style.Outline == true)
-        {
-            var color = style.OutlineColor is { } hex && ThemeColor.TryParse(hex, out var c) ? Windows.UI.Color.FromArgb(0xFF, c.R, c.G, c.B) : accent;
-            if (button.ReadLocalValue(Control.BorderBrushProperty) is not SolidColorBrush brush || brush.Color != color) button.BorderBrush = new SolidColorBrush(color);
-            if (button.BorderThickness != OutlineThickness) button.BorderThickness = OutlineThickness;
-        }
-        else
-        {
-            // Back to the style's own (no) border.
-            if (button.ReadLocalValue(Control.BorderBrushProperty) != DependencyProperty.UnsetValue) button.ClearValue(Control.BorderBrushProperty);
-            if (button.ReadLocalValue(Control.BorderThicknessProperty) != DependencyProperty.UnsetValue) button.ClearValue(Control.BorderThicknessProperty);
-        }
-    }
-
-    // ---- the pickers' look ----
-
-    /// <summary>Each picker's own fill and outline brushes. They are the picker's Background and BorderBrush for good, and also stand in
-    /// for the theme brushes of its fill and border states (the picker's own resources), so the look survives hover, press and focus:
-    /// a look change is a change of the brushes' colours (transparent = no look), never of the control's template or states.</summary>
-    private readonly Dictionary<string, (SolidColorBrush Fill, SolidColorBrush Outline)> _pickerBrushes = [];
-
-    private static readonly Windows.UI.Color NoColor = Windows.UI.Color.FromArgb(0, 0, 0, 0);
-
-    private void OwnLookBrushes(string id, ComboBox box)
-    {
-        var (fill, outline) = (new SolidColorBrush(NoColor), new SolidColorBrush(NoColor));
-        _pickerBrushes[id] = (fill, outline);
-        box.Background = fill;
-        box.BorderBrush = outline;
-        // The bar's pickers have transparent theme brushes for these states (PopupWindow.xaml); their own take the look instead.
-        // Hover and press keep the theme's own background (ComboBoxBackgroundPointerOver / Pressed).
-        foreach (var key in new[] { "ComboBoxBackground", "ComboBoxBackgroundFocused", "ComboBoxBackgroundUnfocused" }) box.Resources[key] = fill;
-        foreach (var key in new[] { "ComboBoxBorderBrush", "ComboBoxBorderBrushPointerOver", "ComboBoxBorderBrushPressed", "ComboBoxBorderBrushFocused" }) box.Resources[key] = outline;
-    }
-
-    /// <summary>A picker's outline (colour, or the accent; <see cref="OutlineThickness"/> inside its fixed height) and fill (the theme's button
-    /// background, like a filled button). Only values that differ are set.</summary>
-    private void ApplyPickerStyle(string id, ComboBox box, ButtonStyle style, Windows.UI.Color accent)
-    {
-        if (!_pickerBrushes.TryGetValue(id, out var brushes)) return;
-        var fill = style.Filled == true ? FillColor() : NoColor;
-        if (brushes.Fill.Color != fill) brushes.Fill.Color = fill;
-        var outline = style.Outline == true
-            ? style.OutlineColor is { } hex && ThemeColor.TryParse(hex, out var c) ? Windows.UI.Color.FromArgb(0xFF, c.R, c.G, c.B) : accent
-            : NoColor;
-        if (brushes.Outline.Color != outline) brushes.Outline.Color = outline;
-        var thickness = style.Outline == true ? OutlineThickness : new Thickness(0);
-        if (box.BorderThickness != thickness) box.BorderThickness = thickness;
-    }
-
-    /// <summary>The colour the filled buttons have (the theme's ButtonBackground), for a filled picker.</summary>
-    private static Windows.UI.Color FillColor() =>
-        Application.Current.Resources.TryGetValue("ButtonBackground", out var v) && v is SolidColorBrush { Color: var c } ? c
-        : Windows.UI.Color.FromArgb(0x30, 0x80, 0x80, 0x80);
-
-    /// <summary>The default outline colour: <see cref="ToolbarAccent"/> (shared with Settings' swatches).</summary>
-    private Windows.UI.Color AccentOutline() => ToolbarAccent.Resolve(_accent);
-
     // ---- the "⋯" menu ----
 
     /// <summary>The menu of a row's menu button: the user's more-menu entries, a separator, then what the row dropped. Empty (the placed more
@@ -512,66 +409,5 @@ internal sealed class ToolbarRenderer
     {
         if (!_flyoutHolds.TryGetValue(flyout, out var hold)) _flyoutHolds[flyout] = hold = new FlyoutHold(_popup, flyout);
         return hold;
-    }
-}
-
-/// <summary>
-/// A custom button's picture (toolbar.json "iconFile", in icons\): read and checked by <see cref="CustomIcons"/> each time,
-/// then drawn from those same bytes (no file URI: nothing changes between the check and the drawing, and no image cache
-/// keeps an old picture), decoded at the size it is shown. Used by the bar and by Settings.
-/// </summary>
-internal static class CustomButtonPicture
-{
-    public static string Folder => CustomIcons.Folder(App.DataDirectory);
-
-    /// <summary>The checked bytes of <paramref name="b"/>'s picture, or null when it has none or it can't be used (logged
-    /// with the file name and the reason only).</summary>
-    public static byte[]? Read(CustomButton b, Action<string> log)
-    {
-        if (b.IconFile is null || CustomIcons.IconPath(Folder, b.IconFile) is not { } path) return null;
-        var (bytes, problem) = CustomIcons.Read(path);
-        if (bytes is null) log($"button rows: picture {b.IconFile} not shown ({problem}); its icon is used");
-        return bytes;
-    }
-
-    /// <summary>An Image of <paramref name="size"/> DIP square showing a checked PNG (aspect kept); <paramref name="failed"/>
-    /// runs on the UI thread if it can't be decoded after all (a damaged pixel stream passes the header check).</summary>
-    public static Image View(byte[] png, double size, Action failed)
-    {
-        var image = new Image { Width = size, Height = size, Stretch = Stretch.Uniform };
-        Load(png, size, bitmap => image.Source = bitmap, failed);
-        return image;
-    }
-
-    /// <summary>Decodes a checked PNG at most <paramref name="size"/> DIP on its longer side, then hands it to
-    /// <paramref name="loaded"/>, or calls <paramref name="failed"/>. Never throws (it runs as a queued continuation).</summary>
-    public static void Load(byte[] png, double size, Action<BitmapImage> loaded, Action failed) => _ = LoadAsync(png, size, loaded, failed);
-
-    private static async Task LoadAsync(byte[] png, double size, Action<BitmapImage> loaded, Action failed)
-    {
-        var done = false;
-        void Fail()
-        {
-            if (done) return;
-            done = true;
-            try { failed(); }
-            catch (Exception) { } // the glyph fallback itself failed: the button stays as it is
-        }
-        try
-        {
-            using var stream = new InMemoryRandomAccessStream();
-            await stream.WriteAsync(png.AsBuffer());
-            stream.Seek(0);
-            // Only the longer side is bounded, so the decoder keeps the aspect (IHDR width and height: bytes 16-23, checked).
-            var wide = BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(16)) >= BinaryPrimitives.ReadUInt32BigEndian(png.AsSpan(20));
-            var decode = Math.Max(1, (int)Math.Ceiling(size));
-            var bitmap = new BitmapImage { DecodePixelType = DecodePixelType.Logical };
-            if (wide) bitmap.DecodePixelWidth = decode;
-            else bitmap.DecodePixelHeight = decode;
-            bitmap.ImageFailed += (_, _) => Fail(); // a decode error can arrive as this event instead of an exception
-            await bitmap.SetSourceAsync(stream);
-            loaded(bitmap);
-        }
-        catch (Exception) { Fail(); }
     }
 }

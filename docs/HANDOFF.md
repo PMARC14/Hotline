@@ -85,7 +85,7 @@ for people editing the file); a `JsonObject` writer would lose that layout. Left
 
 | # | Change | Cost |
 |---|---|---|
-| 5 | `SettingsWindow` partials into page classes with a `SettingsPageContext`; split `ToolbarRenderer` (styler, picture loader); shared CLI turn and API tool-round helpers; typed warning codes | M |
+| 5 | `SettingsWindow` partials into page classes with a `SettingsPageContext`; shared CLI turn and API tool-round helpers; typed warning codes (the `ToolbarRenderer` split into `.Style` and `CustomButtonPicture` is done) | M |
 
 Keep: config vs state separation, embedded defaults as the single source, pure toolbar planning in Core, launch-bound grants and
 secret scrubbing, the single-`RichTextBlock` transcript.
