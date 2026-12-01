@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Open connections folder</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Logs</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Open logs folder</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Support bundle</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>A zip to attach to a bug report: Hotline and Windows versions, settings problems, connection types and the end of the log. It never holds your chats, memory, prompts, keys or connection details, and your name, PC name and email are taken out.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Create support bundle…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip archive</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>Saved {0}. Look inside before you attach it.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Couldn't create the support bundle: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>System prompts are Markdown files. The default prompt is used by every connection that doesn't pick its own.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Make default</value></data>
@@ -757,6 +763,9 @@ Deny:
   <data name="Upgrade_Retry" xml:space="preserve"><value>Could not upgrade: {0}. Hotline will retry these files at the next start.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>Upgrading from 0.6</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>On the first start after upgrading, old settings and button rows return to the embedded defaults. Only the default AI connection and connection order carry over. AI connections and MCP servers are kept; old MCP approvals are removed. Original files are copied to backups/&lt;time>-upgrade before conversion. If that backup fails, conversion still runs. Files that cannot be converted stay untouched and are retried at the next start. Reference defaults are refreshed in .defaults at startup.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Getting help</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Something not working? Settings › Advanced › Create support bundle saves a zip with Hotline's version, your settings problems and the end of the log; attach it to an issue on Hotline's GitHub page.
+The bundle never holds your chats, memory, prompts, keys or connection details, and your name, PC name and email are taken out. Open it and look before you share it.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>This backup includes plaintext environment values for {0}. Use Move to Credential Locker in Settings > Tools before sharing this backup.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>These MCP servers need Credential Locker secrets on this PC: {0}. Add their secrets in Settings > Tools.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>A newer version was left untouched.</value></data>

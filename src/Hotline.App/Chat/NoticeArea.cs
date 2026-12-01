@@ -2,6 +2,7 @@ using System.Text.Json;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Tools;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Hotline.App.Chat;
@@ -21,6 +22,7 @@ internal sealed class NoticeArea(PopupWindow popup, FileLog log)
         var bar = new InfoBar { IsOpen = true, IsClosable = true, Severity = severity, Message = message };
         bar.Closed += (_, _) => Panel.Children.Remove(bar);
         Panel.Children.Add(bar);
+        Announce(bar);
         // Keep at most 3 passing notices; tagged bars (approvals, listening) are never pushed out.
         while (Panel.Children.OfType<InfoBar>().Count(b => b.Tag is null) > 3
                && Panel.Children.OfType<InfoBar>().FirstOrDefault(b => b.Tag is null) is { } oldest)
@@ -49,6 +51,7 @@ internal sealed class NoticeArea(PopupWindow popup, FileLog log)
         else if (action is { } only) bar.ActionButton = Make(only);
         bar.Closed += (_, _) => Panel.Children.Remove(bar);
         Panel.Children.Add(bar);
+        Announce(bar);
     }
 
     /// <summary>A tagged bar with its own controls under the message, placed first (it's what the panel waits for).</summary>
@@ -58,6 +61,32 @@ internal sealed class NoticeArea(PopupWindow popup, FileLog log)
         var bar = new InfoBar { Tag = tag, IsOpen = true, IsClosable = true, Severity = severity, Title = title ?? "", Message = message, Content = content };
         bar.Closed += (_, _) => Panel.Children.Remove(bar);
         Panel.Children.Insert(0, bar);
+        Announce(bar);
+    }
+
+    /// <summary>
+    /// Tells a screen reader about a new bar once it is on screen (an InfoBar added later isn't read by itself): warnings and
+    /// errors go first; every one is read (two bars can arrive together). Nothing while the panel is hidden or off screen.
+    /// </summary>
+    private void Announce(InfoBar bar)
+    {
+        void Loaded(object sender, RoutedEventArgs e)
+        {
+            bar.Loaded -= Loaded;
+            try
+            {
+                if (!popup.IsOnScreen) return;
+                var text = string.Join(". ", new[] { bar.Title, bar.Message }.Where(t => !string.IsNullOrWhiteSpace(t)));
+                if (text.Length == 0) return;
+                var urgent = bar.Severity is InfoBarSeverity.Error or InfoBarSeverity.Warning;
+                (FrameworkElementAutomationPeer.FromElement(bar) ?? FrameworkElementAutomationPeer.CreatePeerForElement(bar))?.RaiseNotificationEvent(
+                    AutomationNotificationKind.Other,
+                    urgent ? AutomationNotificationProcessing.ImportantAll : AutomationNotificationProcessing.All,
+                    text, "hotline-notice");
+            }
+            catch (Exception ex) { log.Error("announcing a notice failed", ex); } // never break a notice over it
+        }
+        bar.Loaded += Loaded;
     }
 
     public void Remove(string tag)
@@ -136,6 +165,7 @@ internal sealed class NoticeArea(PopupWindow popup, FileLog log)
         details.Children.Add(buttons);
         bar.Content = details;
         Panel.Children.Add(bar);
+        Announce(bar); // read once it loads, after the panel below is up
         if (!popup.IsShown) popup.ShowPopup(readSelection: false);
         timer.Interval = TimeSpan.FromMinutes(5);
         timer.IsRepeating = false;

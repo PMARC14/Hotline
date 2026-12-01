@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>연결 폴더 열기</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>로그</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>로그 폴더 열기</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>지원 번들</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>버그 신고에 첨부할 zip 파일입니다. Hotline 및 Windows 버전, 설정 문제, 연결 유형, 로그 끝부분이 포함됩니다. 채팅, 메모리, 프롬프트, 키, 연결 세부 정보는 절대 포함되지 않으며, 이름, PC 이름, 이메일은 제거됩니다.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>지원 번들 만들기…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip 압축 파일</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>{0}을(를) 저장했습니다. 첨부하기 전에 안을 확인하세요.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>지원 번들을 만들 수 없습니다: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>시스템 프롬프트는 Markdown 파일입니다. 자체 프롬프트를 고르지 않은 모든 연결은 기본 프롬프트를 사용합니다.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>편집</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>기본으로 설정</value></data>
@@ -751,6 +757,9 @@
   <data name="Upgrade_Retry" xml:space="preserve"><value>업그레이드할 수 없음: {0}. Hotline이 다음 시작 시 이 파일들을 다시 시도합니다.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>0.6에서 업그레이드</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>업그레이드 후 처음 시작할 때 이전 설정과 단추 행은 기본 내장 값으로 돌아갑니다. 기본 AI 연결과 연결 순서만 유지됩니다. AI 연결과 MCP 서버는 유지되며, 이전 MCP 승인은 제거됩니다. 원본 파일은 변환 전에 backups/&lt;time&gt;-upgrade로 복사됩니다. 백업에 실패하더라도 변환은 실행됩니다. 변환할 수 없는 파일은 그대로 유지되며 다음 시작 시 다시 시도됩니다. 참조 기본값은 시작 시 .defaults에서 새로 고쳐집니다.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>도움말</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>문제가 있나요? 설정 › 고급 › 지원 번들 만들기는 Hotline 버전, 설정 문제, 로그 끝부분이 담긴 zip을 저장합니다. Hotline의 GitHub 페이지에 있는 이슈에 첨부해 주세요.
+번들에는 채팅, 메모리, 프롬프트, 키, 연결 세부 정보가 절대 포함되지 않으며, 이름, PC 이름, 이메일은 제거됩니다. 공유하기 전에 열어서 확인하세요.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>이 백업에는 {0}의 일반 텍스트 환경 값이 포함되어 있습니다. 이 백업을 공유하기 전에 설정 &gt; 도구에서 자격 증명 보관함으로 이동을 사용하세요.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>이 MCP 서버에는 이 PC의 자격 증명 보관함 비밀이 필요합니다: {0}. 설정 &gt; 도구에서 비밀을 추가하세요.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>최신 버전은 그대로 유지되었습니다.</value></data>

@@ -4,7 +4,7 @@ Start here. Hotline is a Windows 11 app that takes over the Copilot key: a nativ
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
 **State:** 0.7 plus the 1.0 groundwork is merged to `main` (#67–#81): refactor steps 1–3 and Road item 2 (security, panel
 memory, notices, multi-monitor) and F1 chat basics. Prereleases v0.7.4–v0.7.8 built 2026-11-29; none promoted yet.
-Next work: Road to 1.0 item 3, D2 then I.
+Next work: Road to 1.0 item 3, I (local-model presets). D2 is in its PR.
 
 Then read `CLAUDE.md` (working rules) and, if present, `docs/local/HANDOFF-PRIVATE.md` (machine notes). Docs:
 [README](../README.md) (users, Copilot key, translations), [configuration.md](configuration.md) (every file and setting, file
@@ -18,7 +18,7 @@ rules), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](RELEASI
 | Item | Value |
 |---|---|
 | Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases; **Actions › Promote** makes one stable |
-| Branch | `main` (`version.txt` 0.7, 3,468 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main`, never merged into it |
+| Branch | `main` (`version.txt` 0.7, 3,486 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main`, never merged into it |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next upload shortly before 1.0 (no Store bundles before then) |
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a
@@ -41,7 +41,8 @@ is free, a breaking one needs a version bump and a conversion. Agreed order (202
    secrets, credential-bound grants), multi-monitor and mixed-DPI capture and bar (owner hand-checked), **P1** notices in one
    style and panel memory (SVG drawings rasterized at their shown size: 200 turns 6.8 GB -> 523 MB).
 3. **F1 done 2026-11-29:** edit and resend, regenerate, history search, pin, export, context meter (hand checks in
-   TESTING.md). **Next:** **D2** support bundle, first-run flow, accessibility pass, **I** local-model presets.
+   TESTING.md). **D2 done 2026-11-30:** support bundle, first-run "Use an API key", accessibility pass (hand checks in
+   TESTING.md). **Next:** **I** local-model presets (LM Studio, llama.cpp; the first-run card lists reachable servers).
 4. Release: signing check, prerelease and promote, Store update in all languages, then 1.0.
 
 Moved to 1.1 (additive, free under the format rules): **N** customization (profiles, sync, themes), **K** read-aloud,

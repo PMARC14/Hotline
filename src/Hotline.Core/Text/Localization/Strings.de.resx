@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Verbindungsordner öffnen</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Protokolle</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Protokollordner öffnen</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Supportpaket</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>Ein ZIP-Archiv zum Anhängen an einen Fehlerbericht: Hotline- und Windows-Version, Einstellungsprobleme, Verbindungstypen und das Ende des Protokolls. Es enthält niemals deine Chats, dein Gedächtnis, deine Prompts, Schlüssel oder Verbindungsdetails, und dein Name, PC-Name und deine E-Mail-Adresse werden entfernt.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Supportpaket erstellen…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>ZIP-Archiv</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>{0} gespeichert. Schau hinein, bevor du es anhängst.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Das Supportpaket konnte nicht erstellt werden: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>Systemprompts sind Markdown-Dateien. Der Standardprompt gilt für jede Verbindung, die keinen eigenen wählt.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Als Standard</value></data>
@@ -751,6 +757,9 @@ Verweigern:
   <data name="Upgrade_Retry" xml:space="preserve"><value>Upgrade fehlgeschlagen für: {0}. Hotline versucht es beim nächsten Start erneut.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>Upgrade von 0.6</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>Beim ersten Start nach dem Upgrade werden alte Einstellungen und Schaltflächenreihen auf die integrierten Standardwerte zurückgesetzt. Nur die Standard-KI-Verbindung und die Verbindungsreihenfolge werden übernommen. KI-Verbindungen und MCP-Server bleiben erhalten; alte MCP-Genehmigungen werden entfernt. Originaldateien werden vor der Konvertierung nach backups/&lt;time&gt;-upgrade kopiert. Schlägt diese Sicherung fehl, läuft die Konvertierung trotzdem. Nicht konvertierbare Dateien bleiben unberührt und werden beim nächsten Start erneut versucht. Referenzstandards werden beim Start in .defaults aktualisiert.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Hilfe erhalten</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Funktioniert etwas nicht? Einstellungen › Erweitert › Supportpaket erstellen speichert ein ZIP-Archiv mit der Version von Hotline, deinen Einstellungsproblemen und dem Ende des Protokolls; hänge es an ein Issue auf der GitHub-Seite von Hotline an.
+Das Paket enthält niemals deine Chats, dein Gedächtnis, deine Prompts, Schlüssel oder Verbindungsdetails, und dein Name, PC-Name und deine E-Mail-Adresse werden entfernt. Öffne es und sieh es dir an, bevor du es teilst.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>Diese Sicherung enthält Klartext-Umgebungswerte für {0}. Verwende "In Anmeldeinformationsverwaltung verschieben" unter Einstellungen &gt; Tools, bevor du diese Sicherung teilst.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>Diese MCP-Server benötigen Geheimnisse aus der Anmeldeinformationsverwaltung auf diesem PC: {0}. Füge ihre Geheimnisse unter Einstellungen &gt; Tools hinzu.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>Eine neuere Version wurde unverändert gelassen.</value></data>

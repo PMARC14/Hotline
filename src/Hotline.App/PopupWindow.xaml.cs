@@ -166,6 +166,12 @@ public sealed partial class PopupWindow : Window, IPlacementSource
 
     public bool IsShown => AppWindow.IsVisible;
 
+    /// <summary>Shown where someone can see it (not parked off screen for a self-test).</summary>
+    public bool IsOnScreen => AppWindow.IsVisible && !_geometry.Offscreen;
+
+    /// <summary>On screen and the window in front: what a screen reader is reading.</summary>
+    public bool IsInFront => IsOnScreen && Native.GetForegroundWindow() == Hwnd;
+
     /// <summary>Runs synchronously when the panel is about to open over a real app window (its handle), before focus moves.</summary>
     public Action<nint>? BeforeShow { get; set; }
 

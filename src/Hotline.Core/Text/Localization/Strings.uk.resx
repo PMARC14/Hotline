@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Відкрити папку підключень</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Журнали</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Відкрити папку журналів</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Пакет підтримки</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>Zip-архів для додавання до звіту про помилку: версії Hotline і Windows, проблеми з настройками, типи підключень і кінець журналу. Він ніколи не містить ваших чатів, пам'яті, промптів, ключів чи деталей підключення, а ваше ім'я, ім'я ПК і електронна пошта видаляються.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Створити пакет підтримки…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip-архів</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>Збережено {0}. Зазирніть усередину, перш ніж прикріплювати.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Не вдалося створити пакет підтримки: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>Системні промпти — це файли Markdown. Промпт за замовчуванням використовує кожне підключення, що не вибирає власний.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Редагувати</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Зробити основним</value></data>
@@ -751,6 +757,9 @@
   <data name="Upgrade_Retry" xml:space="preserve"><value>Не вдалося оновити: {0}. Hotline повторить спробу для цих файлів під час наступного запуску.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>Оновлення з 0.6</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>Під час першого запуску після оновлення старі параметри та рядки кнопок повертаються до вбудованих значень за замовчуванням. Переносяться лише основне підключення ШІ та порядок підключень. Підключення ШІ та сервери MCP зберігаються; старі дозволи MCP видаляються. Оригінальні файли копіюються до backups/&lt;time&gt;-upgrade перед перетворенням. Якщо резервне копіювання не вдасться, перетворення все одно виконається. Файли, які не вдалося перетворити, залишаються без змін і обробляються повторно під час наступного запуску. Еталонні значення за замовчуванням оновлюються в .defaults під час запуску.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Отримання довідки</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Щось не працює? Настройки › Додатково › Створити пакет підтримки зберігає zip-архів із версією Hotline, проблемами з настройками та кінцем журналу; прикріпіть його до звернення на сторінці Hotline у GitHub.
+Пакет ніколи не містить ваших чатів, пам'яті, промптів, ключів чи деталей підключення, а ваше ім'я, ім'я ПК і електронна пошта видаляються. Відкрийте й перегляньте його, перш ніж ділитися.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>Ця резервна копія містить відкриті значення середовища для {0}. Використайте «Перемістити до Сховища облікових даних» у Параметри &gt; Інструменти, перш ніж ділитися цією резервною копією.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>Цим серверам MCP потрібні секрети Сховища облікових даних на цьому ПК: {0}. Додайте їхні секрети в Параметри &gt; Інструменти.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>Новішу версію залишено без змін.</value></data>

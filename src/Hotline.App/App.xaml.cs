@@ -216,7 +216,7 @@ public partial class App : Application
         chat.Event += e => { if (e is ConversationResumed) _providerBar.Refresh(); }; // a CLI chat brings its connection back
         try { _providerBar.Initialize(); } catch (Exception ex) { _log.Error("provider bar failed to initialize", ex); }
         var chooser = new Chat.ConnectionChooser(_popup, _presenter.Notices, _settingsService, _providerBar.Select,
-            () => { _popup.HidePopup(); _settingsHost?.Show("Connections"); }, _log);
+            id => { _popup.HidePopup(); _settingsHost?.Show("Connections", id); }, _log);
         chooser.Initialize();
         _presenter.ConnectionMissing = chooser.Show;
         // Don't keep an idle CLI session (claude/agy) around after New chat or switching provider.

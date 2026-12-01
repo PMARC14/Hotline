@@ -436,6 +436,7 @@ public sealed partial class SettingsWindow : Window
         PageHost.Children.Add(Card(Strings.Nav_Connections, L.F(Strings.Advanced_Connections_Desc, connections),
             Link(Strings.Advanced_OpenConnections, () => CliRunner.OpenFolder(connections))));
         PageHost.Children.Add(Card(Strings.Advanced_Logs, _logsDir, Link(Strings.Advanced_OpenLogs, () => CliRunner.OpenFolder(_logsDir))));
+        PageHost.Children.Add(Card(Strings.Advanced_Support, Strings.Advanced_Support_Desc, SupportBundleButton()));
         // Reset, with a backup first; switching between sets of settings is just replacing the files (applied live).
         async Task ResetAsync(bool everything)
         {

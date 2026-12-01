@@ -15,7 +15,7 @@ namespace Hotline.App.Chat;
 /// until then; choosing in the toolbar or in Settings works too.
 /// </summary>
 internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, SettingsService settings, Action<string> select,
-    Action openConnectionSettings, FileLog log)
+    Action<string> openConnectionSettings, FileLog log)
 {
     private const string Tag = "choose-connection";
 
@@ -50,9 +50,18 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
             button.Click += (_, _) => Pick(type);
             buttons.Children.Add(button);
         }
-        var apiKey = new Button { Content = Strings.Choose_ApiKey };
-        apiKey.Click += (_, _) => openConnectionSettings();
-        buttons.Children.Add(apiKey);
+        // An API key: pick the service, and Settings opens on that new connection for its key.
+        var apiMenu = new MenuFlyout();
+        var hold = new FlyoutHold(popup, apiMenu); // the panel keeps its size and stays open while the menu is up
+        foreach (var type in ConnectionChoices.ApiKeys)
+        {
+            var item = new MenuFlyoutItem { Text = ConnectionTypes.Of(type).DisplayName };
+            item.Click += (_, _) => { apiMenu.Hide(); hold.Release(); openConnectionSettings(Pick(type)); };
+            apiMenu.Items.Add(item);
+        }
+        var apiButton = new DropDownButton { Content = Strings.Choose_ApiKey, Flyout = apiMenu };
+        apiButton.Unloaded += (_, _) => { apiMenu.Hide(); hold.Release(); }; // the card went away with the menu up
+        buttons.Children.Add(apiButton);
         var copilotKey = new HyperlinkButton { Content = Strings.Choose_CopilotKey, Padding = new Thickness(0, 2, 0, 2) };
         copilotKey.Click += (_, _) => _ = CopilotKeySettings.OpenAsync(log);
         var panel = new StackPanel { Spacing = 4, Margin = new Thickness(0, 0, 0, 12) };
@@ -85,13 +94,14 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
         return found;
     }
 
-    private void Pick(BackendType type)
+    private string Pick(BackendType type)
     {
         var id = settings.Current.Chat.Connections.FirstOrDefault(b => b.Type == type)?.Id;
         if (id is null) settings.Update(s => id = ConnectionEditor.Add(s.Chat, type).Id);
         log.Info($"first connection chosen: {type}");
         notices.Remove(Tag);
         select(id!);
+        return id!;
     }
 }
 

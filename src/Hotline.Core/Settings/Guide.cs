@@ -9,7 +9,7 @@ public static class Guide
     public static readonly IReadOnlyList<string> Sections =
     [
         "Open", "Connections", "Attach", "Voice", "Actions", "Memory", "History", "Change", "Background",
-        "Move", "Direction", "Rows", "Shortcuts", "Sounds", "Files", "Upgrade",
+        "Move", "Direction", "Rows", "Shortcuts", "Sounds", "Files", "Upgrade", "Help",
     ];
 
     public static string TitleKey(string section) => $"Guide_{section}_Title";

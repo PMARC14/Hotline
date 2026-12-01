@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>कनेक्शन फ़ोल्डर खोलें</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>लॉग</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>लॉग फ़ोल्डर खोलें</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>सहायता बंडल</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>बग रिपोर्ट के साथ जोड़ने के लिए एक zip फ़ाइल: Hotline और Windows संस्करण, सेटिंग्स की समस्याएँ, कनेक्शन के प्रकार और लॉग का अंतिम भाग। इसमें कभी भी आपकी चैट, मेमोरी, प्रॉम्प्ट, कुंजियाँ या कनेक्शन विवरण नहीं होते, और आपका नाम, PC का नाम व ईमेल हटा दिए जाते हैं।</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>सहायता बंडल बनाएँ…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip संग्रह</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>{0} सहेजा गया। संलग्न करने से पहले अंदर देख लें।</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>सहायता बंडल नहीं बनाया जा सका: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>सिस्टम प्रॉम्प्ट Markdown फ़ाइलें हैं। डिफ़ॉल्ट प्रॉम्प्ट हर उस कनेक्शन में उपयोग होता है जो अपना प्रॉम्प्ट नहीं चुनता।</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>संपादित करें</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>डिफ़ॉल्ट बनाएँ</value></data>
@@ -751,6 +757,9 @@
   <data name="Upgrade_Retry" xml:space="preserve"><value>अपग्रेड नहीं किया जा सका: {0}। Hotline अगले प्रारंभ पर इन फ़ाइलों का पुनः प्रयास करेगा।</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>0.6 से अपग्रेड करना</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>अपग्रेड के बाद पहले प्रारंभ पर, पुरानी सेटिंग और बटन पंक्तियां अंतर्निहित डिफ़ॉल्ट पर लौट आती हैं। केवल डिफ़ॉल्ट AI कनेक्शन और कनेक्शन क्रम आगे बढ़ते हैं। AI कनेक्शन और MCP सर्वर सुरक्षित रखे जाते हैं; पुरानी MCP स्वीकृतियां हटा दी जाती हैं। रूपांतरण से पहले मूल फ़ाइलें backups/&lt;time&gt;-upgrade में कॉपी की जाती हैं। यदि वह बैकअप विफल हो जाता है, तब भी रूपांतरण चलता है। जिन फ़ाइलों को परिवर्तित नहीं किया जा सकता वे अछूती रहती हैं और अगले प्रारंभ पर पुनः प्रयास की जाती हैं। संदर्भ डिफ़ॉल्ट स्टार्टअप पर .defaults में रीफ़्रेश किए जाते हैं।</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>सहायता प्राप्त करना</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>कुछ काम नहीं कर रहा है? सेटिंग्स › उन्नत › सहायता बंडल बनाएँ एक zip सहेजता है जिसमें Hotline का संस्करण, आपकी सेटिंग्स की समस्याएँ और लॉग का अंतिम भाग होता है; इसे Hotline के GitHub पृष्ठ पर किसी इश्यू से जोड़ें।
+बंडल में कभी भी आपकी चैट, मेमोरी, प्रॉम्प्ट, कुंजियाँ या कनेक्शन विवरण नहीं होते, और आपका नाम, PC का नाम व ईमेल हटा दिए जाते हैं। साझा करने से पहले इसे खोलकर देख लें।</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>इस बैकअप में {0} के लिए सादा टेक्स्ट एनवायरनमेंट मान शामिल हैं। इस बैकअप को साझा करने से पहले सेटिंग &gt; टूल्स में क्रेडेंशियल लॉकर में ले जाएं का उपयोग करें।</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>इन MCP सर्वरों को इस PC पर क्रेडेंशियल लॉकर सीक्रेट्स की आवश्यकता है: {0}। सेटिंग &gt; टूल्स में उनके सीक्रेट्स जोड़ें।</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>एक नया संस्करण अछूता छोड़ दिया गया।</value></data>

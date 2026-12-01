@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Bağlantılar klasörünü aç</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Günlükler</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Günlükler klasörünü aç</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Destek paketi</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>Hata raporuna eklenecek bir zip dosyası: Hotline ve Windows sürümleri, ayar sorunları, bağlantı türleri ve günlüğün sonu. Sohbetlerinizi, belleğinizi, istemlerinizi, anahtarlarınızı veya bağlantı ayrıntılarınızı asla içermez; adınız, bilgisayar adınız ve e-posta adresiniz çıkarılır.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Destek paketi oluştur…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Zip arşivi</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>{0} kaydedildi. Eklemeden önce içine bakın.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Destek paketi oluşturulamadı: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>Sistem istemleri Markdown dosyalarıdır. Varsayılan istem, kendi istemini seçmeyen her bağlantı tarafından kullanılır.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Düzenle</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Varsayılan yap</value></data>
@@ -751,6 +757,9 @@ Reddet:
   <data name="Upgrade_Retry" xml:space="preserve"><value>Yükseltilemedi: {0}. Hotline bir sonraki başlangıçta bu dosyaları yeniden deneyecek.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>0.6 sürümünden yükseltme</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>Yükseltmeden sonraki ilk başlangıçta eski ayarlar ve düğme satırları yerleşik varsayılanlara döner. Yalnızca varsayılan yapay zeka bağlantısı ve bağlantı sırası aktarılır. Yapay zeka bağlantıları ve MCP sunucuları korunur; eski MCP onayları kaldırılır. Özgün dosyalar dönüştürmeden önce backups/&lt;time&gt;-upgrade konumuna kopyalanır. Bu yedekleme başarısız olsa bile dönüştürme çalıştırılır. Dönüştürülemeyen dosyalar dokunulmadan bırakılır ve bir sonraki başlangıçta yeniden denenir. Başlangıçta .defaults içindeki başvuru varsayılanları yenilenir.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Yardım alma</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Bir şey çalışmıyor mu? Ayarlar › Gelişmiş › Destek paketi oluştur, Hotline sürümünü, ayar sorunlarınızı ve günlüğün sonunu içeren bir zip kaydeder; bunu Hotline'ın GitHub sayfasındaki bir soruna ekleyin.
+Paket sohbetlerinizi, belleğinizi, istemlerinizi, anahtarlarınızı veya bağlantı ayrıntılarınızı asla içermez; adınız, bilgisayar adınız ve e-posta adresiniz çıkarılır. Paylaşmadan önce açıp kontrol edin.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>Bu yedek, {0} için düz metin ortam değerleri içeriyor. Bu yedeği paylaşmadan önce Ayarlar &gt; Araçlar bölümünden Kimlik Bilgisi Kasası'na Taşı'yı kullanın.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>Bu MCP sunucuları bu bilgisayarda Kimlik Bilgisi Kasası gizli dizilerine ihtiyaç duyuyor: {0}. Gizli dizilerini Ayarlar &gt; Araçlar bölümünden ekleyin.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>Daha yeni bir sürüme dokunulmadı.</value></data>

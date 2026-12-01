@@ -4,7 +4,7 @@ All configuration lives in `%USERPROFILE%\.hotline` and applies **live** when sa
 
 ## Contents
 
-[File rules](#file-rules) | [Backups](#backups) | [settings.json](#settingsjson) | [Connections](#connectionsidjson) | [CLI chats](#chats-with-a-cli-agy-claude-code-codex) | [Continue in](#continue-in-chat-apps-and-web-pages) | [Tools](#mcpjson-tools-for-api-connections) | [Quick actions](#quick-actions-actionsnamemd) | [Moving and resizing](#moving-and-resizing-the-panel) | [Toolbar](#toolbarjson) | [Backup](#backup-settings--backup) | [Codex](#codex) | [agy permissions](#agy-permissions) | [App Actions](#app-actions-click-to-do) | [Links](#links) | [Glossary](#glossary)
+[File rules](#file-rules) | [Backups](#backups) | [settings.json](#settingsjson) | [Connections](#connectionsidjson) | [CLI chats](#chats-with-a-cli-agy-claude-code-codex) | [Continue in](#continue-in-chat-apps-and-web-pages) | [Tools](#mcpjson-tools-for-api-connections) | [Quick actions](#quick-actions-actionsnamemd) | [Moving and resizing](#moving-and-resizing-the-panel) | [Toolbar](#toolbarjson) | [Backup](#backup-settings--backup) | [Support bundle](#support-bundle-settings--advanced) | [Codex](#codex) | [agy permissions](#agy-permissions) | [App Actions](#app-actions-click-to-do) | [Links](#links) | [Glossary](#glossary)
 
 ## File rules
 
@@ -291,6 +291,10 @@ Exports ticked categories (`settings.json`, `toolbar.json` + `icons\*.png`, `mcp
 Import validates filenames and content, leaves newer files untouched, creates one `import` [backup](#backups) folder before replacing files, and requires confirmation whenever executable config (MCP commands/`env`/`approvals`, CLI/tool-enabled connections, `args`/`extraArgs`/`cliPath`, or `Continue in` `app` commands) is included—masking `env` values and listing `allow` rules first.
 Import skips connection files with an `id` field in the body.
 Import also asks for confirmation when a connection changes endpoint or when it can reuse a saved API key whose previous endpoint is unknown. The review shows the destination.
+
+## Support bundle (Settings > Advanced)
+
+**Create support bundle…** saves `hotline-support-<yyyyMMdd-HHmm>.zip` for a bug report. It holds `report.txt` (Hotline, Windows and .NET versions, packaged or not, settings and toolbar problems (at most 50, with quoted values, connection file names, MCP tool names and button ids blanked), each connection's type and a few switches, the bar's item counts, and a fixed list of settings that hold no text, paths or names) and `hotline.log` (the last 1 MB of `hotline.log.1` then `hotline.log`, from a whole line). It reads `toolbar.json` only for its counts and problems, and no other file: never history, `memory.md`, prompts, actions, `mcp.json`, connection files, icons, sounds, `state.json` or API keys. Both files are scrubbed: secret-shaped text (as in the log), emails, the profile folder (shown as `%USERPROFILE%`), and the user and PC names (as whole words).
 
 ## Codex
 

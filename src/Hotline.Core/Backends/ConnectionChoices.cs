@@ -10,6 +10,9 @@ public static class ConnectionChoices
 {
     public static readonly IReadOnlyList<BackendType> Clis = [BackendType.ClaudeCode, BackendType.Codex, BackendType.Antigravity];
 
+    /// <summary>The services "Use an API key" offers (local servers come with their presets).</summary>
+    public static readonly IReadOnlyList<BackendType> ApiKeys = [BackendType.Anthropic, BackendType.Gemini, BackendType.OpenAiCompatible];
+
     public static IReadOnlyList<(BackendType Type, bool Installed)> Plan(IReadOnlyCollection<BackendType> installed) =>
         [.. Clis.Select(t => (t, installed.Contains(t)))];
 }

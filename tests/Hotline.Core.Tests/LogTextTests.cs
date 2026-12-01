@@ -32,6 +32,10 @@ public sealed class LogTextTests : TempDirTest
     [InlineData("token=ghp_0123456789abcdefghijklmnop", "ghp_0123456789abcdefghijklmnop")]
     [InlineData("password: hunter2hunter2", "hunter2hunter2")]
     [InlineData("https://user:s3cretpass@example.test/path", "s3cretpass")]
+    [InlineData("google said ya29.a0AfH6SMBxyz0123456789abcdef", "ya29.a0AfH6SMBxyz0123456789abcdef")]
+    [InlineData("pat github_pat_11ABCDEFG0123456789_abcdefghijklmnop", "github_pat_11ABCDEFG0123456789_abcdefghijklmnop")]
+    [InlineData("jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U", "dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U")]
+    [InlineData("body {\\\"access_token\\\":\\\"opaqueSecretValue123\\\"}", "opaqueSecretValue123")]
     public void Secrets_are_redacted(string text, string secret)
     {
         var clean = LogText.Clean(text);

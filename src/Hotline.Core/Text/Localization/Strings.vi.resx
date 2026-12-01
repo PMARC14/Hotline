@@ -146,6 +146,12 @@
   <data name="Advanced_OpenConnections" xml:space="preserve"><value>Mở thư mục kết nối</value></data>
   <data name="Advanced_Logs" xml:space="preserve"><value>Nhật ký</value></data>
   <data name="Advanced_OpenLogs" xml:space="preserve"><value>Mở thư mục nhật ký</value></data>
+  <data name="Advanced_Support" xml:space="preserve"><value>Gói hỗ trợ</value></data>
+  <data name="Advanced_Support_Desc" xml:space="preserve"><value>Tệp zip để đính kèm vào báo cáo lỗi: phiên bản Hotline và Windows, các sự cố cài đặt, loại kết nối và phần cuối của nhật ký. Gói này không bao giờ chứa cuộc trò chuyện, bộ nhớ, lời nhắc, khóa hay chi tiết kết nối của bạn, và tên của bạn, tên PC cùng email đều được xóa bỏ.</value></data>
+  <data name="Advanced_SupportCreate" xml:space="preserve"><value>Tạo gói hỗ trợ…</value></data>
+  <data name="Advanced_SupportPickerType" xml:space="preserve"><value>Tệp nén zip</value></data>
+  <data name="Advanced_SupportSaved" xml:space="preserve"><value>Đã lưu {0}. Hãy xem bên trong trước khi đính kèm.</value></data>
+  <data name="Advanced_SupportFailed" xml:space="preserve"><value>Không thể tạo gói hỗ trợ: {0}</value></data>
   <data name="Prompts_Intro" xml:space="preserve"><value>Lời nhắc hệ thống là các tệp Markdown. Lời nhắc mặc định được dùng cho mọi kết nối không tự chọn lời nhắc riêng.</value></data>
   <data name="Common_Edit" xml:space="preserve"><value>Sửa</value></data>
   <data name="Prompts_MakeDefault" xml:space="preserve"><value>Đặt làm mặc định</value></data>
@@ -751,6 +757,9 @@ Từ chối:
   <data name="Upgrade_Retry" xml:space="preserve"><value>Không thể nâng cấp: {0}. Hotline sẽ thử lại các tệp này vào lần khởi động tiếp theo.</value></data>
   <data name="Guide_Upgrade_Title" xml:space="preserve"><value>Nâng cấp từ 0.6</value></data>
   <data name="Guide_Upgrade_Body" xml:space="preserve"><value>Trong lần khởi động đầu tiên sau khi nâng cấp, các cài đặt cũ và hàng nút sẽ trở về mặc định tích hợp sẵn. Chỉ kết nối AI mặc định và thứ tự kết nối được giữ lại. Các kết nối AI và máy chủ MCP được giữ nguyên; các quyền phê duyệt MCP cũ bị xóa. Các tệp gốc được sao chép vào backups/&lt;time&gt;-upgrade trước khi chuyển đổi. Nếu bản sao lưu đó thất bại, quá trình chuyển đổi vẫn chạy. Các tệp không thể chuyển đổi sẽ được giữ nguyên và thử lại vào lần khởi động tiếp theo. Các giá trị mặc định tham chiếu được làm mới trong .defaults khi khởi động.</value></data>
+  <data name="Guide_Help_Title" xml:space="preserve"><value>Nhận trợ giúp</value></data>
+  <data name="Guide_Help_Body" xml:space="preserve"><value>Có gì đó không hoạt động? Cài đặt › Nâng cao › Tạo gói hỗ trợ sẽ lưu một tệp zip gồm phiên bản Hotline, các sự cố cài đặt của bạn và phần cuối của nhật ký; hãy đính kèm tệp đó vào một issue trên trang GitHub của Hotline.
+Gói này không bao giờ chứa cuộc trò chuyện, bộ nhớ, lời nhắc, khóa hay chi tiết kết nối của bạn, và tên của bạn, tên PC cùng email đều được xóa bỏ. Hãy mở và xem qua trước khi chia sẻ.</value></data>
   <data name="Backup_PlaintextEnv" xml:space="preserve"><value>Bản sao lưu này chứa các giá trị môi trường dạng văn bản thuần túy cho {0}. Hãy sử dụng Chuyển vào Kho thông tin xác thực trong Cài đặt &gt; Công cụ trước khi chia sẻ bản sao lưu này.</value></data>
   <data name="Backup_MissingSecrets" xml:space="preserve"><value>Các máy chủ MCP này cần bí mật trong Kho thông tin xác thực trên PC này: {0}. Hãy thêm bí mật của chúng trong Cài đặt &gt; Công cụ.</value></data>
   <data name="Backup_NewerFile" xml:space="preserve"><value>Phiên bản mới hơn được giữ nguyên.</value></data>
