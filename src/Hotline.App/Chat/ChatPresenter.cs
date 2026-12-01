@@ -166,7 +166,10 @@ internal sealed class ChatPresenter
         _popup.NewChatButton.Click += (_, _) => NewChat();
         _popup.CopyLastAnswerButton.Click += (_, _) => _transcript.CopyLastAnswer();
         _popup.ReadAnswerButton.Click += (_, _) =>
-            Announce(_transcript.LastAnswerText() is { Length: > 0 } last ? Spoken(last) : Strings.Narrator_NothingToRead, urgent: false);
+        {
+            var text = Hotline.Core.Text.NotificationText.Spoken(_transcript.LastAnswerText() ?? "", 2000, Strings.Narrator_More);
+            Announce(text.Length > 0 ? text : Strings.Narrator_NothingToRead, urgent: false); // nothing speakable (a picture only) reads as none
+        };
         _popup.CustomButtonClicked += _customButtons.Run;
         _popup.SettingsButton.Click += (_, _) => { if (SettingsRequested is null) OpenSettingsFolder(); else SettingsRequested(); };
         _popup.MessagesPanel.SizeChanged += (_, _) => ReportHeight();

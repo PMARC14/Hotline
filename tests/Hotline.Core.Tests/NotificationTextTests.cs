@@ -28,7 +28,24 @@ public class NotificationTextTests
     public void Spoken_keeps_the_words_and_the_code_but_no_marks_or_addresses()
     {
         var text = "## Answer\n\n**Yes**, use `git rebase`:\n\n```bash\ngit rebase main\n```\n\n- see [the docs](https://git-scm.com)";
-        Assert.Equal("Answer Yes, use git rebase: git rebase main see the docs", NotificationText.Spoken(text, 2000, "(more)"));
+        Assert.Equal("Answer. Yes, use git rebase: git rebase main. see the docs", NotificationText.Spoken(text, 2000, "(more)"));
+    }
+
+    [Fact]
+    public void Spoken_keeps_code_as_written_and_pauses_between_lines()
+    {
+        var text = "Use this:\n\n~~~js\nconst y = a * b || c;\nfns[i](x);\n~~~\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nCall `__init__` then *done*";
+        Assert.Equal("Use this: const y = a * b || c; fns[i](x); a b. 1 2. Call __init__ then done",
+            NotificationText.Spoken(text, 2000, "(more)"));
+    }
+
+    [Fact]
+    public void Spoken_stays_fast_on_huge_blank_runs_and_handles_no_room()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        Assert.Equal("a b", NotificationText.Spoken("a" + new string('\n', 20_000) + "   \n" + "b", 2000, "(more)").Replace(".", ""));
+        Assert.True(watch.ElapsedMilliseconds < 1000);
+        Assert.Equal("", NotificationText.Spoken("anything", 0, "(more)"));
     }
 
     [Fact]

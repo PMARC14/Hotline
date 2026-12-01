@@ -220,6 +220,15 @@ public sealed class PanelSpotPolicyTests : TempDirTest
     }
 
     [Fact]
+    public void A_spot_saved_under_the_old_active_default_still_applies_with_mouse()
+    {
+        var saved = new PanelAnchor { Monitor = "active", X = 0.5, Y = 0.8 };
+        Assert.True(PanelSpotPolicy.AnchorsEqual(new PanelAnchor { Monitor = "mouse", X = 0.5, Y = 0.8 }, saved));
+        Assert.True(PanelSpotPolicy.AnchorsEqual(new PanelAnchor { Monitor = "", X = 0.5, Y = 0.8 }, saved)); // blank: the default
+        Assert.False(PanelSpotPolicy.AnchorsEqual(new PanelAnchor { Monitor = "primary", X = 0.5, Y = 0.8 }, saved));
+    }
+
+    [Fact]
     public void AnchorsEqual_and_CloneAnchor_edge_cases()
     {
         Assert.False(PanelSpotPolicy.AnchorsEqual(new PanelAnchor(), null));

@@ -183,7 +183,11 @@ public sealed partial class PopupWindow : Window, IPlacementSource
 
     /// <summary>The monitor the user was on when the panel opened, when that was a click on a desktop or taskbar (the
     /// remembered app may be on another monitor); otherwise 0. Capture screen grabs this one.</summary>
-    public nint UserMonitor => _geometry.Context?.UserMonitor ?? 0;
+    /// <summary>The monitor this open is about (Capture screen grabs it): the desktop or taskbar clicked, or with the "mouse"
+    /// anchor the monitor under the pointer; 0: the app's own.</summary>
+    public nint UserMonitor => _geometry.Context is not { } c ? 0
+        : c.UserMonitor != 0 ? c.UserMonitor
+        : string.Equals(_settings.Anchor.Monitor, PanelAnchor.Mouse, StringComparison.OrdinalIgnoreCase) ? c.CursorMonitor : 0;
 
     public nint RevalidateCaptureTarget(nint? candidate = null)
     {

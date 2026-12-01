@@ -248,7 +248,7 @@ Format `"version": 3`. Edited by Settings › Window › Button rows and Setting
 | `overrides` | Per-item `width`, `outline`, `filled`, `outlineColor`; pickers use `span` instead of `width` |
 | `buttons` | Custom buttons keyed by id (`1–32` chars `[A-Za-z0-9-]`, case-insensitive, up to 24 definitions, 40 items/group) |
 
-Built-in layout ids: `pin`, `captureWindow`, `captureScreen`, `captureRegion`, `effort`, `model`, `provider`, `prompt`, `recent`, `continueIn`, `newChat`, `settings`, `more`, `copyLastAnswer` and `context` (the context meter; not on the default bar) (`stop` and `spacer` are reserved).
+Built-in layout ids: `pin`, `captureWindow`, `captureScreen`, `captureRegion`, `effort`, `model`, `provider`, `prompt`, `recent`, `continueIn`, `newChat`, `settings`, `more`, `copyLastAnswer`, `context` (the context meter) and `readAnswer` (reads the last answer to a screen reader); the last two are not on the default bar (`stop` and `spacer` are reserved).
 
 - **Width and fill:** a cell is `40 × 36` scaled pixels; buttons are 1 cell high with `width` in `0.5, 1, 2, 3, 4` (shipped default `1`). With `style.fill` (`true` by default), spare row room is shared by button `width` and picker `span` shares; buttons stay at least their cell minimum (half a cell for `0.5`) and overflow into `...` instead. With `fill: false`, items use exact `width`/`span`.
 - **Pickers:** `effort`, `model`, `provider` have default spans `3, 4, 5` (min widths `56, 84, 72` DIPs), shrink then hide in `effort → provider → model` order, and never enter overflow.
@@ -280,6 +280,7 @@ Apply only while the panel has focus. Built-in commands use `toolbar.json` `shor
 | `continueIn` | `Ctrl+Shift+I` | Open Continue in |
 | `more` | `Ctrl+Shift+O` | Open placed More menu, else first automatic overflow |
 | `context` | `Ctrl+Shift+U` | Show the context meter's numbers (exact when the backend reports usage: Claude Code, Claude API, Gemini, OpenAI, Codex turns without tools; else an estimate) |
+| `readAnswer` | `Ctrl+Shift+A` | Read the last completed answer to a screen reader (plain text, about 2,000 characters) |
 
 Conflict priority: `stop` > built-ins in table order > custom buttons in file order; losers disable with a warning while keeping the requested string. Only `stop` accepts bare typing keys; other commands require `Ctrl`, `Alt`, or `Win` (or `F1–F24`). `Enter` and editing combos (`Ctrl+A/C/V/X/Y/Z`, `Ctrl+Tab`, `Ctrl+Backspace`, `Ctrl+Shift+Z/Tab`) are reserved. `""` disables; `null`/omitted uses default. Repeats (except `stop`), AltGr, and IME composition are ignored.
 
