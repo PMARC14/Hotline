@@ -15,4 +15,16 @@ public class SystemLineProcessTests
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         Assert.Equal("got:hello:5", await p.ReadLineAsync(cts.Token)); // a BOM would make the length 6+
     }
+
+    [Fact]
+    public async Task A_cli_from_a_factory_with_the_job_starts_inside_it()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var job = new KillOnCloseJob(_ => { });
+        await using var p = new SystemLineProcessFactory(job).Start("powershell.exe",
+            ["-NoProfile", "-Command", "[Console]::Out.WriteLine($PID); [Console]::In.ReadLine()"], Path.GetTempPath());
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var pid = uint.Parse((await p.ReadLineAsync(cts.Token))!.Trim());
+        Assert.True(job.Owns(pid));
+    }
 }

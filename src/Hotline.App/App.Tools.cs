@@ -10,7 +10,7 @@ public partial class App
     /// MCP tools for API connections: servers from ~/.hotline/mcp.json plus the Windows on-device agent registry's
     /// connectors when odr.exe exists (discovered once in the background). Approvals go to the panel.
     /// </summary>
-    private Hotline.Core.Tools.McpToolHost ToolHost(string dataDir, ChildProcessJob job, Hotline.Core.State.StateStore state)
+    private Hotline.Core.Tools.McpToolHost ToolHost(string dataDir, KillOnCloseJob job, Hotline.Core.State.StateStore state)
     {
         var mcpPath = Path.Combine(dataDir, "mcp.json");
         _odrPath = Hotline.Core.Tools.OdrDiscovery.FindOdr(File.Exists, Environment.GetEnvironmentVariable("WINDIR"), Environment.GetEnvironmentVariable("LOCALAPPDATA"));
@@ -22,7 +22,7 @@ public partial class App
                 {
                     try
                     {
-                        var json = await CliRunner.RunAsync(odr, args, TimeSpan.FromSeconds(20), CancellationToken.None);
+                        var json = await CliRunner.RunAsync(odr, args, TimeSpan.FromSeconds(20), CancellationToken.None, job);
                         var servers = Hotline.Core.Tools.OdrDiscovery.Parse(json);
                         if (servers.Count == 0) continue;
                         _odrServers = servers;
@@ -36,7 +36,7 @@ public partial class App
             () => Hotline.Core.Tools.McpConfig.Load(mcpPath), () => _odrServers,
             ToolRules, // settings.json tools.approvals, read anew for every check
             state, _secrets!,
-            Hotline.Core.Tools.StdioMcpSession.Connector(job.Add, line => _log?.Info($"mcp {line}"), verbose: () => _log?.Verbose == true),
+            Hotline.Core.Tools.StdioMcpSession.Connector(null, line => _log?.Info($"mcp {line}"), verbose: () => _log?.Verbose == true, job: job),
             (request, ct) => _presenter?.AskToolApprovalAsync(request, ct) ?? Task.FromResult(Hotline.Core.Tools.ToolDecision.Deny),
             _log!);
         return _toolHost;

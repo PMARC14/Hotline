@@ -127,8 +127,6 @@ internal static class Native
 
     public const uint SRCCOPY = 0x00CC0020, CAPTUREBLT = 0x40000000;
     public const int DWMWA_EXTENDED_FRAME_BOUNDS = 9;
-    public const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000;
-    public const int JobObjectExtendedLimitInformation = 9;
 
     [DllImport("user32.dll")] public static extern nint GetDC(nint hWnd);
     [DllImport("user32.dll")] public static extern int ReleaseDC(nint hWnd, nint hdc);
@@ -162,10 +160,6 @@ internal static class Native
     }
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(nint hWnd);
     [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern nint CreateJobObject(nint attrs, string? name);
-    [DllImport("kernel32.dll")] public static extern bool SetInformationJobObject(nint job, int cls, ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION info, int size);
-    [DllImport("kernel32.dll")] public static extern bool AssignProcessToJobObject(nint job, nint process);
-    [DllImport("kernel32.dll")] public static extern bool IsProcessInJob(nint process, nint job, out bool result);
     [DllImport("kernel32.dll", SetLastError = true)] public static extern nint OpenProcess(uint access, bool inherit, uint processId);
     [DllImport("kernel32.dll")] public static extern bool CloseHandle(nint handle);
     public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
@@ -179,26 +173,5 @@ internal static class Native
         public int biSize; public int biWidth; public int biHeight; public short biPlanes; public short biBitCount;
         public int biCompression; public int biSizeImage; public int biXPelsPerMeter; public int biYPelsPerMeter;
         public int biClrUsed; public int biClrImportant;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct JOBOBJECT_BASIC_LIMIT_INFORMATION
-    {
-        public long PerProcessUserTimeLimit; public long PerJobUserTimeLimit; public uint LimitFlags;
-        public nuint MinimumWorkingSetSize; public nuint MaximumWorkingSetSize; public uint ActiveProcessLimit;
-        public nuint Affinity; public uint PriorityClass; public uint SchedulingClass;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct IO_COUNTERS
-    {
-        public ulong ReadOperationCount, WriteOperationCount, OtherOperationCount, ReadTransferCount, WriteTransferCount, OtherTransferCount;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct JOBOBJECT_EXTENDED_LIMIT_INFORMATION
-    {
-        public JOBOBJECT_BASIC_LIMIT_INFORMATION BasicLimitInformation; public IO_COUNTERS IoInfo;
-        public nuint ProcessMemoryLimit, JobMemoryLimit, PeakProcessMemoryUsed, PeakJobMemoryUsed;
     }
 }

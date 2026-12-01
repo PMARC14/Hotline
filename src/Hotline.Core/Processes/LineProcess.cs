@@ -25,10 +25,14 @@ public interface ILineProcessFactory
     ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null);
 }
 
-public sealed class SystemLineProcessFactory(Action<Process>? onStarted = null) : ILineProcessFactory
+/// <param name="job">Children are created inside it (see <see cref="ChildProcess"/>); without one, <paramref name="onStarted"/>
+/// gets each process right after it starts.</param>
+public sealed class SystemLineProcessFactory(Action<Process>? onStarted = null, KillOnCloseJob? job = null) : ILineProcessFactory
 {
+    public SystemLineProcessFactory(KillOnCloseJob job) : this(null, job) { }
+
     public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null) =>
-        new SystemLineProcess(exe, args, workingDirectory, onStarted, environment: environment);
+        new SystemLineProcess(exe, args, workingDirectory, onStarted, environment: environment, job: job);
 }
 
 public sealed class SystemLineProcess : ILineProcess
@@ -36,13 +40,13 @@ public sealed class SystemLineProcess : ILineProcess
     private const int StderrKeep = 4000;
     /// <summary>Longest stdout line read (16M chars): a stream-json event is far smaller, even with images in it.</summary>
     public const int MaxLineChars = 16 * 1024 * 1024;
-    private readonly Process _process;
+    private readonly ChildProcess _process;
     private readonly StringBuilder _stderr = new();
     private readonly BoundedLineReader _stdout;
     private readonly string _name;
 
     public SystemLineProcess(string exe, IReadOnlyList<string> args, string workingDirectory, Action<Process>? onStarted, int maxLineChars = MaxLineChars,
-        IReadOnlyDictionary<string, string>? environment = null)
+        IReadOnlyDictionary<string, string>? environment = null, KillOnCloseJob? job = null)
     {
         _name = Path.GetFileNameWithoutExtension(exe);
         var psi = new ProcessStartInfo(exe)
@@ -59,38 +63,25 @@ public sealed class SystemLineProcess : ILineProcess
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
         foreach (var (name, value) in environment ?? new Dictionary<string, string>()) psi.Environment[name] = value;
-        ProcessLaunches.Noted();
-        _process = Process.Start(psi) ?? throw new InvalidOperationException($"Could not start {exe}");
-        try
+        _process = ChildProcess.Start(psi, job, onStarted); // kills the child itself if onStarted throws
+        _stdout = new BoundedLineReader(_process.StandardOutput, maxLineChars);
+        // Read in chunks, not lines: a child that writes endless text with no newline must not grow memory.
+        var stderr = _process.StandardError;
+        _ = Task.Run(async () =>
         {
-            onStarted?.Invoke(_process);
-            _stdout = new BoundedLineReader(_process.StandardOutput, maxLineChars);
-            // Read in chunks, not lines: a child that writes endless text with no newline must not grow memory.
-            var stderr = _process.StandardError;
-            _ = Task.Run(async () =>
+            var buffer = new char[4096];
+            try
             {
-                var buffer = new char[4096];
-                try
-                {
-                    int n;
-                    while ((n = await stderr.ReadAsync(buffer)) > 0)
-                        lock (_stderr)
-                        {
-                            _stderr.Append(buffer, 0, n);
-                            if (_stderr.Length > StderrKeep) _stderr.Remove(0, _stderr.Length - StderrKeep);
-                        }
-                }
-                catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException) { }
-            });
-        }
-        catch
-        {
-            // Nothing owns the child yet (the caller never gets this object): don't leave it running.
-            try { _process.Kill(entireProcessTree: true); }
-            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException) { }
-            _process.Dispose();
-            throw;
-        }
+                int n;
+                while ((n = await stderr.ReadAsync(buffer)) > 0)
+                    lock (_stderr)
+                    {
+                        _stderr.Append(buffer, 0, n);
+                        if (_stderr.Length > StderrKeep) _stderr.Remove(0, _stderr.Length - StderrKeep);
+                    }
+            }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException) { }
+        });
     }
 
     public bool HasExited => _process.HasExited;
@@ -129,16 +120,9 @@ public sealed class SystemLineProcess : ILineProcess
 
     private async Task KillAsync()
     {
-        try
-        {
-            if (!_process.HasExited)
-            {
-                _process.Kill(entireProcessTree: true);
-                await WaitForExitAsync(TimeSpan.FromSeconds(3)); // bounded: a stray grandchild holding the pipes must not hang cancel/quit
-            }
-        }
-        // AggregateException: a child of the CLI exited (or couldn't be opened) while the tree was being killed.
-        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or AggregateException) { /* already gone / exiting */ }
+        if (_process.HasExited) return;
+        _process.KillTree();
+        await WaitForExitAsync(TimeSpan.FromSeconds(3)); // bounded: a stray grandchild holding the pipes must not hang cancel/quit
     }
 
     public async ValueTask DisposeAsync()
