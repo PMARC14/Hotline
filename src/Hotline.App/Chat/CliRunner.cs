@@ -8,8 +8,8 @@ namespace Hotline.App.Chat;
 internal static class CliRunner
 {
     /// <summary>Runs a command-line tool and returns its standard output (killed after <paramref name="timeout"/>).</summary>
-    /// <param name="adopt">Puts the process in Hotline's kill-on-close job so it can't outlive the app.</param>
-    public static async Task<string> RunAsync(string exe, IReadOnlyList<string> args, TimeSpan timeout, CancellationToken ct, Action<Process>? adopt = null)
+    /// <param name="job">Hotline's kill-on-close job: the program is created in it, so it can't outlive the app.</param>
+    public static async Task<string> RunAsync(string exe, IReadOnlyList<string> args, TimeSpan timeout, CancellationToken ct, KillOnCloseJob? job = null)
     {
         var psi = new ProcessStartInfo(exe)
         {
@@ -17,9 +17,7 @@ internal static class CliRunner
             StandardOutputEncoding = Encoding.UTF8,
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
-        Hotline.Core.Processes.ProcessLaunches.Noted();
-        using var process = Process.Start(psi) ?? throw new InvalidOperationException($"Could not start {exe}");
-        adopt?.Invoke(process);
+        using var process = ChildProcess.Start(psi, job);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(timeout);
         // Output is untrusted: past the cap, stop reading both streams and the program.
@@ -37,7 +35,7 @@ internal static class CliRunner
         }
         catch (Exception ex) when (ex is OperationCanceledException or OutputTooLongException)
         {
-            try { process.Kill(entireProcessTree: true); } catch (Exception) { /* already gone */ }
+            process.KillTree();
             if (ex is OutputTooLongException)
                 throw new Hotline.Core.Backends.ModelListException(L.F(Strings.Cli_OutputTooLong, Path.GetFileNameWithoutExtension(exe)));
             throw;
@@ -77,8 +75,7 @@ internal static class CliRunner
             // OpenableFolder has no '"' and no trailing '\', so the quotes can't be broken out of.
             var psi = new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"))
             { UseShellExecute = false, Arguments = "\"" + folder + "\"" };
-            Hotline.Core.Processes.ProcessLaunches.Noted();
-            Process.Start(psi)?.Dispose();
+            ProcessLaunches.Start(psi)?.Dispose();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException) { }
     }
@@ -88,8 +85,7 @@ internal static class CliRunner
     {
         var psi = new ProcessStartInfo(exe) { UseShellExecute = false };
         psi.ArgumentList.Add(argument);
-        Hotline.Core.Processes.ProcessLaunches.Noted();
-        Process.Start(psi)?.Dispose();
+        ProcessLaunches.Start(psi)?.Dispose();
     }
 
     /// <summary>Folders whose files Hotline opens: its data folder (and the pre-1.0 one), agy's settings folder.</summary>

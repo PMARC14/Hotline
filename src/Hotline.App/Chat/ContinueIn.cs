@@ -167,7 +167,7 @@ internal sealed class ContinueIn(ChatController chat, HotlineSettings settings, 
             WorkingDirectory = Hotline.Core.Platform.SafeDirectory.IsLocal(command.WorkingDirectory) && Directory.Exists(command.WorkingDirectory) ? command.WorkingDirectory : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
         };
         foreach (var a in command.Args) psi.ArgumentList.Add(a);
-        using var _ = Process.Start(psi);
+        using var _ = Hotline.Core.Processes.ProcessLaunches.Start(psi);
         log.Info($"continued in {Path.GetFileName(command.Exe)} ({command.Args.FirstOrDefault()})");
     }
 }

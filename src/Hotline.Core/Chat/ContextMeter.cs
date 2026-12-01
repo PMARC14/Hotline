@@ -19,8 +19,9 @@ public static class ContextMeter
 
     public enum Level { Ok, High, Full }
 
-    /// <summary>The last reported usage, the connection that reported it and how many messages the chat had then.</summary>
-    public sealed record Report(TokenUsage Usage, string BackendId, int MessageCount);
+    /// <summary>The last reported usage, the connection that reported it, how many messages the chat had then and the model
+    /// it ran on (null: the connection's default, or not known).</summary>
+    public sealed record Report(TokenUsage Usage, string BackendId, int MessageCount, string? Model = null);
 
     /// <summary>A reading: <paramref name="Window"/> null when unknown (the meter shows tokens only).</summary>
     public sealed record Reading(int Tokens, int? Window, bool Estimated)
@@ -58,13 +59,20 @@ public static class ContextMeter
 
     /// <param name="last">The controller's <see cref="ChatController.LastUsage"/>.</param>
     /// <param name="window">The window for the chat's connection when nothing was reported (<see cref="WindowFor"/>).</param>
-    public static Reading Read(IReadOnlyList<ChatMessage> messages, Report? last, string backendId, int? window)
+    /// <param name="model">The model chosen now. After a switch, the count stays (the same chat, counted by another model, so
+    /// an estimate) but the reported window was the old model's: <paramref name="window"/> is used instead. Picking by name
+    /// the model the default already was also counts as a switch (Hotline can't tell); the next answer reports again.</param>
+    public static Reading Read(IReadOnlyList<ChatMessage> messages, Report? last, string backendId, int? window, string? model = null)
     {
         if (last is not null && string.Equals(last.BackendId, backendId, StringComparison.OrdinalIgnoreCase) && last.MessageCount <= messages.Count)
         {
             var added = last.MessageCount == messages.Count ? 0 : Estimate(messages.Skip(last.MessageCount));
-            return new Reading(last.Usage.Tokens + added, last.Usage.Window is > 0 ? last.Usage.Window : window, Estimated: added > 0);
+            var switched = !string.Equals(NoBlank(last.Model), NoBlank(model), StringComparison.OrdinalIgnoreCase);
+            var reported = switched ? null : last.Usage.Window;
+            return new Reading(last.Usage.Tokens + added, reported is > 0 ? reported : window, Estimated: added > 0 || switched);
         }
         return new Reading(Estimate(messages), window, Estimated: true);
     }
+
+    private static string? NoBlank(string? model) => string.IsNullOrWhiteSpace(model) ? null : model.Trim();
 }

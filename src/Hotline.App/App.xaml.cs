@@ -129,7 +129,7 @@ public partial class App : Application
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var prompts = _prompts;
 
-        var job = new ChildProcessJob(_log);
+        var job = new KillOnCloseJob(message => _log.Error(message)); // lives as long as the app: closing it kills every CLI
         _foreground = new ForegroundWindowTracker(_log, job.Owns);
         _popup = new PopupWindow(settings.Window, settings.Window.GrowMode, new PopupToggleGuard(TimeProvider.System, TimeSpan.FromMilliseconds(300)), _log, showDebugStatus: _log.Verbose, _foreground, state);
         _router = new ActivationRouter(_popup, settings.Activation,
@@ -156,7 +156,7 @@ public partial class App : Application
             () => _popup.DispatcherQueue.TryEnqueue(() => _settingsService!.Update(s => s.Chat.MemoryTool = MemoryToolMode.Allow, UpdateSource.Automatic)), // Update may Reload: UI thread
             fact => _popup.DispatcherQueue.TryEnqueue(() =>
                 _presenter?.Notice(L.F(Strings.Memory_Saved, fact), Microsoft.UI.Xaml.Controls.InfoBarSeverity.Success)));
-        var deps = new BackendDeps(new SystemLineProcessFactory(job.Add), agyWorkspace, _log, File.Exists,
+        var deps = new BackendDeps(new SystemLineProcessFactory(job), agyWorkspace, _log, File.Exists,
             Environment.GetEnvironmentVariable("LOCALAPPDATA"), Environment.GetEnvironmentVariable("PATH"),
             p => MemoryStore.Compose(prompts.Read(p.Prompt ?? settings.Chat.DefaultPrompt), settings.Chat.Memory ? memory.Read() : ""),
             home, _secrets, BackendFactory.CreateApiHttpClient(), tools,
@@ -174,6 +174,7 @@ public partial class App : Application
             id => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase)) is not { } profile || ConnectionTypes.HotlineKeepsTranscript(profile))
         {
             BackendId = settings.Chat.DefaultBackend,
+            ModelOf = id => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase))?.Model,
             // A chat Hotline kept only a record of shows its messages from the CLI's own history (chat.cliTranscripts).
             CliTranscript = (backendId, sessionId, ct) => settings.Chat.CliTranscripts
                 && settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, backendId, StringComparison.OrdinalIgnoreCase)) is { } owner
@@ -203,8 +204,8 @@ public partial class App : Application
         {
             var exe = AgyLocator.Find(p.CliPath, File.Exists, Environment.GetEnvironmentVariable("LOCALAPPDATA"), Environment.GetEnvironmentVariable("PATH"))
                       ?? throw new ModelListException(Strings.Agy_NotInstalled);
-            return CliRunner.RunAsync(exe, ["models"], TimeSpan.FromSeconds(30), ct, job.Add);
-        }, TimeProvider.System, new Hotline.Core.Backends.Codex.CodexModelLister(new SystemLineProcessFactory(job.Add),
+            return CliRunner.RunAsync(exe, ["models"], TimeSpan.FromSeconds(30), ct, job);
+        }, TimeProvider.System, new Hotline.Core.Backends.Codex.CodexModelLister(new SystemLineProcessFactory(job),
             p => Hotline.Core.Backends.Codex.CodexLocator.Find(p.CliPath, File.Exists, Environment.GetEnvironmentVariable("PATH"),
                 System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64"),
             () =>

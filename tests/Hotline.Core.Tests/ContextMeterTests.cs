@@ -51,6 +51,28 @@ public sealed class ContextMeterTests : TempDirTest
         Assert.Equal(8_000, ContextMeter.Read(messages, usage, "other", 8_000).Window);
     }
 
+    [Fact]
+    public void After_a_model_switch_the_reported_window_gives_way_to_the_new_models()
+    {
+        var messages = new List<ChatMessage> { U("question"), A("answer") };
+        var usage = new ContextMeter.Report(new TokenUsage(12_000, 200_000), "fake", MessageCount: 2, Model: "big-model");
+
+        Assert.Equal(new ContextMeter.Reading(12_000, 200_000, Estimated: false), ContextMeter.Read(messages, usage, "fake", 32_000, model: "big-model"));
+        Assert.Equal(new ContextMeter.Reading(12_000, 32_000, Estimated: true), ContextMeter.Read(messages, usage, "fake", 32_000, model: "small-model"));
+        Assert.Equal(new ContextMeter.Reading(12_000, 32_000, Estimated: true), ContextMeter.Read(messages, usage, "fake", 32_000, model: null)); // back to the default model
+    }
+
+    [Fact]
+    public async Task The_controller_notes_which_model_a_usage_came_from()
+    {
+        var backend = new FakeBackend(new ChatDelta("ok"), new ChatDelta("", Usage: new TokenUsage(5_000, 100_000)));
+        var model = "first";
+        var c = new ChatController(_ => backend, null, new ManualTimeProvider(), new FileLog(Path.Combine(_dir, "m.log"))) { BackendId = "fake", ModelOf = _ => model };
+        await c.SendAsync("hi", []);
+        model = "second"; // switched afterwards: the report keeps the one it was counted with
+        Assert.Equal("first", c.LastUsage!.Model);
+    }
+
     [Theory]
     [InlineData(10, 100, ContextMeter.Level.Ok)]
     [InlineData(80, 100, ContextMeter.Level.High)]

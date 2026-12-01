@@ -99,7 +99,7 @@ secret scrubbing, the single-`RichTextBlock` transcript.
   `StarterFiles`), `Windowing/` (`PanelWidth`, placement, `PanelGeometry` with its seams, `PlacementTracker`, `PopupBlurPolicy`, spot policy, toolbar model, plan, layout, editor, `ToolbarSession`), `Defaults/*.json`.
 - `src/Hotline.App` (WinUI 3, packaged MSIX): `App*.cs` composition root (upgrade → starter files → load → watchers),
   `PopupWindow` (WinUI shell; geometry in Core), `Windowing/WinMonitors`, `ActivationRouter`, `ToolbarRenderer`, `Chat/` (`ChatPresenter` and one class per job), `Settings/` (pages from
-  `SettingsSchema`, toolbar editor), `Interop/` (tray, Copilot fast path, hotkey, job object, selection reader).
+  `SettingsSchema`, toolbar editor), `Interop/` (tray, Copilot fast path, hotkey, selection reader).
 - `schemas/` JSON Schemas (shipped in the package), `tests/fixtures/<family>/v<N>/` and `tests/fixtures/pre-freeze/`;
   `Defaults/*.json`, schemas and fixtures change together.
 
@@ -145,6 +145,9 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 - PowerShell 5.1 reads `0x80000003` as negative: pass `[uint32]2147483651`. OpenSSL on Windows writes `\r\n`: strip `\r` from
   password files. MCP SDK `StreamClientTransport(serverInput, serverOutput)`: the first stream is the server's stdin.
 - Child processes: only `CreateNoWindow = true` avoids a console; never wrap in `cmd /c`; kill whole trees (job object).
+  Start CLIs and MCP servers with `ChildProcess.Start(psi, job)`, anything else with `ProcessLaunches.Start`, never a bare
+  `Process.Start`: children are created inside the kill-on-close job with only their own pipe ends
+  (`PROC_THREAD_ATTRIBUTE_HANDLE_LIST`), and the shared launch lock keeps any other program from inheriting them.
 
 **The CLIs**
 - Histories: Claude Code `~/.claude/projects/<folder>/<session>.jsonl`; Codex `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`;
@@ -166,10 +169,10 @@ secret scrubbing, the single-`RichTextBlock` transcript.
   jitter; `FramePx` is read before the panel moves to its monitor; keyboard Move and Resize stay on the current monitor.
 - **SVG drawings** are rasterized at the scale of the monitor where they first load; moved to a higher-DPI monitor they
   look soft (re-rasterize on `XamlRoot.Changed` if it matters).
-- **Processes:** a CLI child joins the kill-on-close job after `Process.Start`; anything it spawns in that first moment can
-  outlive a crash. Closing it needs `CreateProcess` suspended (or `PROC_THREAD_ATTRIBUTE_JOB_LIST`) with our own pipes.
-- **Context meter:** after switching model on the same connection, the window the backend last reported stays until the next
-  answer. Pinning reads and writes the small record on the UI thread.
+- **Processes:** CLIs and MCP servers are created inside the job (`ChildProcess`); the Continue-in terminal and Explorer
+  use `ProcessLaunches.Start` and stay outside it on purpose. Every Hotline launch holds `ProcessLaunches.Gate`, so none
+  inherits a child's pipe; a library calling `Process.Start` on its own would bypass it (none does today).
+- **Context meter:** pinning reads and writes the small record on the UI thread.
 - **Windows AI:** code to the stable `LanguageModel` surface, never a model name; hidden unless probed supported.
 
 ## Glossary

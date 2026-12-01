@@ -123,6 +123,13 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       no missing names. A contrast theme (Win+U › Contrast themes): panel, pickers, notices and Settings use the theme's
       colours. 200 % scaling and keyboard only (Tab, arrows, Esc, Shift+F10) reach everything in the panel and Settings.
 
+- [ ] **Child processes**: start an agy or Claude Code chat and, while it answers, open Task Manager › Details. End task on
+      `Hotline.App.exe`: the CLI (`agy`, `claude`, `node`, `codex`) and anything under it are gone within a few seconds.
+      Restart Hotline, chat with a CLI, an MCP tool and the model list (Settings › Test): all work as before.
+- [ ] **Context meter after a model switch**: on a Claude Code chat, answer once (the ring shows Claude's window), then
+      pick a model with a different window (e.g. `sonnet[1m]`) in the model picker: the ring uses
+      the new model's window at once, and the tooltip shows the count as an estimate.
+
 When done, leave Hotline running in the tray with the panel closed.
 
 ## Glossary
