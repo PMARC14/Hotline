@@ -28,8 +28,23 @@ Neon. Every confirmed finding is fixed with a test.
 ## Release
 
 A push to `main` builds a prerelease. Install the newest (or `scripts/install.sh`), run
-[TESTING.md](TESTING.md) › "Not yet checked by hand", then **Actions › Promote** with its tag. Check the Artifact Signing path
-first (see Deferred). Store: one certified update in all 17 languages shortly before 1.0 ([RELEASING.md](RELEASING.md)).
+[TESTING.md](TESTING.md) › "Not yet checked by hand", then **Actions › Promote** with its tag. Store: one certified update in
+all 17 languages shortly before 1.0 ([RELEASING.md](RELEASING.md)).
+
+**Signing, checked 2026-11-30:** CI signs with the release `.pfx` (repo secrets; no Artifact Signing variables are set). In
+v0.7.9 the bundle and both inner packages carry that certificate (`CN=pmarc14 Hotline Dev`, to 2036) with a timestamp, and the
+thumbprint matches the release's `Hotline.cer`. A local `scripts/install.sh` build uses the dev certificate instead (same
+subject, other thumbprint), so a PC that has only run local builds must trust `Hotline.cer` before a release installs.
+
+**1.0 checklist** (owner steps marked *you*):
+1. Merge the open PRs, then item I. Each push to `main` makes a prerelease.
+2. *You:* trust the release `Hotline.cer` once (Local Machine › Trusted People), install the newest prerelease bundle, run the
+   F1, D2 and I hand checks in TESTING.md, then **Actions › Promote** with that tag.
+3. Store copy: `store/listing.md` has the 1.0 English draft (What's new, two Description lines, feature 13). After I, add its
+   sentence, then translate the changed parts into `store/listings/<language>.md` (Hydrogen, validated like the resx jobs).
+4. Bump `version.txt` to 1.0, merge (prerelease v1.0.0), *you:* hand check, promote, then **Actions › Store** with `1.0.0`
+   and submit in Partner Center by [store/listing.md](../store/listing.md); pictures per language with
+   `scripts/make-store-panels.sh` and `scripts/make-store-localized.sh` (they open the panel: ask first).
 
 ## Road to 1.0
 
@@ -44,6 +59,17 @@ is free, a breaking one needs a version bump and a conversion. Agreed order (202
    TESTING.md). **D2 done 2026-11-30:** support bundle, first-run "Use an API key", accessibility pass (hand checks in
    TESTING.md). **Next:** **I** local-model presets (LM Studio, llama.cpp; the first-run card lists reachable servers).
 4. Release: signing check, prerelease and promote, Store update in all languages, then 1.0.
+
+**Item I plan (2026-11-30; owner sets up LM Studio and llama.cpp in a separate chat first).** Today the "Local model" type
+defaults to `http://127.0.0.1:8080/v1`, lists models from `/v1/models` and has no first-run help. Planned: (1) presets in
+Settings › Add, "LM Studio" (`127.0.0.1:1234/v1`) and "llama.cpp" (`127.0.0.1:8080/v1`), filling name and endpoint of the
+one Local type; (2) the first-run card probes those loopback addresses (short timeout, never the network; extra ones in a
+file setting `chat.localServers`) and offers each server that answers; (3) when `contextWindow` is unset, read it from
+llama.cpp `/props` (`n_ctx`) or LM Studio `/api/v0/models`; (4) a refused connection says how to start that server; (5) a
+Guide section in all languages and TESTING.md checks. Core tests use fake servers. Open question: probe on every first-run
+card (recommended: loopback only, cheap) or only on a button. Setup: `winget install ElementLabs.LMStudio` (Developer ›
+Start server) or `winget install ggml.llamacpp` (`llama-server -m model.gguf -ngl 99 -c 16384`); both run on AMD GPUs
+through Vulkan. Never Ollama.
 
 Moved to 1.1 (additive, free under the format rules): **N** customization (profiles, sync, themes), **K** read-aloud,
 **L** `hotline ask` CLI, **J** web search and MCP gallery, **H** PDF and Office text, **X** plugin support (owner idea
@@ -131,7 +157,8 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 
 ## Deferred
 
-- **Security:** the Artifact Signing path signs only the bundle, not its inner packages (needs the Release workflow to verify).
+- **Artifact Signing (unused):** that path in `release.yml` builds the inner packages unsigned and signs only the bundle; if
+  it is ever turned on, sign the two `.msix` files before bundling and verify an install. The `.pfx` path signs both.
 - **Key links:** a plain `hotline://key` link only shows or toggles the panel (`KeyActionResolver.ForLink`, no selection,
   no deduping). If the `WM_APP+1` fast path fails to register, real key presses arrive the same way and get the same
   limits: the log then says `key … via a link`. Gate on the caller package (log it first) if that ever happens.

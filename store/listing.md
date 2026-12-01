@@ -37,7 +37,7 @@ below, 0.7.N.0 stands for the bundle you built, and it must be higher than the l
    read 0.7.N.0 (Store versions end in `.0`).
 3. **Notes for certification** (the free-text box under **Submission options**, near the end): paste the Generative AI text from
    *Properties* below, plus: "Needs the user's own Claude/Codex/Gemini sign-in or API key to chat. To test without an account, add a connection of
-   type 'Local endpoint' or use any OpenAI-compatible API key."
+   type 'Local model' or use any OpenAI-compatible API key."
 
 ### 3. Store listing: English (United States)
 
@@ -145,7 +145,8 @@ MADE FOR QUICK JOBS
 • Quick actions: type / for translate, summarize, fix or explain, or write your own as simple text files.
 • Memory: "/remember I prefer metric units" and every chat knows it, whichever AI you use.
 • Voice: hold the key and talk; let go to stop.
-• Recent chats are one click away, in a searchable list (Ctrl+H).
+• Recent chats are one click away, in a searchable list (Ctrl+H); pin the ones you keep and export any as Markdown.
+• Edit and resend a message or regenerate an answer; a meter shows how full the model's context is. (1.0)
 • Click to Do and Windows actions: send text or an image to Hotline AI from other apps.
 • Continue in: take the chat to a terminal, Open WebUI, the llama.cpp web UI, LM Studio or your own target when you
   need more room.
@@ -162,6 +163,7 @@ NATIVE, LIGHT AND YOURS
   keep less-used ones in a More menu.
 • Settings > Backup moves your setup to another PC. API keys are never exported, and a file Hotline replaces is backed
   up first.
+• Settings > Advanced makes a support bundle for a bug report, with names, paths and keys removed. (1.0)
 • Tools, carefully: API connections can use tools from your MCP servers; anything that changes something asks you
   first.
 
@@ -177,7 +179,10 @@ Claude Code, Codex, the Antigravity CLI or an AI API requires your own account w
 
 ## What's new in this version
 
-Move and resize the panel: hold Alt for grips, pin it, and save its position and size. The chat grows up or down and can open wider. Arrange the button rows in Settings: drag buttons between left, centre and right, add your own with pictures, and use a More menu. Buttons now spread evenly across the bar. Every bar command has a keyboard shortcut you can change, Stop included. Continue a chat in a terminal, Open WebUI, llama.cpp, LM Studio or your own targets. Settings > Backup exports and imports your setup, never API keys. Width is a size in pixels or a percent of the screen, and looks the same at any Windows scaling. MCP tools: "Always allow" is remembered on this PC and can be revoked in Settings > Tools, and server secrets can move to Windows Credential Locker. Also new: a thinking indicator, open and close sounds, /resume as you type, and reopened CLI chats show their messages. Safer files: a newer file is never overwritten, unknown keys are kept, and replaced files are backed up in one folder. I fixed Copilot key focus on Windows 11 26H2, Capture window from the key, monitor and scaling changes, and many accessibility and safety issues. This update resets settings and button rows once to the new file format; your connections are kept and your old files are saved in the backups folder.
+<!-- 1.0 draft (2026-11-30), about 1,050 of 1,500 characters. Add one sentence for local-model presets when item I lands, then
+translate this section, the Description lines marked "(1.0)" (drop the mark) and feature 13 into store/listings/<language>.md. -->
+
+Hotline AI 1.0. Edit and resend a message, regenerate an answer, and search, pin and export chats as Markdown. A meter shows how full the model's context is. The first run helps you pick an AI you already have or add an API key. Move, resize and pin the panel, and it works across monitors with different scaling. Arrange the button rows in Settings, add your own buttons and a More menu, and give every bar command a shortcut. Continue a chat in a terminal, Open WebUI, llama.cpp or LM Studio. Settings > Backup exports and imports your setup, never API keys. Settings > Advanced makes a support bundle for bug reports, with names, paths and keys removed. Screen readers now hear notices and finished answers. Safer: API keys go only over https or to this PC, "Always allow" for MCP tools can be revoked, server secrets can live in Credential Locker, and every file Hotline replaces is backed up first. This update moves settings and button rows to the 1.0 file format once; your connections are kept and the old files are saved in the backups folder.
 
 ## Product features (up to 20; 200 characters each)
 
@@ -193,7 +198,7 @@ Move and resize the panel: hold Alt for grips, pin it, and save its position and
 10. Memory that every chat sees, whichever AI you use
 11. Push-to-talk voice input using Windows' online speech recognition
 12. Send text or images from Click to Do and other apps; continue chats in a terminal, Open WebUI, llama.cpp or LM Studio
-13. Rich answers: tables, code with Copy, math and drawings
+13. Rich answers: tables, code with Copy, math and drawings; edit, regenerate, search, pin and export chats
 14. Native WinUI 3 on x64 and ARM64; light, dark and contrast themes, your accent colour, no embedded browser
 15. Drag and drop button rows in Settings; custom buttons with your own pictures, a More menu and separate picker widths
 16. Optional MCP tools for API connections; changes ask first unless you've allowed them
@@ -244,6 +249,6 @@ PMARC14
   own account or key; it hosts no model. Each answer has a ⋯ menu with 'Report this answer', which opens the
   provider's report page (Anthropic or Google). Content filtering is done by the chosen provider; local models run on
   the user's PC. Problems with Hotline itself: github.com/PMARC14/Hotline/issues. To test without an account, add a
-  connection of type 'Local endpoint' or use any OpenAI-compatible API key."
+  connection of type 'Local model' or use any OpenAI-compatible API key."
 - System requirements: Windows 11 22H2 or later; x64 or ARM64. A Copilot key is optional (any shortcut works).
 - Age rating: answer the questionnaire honestly; it has unrestricted AI-generated text through third-party services.
