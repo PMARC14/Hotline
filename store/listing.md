@@ -14,11 +14,12 @@ The English **Short description** and **Description** match Partner Center, with
 
 ---
 
-## Submission guide: what to paste and change in Partner Center (Store version 0.7.N.0)
+## Submission guide: the 1.0 listing in Partner Center, entered from scratch (Store version 1.0.N.0)
 
 Do these in order. "Paste" means copy the text from the section of this file with the same name. Nothing here is submitted until
-you press **Submit to the Store** at the end. The Store version is the Hotline version with `.0` added (0.7.1 becomes 0.7.1.0);
-below, 0.7.N.0 stands for the bundle you built, and it must be higher than the last version uploaded.
+you press **Submit to the Store** at the end. The Store version is the Hotline version with `.0` added (1.0.0 becomes 1.0.0.0);
+below, 1.0.N.0 stands for the bundle you built, and it must be higher than the last version uploaded (0.3.0.0). Every listing
+field is filled anew: clear what the old listing had and paste the sections below.
 
 ### 1. Start the update
 
@@ -43,21 +44,21 @@ below, 0.7.N.0 stands for the bundle you built, and it must be higher than the l
 
 | Field in Partner Center | What to do |
 |---|---|
-| Description | Paste **Description** below. It replaces the old text. |
-| What's new in this version | Paste **What's new in this version** below. |
-| Product features | Replace all 20 with **Product features** below. The old set is shorter: no Codex, Continue in, shortcuts, Backup or button rows. Paste one per box, without the leading "1." to "20." numbers. |
-| Screenshots (Desktop) | Keep the 4 and their captions (they match **Screenshot captions**). Optional: add a 5th of Settings > Window > Button rows, and one of Settings > Backup. |
-| Trailer | No change. |
-| Short description (under *Supplemental fields*) | Empty today. Paste **Short description** below (232 characters; the limit is 270). |
-| Keywords | Replace your seven with the set under **Search terms** below: one comma-separated term per box (7 terms, at most 40 characters each, 21 words in all). |
-| Copyright and trademark info | **Change it.** Paste **Copyright and trademark info** below. It now leads with Apache 2.0 and says the MIT license is only for the Microsoft Fluent Emoji artwork. |
-| **Additional license terms** | **Change it.** It says "MIT License: …". Hotline is Apache 2.0. Paste **Additional license terms** below. The Fluent Emoji line in the copyright box stays (that artwork is MIT). |
-| Developed by | No change (PMARC14). |
-| Product name | Keep **Product name** below (Hotline AI). |
-| Privacy policy, Website, Support | Check the URLs against **Links** below. |
-| Short title | Paste **Short title** below. |
+| Product name | **Product name** (Hotline AI). |
+| Description | **Description**. |
+| What's new in this version | **What's new in this version**. |
+| Product features | The 20 **Product features**, one per box, without the "1." to "20." numbers. |
+| Short description (under *Supplemental fields*) | **Short description**. |
+| Short title | **Short title**. |
+| Screenshots (Desktop) | The 4 from `artifacts/store/` (`scripts/make-store-media.sh`), each with its **Screenshot captions** line. |
+| Trailer | **Trailer** (file, thumbnail, title). |
+| Store logos and images | From `scripts/make-store-art.sh` (`artifacts/store/`): poster, box art and logos. |
+| Keywords | **Search terms**: one comma-separated term per box (7 terms, at most 40 characters each, 21 words in all). |
+| Copyright and trademark info | **Copyright and trademark info**. |
+| Additional license terms | **Additional license terms** (Apache 2.0; the Fluent Emoji artwork's MIT license is in the copyright line). |
+| Developed by | **Developed by** (PMARC14). |
+| Privacy policy, Website, Support | **Links**. |
 | Voice title | Leave empty (Xbox only). |
-| Store logos / images | No change. |
 
 ### 4. The other languages (one listing per package language)
 
@@ -99,9 +100,9 @@ panel, poster and box art): `scripts/make-store-panels.sh` then `scripts/make-st
 
 ### 5. Submit
 
-1. Re-read the English page once (Description, What's new, 20 features, short description).
+1. Re-read the English page once (Description, What's new, 20 features, short description) and open one other language.
 2. **Submit to the Store**. Certification usually takes a few days. The update goes live when it passes.
-3. After it is live: open the Store page on this PC, install it, check that Settings > About shows the version (0.7.N), and check the Spanish
+3. After it is live: open the Store page on this PC, install it, check that Settings > About shows the version (1.0.N), and check the Spanish
    page from another region.
 
 ---
@@ -146,7 +147,7 @@ MADE FOR QUICK JOBS
 • Memory: "/remember I prefer metric units" and every chat knows it, whichever AI you use.
 • Voice: hold the key and talk; let go to stop.
 • Recent chats are one click away, in a searchable list (Ctrl+H); pin the ones you keep and export any as Markdown.
-• Edit and resend a message or regenerate an answer; a meter shows how full the model's context is. (1.0)
+• Edit and resend a message or regenerate an answer; a meter shows how full the model's context is.
 • Click to Do and Windows actions: send text or an image to Hotline AI from other apps.
 • Continue in: take the chat to a terminal, Open WebUI, the llama.cpp web UI, LM Studio or your own target when you
   need more room.
@@ -157,13 +158,16 @@ MADE FOR QUICK JOBS
 NATIVE, LIGHT AND YOURS
 • Built with WinUI 3: fast to open, follows your light or dark theme, no embedded browser. Native on x64 and ARM64.
 • Rich answers: headings, lists, tables, code with a Copy button, math and simple drawings.
-• Hold Alt to move or resize the panel; pin it, and choose whether the chat grows up or down.
+• It opens on the monitor under your mouse. Hold Alt to move or resize it; pin it, and choose whether the chat grows up or
+  down.
+• Accessible: works with Narrator and other screen readers, which read each finished answer aloud, plus contrast themes and
+  the keyboard alone.
 • Everything is a plain file you can edit: settings, connections, prompts, the buttons in the bar.
 • Arrange the bar your way: drag buttons between rows in Settings, add your own buttons with your own pictures, and
   keep less-used ones in a More menu.
 • Settings > Backup moves your setup to another PC. API keys are never exported, and a file Hotline replaces is backed
   up first.
-• Settings > Advanced makes a support bundle for a bug report, with names, paths and keys removed. (1.0)
+• Settings > Advanced makes a support bundle for a bug report, with names, paths and keys removed.
 • Tools, carefully: API connections can use tools from your MCP servers; anything that changes something asks you
   first.
 
@@ -179,14 +183,14 @@ Claude Code, Codex, the Antigravity CLI or an AI API requires your own account w
 
 ## What's new in this version
 
-<!-- 1.0 draft (2026-11-30), about 1,050 of 1,500 characters. Add one sentence for local-model presets when item I lands, then
-translate this section, the Description lines marked "(1.0)" (drop the mark) and feature 13 into store/listings/<language>.md. -->
+<!-- 1.0 text (2026-12-02), about 1,200 of 1,500 characters. Add one sentence for local-model presets when item I lands, then
+translate the whole listing (it is entered from scratch) into store/listings/<language>.md. -->
 
-Hotline AI 1.0. Edit and resend a message, regenerate an answer, and search, pin and export chats as Markdown. A meter shows how full the model's context is. The first run helps you pick an AI you already have or add an API key. Move, resize and pin the panel, and it works across monitors with different scaling. Arrange the button rows in Settings, add your own buttons and a More menu, and give every bar command a shortcut. Continue a chat in a terminal, Open WebUI, llama.cpp or LM Studio. Settings > Backup exports and imports your setup, never API keys. Settings > Advanced makes a support bundle for bug reports, with names, paths and keys removed. Screen readers now hear notices and finished answers. Safer: API keys go only over https or to this PC, "Always allow" for MCP tools can be revoked, server secrets can live in Credential Locker, and every file Hotline replaces is backed up first. This update moves settings and button rows to the 1.0 file format once; your connections are kept and the old files are saved in the backups folder.
+Hotline AI 1.0. Edit and resend a message, regenerate an answer, and search, pin and export chats as Markdown. A meter shows how full the model's context is. The first run helps you pick an AI you already have or add an API key. It opens on the monitor under your mouse; move, resize and pin it, across monitors with different scaling. Arrange the button rows in Settings, add your own buttons and a More menu, and give every bar command a shortcut. Continue a chat in a terminal, Open WebUI, llama.cpp or LM Studio. Settings > Backup exports and imports your setup, never API keys. Settings > Advanced makes a support bundle for bug reports, with names, paths and keys removed. Narrator and other screen readers now read notices and each finished answer (Ctrl+Shift+A reads it again). Safer: API keys go only over https or to this PC, "Always allow" for MCP tools can be revoked, server secrets can live in Credential Locker, and every file Hotline replaces is backed up first. This update moves settings and button rows to the 1.0 file format once; your connections are kept and the old files are saved in the backups folder.
 
 ## Product features (up to 20; 200 characters each)
 
-1. Opens from the Copilot key (or any shortcut) on the monitor you're working on, ready to type
+1. Opens from the Copilot key (or any shortcut) on the monitor under your mouse, ready to type
 2. Works with your Claude Code, ChatGPT (Codex CLI) or Gemini (Antigravity CLI) sign-in: no API key needed
 3. Bring your own key: Anthropic, Google Gemini, OpenAI and OpenAI-compatible APIs
 4. Local models: any OpenAI-style server on your PC, so the chat stays on your computer
@@ -199,7 +203,7 @@ Hotline AI 1.0. Edit and resend a message, regenerate an answer, and search, pin
 11. Push-to-talk voice input using Windows' online speech recognition
 12. Send text or images from Click to Do and other apps; continue chats in a terminal, Open WebUI, llama.cpp or LM Studio
 13. Rich answers: tables, code with Copy, math and drawings; edit, regenerate, search, pin and export chats
-14. Native WinUI 3 on x64 and ARM64; light, dark and contrast themes, your accent colour, no embedded browser
+14. Native WinUI 3 on x64 and ARM64; light, dark and contrast themes, your accent colour; Narrator reads each answer
 15. Drag and drop button rows in Settings; custom buttons with your own pictures, a More menu and separate picker widths
 16. Optional MCP tools for API connections; changes ask first unless you've allowed them
 17. No Hotline account, analytics or ads; API keys stay in Windows Credential Locker; free and open source

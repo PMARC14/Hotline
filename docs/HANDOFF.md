@@ -2,9 +2,11 @@
 
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
-**State:** 0.7 plus the 1.0 groundwork is merged to `main` (#67–#81): refactor steps 1–3 and Road item 2 (security, panel
-memory, notices, multi-monitor) and F1 chat basics. Prereleases v0.7.4–v0.7.8 built 2026-11-29; none promoted yet.
-Next work: Road to 1.0 item 3, I (local-model presets). D2 is in its PR.
+**State (2026-12-02):** everything up to #91 is merged: Road items 1–2, F1, D2, CLIs created inside the job, refactor
+step 4, the mouse default and spoken answers. The owner hand-tested v0.7.13 (works); the next prerelease is in hand test.
+Development moves to the laptop after the multi-monitor checks on the desktop: pull `main` there and copy the private files
+listed in `docs/local/HANDOFF-PRIVATE.md`. Next work: item I (local-model presets) once LM Studio or llama.cpp is set up,
+then the Store translations and 1.0.
 
 Then read `CLAUDE.md` (working rules) and, if present, `docs/local/HANDOFF-PRIVATE.md` (machine notes). Docs:
 [README](../README.md) (users, Copilot key, translations), [configuration.md](configuration.md) (every file and setting, file
@@ -18,7 +20,7 @@ rules), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](RELEASI
 | Item | Value |
 |---|---|
 | Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases; **Actions › Promote** makes one stable |
-| Branch | `main` (`version.txt` 0.7, 3,486 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main`, never merged into it |
+| Branch | `main` (`version.txt` 0.7, 3,521 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main`, never merged into it |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next upload shortly before 1.0 (no Store bundles before then) |
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a
@@ -37,11 +39,12 @@ thumbprint matches the release's `Hotline.cer`. A local `scripts/install.sh` bui
 subject, other thumbprint), so a PC that has only run local builds must trust `Hotline.cer` before a release installs.
 
 **1.0 checklist** (owner steps marked *you*):
-1. Merge the open PRs, then item I. Each push to `main` makes a prerelease.
+1. Item I. Each push to `main` makes a prerelease.
 2. *You:* trust the release `Hotline.cer` once (Local Machine › Trusted People), install the newest prerelease bundle, run the
-   F1, D2 and I hand checks in TESTING.md, then **Actions › Promote** with that tag.
-3. Store copy: `store/listing.md` has the 1.0 English draft (What's new, two Description lines, feature 13). After I, add its
-   sentence, then translate the changed parts into `store/listings/<language>.md` (Hydrogen, validated like the resx jobs).
+   unchecked items in TESTING.md, then **Actions › Promote** with that tag.
+3. Store copy: `store/listing.md` is the whole 1.0 English listing, entered from scratch in Partner Center. After I, add its
+   sentence to What's new, then translate the whole listing into `store/listings/<language>.md` (Hydrogen, validated like
+   the resx jobs).
 4. Bump `version.txt` to 1.0, merge (prerelease v1.0.0), *you:* hand check, promote, then **Actions › Store** with `1.0.0`
    and submit in Partner Center by [store/listing.md](../store/listing.md); pictures per language with
    `scripts/make-store-panels.sh` and `scripts/make-store-localized.sh` (they open the panel: ask first).
