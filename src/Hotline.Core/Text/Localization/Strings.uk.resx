@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>Лише текст, у вашій папці .hotline.</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>Сповіщати, коли відповідь завершується у фоні</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>Сповіщення Windows, коли відповідь завершується, а панель прихована або попереду інша програма. Клацніть його, щоб відкрити відповідь.</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>Читати відповіді засобам читання з екрана</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>Диктор та інші засоби читання з екрана озвучують готову відповідь як звичайний текст, обрізаний приблизно після 2 000 символів. Вимк.: чутно лише «Відповідь готова». Прочитати останню відповідь (Ctrl+Shift+A) озвучує її знову.</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>Масштабовані пікселі (200–4000) або частка робочої області (20%–90%).</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>Масштабовані пікселі (200–4000) або частка робочої області (20%–90%); якщо порожньо, зберігається початкова ширина.</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>Масштабовані пікселі (DIP).</value></data>
@@ -807,7 +809,7 @@
   <data name="Set_FixedWidth" xml:space="preserve"><value>Ширина</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = автоматично (відсоток ширини вище). У реальних пікселях; масштабування дисплея Windows ігнорується. Утримуйте Alt і потягніть за бічний край, щоб змінити розмір.</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>Монітор</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (монітор, на якому ви працюєте), primary або назва монітора (зберігається за допомогою команди «Зберегти як стандартні» маркера)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse (монітор під вказівником), active (монітор останньої використаної програми), primary або назва монітора (збережена пунктом «Зберегти як стандартний» на маркері)</value></data>
   <data name="Set_PositionX" xml:space="preserve"><value>Горизонтальне положення</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>Де на екрані відкривається панель: 0 = ліворуч, 0,5 = по центру, 1 = праворуч. Утримуйте Alt і перетягніть маркер, щоб перемістити її, потім клацніть правою кнопкою миші для збереження.</value></data>
   <data name="Sound_Close" xml:space="preserve"><value>Коли панель закривається</value></data>
@@ -966,6 +968,9 @@
   <data name="ContinueSet_Save" xml:space="preserve"><value>Зберегти</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Укажіть назву та адресу або команду.</value></data>
   <data name="Bar_context" xml:space="preserve"><value>Використано контексту</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>Прочитати останню відповідь</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>(продовження в чаті)</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>Ще немає відповіді для читання.</value></data>
   <data name="Context_Of" xml:space="preserve"><value>Використано {0} з {1} токенів контексту ({2}).</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>Використано приблизно {0} з {1} токенів контексту ({2}).</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>Використано {0} токенів контексту (вікно моделі невідоме: задайте contextWindow у підключенні).</value></data>

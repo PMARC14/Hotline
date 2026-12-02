@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>केवल टेक्स्ट, आपके .hotline फ़ोल्डर में।</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>उत्तर बैकग्राउंड में पूरा होने पर सूचित करें</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>जब पैनल छिपा हो या कोई दूसरा ऐप सामने हो और उत्तर पूरा हो जाए, तो Windows सूचना दिखाता है। उत्तर खोलने के लिए उस पर क्लिक करें।</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>स्क्रीन रीडर को उत्तर पढ़कर सुनाएँ</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>नैरेटर और अन्य स्क्रीन रीडर तैयार उत्तर को सादे टेक्स्ट के रूप में सुनते हैं, जो लगभग 2,000 वर्णों के बाद कट जाता है। बंद: वे केवल "उत्तर तैयार है" सुनते हैं। अंतिम उत्तर पढ़ें (Ctrl+Shift+A) इसे फिर से पढ़ता है।</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>स्केल किए गए पिक्सेल (200–4000) या कार्य क्षेत्र का हिस्सा (20%–90%)।</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>स्केल किए गए पिक्सेल (200–4000) या कार्य क्षेत्र का हिस्सा (20%–90%); खाली छोड़ने पर खुलने वाली चौड़ाई बनी रहती है।</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>स्केल किए गए पिक्सेल (DIPs)।</value></data>
@@ -807,7 +809,7 @@
   <data name="Set_FixedWidth" xml:space="preserve"><value>चौड़ाई</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = स्वचालित (ऊपर दिया गया चौड़ाई प्रतिशत)। वास्तविक पिक्सेल में; Windows डिस्प्ले स्केलिंग को अनदेखा किया जाता है। आकार बदलने के लिए Alt दबाकर रखें और साइड किनारे को खींचें।</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>मॉनिटर</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (जिस मॉनिटर पर आप काम कर रहे हैं), primary या किसी मॉनिटर का नाम (ग्रिप के डिफ़ॉल्ट के रूप में सहेजें द्वारा सहेजा गया)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse (पॉइंटर के नीचे वाला मॉनिटर), active (आपके द्वारा अंतिम बार उपयोग किए गए ऐप का मॉनिटर), primary, या किसी मॉनिटर का नाम (ग्रिप के "डिफ़ॉल्ट के रूप में सहेजें" द्वारा सहेजा गया)</value></data>
   <data name="Set_PositionX" xml:space="preserve"><value>क्षैतिज स्थिति</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>स्क्रीन पर पैनल कहाँ खुलता है: 0 = बाएँ, 0.5 = बीच में, 1 = दाएँ। स्थानांतरित करने के लिए Alt दबाकर रखें और ग्रिप खींचें, फिर स्थान सहेजने के लिए राइट-क्लिक करें।</value></data>
   <data name="Sound_Close" xml:space="preserve"><value>पैनल बंद होने पर</value></data>
@@ -966,6 +968,9 @@ API कुंजियाँ Windows Credential Locker में रखी ज�
   <data name="ContinueSet_Save" xml:space="preserve"><value>सहेजें</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>नाम और पता या कमांड भरें।</value></data>
   <data name="Bar_context" xml:space="preserve"><value>उपयोग किया गया संदर्भ</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>अंतिम उत्तर पढ़ें</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>(चैट में आगे जारी है)</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>पढ़ने के लिए अभी कोई उत्तर नहीं है।</value></data>
   <data name="Context_Of" xml:space="preserve"><value>{1} में से {0} संदर्भ टोकन उपयोग किए गए ({2})।</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>{1} में से लगभग {0} संदर्भ टोकन उपयोग किए गए ({2})।</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>{0} संदर्भ टोकन उपयोग किए गए (मॉडल की विंडो अज्ञात है: कनेक्शन पर contextWindow सेट करें)।</value></data>

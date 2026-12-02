@@ -50,7 +50,8 @@ public interface IMonitors
 /// <param name="PlaceBy">What an "active monitor" placement follows: the window it opened over, or the cursor.</param>
 /// <param name="UserMonitor">The monitor the user was on after a desktop or taskbar click (placement followed the cursor), else 0.</param>
 /// <param name="UserLocation">That desktop or taskbar window (focus goes back there on close), else 0.</param>
-public sealed record ShowContext(PlaceBy PlaceBy, nint UserMonitor, nint UserLocation);
+/// <param name="CursorMonitor">The monitor under the pointer when it opened (the "mouse" anchor), else 0.</param>
+public sealed record ShowContext(PlaceBy PlaceBy, nint UserMonitor, nint UserLocation, nint CursorMonitor = 0);
 
 /// <summary>Where the user is now (the App's foreground tracking): for a placement outside an open (<see cref="ShowContext"/>).</summary>
 public interface IPlacementSource

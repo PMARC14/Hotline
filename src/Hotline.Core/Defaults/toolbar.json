@@ -16,7 +16,8 @@
     "captureScreen": "Ctrl+Shift+S",
     "continueIn": "Ctrl+Shift+I",
     "more": "Ctrl+Shift+O",
-    "context": "Ctrl+Shift+U"
+    "context": "Ctrl+Shift+U",
+    "readAnswer": "Ctrl+Shift+A"
   },
   "top": {
     "left": ["effort"],

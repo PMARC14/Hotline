@@ -41,8 +41,8 @@ public sealed class PanelSpotPolicyTests : TempDirTest
         }
 
         Assert.NotNull(spot.Anchor);
-        Assert.Equal(PanelAnchor.Active, spot.Anchor.Value.Monitor);
-        Assert.Equal(PanelAnchor.Active, spot.Anchor.Over?.Monitor);
+        Assert.Equal(PanelAnchor.Mouse, spot.Anchor.Value.Monitor);
+        Assert.Equal(PanelAnchor.Mouse, spot.Anchor.Over?.Monitor);
         Assert.Equal(0.5, spot.Anchor.Over?.X);
         Assert.Equal(0.8, spot.Anchor.Over?.Y);
     }
@@ -56,7 +56,7 @@ public sealed class PanelSpotPolicyTests : TempDirTest
 
         var initial = PanelSpotPolicy.BuildSaveSpot(bar, Work, 2.0, fixedHeightPx: 1160, barHeightPx: 160, settings, store);
         Assert.True(store.SavePanelSpot(initial));
-        Assert.Equal("active", store.GetPanelSpot().Anchor?.Value.Monitor); // follows the monitor you work on, not the one saved on
+        Assert.Equal("mouse", store.GetPanelSpot().Anchor?.Value.Monitor); // follows the monitor you work on, not the one saved on
         Assert.Equal(500, store.GetPanelSpot().ChatHeight?.Value);
 
         // Moving without resizing height preserves the active saved chatHeight.
@@ -73,12 +73,12 @@ public sealed class PanelSpotPolicyTests : TempDirTest
     public static TheoryData<string, string, int?, string, double, double, int, int?, string, double, bool, bool, bool> ResolveCases() =>
         new()
         {
-            { "all-equal", "40%", null, "active", 0.5, 0.8, 640, 500, "active", 0.3, true, true, true },
-            { "width-percent-changed", "50%", null, "active", 0.5, 0.8, 50, 500, "active", 0.3, false, true, true },
-            { "width-switched-to-px", "700", null, "active", 0.5, 0.8, 700, 500, "active", 0.3, false, true, true },
-            { "chat-height-changed", "40%", 420, "active", 0.5, 0.8, 640, 420, "active", 0.3, true, false, true },
+            { "all-equal", "40%", null, "mouse", 0.5, 0.8, 640, 500, "mouse", 0.3, true, true, true },
+            { "width-percent-changed", "50%", null, "mouse", 0.5, 0.8, 50, 500, "mouse", 0.3, false, true, true },
+            { "width-switched-to-px", "700", null, "mouse", 0.5, 0.8, 700, 500, "mouse", 0.3, false, true, true },
+            { "chat-height-changed", "40%", 420, "mouse", 0.5, 0.8, 640, 420, "mouse", 0.3, true, false, true },
             { "anchor-monitor-changed", "40%", null, "primary", 0.5, 0.8, 640, 500, "primary", 0.5, true, true, false },
-            { "anchor-x-changed", "40%", null, "active", 0.6, 0.8, 640, 500, "active", 0.6, true, true, false },
+            { "anchor-x-changed", "40%", null, "mouse", 0.6, 0.8, 640, 500, "mouse", 0.6, true, true, false },
         };
 
     [Theory]
@@ -202,9 +202,9 @@ public sealed class PanelSpotPolicyTests : TempDirTest
             new PanelOverride<int, WidthOver?>(700, WidthOver.FromPercent("40%")),
             new PanelOverride<int?, int?>(450, null),
             new PanelOverride<PanelAnchor, PanelAnchor?>(
-                new PanelAnchor { Monitor = "active", X = 0.1, Y = 0.2 },
-                new PanelAnchor { Monitor = "Active", X = 0.5, Y = 0.8 }));
-        var current = new PanelAnchor { Monitor = "active", X = 0.5 + 5e-10, Y = 0.8 };
+                new PanelAnchor { Monitor = "mouse", X = 0.1, Y = 0.2 },
+                new PanelAnchor { Monitor = "Mouse", X = 0.5, Y = 0.8 }));
+        var current = new PanelAnchor { Monitor = "mouse", X = 0.5 + 5e-10, Y = 0.8 };
 
         var same = PanelSpotPolicy.ResolveSaved(saved, WidthOver.FromPercent("40%"), null, current);
         Assert.True(same.WidthApplied && same.ChatHeightApplied && same.AnchorApplied);
@@ -220,12 +220,21 @@ public sealed class PanelSpotPolicyTests : TempDirTest
     }
 
     [Fact]
+    public void A_spot_saved_under_the_old_active_default_still_applies_with_mouse()
+    {
+        var saved = new PanelAnchor { Monitor = "active", X = 0.5, Y = 0.8 };
+        Assert.True(PanelSpotPolicy.AnchorsEqual(new PanelAnchor { Monitor = "mouse", X = 0.5, Y = 0.8 }, saved));
+        Assert.True(PanelSpotPolicy.AnchorsEqual(new PanelAnchor { Monitor = "", X = 0.5, Y = 0.8 }, saved)); // blank: the default
+        Assert.False(PanelSpotPolicy.AnchorsEqual(new PanelAnchor { Monitor = "primary", X = 0.5, Y = 0.8 }, saved));
+    }
+
+    [Fact]
     public void AnchorsEqual_and_CloneAnchor_edge_cases()
     {
         Assert.False(PanelSpotPolicy.AnchorsEqual(new PanelAnchor(), null));
         Assert.False(PanelSpotPolicy.AnchorsEqual(new PanelAnchor { X = 0.5 }, new PanelAnchor { X = 0.5001 }));
         var clone = PanelSpotPolicy.CloneAnchor(new PanelAnchor { Monitor = " ", X = 1, Y = 2 });
-        Assert.Equal(PanelAnchor.Active, clone.Monitor);
+        Assert.Equal(PanelAnchor.Mouse, clone.Monitor);
         Assert.Equal((1d, 2d), (clone.X, clone.Y));
     }
 }

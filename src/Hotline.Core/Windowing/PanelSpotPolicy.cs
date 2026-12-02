@@ -57,10 +57,13 @@ public static class PanelSpotPolicy
             anchorApplied);
     }
 
-    /// <summary>Monitor mode compares without case; coordinates within 1e-9.</summary>
+    /// <summary>
+    /// Monitor mode compares without case, and "mouse" and "active" count as one (both mean the monitor you are on: a spot
+    /// saved under the old default still applies); coordinates within 1e-9.
+    /// </summary>
     public static bool AnchorsEqual(PanelAnchor current, PanelAnchor? over) =>
         over is not null
-        && string.Equals(current.Monitor, over.Monitor, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(FollowsYou(CloneAnchor(current).Monitor), FollowsYou(CloneAnchor(over).Monitor), StringComparison.OrdinalIgnoreCase)
         && Math.Abs(current.X - over.X) <= 1e-9
         && Math.Abs(current.Y - over.Y) <= 1e-9;
 
@@ -140,10 +143,13 @@ public static class PanelSpotPolicy
         return new PanelOverride<int?, int?>(chatRange.Clamp(activeChat), settings.ChatHeight);
     }
 
-    /// <summary>A copy with a blank monitor mode normalised to <c>active</c>.</summary>
+    private static string FollowsYou(string monitor) =>
+        string.Equals(monitor, PanelAnchor.Active, StringComparison.OrdinalIgnoreCase) ? PanelAnchor.Mouse : monitor;
+
+    /// <summary>A copy with a blank monitor mode normalised to the default, <c>mouse</c>.</summary>
     public static PanelAnchor CloneAnchor(PanelAnchor anchor) => new()
     {
-        Monitor = string.IsNullOrWhiteSpace(anchor.Monitor) ? PanelAnchor.Active : anchor.Monitor,
+        Monitor = string.IsNullOrWhiteSpace(anchor.Monitor) ? PanelAnchor.Mouse : anchor.Monitor,
         X = anchor.X,
         Y = anchor.Y,
     };

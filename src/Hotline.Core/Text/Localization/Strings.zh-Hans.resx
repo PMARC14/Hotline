@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>仅文本,保存在你的 .hotline 文件夹中。</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>回答在后台完成时通知</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>面板隐藏或其他应用在前台时,回答完成后显示 Windows 通知。点击即可打开回答。</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>向屏幕阅读器朗读回答</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>讲述人和其他屏幕阅读器会将完成的回答作为纯文本朗读，并在约 2,000 个字符后截断。关闭：仅提示“回答已就绪”。朗读上一条回答 (Ctrl+Shift+A) 会再次朗读。</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>缩放像素 (200–4000) 或工作区占比 (20%–90%)。</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>缩放像素 (200–4000) 或工作区占比 (20%–90%)；留空则保持打开时的宽度。</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>缩放像素 (DIP)。</value></data>
@@ -807,7 +809,7 @@
   <data name="Set_FixedWidth" xml:space="preserve"><value>宽度</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = 自动（即上方设置的宽度百分比）。按实际像素计算，忽略 Windows 显示缩放。按住 Alt 并拖动侧边可调整大小。</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>显示器</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (当前工作的显示器)、primary 或显示器名称 (通过手柄的“保存为默认值”保存)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse（指针所在的显示器）、active（上次使用的应用所在的显示器）、primary，或显示器名称（通过手柄的“设为默认值”保存）</value></data>
   <data name="Set_PositionX" xml:space="preserve"><value>水平位置</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>面板在屏幕上的打开位置: 0 = 靠左，0.5 = 居中，1 = 靠右。按住 Alt 并拖动手柄进行移动，然后右键单击保存该位置。</value></data>
   <data name="Sound_Close" xml:space="preserve"><value>面板关闭时</value></data>
@@ -966,6 +968,9 @@ API 密钥保存在 Windows Credential Locker 中，绝不会写入文件.</valu
   <data name="ContinueSet_Save" xml:space="preserve"><value>保存</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>请填写名称以及地址或命令。</value></data>
   <data name="Bar_context" xml:space="preserve"><value>已用上下文</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>朗读上一条回答</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>（在聊天中继续）</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>尚无可供朗读的回答。</value></data>
   <data name="Context_Of" xml:space="preserve"><value>已用 {0} / {1} 个上下文 token（{2}）。</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>已用约 {0} / {1} 个上下文 token（{2}）。</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>已用 {0} 个上下文 token（模型窗口大小未知：请在连接中设置 contextWindow）。</value></data>

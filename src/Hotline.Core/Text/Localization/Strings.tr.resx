@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>Yalnızca metin, .hotline klasörünüzde.</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>Bir yanıt arka planda bitince bildir</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>Panel gizliyken veya önde başka bir uygulama varken bir yanıt bittiğinde Windows bildirimi gösterir. Yanıtı açmak için tıklayın.</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>Yanıtları ekran okuyuculara oku</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>Ekran Okuyucusu ve diğer ekran okuyucular, tamamlanan yanıtı yaklaşık 2.000 karakterden sonra kesilmiş düz metin olarak duyar. Kapalı: yalnızca "Yanıt hazır" sesini duyarlar. Son yanıtı oku (Ctrl+Shift+A) yanıtı yeniden okur.</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>Ölçekli piksel (200–4000) veya çalışma alanının bir oranı (%20–%90).</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>Ölçekli piksel (200–4000) veya çalışma alanının bir oranı (%20–%90); boş bırakılırsa açılış genişliği korunur.</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>Ölçekli pikseller (DIP).</value></data>
@@ -807,7 +809,7 @@ Paket sohbetlerinizi, belleğinizi, istemlerinizi, anahtarlarınızı veya bağl
   <data name="Set_FixedWidth" xml:space="preserve"><value>Genişlik</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = otomatik (yukarıdaki genişlik yüzdesi). Gerçek piksel cinsinden; Windows ekran ölçeklendirmesi yok sayılır. Yeniden boyutlandırmak için Alt tuşunu basılı tutup yan kenarı sürükleyin.</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>Monitör</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (üzerinde çalıştığınız monitör), primary veya bir monitörün adı (tutamağın Varsayılan olarak kaydet seçeneğiyle kaydedilir)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse (işaretçinin altındaki monitör), active (son kullandığınız uygulamanın monitörü), primary veya bir monitörün adı (tutamaçtaki "Varsayılan olarak kaydet" ile kaydedilir)</value></data>
   <data name="Set_PositionX" xml:space="preserve"><value>Yatay konum</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>Panelin ekranda açılacağı yer: 0 = sol, 0,5 = ortalanmış, 1 = sağ. Taşımak için Alt tuşunu basılı tutup tutamağı sürükleyin, ardından konumu kaydetmek için sağ tıklayın.</value></data>
   <data name="Sound_Close" xml:space="preserve"><value>Panel kapandığında</value></data>
@@ -966,6 +968,9 @@ API anahtarları Windows Credential Locker içinde saklanır, asla bir dosyada t
   <data name="ContinueSet_Save" xml:space="preserve"><value>Kaydet</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Adı ve adresi ya da komutu girin.</value></data>
   <data name="Bar_context" xml:space="preserve"><value>Kullanılan bağlam</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>Son yanıtı oku</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>(sohbette devam ediyor)</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>Henüz okunacak yanıt yok.</value></data>
   <data name="Context_Of" xml:space="preserve"><value>{1} bağlam belirtecinden {0} kadarı kullanıldı ({2}).</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>{1} bağlam belirtecinden yaklaşık {0} kadarı kullanıldı ({2}).</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>{0} bağlam belirteci kullanıldı (modelin penceresi bilinmiyor: bağlantıda contextWindow değerini ayarlayın).</value></data>

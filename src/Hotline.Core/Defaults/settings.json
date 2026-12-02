@@ -20,7 +20,7 @@
     "growMode": "grow",
     "growDirection": "auto",
     "anchor": {
-      "monitor": "active",
+      "monitor": "mouse",
       "x": 0.5,
       "y": 0.8
     },
@@ -48,6 +48,7 @@
     "order": [],
     "saveHistory": true,
     "notifyWhenDone": true,
+    "readAnswers": true,
     "notifyShowsText": false,
     "historyListSize": 300,
     "thinkingIndicator": true,

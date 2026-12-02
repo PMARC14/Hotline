@@ -70,6 +70,7 @@ internal sealed partial class ToolbarRenderer
             [ToolbarModel.MoreId] = _moreItem,
             ["copyLastAnswer"] = popup.CopyLastAnswerButton,
             ["context"] = popup.ContextButton,
+            ["readAnswer"] = popup.ReadAnswerButton,
         };
         // Clicking a bar button leaves keyboard focus in the message box: with 26H2 the Copilot key's keystrokes reached a
         // focused pin button and turned pinning off.

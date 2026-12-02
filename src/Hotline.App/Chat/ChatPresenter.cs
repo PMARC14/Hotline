@@ -165,6 +165,11 @@ internal sealed class ChatPresenter
         _selfTest.ShowGrips = _grips.SetVisible;
         _popup.NewChatButton.Click += (_, _) => NewChat();
         _popup.CopyLastAnswerButton.Click += (_, _) => _transcript.CopyLastAnswer();
+        _popup.ReadAnswerButton.Click += (_, _) =>
+        {
+            var text = Hotline.Core.Text.NotificationText.Spoken(_transcript.LastAnswerText() ?? "", 2000, Strings.Narrator_More);
+            Announce(text.Length > 0 ? text : Strings.Narrator_NothingToRead, urgent: false); // nothing speakable (a picture only) reads as none
+        };
         _popup.CustomButtonClicked += _customButtons.Run;
         _popup.SettingsButton.Click += (_, _) => { if (SettingsRequested is null) OpenSettingsFolder(); else SettingsRequested(); };
         _popup.MessagesPanel.SizeChanged += (_, _) => ReportHeight();
@@ -405,6 +410,13 @@ internal sealed class ChatPresenter
         await _chat.SendAsync(message.Text, attachments);
     }
 
+    /// <summary>An answer as a screen reader hears it: plain text, cut after about 2,000 characters.</summary>
+    private static string Spoken(string markdown)
+    {
+        var text = Hotline.Core.Text.NotificationText.Spoken(markdown, 2000, Strings.Narrator_More);
+        return text.Length > 0 ? text : Strings.Notify_AnswerReady;
+    }
+
     /// <summary>
     /// Tells a screen reader that an answer finished or failed, only while the panel is in front (behind another app, the
     /// notifyWhenDone toast says it instead; off screen, a self-test is running).
@@ -520,7 +532,8 @@ internal sealed class ChatPresenter
                 var answeredBy = BackendOf(c.Id);
                 if (IsRealAnswer(c.Id))
                 {
-                    Announce(Strings.Notify_AnswerReady, urgent: false); // the streaming text itself is never read out piece by piece
+                    // The finished answer (or only that it is ready); the streaming text itself is never read out piece by piece.
+                    Announce(_settings.Chat.ReadAnswers ? Spoken(_chat.Messages.LastOrDefault(m => m.Id == c.Id)?.Text ?? "") : Strings.Notify_AnswerReady, urgent: false);
                     _support.AnswerCompleted();
                     _notifier.Finished(answeredBy, CurrentChatTitle(), _chat.Messages.LastOrDefault(m => m.Id == c.Id)?.Text ?? "", failed: false);
                 }

@@ -73,6 +73,8 @@
   <data name="Set_History_Desc" xml:space="preserve"><value>Solo testo, nella tua cartella .hotline.</value></data>
   <data name="Set_NotifyDone" xml:space="preserve"><value>Avvisa quando una risposta termina in background</value></data>
   <data name="Set_NotifyDone_Desc" xml:space="preserve"><value>Una notifica di Windows quando una risposta termina mentre il pannello è nascosto o un'altra app è in primo piano. Fai clic per aprire la risposta.</value></data>
+  <data name="Set_ReadAnswers" xml:space="preserve"><value>Leggi le risposte agli screen reader</value></data>
+  <data name="Set_ReadAnswers_Desc" xml:space="preserve"><value>L'Assistente vocale e altri screen reader leggono la risposta completata come testo normale, troncata dopo circa 2.000 caratteri. Disattivato: sentono solo «Risposta pronta». Leggi ultima risposta (Ctrl+Shift+A) la rilegge.</value></data>
   <data name="Set_WidthV1_Desc" xml:space="preserve"><value>Pixel ridimensionati (200–4000) o una quota dell'area di lavoro (20%–90%).</value></data>
   <data name="Set_ChatWidthV1_Desc" xml:space="preserve"><value>Pixel ridimensionati (200–4000) o una quota dell'area di lavoro (20%–90%); vuoto mantiene la larghezza di apertura.</value></data>
   <data name="Set_ScaledPixels_Desc" xml:space="preserve"><value>Pixel ridimensionati (DIP).</value></data>
@@ -807,7 +809,7 @@ Il pacchetto non contiene mai le tue chat, la memoria, i prompt, le chiavi o i d
   <data name="Set_FixedWidth" xml:space="preserve"><value>Larghezza</value></data>
   <data name="Set_FixedWidth_Desc" xml:space="preserve"><value>0 = automatico (la percentuale di larghezza sopra indicata). In pixel effettivi; il ridimensionamento dello schermo di Windows viene ignorato. Tieni premuto Alt e trascina un bordo laterale per ridimensionare.</value></data>
   <data name="Set_Monitor" xml:space="preserve"><value>Monitor</value></data>
-  <data name="Set_Monitor_Desc" xml:space="preserve"><value>active (il monitor su cui stai lavorando), primary o il nome di un monitor (salvato con «Salva come predefinito» del controllo di trascinamento)</value></data>
+  <data name="Set_Monitor_Desc" xml:space="preserve"><value>mouse (il monitor sotto il puntatore), active (il monitor dell'ultima app usata), primary o il nome di un monitor (salvato tramite «Salva come predefinito» sull'impugnatura)</value></data>
   <data name="Set_PositionX" xml:space="preserve"><value>Posizione orizzontale</value></data>
   <data name="Set_PositionX_Desc" xml:space="preserve"><value>Punto dello schermo in cui si apre il pannello: 0 = sinistra, 0,5 = al centro, 1 = destra. Tieni premuto Alt e trascina l'indicatore per spostarlo, quindi fai clic con il pulsante destro del mouse per salvare la posizione.</value></data>
   <data name="Sound_Close" xml:space="preserve"><value>Alla chiusura del pannello</value></data>
@@ -966,6 +968,9 @@ Le chiavi API sono conservate in Windows Credential Locker, mai in un file.</val
   <data name="ContinueSet_Save" xml:space="preserve"><value>Salva</value></data>
   <data name="ContinueSet_Invalid" xml:space="preserve"><value>Inserisci il nome e l'indirizzo o il comando.</value></data>
   <data name="Bar_context" xml:space="preserve"><value>Contesto usato</value></data>
+  <data name="Bar_readAnswer" xml:space="preserve"><value>Leggi ultima risposta</value></data>
+  <data name="Narrator_More" xml:space="preserve"><value>(continua nella chat)</value></data>
+  <data name="Narrator_NothingToRead" xml:space="preserve"><value>Nessuna risposta da leggere.</value></data>
   <data name="Context_Of" xml:space="preserve"><value>{0} di {1} token di contesto usati ({2}).</value></data>
   <data name="Context_AboutOf" xml:space="preserve"><value>Circa {0} di {1} token di contesto usati ({2}).</value></data>
   <data name="Context_Tokens" xml:space="preserve"><value>{0} token di contesto usati (la finestra del modello è sconosciuta: imposta contextWindow nella connessione).</value></data>

@@ -179,8 +179,8 @@ public static class SettingsSchema
             s => s.Window.GrowMode, (s, v) => s.Window.GrowMode = v),
         Number("PanelAnchor.X", SettingsPage.Window, nameof(Strings.Set_PositionX), nameof(Strings.Set_PositionX_Desc), 0.05, null,
             s => s.Window.Anchor.X, (s, v) => s.Window.Anchor.X = v),
-        new TextItem(SettingsPage.Window, nameof(Strings.Set_Monitor), nameof(Strings.Set_Monitor_Desc), PanelAnchor.Active,
-            s => s.Window.Anchor.Monitor, (s, v) => s.Window.Anchor.Monitor = string.IsNullOrWhiteSpace(v) ? PanelAnchor.Active : v.Trim()),
+        new TextItem(SettingsPage.Window, nameof(Strings.Set_Monitor), nameof(Strings.Set_Monitor_Desc), PanelAnchor.Mouse,
+            s => s.Window.Anchor.Monitor, (s, v) => s.Window.Anchor.Monitor = string.IsNullOrWhiteSpace(v) ? PanelAnchor.Mouse : v.Trim()),
         new TextItem(SettingsPage.Window, nameof(Strings.Set_ChatWidth), nameof(Strings.Set_ChatWidthV1_Desc), "",
             s => s.Window.ChatWidth?.ToString(), (s, v) => s.Window.ChatWidth = Windowing.PanelWidth.TryParse(v, out var width) ? width : null)
         { Validate = v => string.IsNullOrWhiteSpace(v) || Windowing.PanelWidth.TryParse(v, out _), Invalid = nameof(Strings.Set_PanelWidth_Invalid) },
@@ -191,6 +191,7 @@ public static class SettingsSchema
             s => s.Window.GrowDirection, (s, v) => s.Window.GrowDirection = v),
 
         new ToggleItem(SettingsPage.Chat, nameof(Strings.Set_NotifyDone), nameof(Strings.Set_NotifyDone_Desc), s => s.Chat.NotifyWhenDone, (s, v) => s.Chat.NotifyWhenDone = v),
+        new ToggleItem(SettingsPage.Chat, nameof(Strings.Set_ReadAnswers), nameof(Strings.Set_ReadAnswers_Desc), s => s.Chat.ReadAnswers, (s, v) => s.Chat.ReadAnswers = v),
         new ToggleItem(SettingsPage.Chat, nameof(Strings.Set_NotifyShowsText), nameof(Strings.Set_NotifyShowsText_Desc), s => s.Chat.NotifyShowsText, (s, v) => s.Chat.NotifyShowsText = v),
         new ToggleItem(SettingsPage.Chat, nameof(Strings.Set_Thinking), nameof(Strings.Set_Thinking_Desc),
             s => s.Chat.ThinkingIndicator, (s, v) => s.Chat.ThinkingIndicator = v),

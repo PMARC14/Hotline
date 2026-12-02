@@ -87,7 +87,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `window.chatHeight` | `null` | Max chat height in scaled pixels (`60–8000`); `null` uses `maxHeightPercent` |
 | `window.growMode` | `grow` | `grow` (fit conversation) or `full` (jump to max height on first message) |
 | `window.growDirection` | `auto` | `auto` (up unless no room above, then down), `up`, or `down`; message bar stays fixed |
-| `window.anchor` | `{ "monitor": "active", "x": 0.5, "y": 0.8 }` | Default spot: `monitor` (`active`, `primary`, or device name), `x`/`y` (`0–1` fractions of free work area) |
+| `window.anchor` | `{ "monitor": "mouse", "x": 0.5, "y": 0.8 }` | Default spot: `monitor` (`mouse`: under the pointer when it opens; `active`: the app you last used, or the pointer after a desktop or taskbar click; `primary`; or a device name), `x`/`y` (`0–1` fractions of free work area) |
 | `window.openSound` / `closeSound` | `off` | `off`, `windows:<event>` (e.g. `windows:Notification.Default`), or a `.wav` filename in `sounds\` |
 | `window.backdrop` | `acrylicThin` | `acrylic`, `acrylicThin`, `mica`, `solid` |
 | `window.theme` | `system` | `system`, `light`, `dark`, `highContrast` (Windows contrast themes always override) |
@@ -102,6 +102,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `chat.continueIn` | `null` | Shared "Continue this chat in" targets (`null` = first Local connection's `llama.cpp` web UI, or none) |
 | `chat.saveHistory` / `historyRetentionDays` | `true` / `30` | Save history on/off and retention days (`1–3650`) |
 | `chat.notifyWhenDone` | `true` | Windows toast when an answer finishes in background; clicking opens it |
+| `chat.readAnswers` | `true` | A screen reader hears the finished answer as plain text (cut after about 2,000 characters); `false`: only "Answer ready". **Read last answer** (`readAnswer`, Ctrl+Shift+A) reads it again |
 | `chat.notifyShowsText` | `false` | Include answer text in toast (`false` shows `"Answer ready"` and title) |
 | `chat.historyListSize` | `300` | Saved chats read for history list (`10–5000`; file-only) |
 | `chat.thinkingIndicator` / `thinkingDelayMs` | `true` / `700` | Spin cursor after delay (`0–10000` ms) with no streamed text (`thinkingDelayMs` is file-only) |
@@ -216,7 +217,7 @@ Type `/` in the message box (`↑`/`↓`, `Tab`/`Enter` to pick, `Esc` to close)
 
 ## Moving and resizing the panel
 
-Hold **Alt** over the focused panel to show the move grip and edge handles. Dragging the grip moves the panel; dragging an edge resizes it for the current opening. Right-click the grip for **Save position and size as default** (writes `panel.anchor`, `width`, and `chatHeight` in scaled pixels to `state.json`, leaving `settings.json` untouched; each saved item yields if you later change its `settings.json` key; the anchor keeps `window.anchor.monitor`, so with `active` the spot applies on whichever monitor you work on) or **Back to the default spot**. Pinning keeps a moved panel's spot until unpinned, blurred, or restarted.
+Hold **Alt** over the focused panel to show the move grip and edge handles. Dragging the grip moves the panel; dragging an edge resizes it for the current opening. Right-click the grip for **Save position and size as default** (writes `panel.anchor`, `width`, and `chatHeight` in scaled pixels to `state.json`, leaving `settings.json` untouched; each saved item yields if you later change its `settings.json` key; the anchor keeps `window.anchor.monitor`, so with `mouse` or `active` the spot applies on whichever monitor you work on) or **Back to the default spot**. Pinning keeps a moved panel's spot until unpinned, blurred, or restarted.
 
 ## toolbar.json
 
@@ -247,7 +248,7 @@ Format `"version": 3`. Edited by Settings › Window › Button rows and Setting
 | `overrides` | Per-item `width`, `outline`, `filled`, `outlineColor`; pickers use `span` instead of `width` |
 | `buttons` | Custom buttons keyed by id (`1–32` chars `[A-Za-z0-9-]`, case-insensitive, up to 24 definitions, 40 items/group) |
 
-Built-in layout ids: `pin`, `captureWindow`, `captureScreen`, `captureRegion`, `effort`, `model`, `provider`, `prompt`, `recent`, `continueIn`, `newChat`, `settings`, `more`, `copyLastAnswer` and `context` (the context meter; not on the default bar) (`stop` and `spacer` are reserved).
+Built-in layout ids: `pin`, `captureWindow`, `captureScreen`, `captureRegion`, `effort`, `model`, `provider`, `prompt`, `recent`, `continueIn`, `newChat`, `settings`, `more`, `copyLastAnswer`, `context` (the context meter) and `readAnswer` (reads the last answer to a screen reader); the last two are not on the default bar (`stop` and `spacer` are reserved).
 
 - **Width and fill:** a cell is `40 × 36` scaled pixels; buttons are 1 cell high with `width` in `0.5, 1, 2, 3, 4` (shipped default `1`). With `style.fill` (`true` by default), spare row room is shared by button `width` and picker `span` shares; buttons stay at least their cell minimum (half a cell for `0.5`) and overflow into `...` instead. With `fill: false`, items use exact `width`/`span`.
 - **Pickers:** `effort`, `model`, `provider` have default spans `3, 4, 5` (min widths `56, 84, 72` DIPs), shrink then hide in `effort → provider → model` order, and never enter overflow.
@@ -279,6 +280,7 @@ Apply only while the panel has focus. Built-in commands use `toolbar.json` `shor
 | `continueIn` | `Ctrl+Shift+I` | Open Continue in |
 | `more` | `Ctrl+Shift+O` | Open placed More menu, else first automatic overflow |
 | `context` | `Ctrl+Shift+U` | Show the context meter's numbers (exact when the backend reports usage: Claude Code, Claude API, Gemini, OpenAI, Codex turns without tools; else an estimate) |
+| `readAnswer` | `Ctrl+Shift+A` | Read the last completed answer to a screen reader (plain text, about 2,000 characters) |
 
 Conflict priority: `stop` > built-ins in table order > custom buttons in file order; losers disable with a warning while keeping the requested string. Only `stop` accepts bare typing keys; other commands require `Ctrl`, `Alt`, or `Win` (or `F1–F24`). `Enter` and editing combos (`Ctrl+A/C/V/X/Y/Z`, `Ctrl+Tab`, `Ctrl+Backspace`, `Ctrl+Shift+Z/Tab`) are reserved. `""` disables; `null`/omitted uses default. Repeats (except `stop`), AltGr, and IME composition are ignored.
 

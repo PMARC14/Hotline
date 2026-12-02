@@ -523,6 +523,10 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         return button;
     }
 
+    /// <summary>The last completed answer's text (Markdown), or null when there is none (as Copy last answer picks it).</summary>
+    public string? LastAnswerText() =>
+        AnswerRules.LastCopyable(_entries.OfType<AssistantView>().Select(v => (v.Superseded, v.Completed, v.Text)));
+
     public void CopyLastAnswer()
     {
         var answer = AnswerRules.LastCopyable(_entries.OfType<AssistantView>().Select(v => (v.Superseded, v.Completed, v.Text)));

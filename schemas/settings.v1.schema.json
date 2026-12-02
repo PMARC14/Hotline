@@ -123,13 +123,13 @@
         "anchor": {
           "type": ["object", "null"],
           "additionalProperties": true,
-          "default": { "monitor": "active", "x": 0.5, "y": 0.8 },
+          "default": { "monitor": "mouse", "x": 0.5, "y": 0.8 },
           "description": "Default panel placement anchor on screen (unit: anchor object).",
           "properties": {
             "monitor": {
               "type": ["string", "null"],
-              "default": "active",
-              "description": "Monitor target: 'active', 'primary', or device name (unit: monitor identifier)."
+              "default": "mouse",
+              "description": "Monitor target: 'mouse' (under the pointer), 'active' (the app last used), 'primary', or device name (unit: monitor identifier)."
             },
             "x": {
               "type": ["number", "null"],
@@ -272,6 +272,11 @@
           "type": ["boolean", "null"],
           "default": true,
           "description": "Show Windows toast when answer finishes while panel is hidden or unfocused (unit: boolean)."
+        },
+        "readAnswers": {
+          "type": ["boolean", "null"],
+          "default": true,
+          "description": "A screen reader hears the finished answer as plain text (about 2,000 characters), not only 'Answer ready' (unit: boolean)."
         },
         "notifyShowsText": {
           "type": ["boolean", "null"],
