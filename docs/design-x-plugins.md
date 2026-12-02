@@ -36,8 +36,10 @@ A folder under `%USERPROFILE%\.hotline\plugins\<id>\` with `plugin.json`:
 - **Trust:** a plugin runs with the user's rights, like an MCP server. Only ids listed in `plugins.enabled` (settings.json)
   run; Settings › Plugins will show the command line before enabling one. No network access is granted or blocked by Hotline.
 
-**Built (2026-12-02):** `Core/Plugins` (`PluginManifest`, `PluginCatalog`, `PluginHost.MetersAsync`), the `plugins.enabled`
-setting, and `samples/plugins/hello` with the protocol README. Not yet wired into the App.
+**Built (2026-12-02):** `Core/Plugins` (`PluginManifest`, `PluginCatalog`, `PluginHost.MetersAsync`, `PluginText`), the
+`plugins.enabled` setting (a backup import that turns one on asks first), and `samples/plugins/hello` with the protocol README.
+Each request runs in a kill-on-close job of its own, so helpers a plugin starts end with the request. Not yet in the App: next
+are the usage-meter sample and the context meter flyout section.
 - **Why not MCP:** MCP tools are for the model to call. Meters are for the person; a plugin may later also offer MCP tools
   by pointing `mcp.json` at itself.
 

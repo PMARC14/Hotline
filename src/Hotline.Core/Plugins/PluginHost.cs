@@ -2,8 +2,8 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
-using Hotline.Core.Diagnostics;
+using System.Text.RegularExpressions;
+using Hotline.Core.Platform;
 using Hotline.Core.Processes;
 
 namespace Hotline.Core.Plugins;
@@ -14,25 +14,33 @@ public sealed record Meter(string Label, double? Fraction, string Detail, DateTi
 public sealed record MeterAnswer(IReadOnlyList<Meter> Meters, string? Problem);
 
 /// <summary>
-/// Runs a plugin for one request: starts its program in its folder (created inside Hotline's kill-on-close job, its own pipes
-/// only), writes one line of JSON, reads one line back, and ends it. Everything it says is untrusted text: capped, cleaned of
-/// control characters, never opened. A plugin that fails, hangs or says nonsense gives a problem, never an exception.
+/// Runs a plugin for one request: resolves its program (its folder, then PATH; never a share), starts it in its folder inside
+/// a kill-on-close job of its own (its own pipes only), writes one line of JSON, reads one line back, then closes the job, which
+/// ends the plugin and anything it started. Everything it says is untrusted text: capped, cleaned, never opened. Failing,
+/// hanging or nonsense gives a problem; only the caller's own cancellation throws.
 /// </summary>
-public static class PluginHost
+public static partial class PluginHost
 {
     public const int MaxMeters = 16, MaxLabel = 40, MaxDetail = 160, MaxAnswerChars = 64 * 1024;
+    public static readonly TimeSpan MinTimeout = TimeSpan.FromSeconds(1), MaxTimeout = TimeSpan.FromMinutes(5);
 
-    public static async Task<MeterAnswer> MetersAsync(PluginManifest manifest, string folder, KillOnCloseJob? job, TimeSpan timeout, CancellationToken ct)
+    public static async Task<MeterAnswer> MetersAsync(PluginManifest manifest, string folder, TimeSpan timeout, CancellationToken ct)
     {
-        var line = await AskAsync(manifest, folder, """{"op":"meters","version":1}""", job, timeout, ct);
-        if (line.Problem is not null) return new([], line.Problem);
-        return ParseMeters(line.Text!);
+        var (line, problem) = await AskAsync(manifest, folder, """{"op":"meters","version":1}""", timeout, ct);
+        return problem is not null ? new([], problem) : ParseMeters(line!);
     }
 
-    private static async Task<(string? Text, string? Problem)> AskAsync(PluginManifest manifest, string folder, string request, KillOnCloseJob? job,
-        TimeSpan timeout, CancellationToken ct)
+    private static async Task<(string? Text, string? Problem)> AskAsync(PluginManifest manifest, string folder, string request, TimeSpan timeout,
+        CancellationToken ct)
     {
-        var psi = new ProcessStartInfo(Program(manifest.Command, folder))
+        timeout = timeout < MinTimeout ? MinTimeout : timeout > MaxTimeout ? MaxTimeout : timeout;
+        var program = CommandResolver.Find(manifest.Command, folder, Environment.GetEnvironmentVariable("PATH"),
+            Environment.GetEnvironmentVariable("PATHEXT"), File.Exists);
+        if (program is null) return (null, $"{manifest.Name}: {PluginText.Clean(manifest.Command, 80)} was not found");
+        // A batch file runs through cmd.exe, which would read & | < > ^ % ! " in its arguments as commands.
+        if (Path.GetExtension(program).ToLowerInvariant() is ".cmd" or ".bat" && manifest.Args.Any(CmdUnsafe().IsMatch))
+            return (null, $"{manifest.Name}: a batch file's arguments can't contain & | < > ^ % ! or quotes");
+        var psi = new ProcessStartInfo(program)
         {
             WorkingDirectory = folder,
             CreateNoWindow = true,
@@ -42,14 +50,18 @@ public static class PluginHost
             StandardErrorEncoding = Encoding.UTF8,
         };
         foreach (var a in manifest.Args) psi.ArgumentList.Add(a);
+
+        using var job = new KillOnCloseJob(_ => { }); // this request's: closing it ends the plugin and every helper it started
         ChildProcess process;
         try { process = ChildProcess.Start(psi, job); }
-        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException)
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or ArgumentException)
         {
-            return (null, $"{manifest.Name} could not start: {LogText.Clean(ex.Message)}");
+            return (null, $"{manifest.Name} could not start: {PluginText.Clean(ex.Message, 200)}");
         }
         using (process)
         using (var cts = CancellationTokenSource.CreateLinkedTokenSource(ct))
+        // The pipes can't be cancelled mid-read: on the timeout (or the caller's cancel) the plugin is ended, which ends the read.
+        using (cts.Token.Register(process.KillTree))
         {
             cts.CancelAfter(timeout);
             _ = DrainAsync(process.StandardError); // a full stderr pipe must not stall the plugin
@@ -62,27 +74,27 @@ public static class PluginHost
                 }
                 catch (IOException) { } // it answered without reading the request and already closed its input: read what it said
                 var text = await new BoundedLineReader(process.StandardOutput, MaxAnswerChars).ReadLineAsync(cts.Token);
-                if (string.IsNullOrWhiteSpace(text))
-                {
-                    await process.WaitForExitAsync(cts.Token).ContinueWith(_ => { }, TaskScheduler.Default);
-                    var code = process.HasExited ? $" (exit {SafeExitCode(process)})" : "";
-                    return (null, $"{manifest.Name} gave no answer{code}");
-                }
-                return (text, null);
+                ct.ThrowIfCancellationRequested();
+                if (cts.IsCancellationRequested) return (null, $"{manifest.Name} did not answer within {timeout.TotalSeconds:0} s");
+                if (!string.IsNullOrWhiteSpace(text)) return (text, null);
+                try { await process.WaitForExitAsync(cts.Token).WaitAsync(TimeSpan.FromSeconds(1), cts.Token); }
+                catch (Exception ex) when (ex is TimeoutException or OperationCanceledException) { ct.ThrowIfCancellationRequested(); }
+                var code = process.HasExited ? $" (exit {SafeExitCode(process)})" : "";
+                return (null, $"{manifest.Name} gave no answer{code}");
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
                 return (null, $"{manifest.Name} did not answer within {timeout.TotalSeconds:0} s");
             }
             catch (OutputTooLongException) { return (null, $"{manifest.Name} answered with too much text"); }
-            catch (IOException ex) { return (null, $"{manifest.Name} failed: {LogText.Clean(ex.Message)}"); }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
+            {
+                ct.ThrowIfCancellationRequested();
+                return (null, $"{manifest.Name} failed: {PluginText.Clean(ex.Message, 200)}");
+            }
             finally { process.KillTree(); }
         }
     }
-
-    /// <summary>A program named without a folder that sits in the plugin's folder runs from there; anything else as written.</summary>
-    private static string Program(string command, string folder) =>
-        Path.GetFileName(command) == command && File.Exists(Path.Combine(folder, command)) ? Path.Combine(folder, command) : command;
 
     private static string SafeExitCode(ChildProcess p)
     {
@@ -100,31 +112,35 @@ public static class PluginHost
     /// <summary>{"meters":[{"label","fraction","detail","resetsAt"}]} or {"error":"…"}; anything else is a problem.</summary>
     internal static MeterAnswer ParseMeters(string line)
     {
-        JsonNode? root;
-        try { root = JsonNode.Parse(line); }
-        catch (JsonException) { return new([], "the plugin's answer is not JSON"); }
-        if (root is not JsonObject o) return new([], "the plugin's answer is not a JSON object");
-        if (o["error"] is JsonValue error && error.TryGetValue<string>(out var message)) return new([], Clean(message, MaxDetail));
-        if (o["meters"] is not JsonArray list) return new([], "the plugin's answer has no meters");
-        var meters = new List<Meter>();
-        foreach (var item in list)
+        try
         {
-            if (meters.Count == MaxMeters) break;
-            if (item is not JsonObject m || m["label"] is not JsonValue l || !l.TryGetValue<string>(out var label) || label.Trim().Length == 0) continue;
-            double? fraction = m["fraction"] is JsonValue f && f.TryGetValue<double>(out var d) && double.IsFinite(d) ? Math.Clamp(d, 0, 1) : null;
-            var detail = m["detail"] is JsonValue t && t.TryGetValue<string>(out var s) ? s : "";
-            DateTimeOffset? resets = m["resetsAt"] is JsonValue r && r.TryGetValue<string>(out var when)
-                && DateTimeOffset.TryParse(when, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var at) ? at : null;
-            meters.Add(new Meter(Clean(label, MaxLabel), fraction, Clean(detail, MaxDetail), resets));
+            using var doc = JsonDocument.Parse(line); // repeated keys are allowed: the last one wins in TryGetProperty's scan
+            var o = doc.RootElement;
+            if (o.ValueKind != JsonValueKind.Object) return new([], "the plugin's answer is not a JSON object");
+            if (o.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.String)
+                return new([], PluginText.Clean(error.GetString(), MaxDetail) is { Length: > 0 } e ? e : "the plugin reported an error");
+            if (!o.TryGetProperty("meters", out var list) || list.ValueKind != JsonValueKind.Array) return new([], "the plugin's answer has no meters");
+            var meters = new List<Meter>();
+            foreach (var m in list.EnumerateArray())
+            {
+                if (meters.Count == MaxMeters) break;
+                if (m.ValueKind != JsonValueKind.Object) continue;
+                var label = PluginText.Clean(String(m, "label"), MaxLabel);
+                if (label.Length == 0) continue; // cleaned first: a label of escape codes alone is no label
+                double? fraction = m.TryGetProperty("fraction", out var f) && f.ValueKind == JsonValueKind.Number && f.TryGetDouble(out var d) && double.IsFinite(d)
+                    ? Math.Clamp(d, 0, 1) : null;
+                DateTimeOffset? resets = DateTimeOffset.TryParse(String(m, "resetsAt"), System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.AssumeUniversal, out var at) ? at : null;
+                meters.Add(new Meter(label, fraction, PluginText.Clean(String(m, "detail"), MaxDetail), resets));
+            }
+            return new(meters, null);
         }
-        return new(meters, null);
+        catch (JsonException) { return new([], "the plugin's answer is not JSON"); }
     }
 
-    private static string Clean(string text, int max)
-    {
-        var clean = LogText.Clean(text).Replace("\n    ", " ").Trim();
-        // LogText.Clean replaces control characters but keeps an escape sequence's printable tail: drop "[31m"-style leftovers.
-        clean = System.Text.RegularExpressions.Regex.Replace(clean, @"\?\[[0-9;]*[A-Za-z]", "");
-        return clean.Length <= max ? clean : clean[..(max - 1)] + "…";
-    }
+    private static string? String(JsonElement o, string key) =>
+        o.TryGetProperty(key, out var e) && e.ValueKind == JsonValueKind.String ? e.GetString() : null;
+
+    [GeneratedRegex("[\"%^&|<>!\r\n]", RegexOptions.CultureInvariant)]
+    private static partial Regex CmdUnsafe();
 }
