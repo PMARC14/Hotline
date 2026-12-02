@@ -48,7 +48,15 @@ public sealed class PopupBlurPolicyTests
     [InlineData(100, 1, 2, false)] // later shows: once
     [InlineData(1500, 0, 1, false)] // too long after opening: the user clicked away
     public void Focus_lost_right_after_opening_is_taken_back(long sinceShownMs, int reclaimed, int shows, bool reclaims) =>
-        Assert.Equal(reclaims, PopupBlurPolicy.ReclaimsFocus(sinceShownMs, reclaimed, shows));
+        Assert.Equal(reclaims, PopupBlurPolicy.ReclaimsFocus(open: true, sinceShownMs, reclaimed, shows));
+
+    [Fact]
+    public void A_panel_closed_right_after_opening_never_takes_focus_back()
+    {
+        // The key pressed twice quickly: the second press closes it, and the focus that leaves is the close, not Windows
+        // handing focus back on a cold start. Taking it back made an invisible panel the foreground window.
+        Assert.False(PopupBlurPolicy.ReclaimsFocus(open: false, sinceShownMs: 100, reclaimed: 0, shows: 2));
+    }
 
     [Fact]
     public void A_blur_hides_unless_focus_came_back_is_pending_or_went_to_a_program_hotline_started()
