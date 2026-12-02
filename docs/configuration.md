@@ -116,6 +116,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `chat.memoryTool` | `ask` | Allow API remember tool (`ask`, `allow`, `off`; requires `chat.memory`; OpenAI-style needs tools enabled) |
 | `diagnostics.verboseLogging` | `false` | Verbose `hotline.log` (including scrubbed MCP stderr) + key-status line in panel |
 | `diagnostics.testLinks` | `false` | Enable `hotline://demo`, `hotline://selftest`, `hotline://grips` (file-only) |
+| `plugins.enabled` | `[]` | Plugin folders (under `plugins\`) that may run; nothing else there runs. See [samples/plugins](../samples/plugins/README.md) |
 | `tools.approvals` | `{}` | MCP approval rules (`server/tool` or `server/*`: `allow`, `ask`, `deny`; unknown words act as `deny` with warning) |
 
 **Selection clipboard fallback:** `Ctrl+C` runs only when UIA reports no text pattern, and never in terminals (Windows Terminal, console hosts, PuTTY, WezTerm, Alacritty, mintty, ConEmu, etc.), RDP/VM consoles, or IDEs with integrated terminals (VS Code, Cursor, Visual Studio, JetBrains). Clipboard must hold only supported memory formats (≤ 64 MB). Hotline waits up to 450 ms, restores within a 2 s watch window if owned by the target process, and leaves external clipboard changes untouched.

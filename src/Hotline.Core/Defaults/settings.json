@@ -65,5 +65,8 @@
   },
   "tools": {
     "approvals": {}
+  },
+  "plugins": {
+    "enabled": []
   }
 }

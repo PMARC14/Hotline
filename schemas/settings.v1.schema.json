@@ -371,6 +371,19 @@
           "description": "Tool approval rules keyed by 'server/tool' or 'server/*' (unit: approval map)."
         }
       }
+    },
+    "plugins": {
+      "type": ["object", "null"],
+      "additionalProperties": true,
+      "description": "Plugins: folders under the data folder's plugins folder (unit: object).",
+      "properties": {
+        "enabled": {
+          "type": ["array", "null"],
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Plugin folder names that may run; nothing else in the plugins folder runs (unit: id list)."
+        }
+      }
     }
   },
   "$defs": {

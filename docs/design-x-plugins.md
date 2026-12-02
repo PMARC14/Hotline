@@ -24,15 +24,20 @@ A folder under `%USERPROFILE%\.hotline\plugins\<id>\` with `plugin.json`:
 }
 ```
 
-- **Process, not code in Hotline.** Hotline starts `command` with `ChildProcess.Start` (inside the kill-on-close job, its
-  own pipes only) and speaks newline-delimited JSON over stdio, the way it already drives CLIs. No assembly loading: a broken
-  plugin can't crash Hotline, and any language works.
-- **Protocol** (one request per line, one answer per line): `{"op":"hello","version":1}` →
-  `{"name":…,"provides":[…]}`; `{"op":"meters"}` → `{"meters":[{"id","label","fraction","detail","resetsAt","level"}]}`.
+- **Process, not code in Hotline, one per request.** Hotline starts `command` with `ChildProcess.Start` (inside the
+  kill-on-close job, its own pipes only) in the plugin's folder, writes one request line, reads one answer line and ends it
+  (15 s at most). No assembly loading and no long-lived process: a broken plugin can't crash Hotline, and any language works.
+  A `"mode": "persistent"` can be added later for plugins that need to keep running.
+- **Protocol** (one request line, one answer line): `{"op":"meters","version":1}` →
+  `{"meters":[{"label","fraction","detail","resetsAt"}]}` (16 meters, 40-character labels at most); full rules in
+  [samples/plugins/README.md](../samples/plugins/README.md).
   Unknown ops answer `{"error":"unsupported"}`. Hotline caps line length and answer time (as `BoundedLineReader` and
   `CliRunner` already do) and treats every field as untrusted text (`LogText.Clean`, no links opened).
-- **Trust:** a plugin runs with the user's rights, like an MCP server. It is off until enabled in Settings › Plugins, which
-  shows the command line first (as MCP servers do). No network access is granted or blocked by Hotline.
+- **Trust:** a plugin runs with the user's rights, like an MCP server. Only ids listed in `plugins.enabled` (settings.json)
+  run; Settings › Plugins will show the command line before enabling one. No network access is granted or blocked by Hotline.
+
+**Built (2026-12-02):** `Core/Plugins` (`PluginManifest`, `PluginCatalog`, `PluginHost.MetersAsync`), the `plugins.enabled`
+setting, and `samples/plugins/hello` with the protocol README. Not yet wired into the App.
 - **Why not MCP:** MCP tools are for the model to call. Meters are for the person; a plugin may later also offer MCP tools
   by pointing `mcp.json` at itself.
 
