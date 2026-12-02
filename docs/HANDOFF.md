@@ -42,7 +42,7 @@ subject, other thumbprint), so a PC that has only run local builds must trust `H
 1. Item I. Each push to `main` makes a prerelease.
 2. *You:* trust the release `Hotline.cer` once (Local Machine › Trusted People), install the newest prerelease bundle, run the
    unchecked items in TESTING.md, then **Actions › Promote** with that tag.
-3. Store copy: `store/listing.md` is the whole 1.0 English listing, entered from scratch in Partner Center. After I, add its
+3. Store copy: `store/listing.md` is the whole 1.0 English listing; its text is re-entered in Partner Center (pictures stay). After I, add its
    sentence to What's new, then translate the whole listing into `store/listings/<language>.md` (Hydrogen, validated like
    the resx jobs).
 4. Bump `version.txt` to 1.0, merge (prerelease v1.0.0), *you:* hand check, promote, then **Actions › Store** with `1.0.0`
