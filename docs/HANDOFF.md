@@ -20,6 +20,7 @@ rules), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](RELEASI
 | Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases; **Actions › Promote** makes one stable |
 | Branch | `main` (`version.txt` 0.7, 3,486 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main`, never merged into it |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next upload shortly before 1.0 (no Store bundles before then) |
+| agy auto-update (#94) | Opened 2026-12-03 from another chat; the Hotline chat decides whether to merge. agy 1.5.23 honours `AGY_CLI_DISABLE_AUTO_UPDATE` only as the literal `true`; with `1` (what Hotline set) its background updater runs again and opens a visible `agy --version` console. #94 sets `true` when `autoUpdate` is off. Owner policy: agy updates itself only when launched interactively. Check: backdate `~/.gemini/antigravity-cli/last_check.timestamp`, run `agy -p /usage`; it moves only if the updater ran |
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a
 one-time upgrade. Reviews: 2026-11-22 Sol, Argon, Astra and Neon; 2026-11-29 Astra (whole codebase, twice), Sonnet and agy
