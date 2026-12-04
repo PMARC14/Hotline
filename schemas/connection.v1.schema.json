@@ -75,7 +75,7 @@
     "autoUpdate": {
       "type": ["boolean", "null"],
       "default": false,
-      "description": "agy only: let agy update itself in the background; off sets AGY_CLI_DISABLE_AUTO_UPDATE=1 (unit: boolean)."
+      "description": "agy only: let agy update itself in the background; off sets AGY_CLI_DISABLE_AUTO_UPDATE=true (unit: boolean)."
     },
     "keepInHotline": {
       "type": ["boolean", "null"],
