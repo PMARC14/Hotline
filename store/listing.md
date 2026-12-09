@@ -14,11 +14,11 @@ The English **Short description** and **Description** match Partner Center, with
 
 ---
 
-## Submission guide: the 1.0 listing in Partner Center, entered from scratch (Store version 1.0.N.0)
+## Submission guide: a listing update in Partner Center, entered from scratch (Store version 0.7.N.0)
 
 Do these in order. "Paste" means copy the text from the section of this file with the same name. Nothing here is submitted until
-you press **Submit to the Store** at the end. The Store version is the Hotline version with `.0` added (1.0.0 becomes 1.0.0.0);
-below, 1.0.N.0 stands for the bundle you built, and it must be higher than the last version uploaded (0.3.0.0). The text fields
+you press **Submit to the Store** at the end. The Store version is the Hotline version with `.0` added (0.7.18 becomes 0.7.18.0);
+below, 0.7.N.0 stands for the bundle you built, and it must be higher than the last version uploaded (0.3.0.0). The text fields
 are filled anew from the sections below; the pictures, trailer and logos already uploaded stay unless you replace them.
 
 ### 1. Start the update
@@ -31,8 +31,8 @@ are filled anew from the sections below; the pictures, trailer and logos already
 
 ### 2. Packages
 
-1. Get the bundle: GitHub › Actions › **Store** › **Run workflow** with the version in three parts (for example `0.7.1`, no `.0`)
-   and *Submit* off, then download the artifact `hotline-store-0.7.1.0` (it holds `HotlineAI_0.7.1.0_Store.msixbundle`, one file for
+1. Get the bundle: GitHub › Actions › **Store** › **Run workflow** with the version in three parts (the newest prerelease tag without `v`, for
+   example `0.7.18`, no `.0`) and *Submit* off, then download the artifact `hotline-store-0.7.18.0` (it holds `HotlineAI_0.7.18.0_Store.msixbundle`, one file for
    x64 and ARM64). See [RELEASING.md](../docs/RELEASING.md).
 2. **Packages** page: remove the old package, drag in the new `.msixbundle`, wait for validation (a few minutes). The version must
    read 0.7.N.0 (Store versions end in `.0`).
@@ -102,7 +102,7 @@ panel, poster and box art): `scripts/make-store-panels.sh` then `scripts/make-st
 
 1. Re-read the English page once (Description, What's new, 20 features, short description) and open one other language.
 2. **Submit to the Store**. Certification usually takes a few days. The update goes live when it passes.
-3. After it is live: open the Store page on this PC, install it, check that Settings > About shows the version (1.0.N), and check the Spanish
+3. After it is live: open the Store page on this PC, install it, check that Settings > About shows the version (0.7.N), and check the Spanish
    page from another region.
 
 ---
@@ -183,10 +183,10 @@ Claude Code, Codex, the Antigravity CLI or an AI API requires your own account w
 
 ## What's new in this version
 
-<!-- 1.0 text (2026-12-02), about 1,200 of 1,500 characters. Add one sentence for local-model presets when item I lands, then
-translate the whole listing (its text is entered anew) into store/listings/<language>.md. -->
+<!-- 0.7 Store update (2026-12-09), about 1,180 of 1,500 characters. For 1.0: add a sentence for local-model presets (item I)
+and retranslate the changed sentences. -->
 
-Hotline AI 1.0. Edit and resend a message, regenerate an answer, and search, pin and export chats as Markdown. A meter shows how full the model's context is. The first run helps you pick an AI you already have or add an API key. It opens on the monitor under your mouse; move, resize and pin it, across monitors with different scaling. Arrange the button rows in Settings, add your own buttons and a More menu, and give every bar command a shortcut. Continue a chat in a terminal, Open WebUI, llama.cpp or LM Studio. Settings > Backup exports and imports your setup, never API keys. Settings > Advanced makes a support bundle for bug reports, with names, paths and keys removed. Narrator and other screen readers now read notices and each finished answer (Ctrl+Shift+A reads it again). Safer: API keys go only over https or to this PC, "Always allow" for MCP tools can be revoked, server secrets can live in Credential Locker, and every file Hotline replaces is backed up first. This update moves settings and button rows to the 1.0 file format once; your connections are kept and the old files are saved in the backups folder.
+Edit and resend a message, regenerate an answer, and search, pin and export chats as Markdown. A meter shows how full the model's context is. The first run helps you pick an AI you already have or add an API key. It opens on the monitor under your mouse; move, resize and pin it, across monitors with different scaling. Arrange the button rows in Settings, add your own buttons and a More menu, and give every bar command a shortcut. Continue a chat in a terminal, Open WebUI, llama.cpp or LM Studio. Settings > Backup exports and imports your setup, never API keys. Settings > Advanced makes a support bundle for bug reports, with names, paths and keys removed. Narrator and other screen readers now read notices and each finished answer (Ctrl+Shift+A reads it again). Safer: API keys go only over https or to this PC, "Always allow" for MCP tools can be revoked, server secrets can live in Credential Locker, and every file Hotline replaces is backed up first. This update moves settings and button rows to a new, lasting file format once; your connections are kept and the old files are saved in the backups folder.
 
 ## Product features (up to 20; 200 characters each)
 
