@@ -44,7 +44,7 @@ public sealed class AgyBackendTests : TempDirTest
         _factory.Create = () => new FakeLineProcess { Respond = _ => Answer("ok") };
         await using (var quiet = New())
             await Collect(quiet.StreamAsync([U("1", "hi")], default));
-        Assert.Equal("1", _factory.Environments[^1]!["AGY_CLI_DISABLE_AUTO_UPDATE"]);
+        Assert.Equal("true", _factory.Environments[^1]!["AGY_CLI_DISABLE_AUTO_UPDATE"]);
 
         await using (var updating = New(profile: new ConnectionProfile { Id = "agy", Name = "agy", Agent = "hotline", AutoUpdate = true }))
             await Collect(updating.StreamAsync([U("1", "hi")], default));

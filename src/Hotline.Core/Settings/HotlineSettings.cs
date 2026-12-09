@@ -151,7 +151,7 @@ public sealed class ConnectionProfile
     public bool KeepCliSessions { get; set; } = true;
     /// <summary>CLI connections with keepCliSessions: also keep the messages in Hotline's own history (default: only a record).</summary>
     public bool KeepInHotline { get; set; }
-    /// <summary>agy only: let agy update itself in the background (off: Hotline sets AGY_CLI_DISABLE_AUTO_UPDATE=1).</summary>
+    /// <summary>agy only: let agy update itself in the background (off: Hotline sets AGY_CLI_DISABLE_AUTO_UPDATE=true).</summary>
     public bool AutoUpdate { get; set; }
     /// <summary>Anthropic API: if a safety check declines a request, let the API re-serve it with a suitable model.</summary>
     public bool RefusalFallback { get; set; } = true;

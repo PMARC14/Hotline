@@ -254,7 +254,10 @@ public sealed class SettingsPackageTests : TempDirTest
         {
             var entry = zip.CreateEntry(SettingsPackage.ManifestName, CompressionLevel.NoCompression);
             using var content = entry.Open();
-            var json = Encoding.UTF8.GetBytes("""{"format":1,"files":[]}""".PadRight(actualSize));
+            // The padding sits inside a string, so the first 32 bytes alone are not a valid manifest.
+            const string head = "{\"format\":1,\"files\":[],\"pad\":\"";
+            var json = Encoding.UTF8.GetBytes(head + new string('x', actualSize - head.Length - 2) + "\"}");
+            Assert.Equal(actualSize, json.Length);
             content.Write(json);
         }
         var bytes = buffer.ToArray();
@@ -272,7 +275,9 @@ public sealed class SettingsPackageTests : TempDirTest
             using var actual = entry.Open();
             using var read = new MemoryStream();
             actual.CopyTo(read);
-            Assert.Equal(actualSize, read.Length); // prove the real stream exceeds the declaration
+            // .NET 10.0.15 and older hand over the real content (Hotline must catch the lie); 10.0.16 and newer stop at
+            // the declared size (Hotline then sees a cut-off manifest). Either way the package is refused below.
+            Assert.True(read.Length == actualSize || read.Length == 32, $"read {read.Length} bytes");
         }
         forged.Position = 0;
 

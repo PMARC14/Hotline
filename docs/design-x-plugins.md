@@ -47,7 +47,7 @@ without asking. Sources, all without a model turn:
 |---|---|---|
 | Claude Code | `claude -p /usage --no-session-persistence --output-format json` | parse "Current session" (5-hour) and "Current week" |
 | Codex | `codex app-server` `account/rateLimits/read`; fallback newest `rate_limits` in session logs | primary = 5-hour, secondary = weekly |
-| agy | `agy -p /usage --output-format json` with `AGY_CLI_DISABLE_AUTO_UPDATE=1` | per model group |
+| agy | `agy -p /usage --output-format json` with `AGY_CLI_DISABLE_AUTO_UPDATE=true` | per model group |
 | Anthropic / OpenAI APIs | the `*-ratelimit-*` response headers of the last request | Hotline passes them in a `{"op":"observed"}` line; no extra request |
 | Gemini API, local | none | shows nothing |
 

@@ -29,7 +29,7 @@ Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copi
 |---|---|---|
 | #92 `docs/store-1.0-text` | The 1.0 Store listing text (re-entered in Partner Center; pictures stay); HANDOFF state | Docs only; owner reads and merges. Rebase on this HANDOFF first (both edit the State and checklist lines) |
 | #93 `feat/plugins-core` | Plugins slice 1 (1.1, X): `plugins.enabled`, one-shot host in a per-request job, `samples/plugins/hello` | Neon security review fixed; local CI ×3 green; owner merges |
-| #94 `fix/agy-autoupdate-true` | `AGY_CLI_DISABLE_AUTO_UPDATE=true` instead of `1` (agy 1.5.23 ignores `1`, so its updater opened consoles again) | Opened 2026-12-03 from another chat; this project decides whether to merge. Owner policy: agy updates itself only when launched interactively. Check: backdate `~/.gemini/antigravity-cli/last_check.timestamp`, run `agy -p /usage`; it moves only if the updater ran |
+| #94 `fix/agy-autoupdate-true` | `AGY_CLI_DISABLE_AUTO_UPDATE=true` instead of `1` (agy 1.5.23 ignores `1`) | Merged 2026-12-09 with #96 (zip test fixed for .NET 10.0.16) |
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a
 one-time upgrade. Reviews: 2026-11-22 Sol, Argon, Astra and Neon; 2026-11-29 Astra (whole codebase, twice), Sonnet and agy
