@@ -20,7 +20,8 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     private bool _partial; // reopened from a record only: the earlier messages are in the CLI, not here
     private CancellationTokenSource? _cts;
     private CancellationTokenSource? _resumeCts;
-    private (string Text, IReadOnlyList<Attachment> Attachments)? _lastFailed;
+    /// <summary>The failed question, with the id the panel shows for it: Retry sends it again under that id.</summary>
+    private (string Id, string Text, IReadOnlyList<Attachment> Attachments)? _lastFailed;
 
     /// <summary>The last finished turn's usage as its backend counted it (null: none since the chat began, reopened or rewound).</summary>
     public ContextMeter.Report? LastUsage { get; private set; }
@@ -66,7 +67,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
 
     public Task SendAsync(string text, IReadOnlyList<Attachment> attachments) => SendCoreAsync(text.Trim(), attachments, announce: true);
 
-    public Task RetryAsync() => _lastFailed is { } f ? SendCoreAsync(f.Text, f.Attachments, announce: false) : Task.CompletedTask;
+    public Task RetryAsync() => _lastFailed is { } f ? SendCoreAsync(f.Text, f.Attachments, announce: false, f.Id) : Task.CompletedTask;
 
     /// <summary>
     /// Edit and resend: whether the user message <paramref name="userMessageId"/> can be replaced (never while answering
@@ -89,9 +90,13 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         reason = null;
         if (_partial) { reason = Strings.Chat_RewindRecordOnly; return false; }
         if (QuestionFor(answerId) is not { } question || !CanRewind(question.Id, out reason)) return false;
-        if (question.MissingAttachments.Count == 0) return true;
-        reason = L.F(Strings.Chat_RegenerateMissingFiles, string.Join(", ", question.MissingAttachments));
-        return false;
+        if (question.MissingAttachments.Count > 0)
+        {
+            reason = L.F(Strings.Chat_RegenerateMissingFiles, string.Join(", ", question.MissingAttachments));
+            return false;
+        }
+        // Checked before the rewind: the connection may have changed since, and a refusal must not cost the old answer.
+        return CanAccept(question.Attachments, out reason);
     }
 
     private ChatMessage? QuestionFor(string? answerId)
@@ -135,7 +140,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         if (history is null) return;
         try
         {
-            history.TruncateFrom(conversationId, fromMessageId);
+            history.TruncateFrom(conversationId, fromMessageId, _messages.Select(m => m.Id).ToHashSet());
             // The record counts only what's left, and a new first message gives the chat a new title. A transcript kept
             // here no longer goes with the old CLI conversation; a chat with only a record keeps naming it until the new
             // turn names its own (if that fails, reopening still finds the old one instead of nothing).
@@ -266,14 +271,14 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         return (messages, title is { Length: > 0 } ? title : HistoryStore.TitleOf(firstUserText ?? ""));
     }
 
-    private async Task SendCoreAsync(string text, IReadOnlyList<Attachment> attachments, bool announce)
+    private async Task SendCoreAsync(string text, IReadOnlyList<Attachment> attachments, bool announce, string? userId = null)
     {
         if (IsBusy || (text.Length == 0 && attachments.Count == 0)) return;
         CancelResume();
 
         var conversationId = ConversationId;
         var assistantId = Ids.New();
-        var user = new ChatMessage(Ids.New(), ChatRole.User, text, attachments, clock.GetUtcNow());
+        var user = new ChatMessage(userId ?? Ids.New(), ChatRole.User, text, attachments, clock.GetUtcNow());
         using var cts = new CancellationTokenSource();
         _cts = cts;
         // A reopened chat has the same conversation ID. Only the current turn may change it.
@@ -291,7 +296,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
             if (!OwnsTurn()) return;
             if (backend is null)
             {
-                _lastFailed = (text, attachments);
+                _lastFailed = (user.Id, text, attachments);
                 Current(new AssistantFailed(assistantId, BackendErrorKind.NotConfigured, L.F(Strings.Chat_NoBackend, BackendId)));
                 return;
             }
@@ -411,7 +416,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
     private void Fail(ChatMessage user, string text, IReadOnlyList<Attachment> attachments)
     {
         _messages.Remove(user);
-        _lastFailed = (text, attachments);
+        _lastFailed = (user.Id, text, attachments);
     }
 
     private void TryHistory(string conversationId, ChatMessage m)

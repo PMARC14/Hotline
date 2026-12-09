@@ -11,7 +11,8 @@ namespace Hotline.Core.Diagnostics;
 /// A zip to attach to a bug report: <c>report.txt</c> (versions, Windows, settings problems, connection types, the bar's
 /// size, settings from a fixed list of harmless ones) and the end of <c>hotline.log</c>. It reads no other file: never chats,
 /// memory, prompts, actions, MCP servers, connection files or pictures. Everything in it is scrubbed: secret-shaped text,
-/// emails, the profile folder (as %USERPROFILE%), the user and machine names.
+/// emails, the profile folder (as %USERPROFILE%), the user and machine names; the log also loses MCP servers' output, agy's
+/// command line and the names of attached files.
 /// </summary>
 public static partial class SupportBundle
 {
@@ -37,7 +38,7 @@ public static partial class SupportBundle
     {
         using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
         Add(zip, "report.txt", Scrub(report, identity));
-        Add(zip, "hotline.log", Scrub(LogTail(logPath), identity));
+        Add(zip, "hotline.log", Scrub(LogForBundle(LogTail(logPath)), identity));
     }
 
     private static void Add(ZipArchive zip, string name, string text)
@@ -139,6 +140,30 @@ public static partial class SupportBundle
 
     private static string Bool(bool b) => b ? "true" : "false";
     private static string Int(int i) => i.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Log lines whose variable part is the user's own data keep only their shape: an MCP server's output, agy's command
+    /// line (it holds the connection's extra arguments) and attached file names.
+    /// </summary>
+    public static string LogForBundle(string log)
+    {
+        log = McpLine().Replace(log, "${head}mcp [server output]");
+        log = AgyStarted().Replace(log, "${head}agy started: [command line]");
+        log = OcrDone().Replace(log, "${head}OCR: ${n} chars from [file] (${how} the image)");
+        return OcrFailed().Replace(log, "${head}OCR of [file] failed");
+    }
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )mcp [^\r\n]*", RegexOptions.Multiline)]
+    private static partial Regex McpLine();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )agy started: [^\r\n]*", RegexOptions.Multiline)]
+    private static partial Regex AgyStarted();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )OCR: (?<n>\d+) chars from [^\r\n]*? \((?<how>with|instead of) the image\)", RegexOptions.Multiline)]
+    private static partial Regex OcrDone();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )OCR of [^\r\n]* failed", RegexOptions.Multiline)]
+    private static partial Regex OcrFailed();
 
     /// <summary>The last <see cref="MaxLogBytes"/> of the rotated log then the current one, from a whole line on.</summary>
     private static string LogTail(string logPath)

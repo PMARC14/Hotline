@@ -92,4 +92,21 @@ public sealed class HistoryStoreTests : TempDirTest
         File.WriteAllText(Path.Combine(_dir, "has space.jsonl"), "{\"id\":\"m\",\"role\":\"user\",\"text\":\"y\",\"at\":\"2026-01-01T00:00:00Z\"}\n");
         Assert.Equal(["ok"], store.Recent(10).Select(s => s.Id));
     }
+
+    [Fact]
+    public void Saving_and_rewinding_work_while_a_background_read_has_the_chat_open()
+    {
+        var store = new HistoryStore(Path.Combine(_dir, "h"), new ManualTimeProvider());
+        var t = DateTimeOffset.UnixEpoch;
+        store.Append("c1", new ChatMessage("m1", ChatRole.User, "one", [], t));
+        store.Append("c1", new ChatMessage("m2", ChatRole.Assistant, "answer", [], t));
+        var reader = HistoryStore.OpenRead(store.PathFor("c1")); // what Load, Recent and Search hold while they read
+        store.Append("c1", new ChatMessage("m3", ChatRole.User, "two", [], t));
+        // The read finishes a moment later, on its own thread (a busy thread pool must not decide the test).
+        var done = new Thread(() => { Thread.Sleep(100); reader.Dispose(); });
+        done.Start();
+        Assert.True(store.TruncateFrom("c1", "m2"));
+        done.Join();
+        Assert.Equal(["one"], store.Load("c1").Select(e => e.Text));
+    }
 }

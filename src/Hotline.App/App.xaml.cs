@@ -204,7 +204,7 @@ public partial class App : Application
         {
             var exe = AgyLocator.Find(p.CliPath, File.Exists, Environment.GetEnvironmentVariable("LOCALAPPDATA"), Environment.GetEnvironmentVariable("PATH"))
                       ?? throw new ModelListException(Strings.Agy_NotInstalled);
-            return CliRunner.RunAsync(exe, ["models"], TimeSpan.FromSeconds(30), ct, job);
+            return CliRunner.RunAsync(exe, ["models"], TimeSpan.FromSeconds(30), ct, job, Hotline.Core.Backends.Agy.AgyProtocol.Environment(p));
         }, TimeProvider.System, new Hotline.Core.Backends.Codex.CodexModelLister(new SystemLineProcessFactory(job),
             p => Hotline.Core.Backends.Codex.CodexLocator.Find(p.CliPath, File.Exists, Environment.GetEnvironmentVariable("PATH"),
                 System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64"),

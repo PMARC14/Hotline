@@ -191,7 +191,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException)
             {
-                log.Error($"could not read {file.Name}", ex);
+                log.Error("could not read an attached file", ex);
                 notices.Show(L.F(Strings.Attach_Unreadable, file.Name), InfoBarSeverity.Warning);
             }
         }
@@ -309,7 +309,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
             try { text = await OcrReader.RecognizeAsync(engine, image.Data); }
             catch (Exception ex) when (ex is ArgumentException or COMException)
             {
-                log.Error($"OCR of {image.Name} failed", ex);
+                log.Error("OCR of an attached image failed", ex);
                 notices.Show(L.F(Strings.Attach_OcrFailed, image.Name), InfoBarSeverity.Warning);
                 if (!takesImages) return null;
                 continue;
@@ -321,7 +321,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
                 notices.Show(ex.Message, InfoBarSeverity.Warning);
                 return null;
             }
-            log.Info($"OCR: {text.Length} chars from {image.Name} ({(keepImages ? "with" : "instead of")} the image)");
+            log.Info($"OCR: {text.Length} chars from an attached image ({(keepImages ? "with" : "instead of")} the image)");
         }
         return prepared.TakeAll();
     }

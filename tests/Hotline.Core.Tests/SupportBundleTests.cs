@@ -209,4 +209,24 @@ public sealed class SupportBundleTests : TempDirTest
     {
         Assert.Equal("hotline-support-20261129-2205.zip", SupportBundle.FileName(new DateTimeOffset(2026, 11, 29, 22, 5, 0, TimeSpan.Zero)));
     }
+
+    [Fact]
+    public void The_log_in_the_bundle_drops_mcp_server_output_agy_command_lines_and_attached_file_names()
+    {
+        SeedDataFolder($"""
+            2026-12-09T10:00:00 INFO mcp files: opened D:\\{Canary}\\notes.txt
+            2026-12-09T10:00:01 INFO agy started: agy.exe -p --model x --api-key {Canary}
+            2026-12-09T10:00:02 INFO OCR: 120 chars from {Canary}.png (instead of the image)
+            2026-12-09T10:00:03 ERROR OCR of {Canary}.png failed
+            2026-12-09T10:00:05 INFO chat view ready
+
+            """);
+
+        var log = Bundle()["hotline.log"];
+
+        Assert.DoesNotContain(Canary, log);
+        Assert.Contains("INFO mcp [server output]", log);
+        Assert.Contains("INFO agy started: [command line]", log);
+        Assert.Contains("INFO chat view ready", log);
+    }
 }

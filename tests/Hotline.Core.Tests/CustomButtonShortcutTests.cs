@@ -199,4 +199,25 @@ public sealed class CustomButtonShortcutTests
             }
         }
     }
+
+    [Theory]
+    [InlineData("Ctrl+Shift+A")] // readAnswer's default, new in 0.7
+    [InlineData("Ctrl+Shift+U")] // context's default, new in 0.7
+    public void A_custom_button_keeps_its_shortcut_when_a_new_default_command_would_take_it(string key)
+    {
+        var model = Read(JsonSerializer.Serialize(key));
+
+        Assert.Equal(key, Assert.Single(model.Buttons).Shortcut);
+        Assert.Empty(model.Warnings);
+        Assert.DoesNotContain(key, model.EffectiveShortcuts().Values);
+    }
+
+    [Fact]
+    public void A_command_bound_in_the_file_still_wins_over_a_custom_button()
+    {
+        var model = Read("\"Ctrl+Shift+A\"", """{"readAnswer":"Ctrl+Shift+A"}""");
+
+        Assert.Null(Assert.Single(model.Buttons).Shortcut);
+        Assert.Equal("Ctrl+Shift+A", model.EffectiveShortcuts()["readAnswer"]);
+    }
 }
