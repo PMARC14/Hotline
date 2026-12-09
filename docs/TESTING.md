@@ -138,6 +138,13 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       long one stops with "(continues in the chat)". Ctrl+Shift+A reads the last answer again; with no answer it says so.
       Settings › Chat › **Read answers to screen readers** off: only "Answer ready".
 
+- [ ] **Retry, then rewind** (2026-12-09 fix): make a turn fail (stop the local server or unplug the network), press
+      **Retry** once it's back, then **Regenerate** under the answer: the old question and answer are replaced, not shown twice.
+      ✎ on that question edits it (no "gone" notice).
+- [ ] **agy model list**: Settings › AI connections › the agy connection › refresh the model list: no console window opens.
+- [ ] **Regenerate after switching**: ask with a screenshot on a connection that takes images, switch to a local text-only
+      connection, Regenerate: a notice says it can't take the picture, and the old answer stays.
+
 When done, leave Hotline running in the tray with the panel closed.
 
 ## Glossary
