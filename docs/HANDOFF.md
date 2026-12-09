@@ -2,8 +2,8 @@
 
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
-**State (2026-12-09):** `main` has everything to #96 (1.0 road items 1–3 except I); newest prerelease v0.7.17, stable
-v0.6.4. Next: the 0.7 Store update (listing ready in all 17 languages), then item I and 1.0 ([Roadmap](#roadmap)). Open PR:
+**State (2026-12-09):** `main` has everything to #97 (1.0 road items 1–3 except I, review fixes); prereleases from v0.7.18,
+stable v0.6.4. Next: the 0.7 Store update (listing ready in all 17 languages), then item I and 1.0 ([Roadmap](#roadmap)). Open PR:
 #93 (1.1 plugins). The laptop is the development PC again.
 
 Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copilot key, translations),
@@ -20,8 +20,8 @@ Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copi
 
 | Item | Value |
 |---|---|
-| Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases (newest v0.7.17); **Actions › Promote** makes one stable |
-| Branch | `main` (`version.txt` 0.7, 3,521 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
+| Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases (v0.7.18 has the review fixes); **Actions › Promote** makes one stable |
+| Branch | `main` (`version.txt` 0.7, 3,529 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next: the 0.7.N.0 update ([Release › Store update](#store-update)), then 1.0 |
 | Test PCs | Desktop: Windows 11 26H2 (build 26300), no NPU (no Click to Do), two monitors (3840x2160 at 150 % main, 1440x2560 at 100 % portrait); v0.7.15 installed, its settings.json still has `window.anchor.monitor: "active"`. Laptop (development PC since 2026-12-08): Copilot key, local dev-signed builds (the release `Hotline.cer` isn't trusted there yet), agy 1.5.25, "Start with Windows" on (leave it) |
 
@@ -31,7 +31,7 @@ Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copi
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a
 one-time upgrade. Reviews: 2026-11-22 Sol, Argon, Astra and Neon; 2026-11-29 Astra (whole codebase, twice), Sonnet and agy
-Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91. Every confirmed finding is fixed with a test.
+Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91 (7 findings, fixed in #97). Every confirmed finding is fixed with a test.
 
 ## Owner to do
 
@@ -47,7 +47,7 @@ Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91. 
 
 | Milestone | Contents | Gate |
 |---|---|---|
-| **0.7 Store update** (now) | Everything to #96: S1 file formats, E1 security, P1 memory, F1 chat basics, D2 support and accessibility, multi-monitor, mouse default, spoken answers | Owner hand check and promote; Store bundle; certification |
+| **0.7 Store update** (now) | Everything to #97: S1 file formats, E1 security, P1 memory, F1 chat basics, D2 support and accessibility, multi-monitor, mouse default, spoken answers | Owner hand check and promote; Store bundle; certification |
 | **1.0** | **I** local-model presets; What's new gains a sentence for it (retranslate the changed sentences); `version.txt` 1.0 | Owner hand check, promote, Store update |
 | **1.1** (additive, free under the format rules) | **X** plugins (slice 1 is #93; slice 2: the usage-meter sample and its section in the context meter's flyout, [design-x-plugins.md](design-x-plugins.md)); **N** profiles, sync, themes; **K** read-aloud; **L** `hotline ask` CLI; **J** web search and MCP gallery; **H** PDF and Office text; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview if untested) | Per feature |
 | **Maintenance** | Refactor step 5 ([Refactor plan](#refactor-plan)); older hand checks (mixed scaling, Click to Do on a Copilot+ PC) | — |
@@ -110,7 +110,7 @@ subject, other thumbprint), so a PC that has only run local builds must trust `H
 
 The 0.7 update (owner steps; the listing text is ready):
 1. `python scripts/check-store-listings.py` prints `ok` for all 17 files.
-2. **Actions › Store › Run workflow** with the newest prerelease's version (for example `0.7.17`), *Submit* off; download
+2. **Actions › Store › Run workflow** with the newest prerelease's version (for example `0.7.18`), *Submit* off; download
    the artifact `hotline-store-<version>.0`.
 3. Partner Center: [store/listing.md](../store/listing.md) › Submission guide (text for every language; the uploaded
    pictures and trailer stay). New pictures per language, if wanted: `scripts/make-store-panels.sh` then
