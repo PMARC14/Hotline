@@ -13,6 +13,8 @@ Hotline works with the AI tools you already have (Claude Code, OpenAI Codex CLI,
 
 > Windows 11 22H2+ (x64 or ARM64). Apache-2.0.
 >
+> **Contents:** [Features](#features) · [Install](#install) · [Quick start](#quick-start) · [What leaves your PC](#what-leaves-your-pc) · [Translations](#translations) · [Development](#development) · [Support & License](#support--license)
+>
 > **Docs:** [Configuration](docs/configuration.md) · [Copilot key setup](#copilot-key-setup) · [Translations](#translations) · [Privacy](PRIVACY.md) · [Testing](docs/TESTING.md) · [Releasing](docs/RELEASING.md) · [Development](docs/HANDOFF.md)
 
 ## Features
