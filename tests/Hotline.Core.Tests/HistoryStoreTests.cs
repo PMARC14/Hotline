@@ -102,9 +102,11 @@ public sealed class HistoryStoreTests : TempDirTest
         store.Append("c1", new ChatMessage("m2", ChatRole.Assistant, "answer", [], t));
         var reader = HistoryStore.OpenRead(store.PathFor("c1")); // what Load, Recent and Search hold while they read
         store.Append("c1", new ChatMessage("m3", ChatRole.User, "two", [], t));
-        var done = Task.Delay(100).ContinueWith(_ => reader.Dispose()); // the read finishes a moment later
+        // The read finishes a moment later, on its own thread (a busy thread pool must not decide the test).
+        var done = new Thread(() => { Thread.Sleep(100); reader.Dispose(); });
+        done.Start();
         Assert.True(store.TruncateFrom("c1", "m2"));
-        done.Wait();
+        done.Join();
         Assert.Equal(["one"], store.Load("c1").Select(e => e.Text));
     }
 }
