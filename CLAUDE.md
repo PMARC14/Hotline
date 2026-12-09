@@ -1,15 +1,17 @@
 # Working on Hotline
 
-Start with `docs/HANDOFF.md` (state, next work, architecture, rules, hard-won facts). Machine notes, if any, are in
-`docs/local/` (git-ignored).
+Start with `docs/HANDOFF.md` (state, next work, new-PC setup, rules, hard-won facts). Every durable note lives in tracked
+docs; `docs/local/` (git-ignored) holds only scratch files (agent briefs, review diffs). Secrets never go in git:
+HANDOFF › New PC lists them.
 
 ## Rules
 
 - **Branches:** never commit to `main` directly. Branch from `origin/main`, push as you go, merge through a PR.
 - **Commits:** author `pmarc14 <16502495+PMARC14@users.noreply.github.com>`; no co-author trailer or generated-by footer
   unless asked on that item.
-- **Tests:** TDD in `src/Hotline.Core`; run `dotnet test --project tests/Hotline.Core.Tests/Hotline.Core.Tests.csproj` and,
-  for app changes, `powershell -File tests\smoke\smoke.ps1 -Install` (needs the dev certificate in `certs/`; see README).
+- **Tests:** TDD in `src/Hotline.Core`; run `dotnet test --project tests/Hotline.Core.Tests/Hotline.Core.Tests.csproj`, then
+  `bash scripts/ci-local.sh --repeat 3` before a PR. No smoke tests and no automated mouse or key input on the owner's PC:
+  app changes get hand-check steps in `docs/TESTING.md`.
 - **Testing on the owner's PC:** leave the panel and windows closed afterwards; never send keystrokes, use the clipboard or
   open visible windows without asking. Prefer `hotline://selftest` (off-screen).
 - **Settings are files** under `%USERPROFILE%\.hotline`, applied live; never overwrite one without a backup set.
