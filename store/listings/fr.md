@@ -30,7 +30,8 @@ FAIT POUR LES TÂCHES RAPIDES
 • Actions rapides : tapez / pour traduire, résumer, corriger ou expliquer, ou écrivez les vôtres dans de simples fichiers texte.
 • Mémoire : "/remember je préfère les unités métriques" et chaque discussion le sait, quelle que soit l'IA utilisée.
 • Voix : maintenez la touche enfoncée et parlez ; relâchez pour arrêter.
-• Les discussions récentes sont accessibles en un clic, dans une liste avec recherche (Ctrl+H).
+• Les discussions récentes sont accessibles en un clic, dans une liste avec recherche (Ctrl+H) ; épinglez celles que vous gardez et exportez-en n'importe laquelle en Markdown.
+• Modifiez et renvoyez un message ou régénérez une réponse ; un indicateur montre à quel point le contexte du modèle est rempli.
 • Click to Do et actions Windows : envoyez du texte ou une image vers Hotline AI depuis d'autres applications.
 • Continuer dans : passez la discussion dans un terminal, Open WebUI, l'interface web de llama.cpp, LM Studio ou votre propre cible quand vous avez besoin de plus d'espace.
 • Raccourcis pour les boutons de la barre quand le panneau a le focus : nouvelle discussion, discussions récentes, Paramètres, épinglage, captures et sélecteurs. Vos propres boutons peuvent aussi en avoir un. Ils nécessitent Ctrl, Alt ou Win, sans jamais gêner la frappe.
@@ -40,14 +41,15 @@ NATIF, LÉGER ET À VOUS
 • Développé avec WinUI 3 : rapide à ouvrir, s'adapte à votre thème clair ou sombre, aucun navigateur embarqué. Natif sur x64 et ARM64.
 • Réponses enrichies : titres, listes, tableaux, code avec un bouton Copier, maths et dessins simples.
 • Maintenez Alt pour déplacer ou redimensionner le panneau ; épinglez-le et choisissez si la discussion s'agrandit vers le haut ou vers le bas.
+• Accessible : fonctionne avec le Narrateur et d'autres lecteurs d'écran, qui lisent chaque réponse terminée à voix haute, avec les thèmes de contraste et le clavier seul.
 • Tout est un simple fichier modifiable : paramètres, connexions, prompts, boutons de la barre.
 • Organisez la barre à votre façon : faites glisser les boutons entre les rangées dans Paramètres, ajoutez vos propres boutons avec vos propres images et gardez les moins utilisés dans un menu Plus.
 • Paramètres > Sauvegarde transfère votre configuration sur un autre PC. Les clés API ne sont jamais exportées, et tout fichier remplacé par Hotline est d'abord sauvegardé.
+• Paramètres > Avancé crée un pack d'assistance pour un rapport de bug, sans noms, chemins ni clés.
 • Des outils, avec prudence : les connexions API peuvent utiliser les outils de vos serveurs MCP ; tout ce qui modifie quelque chose vous demande d'abord confirmation.
-• La touche Copilot peut aussi faire office de touche Ctrl droite, si vous préférez.
 
 CONÇU POUR LA VIE PRIVÉE
-Hotline AI ne possède aucun serveur et ne collecte rien : aucun compte, aucune mesure d'audience, aucune publicité. Vos messages vont uniquement au service d'IA que vous choisissez, selon les conditions de ce service. Les clés API restent dans le Credential Locker de Windows ; l'historique, les paramètres et la mémoire restent sur votre PC. Gratuit et open source.
+Hotline AI ne possède aucun serveur et ne collecte rien : aucun compte, aucune mesure d'audience, aucune publicité. Vos messages vont uniquement au service d'IA que vous choisissez, selon les conditions de ce service. Les clés API restent dans le Gestionnaire d'informations d'identification de Windows ; l'historique, les paramètres et la mémoire restent sur votre PC. Gratuit et open source.
 
 Pas de touche Copilot ? Définissez le raccourci de votre choix, par exemple Ctrl+Alt+H.
 
@@ -55,7 +57,7 @@ Hotline AI est une application indépendante et n'est ni affiliée à Microsoft,
 
 ## Nouveautés de cette version
 
-Déplacez et redimensionnez le panneau : maintenez Alt pour les poignées, épinglez-le et sauvez position et taille. La discussion s'étend vers le haut ou le bas et s'ouvre plus large. Organisez les rangées de boutons dans Paramètres : glissez-les entre gauche, centre et droite, ajoutez les vôtres avec images et utilisez un menu Plus. Les boutons s'espacent uniformément. Chaque commande a un raccourci modifiable, Arrêter inclus. Poursuivez une discussion dans un terminal, Open WebUI, llama.cpp, LM Studio ou vos cibles. Paramètres > Sauvegarde exporte et importe tout, sauf les clés API. La largeur en pixels ou % d'écran reste fixe à toute échelle Windows. Outils MCP : « Toujours autoriser » est mémorisé sur ce PC et révocable dans Paramètres > Outils ; les secrets peuvent aller dans le Credential Locker de Windows. Nouveautés : indicateur de réflexion, sons d'ouverture/fermeture, /resume à la frappe et messages affichés dans les discussions CLI rouvertes. Fichiers sûrs : aucun fichier récent écrasé, clés inconnues gardées, fichiers remplacés sauvegardés dans un dossier. J'ai corrigé le focus de la touche Copilot sous Windows 11 26H2, la capture de fenêtre au clavier, les changements d'écran/échelle et des bugs d'accessibilité et de sécurité. Cette mise à jour réinitialise une fois paramètres et rangées au nouveau format ; vos connexions restent et vos anciens fichiers sont dans le dossier des sauvegardes.
+Modifiez et renvoyez un message, régénérez une réponse, recherchez, épinglez et exportez vos discussions en Markdown. Un indicateur montre à quel point le contexte du modèle est rempli. Le premier lancement vous aide à choisir une IA que vous avez déjà ou à ajouter une clé API. Le panneau s'ouvre sur l'écran sous votre souris ; déplacez-le, redimensionnez-le et épinglez-le, même entre écrans de mise à l'échelle différente. Organisez les rangées de boutons dans Paramètres, ajoutez vos propres boutons et un menu Plus, et donnez un raccourci à chaque commande de la barre. Poursuivez une discussion dans un terminal, Open WebUI, llama.cpp ou LM Studio. Paramètres > Sauvegarde exporte et importe votre configuration, jamais les clés API. Paramètres > Avancé crée un pack d'assistance pour les rapports de bug, sans noms, chemins ni clés. Le Narrateur et les autres lecteurs d'écran lisent désormais les notifications et chaque réponse terminée (Ctrl+Shift+A la relit). Plus sûr : les clés API ne passent que par https ou vers ce PC, « Toujours autoriser » pour les outils MCP peut être révoqué, les secrets de serveur peuvent se trouver dans le Gestionnaire d'informations d'identification, et tout fichier remplacé par Hotline est d'abord sauvegardé. Cette mise à jour fait passer une fois paramètres et rangées de boutons à un nouveau format durable ; vos connexions sont conservées et les anciens fichiers sont dans le dossier des sauvegardes.
 
 ## Fonctionnalités du produit
 
@@ -70,15 +72,15 @@ Déplacez et redimensionnez le panneau : maintenez Alt pour les poignées, épi
 9. Actions rapides : /translate, /summarize, /fix, /explain et d'autres, ou vos propres fichiers texte
 10. Une mémoire visible par chaque discussion, quelle que soit l'IA utilisée
 11. Saisie vocale en maintenant la touche grâce à la reconnaissance vocale en ligne de Windows
-12. Envoyez du texte ou des images depuis Click to Do ; continuez dans un terminal, Open WebUI, llama.cpp ou LM Studio
-13. Réponses riches : tableaux, code avec bouton Copier, formules et dessins
-14. WinUI 3 natif sur x64 et ARM64 ; thèmes clair, sombre et contraste, votre couleur d'accentuation, sans navigateur
-15. Réorganisez les rangées dans Paramètres ; boutons personnalisés avec vos images, menu Plus et sélecteurs ajustables
+12. Envoyez du texte ou des images depuis Click to Do et d'autres applications ; continuez dans un terminal, Open WebUI, llama.cpp ou LM Studio
+13. Réponses riches : tableaux, code avec bouton Copier, formules et dessins ; modifiez, régénérez, recherchez, épinglez et exportez vos discussions
+14. WinUI 3 natif sur x64 et ARM64 ; thèmes clair, sombre et de contraste, votre couleur d'accentuation ; le Narrateur lit chaque réponse
+15. Glissez les rangées de boutons dans Paramètres ; boutons personnalisés avec vos images, menu Plus et largeurs de sélecteurs séparées
 16. Outils MCP optionnels pour l'API ; les modifications requièrent votre accord sauf autorisation préalable
-17. Ni compte, ni statistiques, ni pub ; clés dans le Gestionnaire d'identifiants Windows ; gratuit et open source
-18. Paramètres, connexions, prompts et toolbar.json modifiables ; avertissement en cas d'erreur et sauvegardes automatiques
-19. Paramètres > Sauvegarde exporte et importe réglages, barre, MCP, sons, connexions et prompts ; jamais les clés API
-20. Raccourcis pour les boutons de la barre ; déplacez, épinglez et redimensionnez en pixels avec discussion élargie
+17. Ni compte Hotline, ni statistiques, ni pub ; clés API dans le Gestionnaire d'informations d'identification de Windows ; gratuit et open source
+18. Paramètres, connexions, prompts et toolbar.json modifiables ; valeurs erronées signalées avec repli, sauvegardes pour protéger vos modifications
+19. Paramètres > Sauvegarde exporte et importe réglages, barre, MCP, sons, connexions, actions rapides et prompts ; jamais les clés API
+20. Raccourcis dans le panneau pour les boutons de la barre, y compris les vôtres ; déplacez, épinglez et redimensionnez le panneau, largeur en pixels ou en %, discussion plus large en option
 
 ## Légendes des captures d'écran
 

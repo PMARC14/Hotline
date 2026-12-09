@@ -30,7 +30,8 @@ HECHO PARA TAREAS RÁPIDAS
 • Acciones rápidas: escribe / para traducir, resumir, corregir o explicar, o escribe las tuyas como simples archivos de texto.
 • Memoria: "/remember prefiero las unidades métricas" y todos los chats lo sabrán, uses la IA que uses.
 • Voz: mantén pulsada la tecla y habla; suéltala para parar.
-• Los chats recientes están a un clic, en una lista donde puedes buscar (Ctrl+H).
+• Los chats recientes están a un clic, en una lista donde puedes buscar (Ctrl+H); fija los que conserves y exporta cualquiera como Markdown.
+• Edita y reenvía un mensaje o regenera una respuesta; un indicador muestra cuánto se ha llenado el contexto del modelo.
 • Click to Do y acciones de Windows: envía texto o una imagen a Hotline AI desde otras aplicaciones.
 • Continuar en: lleva el chat a un terminal, a Open WebUI, a la interfaz web de llama.cpp, a LM Studio o a tu propio destino cuando necesites más espacio.
 • Atajos de teclado para los botones de la barra mientras el panel tenga el foco: nuevo chat, chats recientes, Configuración, fijar, capturas y selectores. Tus propios botones también pueden tener atajo. Requieren Ctrl, Alt o Win, para no interferir nunca al escribir.
@@ -40,14 +41,15 @@ NATIVO, LIGERO Y TUYO
 • Creado con WinUI 3: abre rápido, sigue tu tema claro u oscuro, sin navegador incrustado. Nativo en x64 y ARM64.
 • Respuestas enriquecidas: encabezados, listas, tablas, código con botón de Copiar, fórmulas matemáticas y dibujos sencillos.
 • Mantén Alt para mover o cambiar el tamaño del panel; fíjalo y elige si el chat crece hacia arriba o hacia abajo.
+• Accesible: funciona con el Narrador y otros lectores de pantalla, que leen en voz alta cada respuesta terminada, además de temas de contraste y solo con el teclado.
 • Todo es un archivo simple que puedes editar: configuración, conexiones, prompts, los botones de la barra.
 • Organiza la barra a tu manera: arrastra botones entre filas en Configuración, añade tus propios botones con tus propias imágenes y guarda los menos usados en un menú Más.
 • Configuración > Copia de seguridad traslada tu configuración a otro PC. Las claves de API nunca se exportan, y cualquier archivo que Hotline reemplace se respalda primero.
+• Configuración > Avanzado crea un paquete de soporte para informes de errores, sin nombres, rutas ni claves.
 • Herramientas, con cuidado: las conexiones de API pueden usar herramientas de tus servidores MCP; cualquier cosa que cambie algo te pregunta primero.
-• La tecla Copilot también puede actuar como tecla Ctrl derecha, si prefieres tener eso.
 
 PRIVADO POR DISEÑO
-Hotline AI no tiene servidores y no recopila nada: sin cuenta, sin analíticas, sin anuncios. Tus mensajes van únicamente al servicio de IA que elijas, bajo las condiciones de ese servicio. Las claves de API se quedan en Windows Credential Locker; el historial, la configuración y la memoria se quedan en tu PC. Gratis y de código abierto.
+Hotline AI no tiene servidores y no recopila nada: sin cuenta, sin analíticas, sin anuncios. Tus mensajes van únicamente al servicio de IA que elijas, bajo las condiciones de ese servicio. Las claves de API se quedan en el Administrador de credenciales de Windows; el historial, la configuración y la memoria se quedan en tu PC. Gratis y de código abierto.
 
 ¿No tienes la tecla Copilot? Configura cualquier atajo que quieras, por ejemplo Ctrl+Alt+H.
 
@@ -55,7 +57,7 @@ Hotline AI es una aplicación independiente y no está afiliada ni respaldada po
 
 ## Novedades de esta versión
 
-Mueve y redimensiona el panel: mantén Alt para usar los agarres, fíjalo y guarda posición y tamaño. El chat crece arriba o abajo y puede abrirse más ancho. Organiza las filas de botones en Configuración: arrastra entre izquierda, centro y derecha, añade botones con imágenes y usa un menú Más. Los botones se reparten por igual en la barra. Cada comando tiene atajo editable, incluido Detener. Continúa un chat en terminal, Open WebUI, llama.cpp, LM Studio o destinos propios. Configuración > Copia de seguridad exporta e importa tu ajuste, nunca claves de API. El ancho usa píxeles o % de pantalla y luce igual a cualquier escala de Windows. Herramientas MCP: «Permitir siempre» se recuerda en este PC y se revoca en Configuración > Herramientas; los secretos pueden pasar a Windows Credential Locker. También nuevo: indicador de pensamiento, sonidos al abrir y cerrar, /resume al escribir y mensajes al reabrir chats CLI. Archivos seguros: no se sobrescribe uno más nuevo, se conservan claves desconocidas y los reemplazados se respaldan en una carpeta. Corregí el foco de la tecla Copilot en Windows 11 26H2, capturar ventana desde la tecla, cambios de monitor y escala, y fallos de accesibilidad y seguridad. Esta actualización restablece una vez los ajustes y filas de botones al nuevo formato; tus conexiones se conservan y los archivos antiguos quedan en la carpeta de copias de seguridad.
+Edita y reenvía un mensaje, regenera una respuesta, y busca, fija y exporta chats como Markdown. Un indicador muestra cuánto se ha llenado el contexto del modelo. La primera ejecución te ayuda a elegir una IA que ya tienes o a añadir una clave de API. Se abre en el monitor bajo tu ratón; muévelo, redimensiónalo y fíjalo, incluso entre monitores con distinta escala. Organiza las filas de botones en Configuración, añade tus propios botones y un menú Más, y da un atajo a cada comando de la barra. Continúa un chat en un terminal, Open WebUI, llama.cpp o LM Studio. Configuración > Copia de seguridad exporta e importa tu configuración, nunca claves de API. Configuración > Avanzado crea un paquete de soporte para informes de errores, sin nombres, rutas ni claves. El Narrador y otros lectores de pantalla ahora leen los avisos y cada respuesta terminada (Ctrl+Shift+A la vuelve a leer). Más seguro: las claves de API solo viajan por https o a este PC, «Permitir siempre» de las herramientas MCP se puede revocar, los secretos de servidor pueden guardarse en el Administrador de credenciales y todo archivo que Hotline reemplaza se respalda antes. Esta actualización cambia una vez los ajustes y las filas de botones a un formato nuevo y duradero; tus conexiones se conservan y los archivos antiguos quedan en la carpeta de copias de seguridad.
 
 ## Características del producto
 
@@ -71,14 +73,14 @@ Mueve y redimensiona el panel: mantén Alt para usar los agarres, fíjalo y guar
 10. Una memoria que ven todos los chats, uses la IA que uses
 11. Entrada de voz al pulsar una tecla usando el reconocimiento de voz en línea de Windows
 12. Envía texto o imágenes desde Click to Do y otras apps; continúa chats en terminal, Open WebUI, llama.cpp o LM Studio
-13. Respuestas completas: tablas, código con Copiar, fórmulas y dibujos
-14. WinUI 3 nativo en x64 y ARM64; temas claro, oscuro y de contraste, tu color de énfasis, sin navegador incrustado
-15. Arrastra filas de botones en Configuración; botones propios con imágenes, menú Más y anchos de selector separados
+13. Respuestas completas: tablas, código con Copiar, fórmulas y dibujos; edita, regenera, busca, fija y exporta chats
+14. WinUI 3 nativo en x64 y ARM64; temas claro, oscuro y de contraste, tu color de énfasis; el Narrador lee cada respuesta
+15. Arrastra filas de botones en Configuración; botones propios con tus imágenes, menú Más y anchos de selector independientes
 16. Herramientas MCP opcionales para conexiones API; los cambios piden confirmación salvo que los permitas
-17. Sin cuenta, analíticas ni anuncios; claves en el Administrador de credenciales de Windows; gratis y código abierto
-18. Edita ajustes, conexiones, prompts y toolbar.json; valores erróneos avisan y copias protegen tus ediciones
+17. Sin cuenta de Hotline, analíticas ni anuncios; claves de API en el Administrador de credenciales de Windows; gratis y de código abierto
+18. Ajustes, conexiones, prompts y toolbar.json editables; los valores erróneos avisan y se revierten, y las copias protegen tus cambios
 19. Configuración > Copia de seguridad exporta e importa ajustes, barra, MCP, sonidos, conexiones, acciones rápidas y prompts; nunca claves de API
-20. Atajos en panel para botones de la barra y propios; mueve, fija y redimensiona con anchos en píxeles y chat amplio
+20. Atajos en el panel para los botones de la barra, también los tuyos; mueve, fija y redimensiona el panel, con ancho en píxeles o porcentaje y chat más ancho
 
 ## Textos de las capturas
 
