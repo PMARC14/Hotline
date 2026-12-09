@@ -48,7 +48,7 @@ public static class AgyProtocol
     /// (each run otherwise may start a detached updater that opens a console window).
     /// </summary>
     public static IReadOnlyDictionary<string, string>? Environment(ConnectionProfile p) =>
-        p.AutoUpdate ? null : new Dictionary<string, string> { ["AGY_CLI_DISABLE_AUTO_UPDATE"] = "1" };
+        p.AutoUpdate ? null : new Dictionary<string, string> { ["AGY_CLI_DISABLE_AUTO_UPDATE"] = "true" };
 
     public static IReadOnlyList<string> BuildArgs(ConnectionProfile p, string? addDir = null)
     {
