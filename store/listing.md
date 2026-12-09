@@ -183,7 +183,7 @@ Claude Code, Codex, the Antigravity CLI or an AI API requires your own account w
 
 ## What's new in this version
 
-<!-- 0.7 Store update (2026-12-09), about 1,180 of 1,500 characters. For 1.0: add a sentence for local-model presets (item I)
+<!-- 0.7 Store update (2026-12-09), about 1,120 of 1,500 characters. For 1.0: add a sentence for local-model presets (item I)
 and retranslate the changed sentences. -->
 
 Edit and resend a message, regenerate an answer, and search, pin and export chats as Markdown. A meter shows how full the model's context is. The first run helps you pick an AI you already have or add an API key. It opens on the monitor under your mouse; move, resize and pin it, across monitors with different scaling. Arrange the button rows in Settings, add your own buttons and a More menu, and give every bar command a shortcut. Continue a chat in a terminal, Open WebUI, llama.cpp or LM Studio. Settings > Backup exports and imports your setup, never API keys. Settings > Advanced makes a support bundle for bug reports, with names, paths and keys removed. Narrator and other screen readers now read notices and each finished answer (Ctrl+Shift+A reads it again). Safer: API keys go only over https or to this PC, "Always allow" for MCP tools can be revoked, server secrets can live in Credential Locker, and every file Hotline replaces is backed up first. This update moves settings and button rows to a new, lasting file format once; your connections are kept and the old files are saved in the backups folder.
@@ -251,7 +251,7 @@ PMARC14
   policy). Payments/purchases: No in-app purchases; optional donation links in Settings > About.
 - Generative AI: Yes. Notes for certification: "Hotline AI is a client for AI services the user configures with their
   own account or key; it hosts no model. Each answer has a ⋯ menu with 'Report this answer', which opens the
-  provider's report page (Anthropic or Google). Content filtering is done by the chosen provider; local models run on
+  provider's report page (Anthropic, Google or OpenAI). Content filtering is done by the chosen provider; local models run on
   the user's PC. Problems with Hotline itself: github.com/PMARC14/Hotline/issues. To test without an account, add a
   connection of type 'Local model' or use any OpenAI-compatible API key."
 - System requirements: Windows 11 22H2 or later; x64 or ARM64. A Copilot key is optional (any shortcut works).

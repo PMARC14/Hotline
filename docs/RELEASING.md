@@ -43,4 +43,5 @@ Store updates are built in GitHub Actions and uploaded to Partner Center by hand
        --publisher-display-name "<Package/Properties/PublisherDisplayName>" --display-name "Hotline AI"
      ```
 2. **Optional localized Store images:** install the build (`scripts/install.sh`), run `scripts/make-store-panels.sh`, then `scripts/make-store-localized.sh` (outputs to `artifacts/store/<lang>/`).
-3. **Submit in Partner Center:** follow [store/listing.md](../store/listing.md) to upload the `.msixbundle`, update listing copy (`store/listings/<tag>.md`), and submit.
+3. **Check the listing text:** `python scripts/check-store-listings.py` checks every language against Partner Center's limits (lengths, 20 features, 4 captions, 7 search terms of at most 21 words).
+4. **Submit in Partner Center:** follow [store/listing.md](../store/listing.md) to upload the `.msixbundle`, update listing copy (`store/listings/<tag>.md`), and submit.
