@@ -1,7 +1,7 @@
 # Store listing: Hotline AI, Hindi
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Hindi. Product name stays "Hotline AI".
+Center › the submission › Store listings › Hindi. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 ## Short description
 
@@ -92,3 +92,15 @@ Hotline AI एक स्वतंत्र ऐप है और यह Microsoft
 ## Search terms
 
 AI चैट सहायक, Copilot कुंजी शॉर्टकट, Claude Code एकीकरण, Codex Gemini CLI, Anthropic OpenAI API कुंजी, OpenRouter संगत, स्थानीय LLM llama.cpp
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

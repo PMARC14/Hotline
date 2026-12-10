@@ -1,7 +1,7 @@
 # Store listing: Hotline AI, Turkish
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Turkish. Product name stays "Hotline AI".
+Center › the submission › Store listings › Turkish. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 ## Short description
 
@@ -92,3 +92,15 @@ Bir iletiyi düzenleyip yeniden gönderin, yanıtı yeniden oluşturun; sohbetle
 ## Search terms
 
 Yapay zekâ asistanı, Copilot tuşu kısayolu, Claude Code entegrasyonu, Codex Gemini CLI, Anthropic OpenAI API, OpenRouter uyumlu, Yerel LLM llama.cpp
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

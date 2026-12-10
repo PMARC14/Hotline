@@ -1,7 +1,7 @@
 # Store listing: Hotline AI, Indonesian
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Indonesian. Product name stays "Hotline AI".
+Center › the submission › Store listings › Indonesian. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 ## Short description
 
@@ -92,3 +92,15 @@ Edit lalu kirim ulang pesan, buat ulang jawaban, serta cari, sematkan, dan ekspo
 ## Search terms
 
 Asisten obrolan AI, Pintasan tombol Copilot, Integrasi Claude Code, Codex Gemini CLI, Kunci API Anthropic OpenAI, Kompatibel OpenRouter, LLM lokal llama.cpp
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

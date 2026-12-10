@@ -1,7 +1,7 @@
 # Store listing: Hotline AI, Dutch
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Dutch. Product name stays "Hotline AI".
+Center › the submission › Store listings › Dutch. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 ## Short description
 
@@ -92,3 +92,15 @@ Bewerk een bericht en verstuur het opnieuw, genereer een antwoord opnieuw, en zo
 ## Search terms
 
 AI-chatassistent, Copilot-toets sneltoets, Claude Code integratie, Codex Gemini CLI, Anthropic OpenAI API-sleutel, OpenRouter compatibel, Lokaal LLM llama.cpp
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

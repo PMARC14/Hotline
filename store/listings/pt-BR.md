@@ -1,7 +1,7 @@
 # Store listing: Hotline AI, Portuguese (Brazil)
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Portuguese (Brazil). Product name stays "Hotline AI".
+Center › the submission › Store listings › Portuguese (Brazil). Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 ## Short description
 
@@ -92,3 +92,15 @@ Edite e reenvie uma mensagem, gere uma resposta de novo e pesquise, fixe e expor
 ## Search terms
 
 Assistente chat IA, Atalho tecla Copilot, Integração Claude Code, Codex Gemini CLI, API Anthropic OpenAI, Compatível OpenRouter, LLM local llama.cpp
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

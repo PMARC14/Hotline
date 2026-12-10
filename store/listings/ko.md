@@ -1,7 +1,7 @@
 # Store listing: Hotline AI, Korean
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Korean. Product name stays "Hotline AI".
+Center › the submission › Store listings › Korean. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 
 ## Short description
@@ -93,3 +93,15 @@ Hotline AI는 독립 앱이며 Microsoft, Anthropic, Google, OpenAI와 제휴하
 ## Search terms
 
 AI 채팅 어시스턴트, Copilot 키 단축키, Claude Code 연동, Codex Gemini CLI, Anthropic OpenAI API 키, OpenRouter 호환, 로컬 LLM llama.cpp
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

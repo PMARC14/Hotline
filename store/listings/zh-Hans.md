@@ -1,7 +1,7 @@
 # Store listing: Hotline AI, Chinese (Simplified)
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Chinese (Simplified). Product name stays "Hotline AI".
+Center › the submission › Store listings › Chinese (Simplified). Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 
 ## Short description
@@ -93,3 +93,15 @@ Hotline AI 是一款独立应用，与 Microsoft、Anthropic、Google 或 OpenAI
 ## Search terms
 
 AI 聊天助手, Copilot 键快捷键, Claude Code 集成, Codex Gemini CLI, Anthropic OpenAI API 密钥, 兼容 OpenRouter, 本地 LLM llama.cpp
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

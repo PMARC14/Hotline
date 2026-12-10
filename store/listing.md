@@ -70,8 +70,10 @@ listing, and Partner Center asks for all of them before you can submit. Open eac
 paste, from `store/listings/<file>`, the **Short description**, **Description**, **What's new**, **Product features**,
 **Screenshot captions** and **Search terms** (each file has them as sections in the same order, with these English headings;
 only the text under them is translated), set the product name to `Hotline AI`, and upload that language's pictures from `artifacts/store/<lang>/`
-(`screenshot-1..4.png`, `poster-1440x2160.png`, `boxart-2160x2160.png`). The shared fields (license, copyright, developer,
-logos, short title) are entered once, not per language. If a language's page asks for its own trailer or Super hero art, use
+(`screenshot-1..4.png`, `poster-1440x2160.png`, `boxart-2160x2160.png`). Each language's listing also has
+**Copyright and trademark info**, **Additional license terms** and **Developed by**: paste them from the end of that language's
+file (the same English text in every language; a field left empty shows nothing in that language, it isn't filled from
+English). Logos and the short title are entered once. If a language's page asks for its own trailer or Super hero art, use
 the English files: the trailer has no speech or text besides the logo cards, and the hero art is the logo alone.
 
 | Partner Center language | File |
