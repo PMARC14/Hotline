@@ -92,7 +92,7 @@ Hotline AI 是一款独立应用，与 Microsoft、Anthropic、Google 或 OpenAI
 
 ## Search terms
 
-AI 聊天助手, Copilot 键快捷键, Claude Code 集成, Codex Gemini CLI, Anthropic OpenAI API 密钥, 兼容 OpenRouter, 本地 LLM llama.cpp
+AI 聊天助手, Copilot 键快捷键, Claude Code 集成, Codex Antigravity CLI, Anthropic OpenAI API 密钥, 兼容 OpenRouter, 本地 LLM llama.cpp
 
 ## Copyright and trademark info
 

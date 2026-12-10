@@ -53,7 +53,7 @@ Hotline AI không có máy chủ và không thu thập bất cứ điều gì: k
 
 Không có phím Copilot? Hãy đặt bất kỳ phím tắt nào bạn thích, ví dụ như Ctrl+Alt+H.
 
-Hotline AI là một ứng dụng độc lập và không liên kết hay được chứng thực bởi Microsoft, Anthropic, Google hoặc OpenAI. Việc sử dụng Claude Code, Codex, Antigravity CLI hoặc API của AI yêu cầu tài khoản của riêng bạn với dịch vụ đó.
+Hotline AI là một ứng dụng độc lập và không liên kết hay được chứng thực bởi Microsoft, Anthropic, Google hoặc OpenAI. Việc sử dụng Claude Code, Codex Antigravity CLI hoặc API của AI yêu cầu tài khoản của riêng bạn với dịch vụ đó.
 
 ## What's new in this version
 
@@ -91,7 +91,7 @@ Sửa rồi gửi lại tin nhắn, tạo lại câu trả lời, cùng tìm ki�
 
 ## Search terms
 
-Trợ lý AI, Phím tắt Copilot, Claude Code, Codex Gemini CLI, API Anthropic OpenAI, Tương thích OpenRouter, LLM cục bộ llama.cpp
+Trợ lý AI, Phím tắt Copilot, Claude Code, Codex Antigravity CLI, API Anthropic OpenAI, Tương thích OpenRouter, LLM cục bộ llama.cpp
 
 ## Copyright and trademark info
 

@@ -53,7 +53,7 @@ Hotline AI का कोई सर्वर नहीं है और यह �
 
 Copilot कुंजी नहीं है? अपनी पसंद का कोई भी शॉर्टकट सेट करें, उदाहरण के लिए Ctrl+Alt+H।
 
-Hotline AI एक स्वतंत्र ऐप है और यह Microsoft, Anthropic, Google या OpenAI से संबद्ध या उनके द्वारा समर्थित नहीं है। Claude Code, Codex, Antigravity CLI या किसी AI API का उपयोग करने के लिए उस सेवा पर आपका अपना खाता होना आवश्यक है।
+Hotline AI एक स्वतंत्र ऐप है और यह Microsoft, Anthropic, Google या OpenAI से संबद्ध या उनके द्वारा समर्थित नहीं है। Claude Code, Codex Antigravity CLI या किसी AI API का उपयोग करने के लिए उस सेवा पर आपका अपना खाता होना आवश्यक है।
 
 ## What's new in this version
 
@@ -91,7 +91,7 @@ Hotline AI एक स्वतंत्र ऐप है और यह Microsoft
 
 ## Search terms
 
-AI चैट सहायक, Copilot कुंजी शॉर्टकट, Claude Code एकीकरण, Codex Gemini CLI, Anthropic OpenAI API कुंजी, OpenRouter संगत, स्थानीय LLM llama.cpp
+AI चैट सहायक, Copilot कुंजी शॉर्टकट, Claude Code एकीकरण, Codex Antigravity CLI, Anthropic OpenAI API कुंजी, OpenRouter संगत, स्थानीय LLM llama.cpp
 
 ## Copyright and trademark info
 

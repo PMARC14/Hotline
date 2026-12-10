@@ -53,7 +53,7 @@ Hotline AI'ın sunucusu yoktur ve hiçbir şey toplamaz: Hesap yok, analiz yok, 
 
 Copilot tuşunuz yok mu? İstediğiniz kısayolu belirleyin, örneğin Ctrl+Alt+H.
 
-Hotline AI bağımsız bir uygulamadır; Microsoft, Anthropic, Google veya OpenAI ile bir bağlantısı ya da bu şirketlerin onayı yoktur. Claude Code, Codex, Antigravity CLI veya bir yapay zekâ API'si kullanmak, ilgili serviste kendi hesabınızın olmasını gerektirir.
+Hotline AI bağımsız bir uygulamadır; Microsoft, Anthropic, Google veya OpenAI ile bir bağlantısı ya da bu şirketlerin onayı yoktur. Claude Code, Codex Antigravity CLI veya bir yapay zekâ API'si kullanmak, ilgili serviste kendi hesabınızın olmasını gerektirir.
 
 ## What's new in this version
 
@@ -91,7 +91,7 @@ Bir iletiyi düzenleyip yeniden gönderin, yanıtı yeniden oluşturun; sohbetle
 
 ## Search terms
 
-Yapay zekâ asistanı, Copilot tuşu kısayolu, Claude Code entegrasyonu, Codex Gemini CLI, Anthropic OpenAI API, OpenRouter uyumlu, Yerel LLM llama.cpp
+Yapay zekâ asistanı, Copilot tuşu kısayolu, Claude Code entegrasyonu, Codex Antigravity CLI, Anthropic OpenAI API, OpenRouter uyumlu, Yerel LLM llama.cpp
 
 ## Copyright and trademark info
 

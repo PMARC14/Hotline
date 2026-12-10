@@ -53,7 +53,7 @@ Hotline AI tidak memiliki server dan tidak mengumpulkan apa pun: tanpa akun, tan
 
 Tidak ada tombol Copilot? Atur pintasan apa pun yang Anda suka, misalnya Ctrl+Alt+H.
 
-Hotline AI adalah aplikasi independen dan tidak berafiliasi dengan atau didukung oleh Microsoft, Anthropic, Google, atau OpenAI. Menggunakan Claude Code, Codex, Antigravity CLI, atau API AI memerlukan akun Anda sendiri di layanan tersebut.
+Hotline AI adalah aplikasi independen dan tidak berafiliasi dengan atau didukung oleh Microsoft, Anthropic, Google, atau OpenAI. Menggunakan Claude Code, Codex Antigravity CLI, atau API AI memerlukan akun Anda sendiri di layanan tersebut.
 
 ## What's new in this version
 
@@ -91,7 +91,7 @@ Edit lalu kirim ulang pesan, buat ulang jawaban, serta cari, sematkan, dan ekspo
 
 ## Search terms
 
-Asisten obrolan AI, Pintasan tombol Copilot, Integrasi Claude Code, Codex Gemini CLI, Kunci API Anthropic OpenAI, Kompatibel OpenRouter, LLM lokal llama.cpp
+Asisten obrolan AI, Pintasan tombol Copilot, Integrasi Claude Code, Codex Antigravity CLI, Kunci API Anthropic OpenAI, Kompatibel OpenRouter, LLM lokal llama.cpp
 
 ## Copyright and trademark info
 

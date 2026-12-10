@@ -54,7 +54,7 @@ Hotline AI는 자체 서버가 없으며 아무것도 수집하지 않습니다.
 
 Copilot 키가 없으신가요? Ctrl+Alt+H처럼 원하는 바로 가기 키를 설정하면 됩니다.
 
-Hotline AI는 독립 앱이며 Microsoft, Anthropic, Google, OpenAI와 제휴하거나 보증을 받지 않았습니다. Claude Code, Codex, Antigravity CLI 또는 AI API를 사용하려면 해당 서비스의 자체 계정이 필요합니다.
+Hotline AI는 독립 앱이며 Microsoft, Anthropic, Google, OpenAI와 제휴하거나 보증을 받지 않았습니다. Claude Code, Codex Antigravity CLI 또는 AI API를 사용하려면 해당 서비스의 자체 계정이 필요합니다.
 
 ## What's new in this version
 
@@ -92,7 +92,7 @@ Hotline AI는 독립 앱이며 Microsoft, Anthropic, Google, OpenAI와 제휴하
 
 ## Search terms
 
-AI 채팅 어시스턴트, Copilot 키 단축키, Claude Code 연동, Codex Gemini CLI, Anthropic OpenAI API 키, OpenRouter 호환, 로컬 LLM llama.cpp
+AI 채팅 어시스턴트, Copilot 키 단축키, Claude Code 연동, Codex Antigravity CLI, Anthropic OpenAI API 키, OpenRouter 호환, 로컬 LLM llama.cpp
 
 ## Copyright and trademark info
 

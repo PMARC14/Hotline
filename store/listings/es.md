@@ -53,7 +53,7 @@ Hotline AI no tiene servidores y no recopila nada: sin cuenta, sin analíticas, 
 
 ¿No tienes la tecla Copilot? Configura cualquier atajo que quieras, por ejemplo Ctrl+Alt+H.
 
-Hotline AI es una aplicación independiente y no está afiliada ni respaldada por Microsoft, Anthropic, Google ni OpenAI. Usar Claude Code, Codex, Antigravity CLI o una API de IA requiere tu propia cuenta en dicho servicio.
+Hotline AI es una aplicación independiente y no está afiliada ni respaldada por Microsoft, Anthropic, Google ni OpenAI. Usar Claude Code, Codex Antigravity CLI o una API de IA requiere tu propia cuenta en dicho servicio.
 
 ## What's new in this version
 
@@ -91,7 +91,7 @@ Edita y reenvía un mensaje, regenera una respuesta, y busca, fija y exporta cha
 
 ## Search terms
 
-Asistente chat IA, Atajo tecla Copilot, Integración Claude Code, Codex Gemini CLI, API Anthropic OpenAI, Compatible OpenRouter, LLM local llama.cpp
+Asistente chat IA, Atajo tecla Copilot, Integración Claude Code, Codex Antigravity CLI, API Anthropic OpenAI, Compatible OpenRouter, LLM local llama.cpp
 
 ## Copyright and trademark info
 

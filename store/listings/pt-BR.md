@@ -91,7 +91,7 @@ Edite e reenvie uma mensagem, gere uma resposta de novo e pesquise, fixe e expor
 
 ## Search terms
 
-Assistente chat IA, Atalho tecla Copilot, Integração Claude Code, Codex Gemini CLI, API Anthropic OpenAI, Compatível OpenRouter, LLM local llama.cpp
+Assistente chat IA, Atalho tecla Copilot, Integração Claude Code, Codex Antigravity CLI, API Anthropic OpenAI, Compatível OpenRouter, LLM local llama.cpp
 
 ## Copyright and trademark info
 

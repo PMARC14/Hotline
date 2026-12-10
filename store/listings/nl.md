@@ -91,7 +91,7 @@ Bewerk een bericht en verstuur het opnieuw, genereer een antwoord opnieuw, en zo
 
 ## Search terms
 
-AI-chatassistent, Copilot-toets sneltoets, Claude Code integratie, Codex Gemini CLI, Anthropic OpenAI API-sleutel, OpenRouter compatibel, Lokaal LLM llama.cpp
+AI-chatassistent, Copilot-toets sneltoets, Claude Code integratie, Codex Antigravity CLI, Anthropic OpenAI API-sleutel, OpenRouter compatibel, Lokaal LLM llama.cpp
 
 ## Copyright and trademark info
 

@@ -241,7 +241,7 @@ Hotline AI: your AI on the Copilot key
 
 ## Search terms (up to 7; 40 characters each, at most 21 words in all; 7 keywords of up to 3 words = 21 words. Adds Codex, assistant, LLM and shortcut to the earlier seven)
 
-AI chat assistant, Copilot key shortcut, Claude Code integration, Codex Gemini CLI, Anthropic OpenAI API key, OpenRouter compatible, Local LLM llama.cpp
+AI chat assistant, Copilot key shortcut, Claude Code integration, Codex Antigravity CLI, Anthropic OpenAI API key, OpenRouter compatible, Local LLM llama.cpp
 
 ## Copyright and trademark info
 

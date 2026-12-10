@@ -91,7 +91,7 @@ Bearbeite eine Nachricht und sende sie erneut, generiere eine Antwort neu, durch
 
 ## Search terms
 
-KI-Chat-Assistent, Copilot-Taste Tastenkürzel, Claude Code Integration, Codex Gemini CLI, Anthropic OpenAI API-Schlüssel, OpenRouter-kompatibel, Lokales LLM llama.cpp
+KI-Chat-Assistent, Copilot-Taste Tastenkürzel, Claude Code Integration, Codex Antigravity CLI, Anthropic OpenAI API-Schlüssel, OpenRouter-kompatibel, Lokales LLM llama.cpp
 
 ## Copyright and trademark info
 
