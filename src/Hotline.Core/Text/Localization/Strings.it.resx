@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>Limiti di utilizzo</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>Controlla i limiti di utilizzo</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>L'indicatore di utilizzo mostra quanto resta del tuo piano. Le risposte lo riportano man mano; per Claude Code, Codex e agy Hotline chiede anche alla CLI (senza turno del modello) quando apri l'indicatore e la lettura ha più di due minuti. Disattivato: solo ciò che riportano le risposte, e Aggiorna.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Questa connessione non riporta limiti di utilizzo.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Aggiorna</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Nessuna lettura ancora. Riapri dopo una risposta o premi Aggiorna.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} usato</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>azzerato nel frattempo</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Alle {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Limiti di utilizzo</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>L'anello di utilizzo mostra quanto resta del piano dell'IA attuale: i limiti di 5 ore e settimanali di Claude Code e Codex, i gruppi di modelli di agy e i limiti di richieste e token di una chiave API. Aggiungilo in Impostazioni › Finestra › Righe di pulsanti; Ctrl+Shift+L mostra i numeri. Le risposte li riportano man mano, senza costi. Per Claude Code, Codex e agy, aprire i numeri chiede anche alla CLI se la lettura ha più di due minuti; non usa nessun turno del modello e non si controlla nulla mentre il pannello è nascosto. Aggiorna chiede di nuovo.
+I modelli locali, l'API Gemini e i server che non riportano limiti non mostrano l'anello. Impostazioni › Chat e cronologia › Controlla i limiti di utilizzo disattiva i controlli automatici.</value></data>
 </root>

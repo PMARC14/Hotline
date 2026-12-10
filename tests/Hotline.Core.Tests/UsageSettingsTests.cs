@@ -43,4 +43,11 @@ public sealed class UsageSettingsTests : TempDirTest
         item.Set(s, false);
         Assert.False(s.Chat.UsageMeter);
     }
+
+    [Fact]
+    public void The_guide_explains_the_usage_meter()
+    {
+        Assert.Contains("Usage", Guide.Sections);
+        Assert.Contains("Ctrl+Shift+L", Strings.ResourceManager.GetString(Guide.BodyKey("Usage"), System.Globalization.CultureInfo.InvariantCulture));
+    }
 }

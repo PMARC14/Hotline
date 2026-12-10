@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>Limites de uso</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>Verificar limites de uso</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>O medidor de uso mostra quanto resta do seu plano. As respostas informam isso conforme chegam; para Claude Code, Codex e agy, o Hotline também pergunta à CLI (sem turno do modelo) quando você abre o medidor e a leitura tem mais de dois minutos. Desativado: só o que as respostas informam, e Atualizar.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Esta conexão não informa limites de uso.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Ainda sem leitura. Abra de novo após uma resposta ou pressione Atualizar.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} usado</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>reiniciado desde então</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Às {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Limites de uso</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>O anel de uso mostra quanto resta do plano da IA atual: os limites de 5 horas e semanais do Claude Code e do Codex, os grupos de modelos do agy e os limites de solicitações e tokens de uma chave de API. Adicione-o em Configurações › Janela › Linhas de botões; Ctrl+Shift+L mostra os números. As respostas os informam conforme chegam, sem custo. Para Claude Code, Codex e agy, abrir os números também pergunta à CLI quando a leitura tem mais de dois minutos; isso não usa turno do modelo, e nada é verificado enquanto o painel está oculto. Atualizar pergunta de novo.
+Modelos locais, a API do Gemini e servidores que não informam limites não mostram o anel. Configurações › Chat e histórico › Verificar limites de uso desativa as verificações automáticas.</value></data>
 </root>

@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>Batas penggunaan</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>Periksa batas penggunaan</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Pengukur penggunaan menunjukkan sisa paket Anda. Jawaban melaporkannya saat datang; untuk Claude Code, Codex, dan agy, Hotline juga bertanya ke CLI (tanpa giliran model) saat Anda membuka pengukur dan datanya lebih dari dua menit. Nonaktif: hanya yang dilaporkan jawaban, dan Segarkan.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Koneksi ini tidak melaporkan batas penggunaan.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Segarkan</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Belum ada data. Buka lagi setelah ada jawaban, atau tekan Segarkan.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} terpakai</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>sudah direset</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Per {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Batas penggunaan</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Cincin penggunaan menunjukkan sisa paket AI saat ini: batas 5 jam dan mingguan Claude Code dan Codex, grup model agy, serta batas permintaan dan token sebuah kunci API. Tambahkan di Pengaturan › Jendela › Baris tombol; Ctrl+Shift+L menampilkan angkanya. Jawaban melaporkannya saat datang, tanpa biaya. Untuk Claude Code, Codex, dan agy, membuka angka juga bertanya ke CLI bila datanya lebih dari dua menit; itu tidak memakai giliran model, dan tidak ada yang diperiksa selama panel tersembunyi. Segarkan bertanya lagi.
+Model lokal, API Gemini, dan server yang tidak melaporkan batas tidak menampilkan cincin ini. Pengaturan › Obrolan dan riwayat › Periksa batas penggunaan mematikan pemeriksaan otomatis.</value></data>
 </root>

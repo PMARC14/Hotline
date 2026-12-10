@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>Ліміти використання</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>Перевіряти ліміти використання</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Лічильник використання показує, скільки залишилося у вашому плані. Відповіді повідомляють це щоразу; для Claude Code, Codex і agy Hotline також питає CLI (без ходу моделі), коли ви відкриваєте лічильник, а показник старший за дві хвилини. Вимкнено: лише те, що повідомляють відповіді, і Оновити.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Це з'єднання не повідомляє лімітів використання.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Оновити</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Показників ще немає. Відкрийте це знову після відповіді або натисніть Оновити.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: використано {1}</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>відтоді скинуто</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Станом на {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Ліміти використання</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Кільце використання показує, скільки залишилося в плані поточного ШІ: 5-годинні й тижневі ліміти Claude Code і Codex, групи моделей agy, а також ліміти запитів і токенів ключа API. Додайте його в Настройки › Вікно › Рядки кнопок; Ctrl+Shift+L показує числа. Відповіді повідомляють їх щоразу й безкоштовно. Для Claude Code, Codex і agy відкриття чисел також запитує CLI, якщо показник старший за дві хвилини; це не витрачає ходу моделі, а поки панель прихована, нічого не перевіряється. Оновити запитує знову.
+Локальні моделі, Gemini API і сервери, які не повідомляють лімітів, не показують кільця. Настройки › Чат та історія › Перевіряти ліміти використання вимикає автоматичні перевірки.</value></data>
 </root>

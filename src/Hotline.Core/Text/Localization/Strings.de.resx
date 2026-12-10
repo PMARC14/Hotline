@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>Nutzungslimits</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>Nutzungslimits prüfen</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Die Nutzungsanzeige zeigt, wie viel von Ihrem Tarif übrig ist. Antworten melden es laufend; bei Claude Code, Codex und agy fragt Hotline außerdem die CLI (ohne Modellaufruf), wenn Sie die Anzeige öffnen und der Wert älter als zwei Minuten ist. Aus: nur was Antworten melden, und Aktualisieren.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Diese Verbindung meldet keine Nutzungslimits.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Noch kein Wert. Öffnen Sie dies nach einer Antwort erneut oder wählen Sie Aktualisieren.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} genutzt</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>inzwischen zurückgesetzt</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Stand {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Nutzungslimits</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Der Nutzungsring zeigt, wie viel vom Tarif der aktuellen KI übrig ist: die 5-Stunden- und Wochenlimits von Claude Code und Codex, die Modellgruppen von agy und die Anfrage- und Token-Limits eines API-Schlüssels. Fügen Sie ihn unter Einstellungen › Fenster › Schaltflächenzeilen hinzu; Ctrl+Shift+L zeigt die Zahlen. Antworten melden sie laufend und kostenlos. Bei Claude Code, Codex und agy fragt das Öffnen der Zahlen außerdem die CLI, wenn der Wert älter als zwei Minuten ist; das braucht keinen Modellaufruf, und solange das Fenster ausgeblendet ist, wird nichts geprüft. Aktualisieren fragt erneut.
+Lokale Modelle, die Gemini-API und Server, die keine Limits melden, zeigen den Ring nicht. Einstellungen › Chat und Verlauf › Nutzungslimits prüfen schaltet die automatischen Prüfungen aus.</value></data>
 </root>

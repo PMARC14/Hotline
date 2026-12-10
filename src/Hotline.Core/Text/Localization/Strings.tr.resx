@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>Kullanım sınırları</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>Kullanım sınırlarını denetle</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Kullanım ölçer, planınızdan ne kadar kaldığını gösterir. Yanıtlar geldikçe bunu bildirir; Claude Code, Codex ve agy için ölçeri açtığınızda değer iki dakikadan eskiyse Hotline CLI'ya da sorar (model turu olmadan). Kapalı: yalnızca yanıtların bildirdiği ve Yenile.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Bu bağlantı kullanım sınırı bildirmiyor.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Henüz değer yok. Bir yanıttan sonra yeniden açın veya Yenile'ye basın.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} kullanıldı</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>o zamandan beri sıfırlandı</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>{0} itibarıyla</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Kullanım sınırları</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Kullanım halkası, geçerli yapay zekânın planından ne kadar kaldığını gösterir: Claude Code ve Codex'in 5 saatlik ve haftalık sınırları, agy'nin model grupları ve bir API anahtarının istek ve token sınırları. Ayarlar › Pencere › Düğme satırları'ndan ekleyin; Ctrl+Shift+L sayıları gösterir. Yanıtlar bunları geldikçe ücretsiz bildirir. Claude Code, Codex ve agy için sayıları açmak, değer iki dakikadan eskiyse CLI'ya da sorar; bu bir model turu kullanmaz ve panel gizliyken hiçbir şey denetlenmez. Yenile yeniden sorar.
+Yerel modeller, Gemini API ve sınır bildirmeyen sunucular halkayı göstermez. Ayarlar › Sohbet ve geçmiş › Kullanım sınırlarını denetle otomatik denetimleri kapatır.</value></data>
 </root>

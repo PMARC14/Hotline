@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>Limity użycia</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>Sprawdzaj limity użycia</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Wskaźnik użycia pokazuje, ile zostało z Twojego planu. Odpowiedzi podają to na bieżąco; w przypadku Claude Code, Codex i agy Hotline pyta też CLI (bez tury modelu), gdy otworzysz wskaźnik, a odczyt ma ponad dwie minuty. Wyłączone: tylko to, co podają odpowiedzi, oraz Odśwież.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>To połączenie nie podaje limitów użycia.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Odśwież</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Brak odczytu. Otwórz to ponownie po odpowiedzi lub naciśnij Odśwież.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: wykorzystano {1}</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>od tego czasu zresetowany</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Stan na {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Limity użycia</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Pierścień użycia pokazuje, ile zostało z planu bieżącej AI: 5-godzinne i tygodniowe limity Claude Code i Codex, grupy modeli agy oraz limity żądań i tokenów klucza API. Dodaj go w Ustawienia › Okno › Wiersze przycisków; Ctrl+Shift+L pokazuje liczby. Odpowiedzi podają je na bieżąco i bez kosztów. W przypadku Claude Code, Codex i agy otwarcie liczb pyta też CLI, gdy odczyt ma ponad dwie minuty; nie zużywa to tury modelu, a gdy panel jest ukryty, nic nie jest sprawdzane. Odśwież pyta ponownie.
+Modele lokalne, API Gemini i serwery, które nie podają limitów, nie pokazują pierścienia. Ustawienia › Czat i historia › Sprawdzaj limity użycia wyłącza automatyczne sprawdzanie.</value></data>
 </root>

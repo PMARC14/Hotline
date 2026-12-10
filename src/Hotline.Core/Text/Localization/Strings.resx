@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>Usage limits</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>Check usage limits</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>The usage meter shows how much of your plan is left. Answers report it as they come; for Claude Code, Codex and agy Hotline also asks the CLI (no model turn) when you open the meter and its reading is over two minutes old. Off: only what answers report, and Refresh.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>This connection reports no usage limits.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>No reading yet. Open this again after an answer, or press Refresh.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} used</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>reset since</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>As of {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Usage limits</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>The usage ring shows how much of the current AI's plan is left: Claude Code's and Codex's 5-hour and weekly limits, agy's model groups, and an API key's request and token limits. Add it in Settings › Window › Button rows; Ctrl+Shift+L shows the numbers. Answers report them as they come, at no cost. For Claude Code, Codex and agy, opening the numbers also asks the CLI when the reading is over two minutes old; that uses no model turn, and nothing is checked while the panel is hidden. Refresh asks again.
+Local models, the Gemini API and servers that report no limits don't show the ring. Settings › Chat and history › Check usage limits turns the automatic checks off.</value></data>
 </root>

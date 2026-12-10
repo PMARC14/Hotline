@@ -89,6 +89,9 @@ internal sealed class NoticeArea(PopupWindow popup, FileLog log)
         bar.Loaded += Loaded;
     }
 
+    /// <summary>Whether a bar with this tag is showing.</summary>
+    public bool IsShowing(string tag) => Panel.Children.OfType<InfoBar>().Any(b => tag.Equals(b.Tag));
+
     public void Remove(string tag)
     {
         foreach (var old in Panel.Children.OfType<InfoBar>().Where(b => tag.Equals(b.Tag)).ToList()) Panel.Children.Remove(old);

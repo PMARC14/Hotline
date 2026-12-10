@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>Limites d'utilisation</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>Vérifier les limites d'utilisation</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>La jauge d'utilisation indique ce qu'il reste de votre forfait. Les réponses l'indiquent au fil de l'eau ; pour Claude Code, Codex et agy, Hotline interroge aussi la CLI (sans tour du modèle) quand vous ouvrez la jauge et que sa valeur date de plus de deux minutes. Désactivé : seulement ce qu'indiquent les réponses, et Actualiser.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Cette connexion n'indique aucune limite d'utilisation.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Aucune valeur pour l'instant. Rouvrez ceci après une réponse ou choisissez Actualiser.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0} : {1} utilisé</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>réinitialisé depuis</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>À {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Limites d'utilisation</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>L'anneau d'utilisation indique ce qu'il reste du forfait de l'IA actuelle : les limites sur 5 heures et hebdomadaires de Claude Code et de Codex, les groupes de modèles d'agy, et les limites de requêtes et de jetons d'une clé d'API. Ajoutez-le dans Paramètres › Fenêtre › Lignes de boutons ; Ctrl+Shift+L affiche les chiffres. Les réponses les indiquent au fil de l'eau, sans frais. Pour Claude Code, Codex et agy, ouvrir les chiffres interroge aussi la CLI quand la valeur date de plus de deux minutes ; cela n'utilise aucun tour du modèle, et rien n'est vérifié tant que le panneau est masqué. Actualiser interroge à nouveau.
+Les modèles locaux, l'API Gemini et les serveurs qui n'indiquent aucune limite n'affichent pas l'anneau. Paramètres › Conversation et historique › Vérifier les limites d'utilisation désactive les vérifications automatiques.</value></data>
 </root>

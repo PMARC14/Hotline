@@ -1060,4 +1060,13 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Bar_usage" xml:space="preserve"><value>उपयोग सीमाएँ</value></data>
   <data name="Set_UsageMeter" xml:space="preserve"><value>उपयोग सीमाएँ जाँचें</value></data>
   <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>उपयोग मीटर दिखाता है कि आपके प्लान में कितना बचा है। जवाब आते ही इसे बताते हैं; Claude Code, Codex और agy के लिए, जब आप मीटर खोलते हैं और उसकी रीडिंग दो मिनट से पुरानी हो, तो Hotline CLI से भी पूछता है (मॉडल टर्न के बिना)। बंद: केवल जवाबों से मिली जानकारी, और रीफ़्रेश।</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>यह कनेक्शन कोई उपयोग सीमा नहीं बताता।</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>रीफ़्रेश करें</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>अभी कोई रीडिंग नहीं। किसी जवाब के बाद इसे फिर खोलें, या रीफ़्रेश दबाएँ।</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} उपयोग हुआ</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>तब से रीसेट हो चुका</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>{0} तक</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>उपयोग सीमाएँ</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>उपयोग रिंग दिखाती है कि मौजूदा AI के प्लान में कितना बचा है: Claude Code और Codex की 5 घंटे और साप्ताहिक सीमाएँ, agy के मॉडल समूह, और किसी API कुंजी की अनुरोध और टोकन सीमाएँ। इसे सेटिंग्स › विंडो › बटन पंक्तियाँ में जोड़ें; Ctrl+Shift+L संख्याएँ दिखाता है। जवाब आते ही इन्हें बिना किसी लागत के बताते हैं। Claude Code, Codex और agy के लिए, संख्याएँ खोलने पर रीडिंग दो मिनट से पुरानी हो तो CLI से भी पूछा जाता है; इसमें कोई मॉडल टर्न नहीं लगता, और पैनल छिपा रहने पर कुछ भी जाँचा नहीं जाता। रीफ़्रेश फिर से पूछता है।
+लोकल मॉडल, Gemini API और जो सर्वर कोई सीमा नहीं बताते, उनमें रिंग नहीं दिखती। सेटिंग्स › चैट और इतिहास › उपयोग सीमाएँ जाँचें स्वचालित जाँच बंद करता है।</value></data>
 </root>
