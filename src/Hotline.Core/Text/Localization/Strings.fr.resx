@@ -1046,4 +1046,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 ouvre le menu du panneau. Choisissez Déplacer ou Redimensionner, utilisez les touches de direction, puis Enter pour terminer ou Esc pour annuler.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json a été écrit par une version plus récente de Hotline (version {0} ; celle-ci écrit {1}), Hotline ne l'écrasera donc pas. Mettez Hotline à jour ou modifiez le fichier manuellement.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json a été écrit par une version plus récente de Hotline (version {0}), Hotline ne l'écrasera donc pas. Mettez Hotline à jour ou modifiez le fichier manuellement.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 heures</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Hebdomadaire</value></data>
 </root>

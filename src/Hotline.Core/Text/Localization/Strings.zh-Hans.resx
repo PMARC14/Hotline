@@ -1046,4 +1046,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 可打开面板菜单。选择“移动”或“调整大小”，使用方向键，然后按 Enter 完成或按 Esc 取消。</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json 是由较新版本的 Hotline (版本 {0}；此版本写入 {1}) 编写的，因此 Hotline 不会覆盖它。请更新 Hotline，或手动编辑该文件。</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json 是由较新版本的 Hotline (版本 {0}) 编写的，因此 Hotline 不会覆盖它。请更新 Hotline，或手动编辑该文件。</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 小时</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>每周</value></data>
 </root>
