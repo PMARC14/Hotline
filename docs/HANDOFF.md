@@ -2,7 +2,7 @@
 
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
-**State (2026-12-09):** `main` has everything to #97 (1.0 road items 1–3 except I, review fixes); newest prerelease v0.7.20,
+**State (2026-12-09):** `main` has everything to #100 (1.0 road items 1–3 except I, review fixes, Copilot key focus fixes);
 stable v0.6.4. Next: the 0.7 Store update (listing ready in all 17 languages), then item I and 1.0 ([Roadmap](#roadmap)). Open PR:
 #93 (1.1 plugins). The laptop is the development PC again.
 
@@ -20,7 +20,7 @@ Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copi
 
 | Item | Value |
 |---|---|
-| Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases (newest v0.7.20; the review fixes are in v0.7.19 and later); **Actions › Promote** makes one stable |
+| Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases (the Copilot key focus fixes are in v0.7.21 and later); **Actions › Promote** makes one stable |
 | Branch | `main` (`version.txt` 0.7, 3,529 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next: the 0.7.N.0 update ([Release › Store update](#store-update)), then 1.0 |
 | Test PCs | Desktop: Windows 11 26H2 (build 26300), no NPU (no Click to Do), two monitors (3840x2160 at 150 % main, 1440x2560 at 100 % portrait); v0.7.15 installed, its settings.json still has `window.anchor.monitor: "active"`. Laptop (development PC since 2026-12-08): Copilot key, local dev-signed builds (the release `Hotline.cer` isn't trusted there yet), agy 1.5.25, "Start with Windows" on (leave it) |
@@ -110,7 +110,7 @@ subject, other thumbprint), so a PC that has only run local builds must trust `H
 
 The 0.7 update (owner steps; the listing text is ready):
 1. `python scripts/check-store-listings.py` prints `ok` for all 17 files.
-2. **Actions › Store › Run workflow** with the newest prerelease's version (v0.7.20 on 2026-12-09: `0.7.20`), *Submit* off; download
+2. **Actions › Store › Run workflow** with the newest prerelease's version (for example `0.7.22`), *Submit* off; download
    the artifact `hotline-store-<version>.0`.
 3. Partner Center: [store/listing.md](../store/listing.md) › Submission guide (text for every language; the uploaded
    pictures and trailer stay). New pictures per language, if wanted: `scripts/make-store-panels.sh` then
@@ -158,7 +158,8 @@ secret scrubbing, the single-`RichTextBlock` transcript.
   pass per PR series; none for small changes), **verify every finding against the code** (about a third are wrong), fix with
   a test, `bash scripts/ci-local.sh --repeat 3`, PR. Merges need green GitHub checks (ruleset, no bypass): ask the owner
   before lifting the required check. The owner merges unless they say otherwise.
-- The owner's PC: no smoke tests and no automated mouse or key input. After an install or test, leave Hotline in the tray
+- The owner's PC: no smoke tests; automated input only through `tests/input/focus.ps1` with the owner's OK for that run
+  ([TESTING.md](TESTING.md) › Real-input checks). After an install or test, leave Hotline in the tray
   with the panel closed (`hotline://tray`); never open visible windows, type or use the clipboard without asking. UI changes
   are checked by eye by the owner (or `hotline://selftest` PNGs in `~/.hotline/logs/selftest/`), never by window rectangles
   alone. Restore changed config files byte for byte; backups go to a dated folder in `Downloads` and are deleted once
