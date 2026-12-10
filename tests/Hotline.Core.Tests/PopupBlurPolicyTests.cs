@@ -84,4 +84,13 @@ public sealed class PopupBlurPolicyTests
     [InlineData("Chrome_WidgetWin_1", true, true, false, false)] // a browser a CLI opens to sign in
     public void Only_a_console_of_a_program_hotline_started_keeps_the_panel(string cls, bool ours, bool recent, bool reclaimed, bool expected) =>
         Assert.Equal(expected, PopupBlurPolicy.IsOurConsole(cls, () => ours, recent, reclaimed));
+
+    [Theory]
+    [InlineData(true, 200, false)]   // right after opening: the take-back handles focus moves (WinUI's events)
+    [InlineData(true, 1499, false)]
+    [InlineData(true, 1500, true)]   // later: a move to another app's window is a click away even without a Deactivated
+    [InlineData(true, 60000, true)]
+    [InlineData(false, 60000, false)] // already closed
+    public void A_foreground_change_seen_by_the_hook_counts_as_a_click_away_once_the_take_back_window_is_over(bool open, long sinceShownMs, bool expected) =>
+        Assert.Equal(expected, PopupBlurPolicy.HookConsidersBlur(open, sinceShownMs));
 }

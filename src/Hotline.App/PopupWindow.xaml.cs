@@ -47,6 +47,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         _guard = guard;
         _log = log;
         _foreground = foreground ?? new ForegroundWindowTracker(log);
+        _foreground.ForegroundChanged += OnForegroundChanged;
         InitializeComponent();
         Input.TextCompositionStarted += (_, _) => IsComposing = true;
         Input.TextCompositionEnded += (_, _) => IsComposing = false;
@@ -524,6 +525,18 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     /// Focus went elsewhere: hide, unless the window that took it belongs to a program Hotline started (a CLI opening a
     /// console on its first run). That isn't the user clicking away: keep the panel and take focus back.
     /// </summary>
+    /// <summary>
+    /// Another program's window took the foreground. After a take-back right after opening, WinUI can stop sending
+    /// Deactivated, so the panel would stay open over the app the user clicked; the hook sees every change.
+    /// </summary>
+    private void OnForegroundChanged(nint window)
+    {
+        if (!PopupBlurPolicy.HookConsidersBlur(_open, Environment.TickCount64 - _shownAtMs) || !AppWindow.IsVisible) return;
+        if (!_settings.HideOnBlur || _modal != 0 || Pinned) return;
+        _log.Info($"focus went to {Describe(window)} (seen by the foreground hook)");
+        ConsiderBlur(retried: false);
+    }
+
     private void ConsiderBlur(bool retried)
     {
         var fg = Native.GetForegroundWindow();

@@ -47,6 +47,13 @@ public static class PopupBlurPolicy
     public static bool ReclaimsFocus(bool open, long sinceShownMs, int reclaimed, int shows) =>
         open && sinceShownMs < ReclaimWindowMs && reclaimed < (shows <= 1 ? 3 : 1);
 
+    /// <summary>
+    /// The foreground hook saw another window take the foreground: treat it as focus leaving the panel, once the take-back
+    /// window after opening is over. A take-back (<see cref="ReclaimsFocus"/>) can leave WinUI sending no Deactivated for
+    /// later clicks, so the hook, which sees every foreground change, is the second source.
+    /// </summary>
+    public static bool HookConsidersBlur(bool open, long sinceShownMs) => open && sinceShownMs >= ReclaimWindowMs;
+
     /// <summary>Focus went elsewhere: hide, unless it came back, isn't there yet, or went to a console Hotline started.</summary>
     public static BlurAction Consider(bool visible, bool hideOnBlur, int modal, bool pinned, nint foreground, nint panel, bool retried,
         Func<bool> ourConsole)
