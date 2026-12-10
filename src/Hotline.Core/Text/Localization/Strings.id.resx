@@ -1056,4 +1056,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} belum masuk.</value></data>
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} tidak melaporkan penggunaannya tepat waktu.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline tidak dapat membaca laporan penggunaan dari {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Pemeriksaan penggunaan gagal.</value></data>
 </root>

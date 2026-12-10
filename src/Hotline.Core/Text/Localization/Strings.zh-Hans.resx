@@ -1056,4 +1056,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} 未登录。</value></data>
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} 未能及时报告用量。</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline 无法读取 {0} 的用量报告。</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>用量检查失败。</value></data>
 </root>

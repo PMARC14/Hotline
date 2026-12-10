@@ -1056,4 +1056,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} chưa đăng nhập.</value></data>
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} không báo mức sử dụng kịp thời.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline không đọc được báo cáo sử dụng từ {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Không kiểm tra được mức sử dụng.</value></data>
 </root>

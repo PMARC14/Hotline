@@ -1056,4 +1056,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} isn't signed in.</value></data>
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} didn't report its usage in time.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline couldn't read the usage report from {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>The usage check failed.</value></data>
 </root>

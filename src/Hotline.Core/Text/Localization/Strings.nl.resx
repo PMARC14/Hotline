@@ -1056,4 +1056,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} is niet aangemeld.</value></data>
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} heeft het gebruik niet op tijd gemeld.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline kon het gebruiksrapport van {0} niet lezen.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>De gebruikscontrole is mislukt.</value></data>
 </root>

@@ -1056,4 +1056,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} no tiene la sesión iniciada.</value></data>
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} no informó de su uso a tiempo.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline no pudo leer el informe de uso de {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>No se pudo comprobar el uso.</value></data>
 </root>
