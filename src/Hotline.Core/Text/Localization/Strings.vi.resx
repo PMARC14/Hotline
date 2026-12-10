@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} không báo mức sử dụng kịp thời.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline không đọc được báo cáo sử dụng từ {0}.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>Không kiểm tra được mức sử dụng.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Giới hạn sử dụng</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Kiểm tra giới hạn sử dụng</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Đồng hồ sử dụng cho biết gói của bạn còn bao nhiêu. Các câu trả lời báo điều này khi đến; với Claude Code, Codex và agy, Hotline còn hỏi CLI (không dùng lượt mô hình) khi bạn mở đồng hồ và số liệu đã cũ hơn hai phút. Tắt: chỉ những gì câu trả lời báo, và Làm mới.</value></data>
 </root>

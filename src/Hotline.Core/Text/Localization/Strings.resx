@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} didn't report its usage in time.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline couldn't read the usage report from {0}.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>The usage check failed.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Usage limits</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Check usage limits</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>The usage meter shows how much of your plan is left. Answers report it as they come; for Claude Code, Codex and agy Hotline also asks the CLI (no model turn) when you open the meter and its reading is over two minutes old. Off: only what answers report, and Refresh.</value></data>
 </root>

@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} nie podał wykorzystania na czas.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline nie mógł odczytać raportu wykorzystania z {0}.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>Nie udało się sprawdzić wykorzystania.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Limity użycia</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Sprawdzaj limity użycia</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Wskaźnik użycia pokazuje, ile zostało z Twojego planu. Odpowiedzi podają to na bieżąco; w przypadku Claude Code, Codex i agy Hotline pyta też CLI (bez tury modelu), gdy otworzysz wskaźnik, a odczyt ma ponad dwie minuty. Wyłączone: tylko to, co podają odpowiedzi, oraz Odśwież.</value></data>
 </root>

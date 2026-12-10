@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} hat die Nutzung nicht rechtzeitig gemeldet.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline konnte den Nutzungsbericht von {0} nicht lesen.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>Die Nutzungsprüfung ist fehlgeschlagen.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Nutzungslimits</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Nutzungslimits prüfen</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Die Nutzungsanzeige zeigt, wie viel von Ihrem Tarif übrig ist. Antworten melden es laufend; bei Claude Code, Codex und agy fragt Hotline außerdem die CLI (ohne Modellaufruf), wenn Sie die Anzeige öffnen und der Wert älter als zwei Minuten ist. Aus: nur was Antworten melden, und Aktualisieren.</value></data>
 </root>

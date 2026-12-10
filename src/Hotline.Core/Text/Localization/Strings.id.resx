@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} tidak melaporkan penggunaannya tepat waktu.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline tidak dapat membaca laporan penggunaan dari {0}.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>Pemeriksaan penggunaan gagal.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Batas penggunaan</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Periksa batas penggunaan</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Pengukur penggunaan menunjukkan sisa paket Anda. Jawaban melaporkannya saat datang; untuk Claude Code, Codex, dan agy, Hotline juga bertanya ke CLI (tanpa giliran model) saat Anda membuka pengukur dan datanya lebih dari dua menit. Nonaktif: hanya yang dilaporkan jawaban, dan Segarkan.</value></data>
 </root>

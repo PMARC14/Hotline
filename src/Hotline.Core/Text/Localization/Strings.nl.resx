@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} heeft het gebruik niet op tijd gemeld.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline kon het gebruiksrapport van {0} niet lezen.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>De gebruikscontrole is mislukt.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Gebruikslimieten</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Gebruikslimieten controleren</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>De gebruiksmeter toont hoeveel er van je abonnement over is. Antwoorden melden het steeds; voor Claude Code, Codex en agy vraagt Hotline het ook aan de CLI (zonder modelbeurt) als je de meter opent en de waarde ouder is dan twee minuten. Uit: alleen wat antwoorden melden, en Vernieuwen.</value></data>
 </root>

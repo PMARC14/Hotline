@@ -201,6 +201,8 @@ public sealed class ChatSettings
     public bool NotifyWhenDone { get; set; } = SettingsDefaults.Get<bool>("chat", "notifyWhenDone");
     /// <summary>A screen reader hears the finished answer (true) or only "Answer ready".</summary>
     public bool ReadAnswers { get; set; } = SettingsDefaults.Get<bool>("chat", "readAnswers");
+    /// <summary>The usage meter may check a CLI's limits by itself (no model turn); off: only what answers report, and Refresh.</summary>
+    public bool UsageMeter { get; set; } = SettingsDefaults.Get<bool>("chat", "usageMeter");
     /// <summary>Include answer text in completion notifications.</summary>
     public bool NotifyShowsText { get; set; } = SettingsDefaults.Get<bool>("chat", "notifyShowsText");
     /// <summary>How many saved chats the history list reads (each is opened for its title). settings.json only.</summary>

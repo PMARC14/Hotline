@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0}이(가) 제시간에 사용량을 알려 주지 않았습니다.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline이 {0}의 사용량 보고서를 읽지 못했습니다.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>사용량을 확인하지 못했습니다.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>사용 한도</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>사용 한도 확인</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>사용량 측정기는 요금제에서 남은 양을 보여 줍니다. 답변이 올 때마다 알려 주며, Claude Code, Codex, agy의 경우 측정기를 열 때 값이 2분보다 오래되었으면 Hotline이 CLI에도 묻습니다(모델 턴 없음). 끄기: 답변이 알려 주는 값과 새로 고침만.</value></data>
 </root>

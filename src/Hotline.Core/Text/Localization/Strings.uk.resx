@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} не повідомив про використання вчасно.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline не вдалося прочитати звіт про використання від {0}.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>Не вдалося перевірити використання.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Ліміти використання</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Перевіряти ліміти використання</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Лічильник використання показує, скільки залишилося у вашому плані. Відповіді повідомляють це щоразу; для Claude Code, Codex і agy Hotline також питає CLI (без ходу моделі), коли ви відкриваєте лічильник, а показник старший за дві хвилини. Вимкнено: лише те, що повідомляють відповіді, і Оновити.</value></data>
 </root>

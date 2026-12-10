@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} kullanımını zamanında bildirmedi.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline, {0} kullanım raporunu okuyamadı.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>Kullanım denetimi başarısız oldu.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Kullanım sınırları</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Kullanım sınırlarını denetle</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Kullanım ölçer, planınızdan ne kadar kaldığını gösterir. Yanıtlar geldikçe bunu bildirir; Claude Code, Codex ve agy için ölçeri açtığınızda değer iki dakikadan eskiyse Hotline CLI'ya da sorar (model turu olmadan). Kapalı: yalnızca yanıtların bildirdiği ve Yenile.</value></data>
 </root>

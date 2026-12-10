@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} 未能及時回報用量。</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline 無法讀取 {0} 的用量報告。</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>用量檢查失敗。</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>用量限制</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>檢查用量限制</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>用量表顯示你的方案還剩多少。每次回答都會回報；對於 Claude Code、Codex 和 agy，當你開啟用量表且讀數超過兩分鐘時，Hotline 也會詢問 CLI（不耗用模型回合）。關閉：只顯示回答回報的內容，以及「重新整理」。</value></data>
 </root>

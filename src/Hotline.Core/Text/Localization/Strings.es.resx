@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} no informó de su uso a tiempo.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline no pudo leer el informe de uso de {0}.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>No se pudo comprobar el uso.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Límites de uso</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Comprobar los límites de uso</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>El medidor de uso muestra cuánto queda de tu plan. Las respuestas lo informan a medida que llegan; con Claude Code, Codex y agy, Hotline también pregunta a la CLI (sin turno del modelo) al abrir el medidor si su lectura tiene más de dos minutos. Desactivado: solo lo que informan las respuestas, y Actualizar.</value></data>
 </root>

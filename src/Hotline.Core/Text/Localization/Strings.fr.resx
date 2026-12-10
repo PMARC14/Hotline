@@ -1057,4 +1057,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_TimedOut" xml:space="preserve"><value>{0} n'a pas indiqué son utilisation à temps.</value></data>
   <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline n'a pas pu lire le rapport d'utilisation de {0}.</value></data>
   <data name="Usage_CheckFailed" xml:space="preserve"><value>La vérification de l'utilisation a échoué.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Limites d'utilisation</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Vérifier les limites d'utilisation</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>La jauge d'utilisation indique ce qu'il reste de votre forfait. Les réponses l'indiquent au fil de l'eau ; pour Claude Code, Codex et agy, Hotline interroge aussi la CLI (sans tour du modèle) quand vous ouvrez la jauge et que sa valeur date de plus de deux minutes. Désactivé : seulement ce qu'indiquent les réponses, et Actualiser.</value></data>
 </root>
