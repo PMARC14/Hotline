@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › Hindi. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Copilot कुंजी से पीछा तो छूटना नहीं, तो इसका काम लें: आपके पास पहले से मौजूद AI (Claude, Codex, Gemini), अपनी API कुंजी या स्थानीय मॉडल के लिए तेज़, नेटिव AI चैट पैनल। हमारे यहाँ कोई खाता नहीं। बार सजाएँ और चैट को दूसरे ऐप में ले जाएँ।
-
 ## Description
 
 Copilot कुंजी से पीछा तो छूटना नहीं, तो क्यों न इसका इस्तेमाल ही कर लिया जाए। Hotline AI इसे एक तेज़, नेटिव AI चैट पैनल में बदल देता है जो आपकी पसंद के AI से बात करता है।
@@ -92,6 +88,10 @@ Hotline AI एक स्वतंत्र ऐप है और यह Microsoft
 ## Search terms
 
 AI चैट सहायक, Copilot कुंजी शॉर्टकट, Claude Code एकीकरण, Codex Antigravity CLI, Anthropic OpenAI API कुंजी, OpenRouter संगत, स्थानीय LLM llama.cpp
+
+## Short description
+
+Copilot कुंजी से पीछा तो छूटना नहीं, तो इसका काम लें: आपके पास पहले से मौजूद AI (Claude, Codex, Gemini), अपनी API कुंजी या स्थानीय मॉडल के लिए तेज़, नेटिव AI चैट पैनल। हमारे यहाँ कोई खाता नहीं। बार सजाएँ और चैट को दूसरे ऐप में ले जाएँ।
 
 ## Copyright and trademark info
 

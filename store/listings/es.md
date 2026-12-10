@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › Spanish. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Te tocó la tecla Copilot, así que úsala: un panel nativo y rápido de chat para la IA que ya tienes (Claude, Codex, Gemini), tu propia clave de API o un modelo local. Sin cuentas con nosotros. Organiza la barra y lleva el chat a otra aplicación.
-
 ## Description
 
 Te tocó la tecla Copilot, así que más vale aprovecharla. Hotline AI la convierte en un panel nativo y rápido de chat que habla con la IA que elijas.
@@ -92,6 +88,10 @@ Edita y reenvía un mensaje, regenera una respuesta, y busca, fija y exporta cha
 ## Search terms
 
 Asistente chat IA, Atajo tecla Copilot, Integración Claude Code, Codex Antigravity CLI, API Anthropic OpenAI, Compatible OpenRouter, LLM local llama.cpp
+
+## Short description
+
+Te tocó la tecla Copilot, así que úsala: un panel nativo y rápido de chat para la IA que ya tienes (Claude, Codex, Gemini), tu propia clave de API o un modelo local. Sin cuentas con nosotros. Organiza la barra y lleva el chat a otra aplicación.
 
 ## Copyright and trademark info
 

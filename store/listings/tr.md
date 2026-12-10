@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › Turkish. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Copilot tuşuna mecbursanız bari kullanın: Zaten sahip olduğunuz yapay zekâ (Claude, Codex, Gemini), kendi API anahtarınız ya da yerel bir model için hızlı, yerel bir sohbet paneli. Bizde hesap yok. Çubuğu düzenleyin ve sohbeti başka bir uygulamaya taşıyın.
-
 ## Description
 
 Copilot tuşuna mecbursunuz, bari bir işe yarasın. Hotline AI, bu tuşu seçtiğiniz yapay zekâyla konuşan hızlı ve yerel bir yapay zekâ sohbet paneline dönüştürür.
@@ -92,6 +88,10 @@ Bir iletiyi düzenleyip yeniden gönderin, yanıtı yeniden oluşturun; sohbetle
 ## Search terms
 
 Yapay zekâ asistanı, Copilot tuşu kısayolu, Claude Code entegrasyonu, Codex Antigravity CLI, Anthropic OpenAI API, OpenRouter uyumlu, Yerel LLM llama.cpp
+
+## Short description
+
+Copilot tuşuna mecbursanız bari kullanın: Zaten sahip olduğunuz yapay zekâ (Claude, Codex, Gemini), kendi API anahtarınız ya da yerel bir model için hızlı, yerel bir sohbet paneli. Bizde hesap yok. Çubuğu düzenleyin ve sohbeti başka bir uygulamaya taşıyın.
 
 ## Copyright and trademark info
 

@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › Indonesian. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Terlanjur punya tombol Copilot, manfaatkan saja: panel obrolan AI native yang cepat untuk AI yang sudah Anda punya (Claude, Codex, Gemini), kunci API sendiri, atau model lokal. Tanpa akun di kami. Atur bilahnya dan bawa obrolan ke aplikasi lain.
-
 ## Description
 
 Terlanjur punya tombol Copilot, manfaatkan saja sekalian. Hotline AI mengubahnya menjadi panel obrolan AI native yang cepat dan terhubung ke AI pilihan Anda.
@@ -92,6 +88,10 @@ Edit lalu kirim ulang pesan, buat ulang jawaban, serta cari, sematkan, dan ekspo
 ## Search terms
 
 Asisten obrolan AI, Pintasan tombol Copilot, Integrasi Claude Code, Codex Antigravity CLI, Kunci API Anthropic OpenAI, Kompatibel OpenRouter, LLM lokal llama.cpp
+
+## Short description
+
+Terlanjur punya tombol Copilot, manfaatkan saja: panel obrolan AI native yang cepat untuk AI yang sudah Anda punya (Claude, Codex, Gemini), kunci API sendiri, atau model lokal. Tanpa akun di kami. Atur bilahnya dan bawa obrolan ke aplikasi lain.
 
 ## Copyright and trademark info
 

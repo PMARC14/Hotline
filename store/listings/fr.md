@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › French. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Coincé avec la touche Copilot ? Utilisez-la : un panneau de discussion IA rapide et natif pour l'IA que vous avez déjà (Claude, Codex, Gemini), votre propre clé API ou un modèle local. Sans compte chez nous. Organisez la barre et continuez dans une autre appli.
-
 ## Description
 
 Quitte à être coincé avec la touche Copilot, autant vous en servir. Hotline AI la transforme en un panneau de discussion IA rapide et natif qui échange avec l'IA de votre choix.
@@ -92,6 +88,10 @@ Modifiez et renvoyez un message, régénérez une réponse, recherchez, épingle
 ## Search terms
 
 Assistant chat IA, Raccourci touche Copilot, Intégration Claude Code, Codex Antigravity CLI, API Anthropic OpenAI, Compatible OpenRouter, LLM local llama.cpp
+
+## Short description
+
+Coincé avec la touche Copilot ? Utilisez-la : un panneau de discussion IA rapide et natif pour l'IA que vous avez déjà (Claude, Codex, Gemini), votre propre clé API ou un modèle local. Sans compte chez nous. Organisez la barre et continuez dans une autre appli.
 
 ## Copyright and trademark info
 

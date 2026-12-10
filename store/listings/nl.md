@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › Dutch. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Je zit opgescheept met de Copilot-toets, dus gebruik hem: een snel, native AI-chatpaneel voor de AI die je al hebt (Claude, Codex, Gemini), je eigen API-sleutel of een lokaal model. Geen account bij ons. Deel de balk in en zet de chat voort in een andere app.
-
 ## Description
 
 Je zit opgescheept met de Copilot-toets, dus je kunt hem maar beter gebruiken. Hotline AI verandert hem in een snel, native AI-chatpaneel dat praat met de AI die jij kiest.
@@ -92,6 +88,10 @@ Bewerk een bericht en verstuur het opnieuw, genereer een antwoord opnieuw, en zo
 ## Search terms
 
 AI-chatassistent, Copilot-toets sneltoets, Claude Code integratie, Codex Antigravity CLI, Anthropic OpenAI API-sleutel, OpenRouter compatibel, Lokaal LLM llama.cpp
+
+## Short description
+
+Je zit opgescheept met de Copilot-toets, dus gebruik hem: een snel, native AI-chatpaneel voor de AI die je al hebt (Claude, Codex, Gemini), je eigen API-sleutel of een lokaal model. Geen account bij ons. Deel de balk in en zet de chat voort in een andere app.
 
 ## Copyright and trademark info
 

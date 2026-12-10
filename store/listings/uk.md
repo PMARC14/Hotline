@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › Ukrainian. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Нікуди подітися від клавіші Copilot — скористайтеся нею: швидка нативна панель чату для ШІ, який уже маєте (Claude, Codex, Gemini), власного ключа API чи локальної моделі. Без акаунта в нас. Налаштуйте панель кнопок і продовжуйте чат в іншій програмі.
-
 ## Description
 
 Вам нікуди подітися від клавіші Copilot, тож чому б не скористатися нею. Hotline AI перетворює її на швидку нативну панель чату з ШІ, яка спілкується з вибраним вами ШІ.
@@ -92,6 +88,10 @@ Hotline AI — незалежна програма, не пов'язана з Mi
 ## Search terms
 
 Чат-помічник ШІ, Сполучення клавіші Copilot, Інтеграція Claude Code, Codex Antigravity CLI, Ключ API Anthropic OpenAI, Сумісний з OpenRouter, Локальна LLM llama.cpp
+
+## Short description
+
+Нікуди подітися від клавіші Copilot — скористайтеся нею: швидка нативна панель чату для ШІ, який уже маєте (Claude, Codex, Gemini), власного ключа API чи локальної моделі. Без акаунта в нас. Налаштуйте панель кнопок і продовжуйте чат в іншій програмі.
 
 ## Copyright and trademark info
 

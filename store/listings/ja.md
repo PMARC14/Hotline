@@ -4,10 +4,6 @@ Model-drafted translation of `store/listing.md`; have a native speaker review it
 Center › the submission › Store listings › Japanese. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 
-## Short description
-
-ついてきてしまった Copilot キー、どうせなら使い道を与えましょう。手持ちの AI (Claude、Codex、Gemini)、自分の API キー、またはローカル モデルとやり取りできる、高速でネイティブな AI チャット パネルです。専用アカウントは不要。バーを並べ替え、チャットをほかのアプリへ引き継げます。
-
 ## Description
 
 ついてきてしまった Copilot キー、どうせなら使い道を与えましょう。Hotline AI はこのキーを、選んだ AI と対話できる高速でネイティブな AI チャット パネルに変えます。
@@ -93,6 +89,10 @@ Hotline AI は独立したアプリであり、Microsoft、Anthropic、Google、
 ## Search terms
 
 AI チャット アシスタント, Copilot キー ショートカット, Claude Code 連携, Codex Antigravity CLI, Anthropic OpenAI API キー, OpenRouter 互換, ローカル LLM llama.cpp
+
+## Short description
+
+ついてきてしまった Copilot キー、どうせなら使い道を与えましょう。手持ちの AI (Claude、Codex、Gemini)、自分の API キー、またはローカル モデルとやり取りできる、高速でネイティブな AI チャット パネルです。専用アカウントは不要。バーを並べ替え、チャットをほかのアプリへ引き継げます。
 
 ## Copyright and trademark info
 

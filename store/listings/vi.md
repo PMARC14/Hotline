@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › Vietnamese. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Đằng nào cũng vướng phím Copilot thì dùng luôn: bảng trò chuyện AI gốc, nhanh chóng cho AI bạn đã có (Claude, Codex, Gemini), khóa API riêng hoặc mô hình cục bộ. Không cần tài khoản với chúng tôi. Sắp xếp thanh nút và mang cuộc trò chuyện sang ứng dụng khác.
-
 ## Description
 
 Đằng nào cũng vướng phím Copilot, vậy thì dùng luôn cho tiện. Hotline AI biến nó thành một bảng trò chuyện AI gốc, nhanh chóng để trao đổi với AI bạn chọn.
@@ -92,6 +88,10 @@ Sửa rồi gửi lại tin nhắn, tạo lại câu trả lời, cùng tìm ki�
 ## Search terms
 
 Trợ lý AI, Phím tắt Copilot, Claude Code, Codex Antigravity CLI, API Anthropic OpenAI, Tương thích OpenRouter, LLM cục bộ llama.cpp
+
+## Short description
+
+Đằng nào cũng vướng phím Copilot thì dùng luôn: bảng trò chuyện AI gốc, nhanh chóng cho AI bạn đã có (Claude, Codex, Gemini), khóa API riêng hoặc mô hình cục bộ. Không cần tài khoản với chúng tôi. Sắp xếp thanh nút và mang cuộc trò chuyện sang ứng dụng khác.
 
 ## Copyright and trademark info
 

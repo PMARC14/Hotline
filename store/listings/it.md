@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › Italian. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Ti ritrovi il tasto Copilot, tanto vale usarlo: un rapido pannello di chat IA nativo per l'IA che hai già (Claude, Codex, Gemini), la tua chiave API o un modello locale. Nessun account con noi. Disponi la barra e sposta la chat in un'altra app.
-
 ## Description
 
 Ti ritrovi il tasto Copilot, tanto vale usarlo. Hotline AI lo trasforma in un rapido pannello di chat IA nativo che parla con l'IA che scegli.
@@ -92,6 +88,10 @@ Modifica e reinvia un messaggio, rigenera una risposta, cerca, blocca ed esporta
 ## Search terms
 
 Assistente chat IA, Scorciatoia tasto Copilot, Integrazione Claude Code, Codex Antigravity CLI, API Anthropic OpenAI, Compatibile OpenRouter, LLM locale llama.cpp
+
+## Short description
+
+Ti ritrovi il tasto Copilot, tanto vale usarlo: un rapido pannello di chat IA nativo per l'IA che hai già (Claude, Codex, Gemini), la tua chiave API o un modello locale. Nessun account con noi. Disponi la barra e sposta la chat in un'altra app.
 
 ## Copyright and trademark info
 

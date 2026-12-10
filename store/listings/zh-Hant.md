@@ -4,10 +4,6 @@ Model-drafted translation of `store/listing.md`; have a native speaker review it
 Center › the submission › Store listings › Chinese (Traditional). Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 
-## Short description
-
-既然擺脫不掉 Copilot 鍵，不如物盡其用：為你已有的 AI（Claude、Codex、Gemini）、你自己的 API 金鑰或本機模型打造的快速原生 AI 聊天面板。無需向我們註冊帳號。排列按鈕列，需要更多空間時還能將聊天帶到其他應用程式。
-
 ## Description
 
 既然擺脫不掉 Copilot 鍵，不如物盡其用。Hotline AI 能將它變成一個快速的原生 AI 聊天面板，直接與你選擇的 AI 對話。
@@ -93,6 +89,10 @@ Hotline AI 是一款獨立應用程式，與 Microsoft、Anthropic、Google 或 
 ## Search terms
 
 AI 聊天助理, Copilot 鍵快捷鍵, Claude Code 整合, Codex Antigravity CLI, Anthropic OpenAI API 金鑰, 相容 OpenRouter, 本機 LLM llama.cpp
+
+## Short description
+
+既然擺脫不掉 Copilot 鍵，不如物盡其用：為你已有的 AI（Claude、Codex、Gemini）、你自己的 API 金鑰或本機模型打造的快速原生 AI 聊天面板。無需向我們註冊帳號。排列按鈕列，需要更多空間時還能將聊天帶到其他應用程式。
 
 ## Copyright and trademark info
 

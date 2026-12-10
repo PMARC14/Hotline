@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › German. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-Du hast die Copilot-Taste nun mal, also nutze sie: ein schnelles, natives KI-Chatpanel für die KI, die du schon hast (Claude, Codex, Gemini), deinen API-Schlüssel oder ein lokales Modell. Kein Konto bei uns. Ordne die Leiste und nimm den Chat in andere Apps mit.
-
 ## Description
 
 Du hast die Copilot-Taste nun mal, also kannst du sie genauso gut nutzen. Hotline AI macht daraus ein schnelles, natives KI-Chatpanel, das mit der KI deiner Wahl spricht.
@@ -92,6 +88,10 @@ Bearbeite eine Nachricht und sende sie erneut, generiere eine Antwort neu, durch
 ## Search terms
 
 KI-Chat-Assistent, Copilot-Taste Tastenkürzel, Claude Code Integration, Codex Antigravity CLI, Anthropic OpenAI API-Schlüssel, OpenRouter-kompatibel, Lokales LLM llama.cpp
+
+## Short description
+
+Du hast die Copilot-Taste nun mal, also nutze sie: ein schnelles, natives KI-Chatpanel für die KI, die du schon hast (Claude, Codex, Gemini), deinen API-Schlüssel oder ein lokales Modell. Kein Konto bei uns. Ordne die Leiste und nimm den Chat in andere Apps mit.
 
 ## Copyright and trademark info
 

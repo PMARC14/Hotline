@@ -1,8 +1,8 @@
 """Checks store/listing.md and store/listings/*.md against Partner Center's limits.
 
 Usage: python scripts/check-store-listings.py [store/listings/<lang>.md ...]   (default: English and every language)
-Each file needs six sections after its title, in the order Short description, Description, What's new, Product features,
-Screenshot captions, Search terms, then Copyright and trademark info, Additional license terms and Developed by, which are
+Each file needs six sections after its title, in Partner Center's order: Description, What's new, Product features,
+Screenshot captions, Search terms, Short description, then Copyright and trademark info, Additional license terms and Developed by, which are
 the same English text as store/listing.md in every file. The headings are English in every file (Partner Center's field names); only the text
 under them is translated. Exit code 1 when any file breaks a limit.
 """
@@ -13,9 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ENGLISH = {"short": "Short description", "desc": "Description (", "new": "What's new in this version",
            "features": "Product features", "captions": "Screenshot captions", "terms": "Search terms"}
-ORDER = ["short", "desc", "new", "features", "captions", "terms"]
-HEADINGS = ["Short description", "Description", "What's new in this version", "Product features", "Screenshot captions",
-            "Search terms"]
+ORDER = ["desc", "new", "features", "captions", "terms", "short"] # Partner Center's order: Short description sits near the end
+HEADINGS = ["Description", "What's new in this version", "Product features", "Screenshot captions", "Search terms",
+            "Short description"]
 # Pasted as they are in every language (legal text and a name), after the six translated sections.
 SHARED = ["Copyright and trademark info", "Additional license terms", "Developed by"]
 

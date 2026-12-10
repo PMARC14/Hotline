@@ -3,10 +3,6 @@
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
 Center › the submission › Store listings › Polish. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Short description
-
-I tak masz klawisz Copilot, więc zrób z niego użytek: szybki, natywny panel czatu dla AI, którą już masz (Claude, Codex, Gemini), własnego klucza API lub modelu lokalnego. Bez konta u nas. Uporządkuj pasek i przenieś czat do innej aplikacji.
-
 ## Description
 
 I tak masz klawisz Copilot, więc równie dobrze możesz zrobić z niego użytek. Hotline AI zamienia go w szybki, natywny panel czatu AI, który rozmawia z wybraną przez Ciebie AI.
@@ -92,6 +88,10 @@ Edytuj i wysyłaj ponownie wiadomość, generuj odpowiedź od nowa, a czaty prze
 ## Search terms
 
 Asystent czatu AI, Skrót klawisza Copilot, Integracja Claude Code, Codex Antigravity CLI, API Anthropic OpenAI, Zgodność OpenRouter, Lokalny LLM llama.cpp
+
+## Short description
+
+I tak masz klawisz Copilot, więc zrób z niego użytek: szybki, natywny panel czatu dla AI, którą już masz (Claude, Codex, Gemini), własnego klucza API lub modelu lokalnego. Bez konta u nas. Uporządkuj pasek i przenieś czat do innej aplikacji.
 
 ## Copyright and trademark info
 

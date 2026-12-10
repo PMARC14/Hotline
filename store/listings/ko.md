@@ -4,10 +4,6 @@ Model-drafted translation of `store/listing.md`; have a native speaker review it
 Center › the submission › Store listings › Korean. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 
-## Short description
-
-어차피 달려 있는 Copilot 키, 제대로 써먹어 보세요. 이미 쓰는 AI(Claude, Codex, Gemini), 내 API 키, 로컬 모델을 연결하는 빠르고 네이티브한 AI 채팅 패널입니다. 당사 계정은 필요 없습니다. 막대를 정리하고 다른 앱으로 대화를 이어가세요.
-
 ## Description
 
 어차피 달려 있는 Copilot 키, 써먹는 게 낫지 않을까요. Hotline AI는 이 키를 내가 원하는 AI와 대화할 수 있는 빠르고 네이티브한 AI 채팅 패널로 바꿔 줍니다.
@@ -93,6 +89,10 @@ Hotline AI는 독립 앱이며 Microsoft, Anthropic, Google, OpenAI와 제휴하
 ## Search terms
 
 AI 채팅 어시스턴트, Copilot 키 단축키, Claude Code 연동, Codex Antigravity CLI, Anthropic OpenAI API 키, OpenRouter 호환, 로컬 LLM llama.cpp
+
+## Short description
+
+어차피 달려 있는 Copilot 키, 제대로 써먹어 보세요. 이미 쓰는 AI(Claude, Codex, Gemini), 내 API 키, 로컬 모델을 연결하는 빠르고 네이티브한 AI 채팅 패널입니다. 당사 계정은 필요 없습니다. 막대를 정리하고 다른 앱으로 대화를 이어가세요.
 
 ## Copyright and trademark info
 

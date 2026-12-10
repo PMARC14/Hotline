@@ -67,8 +67,8 @@ The Store listing languages are the ones the package declares: English (United S
 `src/Hotline.App/Strings/<tag>/` folders ([Translations](../README.md#translations)). There is no separate "additional languages"
 section any more (that was for region-specific listings, and it was removed): every language in the package list gets its own
 listing, and Partner Center asks for all of them before you can submit. Open each language from the **Store listings** page and
-paste, from `store/listings/<file>`, the **Short description**, **Description**, **What's new**, **Product features**,
-**Screenshot captions** and **Search terms** (each file has them as sections in the same order, with these English headings;
+paste, from `store/listings/<file>`, the **Description**, **What's new**, **Product features**, **Screenshot captions**,
+**Search terms** and **Short description** (each file has them, in the order Partner Center asks for them, as sections in the same order, with these English headings;
 only the text under them is translated), set the product name to `Hotline AI`, and upload that language's pictures from `artifacts/store/<lang>/`
 (`screenshot-1..4.png`, `poster-1440x2160.png`, `boxart-2160x2160.png`). Each language's listing also has
 **Copyright and trademark info**, **Additional license terms** and **Developed by**: paste them from the end of that language's
@@ -118,10 +118,6 @@ Hotline
 ## Product name
 
 Hotline AI
-
-## Short description (shown near the top; keep it under ~270 characters)
-
-You're stuck with the Copilot key, so use it: a fast, native AI chat panel for the AI you already have (Claude, Codex, Gemini), your own API key or a local model. No account with us. Arrange the bar and take the chat to another app.
 
 ## Description (up to 10,000 characters)
 
@@ -242,6 +238,10 @@ Hotline AI: your AI on the Copilot key
 ## Search terms (up to 7; 40 characters each, at most 21 words in all; 7 keywords of up to 3 words = 21 words. Adds Codex, assistant, LLM and shortcut to the earlier seven)
 
 AI chat assistant, Copilot key shortcut, Claude Code integration, Codex Antigravity CLI, Anthropic OpenAI API key, OpenRouter compatible, Local LLM llama.cpp
+
+## Short description (shown near the top; keep it under ~270 characters)
+
+You're stuck with the Copilot key, so use it: a fast, native AI chat panel for the AI you already have (Claude, Codex, Gemini), your own API key or a local model. No account with us. Arrange the bar and take the chat to another app.
 
 ## Copyright and trademark info
 
