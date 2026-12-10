@@ -1,6 +1,6 @@
 # Design: the usage meter
 
-Status: agreed with the owner 2026-12-09, not built. Not in the 0.7 Store update; it ships with or after 1.0.
+Status: agreed with the owner 2026-12-09, not built. Built in, not a plugin (owner, 2026-12-09): plugins can't see answers, and opening that just for this meter would add trust surface. Not in the 0.7 Store update; it ships with or after 1.0.
 
 **Contents:** [Intent](#intent) | [Goals](#goals) | [Approaches](#approaches) | [Sources](#sources) | [In Hotline](#in-hotline) |
 [Plugins](#plugins) | [Rules](#rules) | [Tests and checks](#tests-and-checks) | [Left to the builder](#left-to-the-builder)
@@ -43,10 +43,9 @@ Every source costs no model turn. "After an answer" means read from that answer'
 | OpenAI-compatible API | `x-ratelimit-*` response headers, when the server sends them | none |
 | Gemini API, local servers, any server without those headers | none | none |
 
-Before building, verify the fields of Claude's `rate_limit_event` with one short `claude -p` turn (owner's OK first). Claude
-Code's status-line JSON carries `rate_limits.five_hour` and `seven_day` with `used_percentage` and `resets_at`; the stream
-event is expected to match or to carry a utilization and reset time. If it carries only a status, the meter uses the on-demand check
-after answers too, at most once per 2 minutes.
+Claude's `rate_limit_event` (checked 2026-12-09) carries `rate_limit_info.unifiedWindows.five_hour` and `seven_day`, each
+with `utilization` (0–1), `resetsAt` (Unix seconds) and `status` (`allowed`, `allowed_warning`, ...), so no check is needed
+after an answer.
 
 Each reading is a list of windows: label, fraction used (0–1, optional), resets-at (optional), detail (optional). Readings are
 kept per connection id in memory (not on disk); a failed check keeps the last reading and marks it out of date.
@@ -72,7 +71,8 @@ kept per connection id in memory (not on disk); a failed check keeps the last re
 Plugins from #93 that provide `meters` show as their own sections in the same notice, under the backend's windows, read on
 the same rules (when the notice opens, at most once per the plugin's `refreshSeconds`). A plugin that fails, hangs or answers
 nonsense gets one "couldn't read" line with the reason; it never hides the backend's windows or breaks the item. With no
-backend limits and no plugin meters, the item hides as above. #93 merges first; the demo plugin is a separate design.
+backend limits and no plugin meters, the item hides as above. The plugin side (app host, Settings › Plugins, the
+service-status demo plugin) is in [design-x-plugins.md](design-x-plugins.md).
 
 ## Rules
 

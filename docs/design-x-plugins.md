@@ -36,42 +36,35 @@ A folder under `%USERPROFILE%\.hotline\plugins\<id>\` with `plugin.json`:
 - **Why not MCP:** MCP tools are for the model to call. Meters are for the person; a plugin may later also offer MCP tools
   by pointing `mcp.json` at itself.
 
-## The usage meter plugin
+## The demo plugin: service status
 
-**The example plugin.** Its source lives in the repo as `samples/plugins/usage-meter/` with a short README that walks
-through the manifest, the protocol and testing a plugin by hand, so it is the template for custom plugins. The package
-includes it built, **off by default**: every refresh runs a `/usage` command on each CLI, which nobody should pay for
-without asking. Sources, all without a model turn:
-
-| Backend | Source | Notes |
-|---|---|---|
-| Claude Code | `claude -p /usage --no-session-persistence --output-format json` | parse "Current session" (5-hour) and "Current week" |
-| Codex | `codex app-server` `account/rateLimits/read`; fallback newest `rate_limits` in session logs | primary = 5-hour, secondary = weekly |
-| agy | `agy -p /usage --output-format json` with `AGY_CLI_DISABLE_AUTO_UPDATE=true` | per model group |
-| Anthropic / OpenAI APIs | the `*-ratelimit-*` response headers of the last request | Hotline passes them in a `{"op":"observed"}` line; no extra request |
-| Gemini API, local | none | shows nothing |
-
-It fetches only when asked (the flyout opens), at most once per `refreshSeconds` (at least 60) per backend; never in the
-background and never while the panel is hidden.
+**Changed 2026-12-09 (owner):** the usage meter is built into Hotline ([design-usage-meter.md](design-usage-meter.md)),
+because its numbers come from answers that plugins don't see. The plugin system stays the priority; its demo and template
+is **service status**: `samples/plugins/service-status/` (PowerShell, about 40 lines, README that walks through manifest,
+protocol and testing by hand). It reads the public Statuspage `api/v2/status.json` of Claude, OpenAI and GitHub (list in
+its own `sites.json`) and answers one meter per site ("Claude: all systems operational", or the incident's name); no
+fraction unless degraded. Shipped in the package, **off** until turned on in Settings › Plugins, since it reaches the
+network.
 
 ## In Hotline
 
-- **Flyout first:** the context meter's flyout (click, or its shortcut) gains a section per enabled meter plugin, e.g.
-  "Claude: 42 % of 5 h, resets 18:00", with a Refresh button. Nothing shows while no plugin is enabled.
+- **Meters in the usage notice:** each enabled meter plugin gets a section in the `usage` item's notice
+  ([design-usage-meter.md](design-usage-meter.md) › Plugins). Nothing shows while no plugin is enabled.
 - **Bar item later:** `usage` is reserved in the `toolbar.v3` schema now, so a later bar item (a ring per backend) needs no
   format change.
 - **Settings › Plugins:** list, enable, show command line, last error, Open folder. A Guide section in all languages.
 - **Core:** `Plugins/PluginManifest` (lenient reader, versioned like other files), `Plugins/PluginHost` (start, hello,
   poll, restart with backoff, stop on hide), `Plugins/MeterReading`. All testable with a fake line process.
 
-## Decisions (owner, 2026-12-01)
+## Decisions (owner)
 
-1. The usage meter is **off by default**: refreshing means calling `/usage` on the CLIs.
-2. **Flyout first**, bar item later.
-3. It is a **separate program and the example plugin**: source in `samples/plugins/`, the template for custom plugins.
+1. 2026-12-09: the usage meter is **built in** and on by default, not a plugin; core features stay in Hotline. Plugins are
+   for optional, outside things.
+2. 2026-12-09: the plugin system is the priority; **service status** is the demo and template (off by default).
+3. 2026-12-01: plugins are **separate programs**; source of samples in `samples/plugins/`.
 
 ## Order of work
 
-Manifest and host (Core, TDD) → usage-meter sample (Claude, Codex, agy) with its README → context meter flyout section →
-Settings › Plugins and Guide (all languages) → API headers → review (Opus: process trust) → hand checks → later, the bar
-item.
+#93 (manifest and host, Core) → plugins in the App (host wiring, meter sections in the usage notice) → Settings › Plugins
+and Guide (all languages) → service-status sample with its README → review (process trust) → hand checks. The usage meter
+([design-usage-meter.md](design-usage-meter.md)) is built alongside and provides the notice the sections go into.
