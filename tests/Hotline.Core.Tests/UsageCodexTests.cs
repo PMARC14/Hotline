@@ -117,6 +117,22 @@ public sealed class UsageCodexTests : TempDirTest
         var dir = Path.Combine(codexHome, "sessions", "2026", "12", "10");
         Directory.CreateDirectory(dir);
         File.WriteAllLines(Path.Combine(dir, $"rollout-2026-12-10T01-00-00-{thread}.jsonl"), [Line(25)]);
+        Assert.Equal(0.25, (await LimitsOfATurn(thread, codexHome, readLimits: null))!.Windows[1].Fraction!.Value, 6);
+    }
+
+    [Fact]
+    public async Task With_the_usage_item_off_the_session_log_is_not_read()
+    {
+        const string thread = "0199a213-81c0-7800-8aa1-bbab2a035a53";
+        var codexHome = Path.Combine(_dir, "codexhome");
+        var dir = Path.Combine(codexHome, "sessions", "2026", "12", "10");
+        Directory.CreateDirectory(dir);
+        File.WriteAllLines(Path.Combine(dir, $"rollout-2026-12-10T01-00-00-{thread}.jsonl"), [Line(25)]);
+        Assert.Null(await LimitsOfATurn(thread, codexHome, readLimits: () => false));
+    }
+
+    private async Task<UsageReading?> LimitsOfATurn(string thread, string codexHome, Func<bool>? readLimits)
+    {
         var factory = new FakeLineProcessFactory
         {
             Create = () => new FakeLineProcess
@@ -129,10 +145,10 @@ public sealed class UsageCodexTests : TempDirTest
             },
         };
         var backend = new CodexBackend(new ConnectionProfile { Id = "cx", Name = "Codex", Type = BackendType.Codex }, () => @"C:\codex.exe",
-            Path.Combine(_dir, "ws"), factory, new FileLog(Path.Combine(_dir, "h.log")), _ => "SYSTEM", Path.Combine(_dir, "home"), codexHome);
+            Path.Combine(_dir, "ws"), factory, new FileLog(Path.Combine(_dir, "h.log")), _ => "SYSTEM", Path.Combine(_dir, "home"), codexHome, readLimits);
         UsageReading? limits = null;
         await foreach (var d in backend.StreamAsync([new ChatMessage("u1", ChatRole.User, "hi", [], DateTimeOffset.UtcNow)], CancellationToken.None))
             limits = d.Limits ?? limits;
-        Assert.Equal(0.25, limits!.Windows[1].Fraction!.Value, 6);
+        return limits;
     }
 }

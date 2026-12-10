@@ -25,6 +25,12 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
 
     public UsageStore Store => store;
 
+    /// <summary>Whether the usage item is on the bar (a row or the ⋯ menu). Off it, the meter does nothing at all: it keeps no
+    /// readings and runs no checks, so nobody pays for a meter they can't see. Null: always on.</summary>
+    public Func<bool>? Placed { get; init; }
+
+    public bool Active => Placed?.Invoke() ?? true;
+
     /// <summary>Where a failed check is noted: the connection and the reason, never a CLI's arguments or output.</summary>
     public Action<string>? Log { get; init; }
 
@@ -51,6 +57,7 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
     /// <summary>A turn reported limits: kept even when it then failed or was stopped (a refused turn's limits matter most).</summary>
     public void OnLimits(string connectionId, UsageReading limits)
     {
+        if (!Active) return;
         store.Put(connectionId, limits);
         Changed?.Invoke(connectionId);
     }
@@ -58,6 +65,7 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
     /// <summary>An answer finished: keep the limits it reported; count agy answers for the every-fifth check.</summary>
     public void OnAnswer(string connectionId, UsageReading? limits)
     {
+        if (!Active) return;
         if (limits is not null) OnLimits(connectionId, limits);
         if (typeOf(connectionId) != BackendType.Antigravity) return;
         int count;
@@ -71,7 +79,7 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
     /// </summary>
     public Task RefreshAsync(string connectionId, bool force, CancellationToken ct)
     {
-        if (!force && (!autoChecks() || !store.IsStale(connectionId))) return Task.CompletedTask;
+        if (!Active || !force && (!autoChecks() || !store.IsStale(connectionId))) return Task.CompletedTask;
         lock (_gate)
         {
             if (_inflight.TryGetValue(connectionId, out var running) && !running.Visible.IsCancellationRequested) return running.Task;

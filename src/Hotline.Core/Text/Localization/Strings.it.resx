@@ -1068,5 +1068,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_AsOf" xml:space="preserve"><value>Alle {0}</value></data>
   <data name="Guide_Usage_Title" xml:space="preserve"><value>Limiti di utilizzo</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>L'anello di utilizzo mostra quanto resta del piano dell'IA attuale: i limiti di 5 ore e settimanali di Claude Code e Codex, i gruppi di modelli di agy e i limiti di richieste e token di una chiave API. Aggiungilo in Impostazioni › Finestra › Righe di pulsanti; Ctrl+Shift+L mostra i numeri. Le risposte li riportano man mano, senza costi. Per Claude Code, Codex e agy, aprire i numeri chiede anche alla CLI se la lettura ha più di due minuti; non usa nessun turno del modello e non si controlla nulla mentre il pannello è nascosto. Aggiorna chiede di nuovo.
-I modelli locali, l'API Gemini e i server che non riportano limiti non mostrano l'anello. Impostazioni › Chat e cronologia › Controlla i limiti di utilizzo disattiva i controlli automatici.</value></data>
+I modelli locali, l'API Gemini e i server che non riportano limiti non mostrano l'anello. Impostazioni › Chat e cronologia › Controlla i limiti di utilizzo disattiva i controlli automatici. Se non è nella barra, Hotline non legge né controlla nulla per l'anello.</value></data>
 </root>

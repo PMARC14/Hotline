@@ -162,7 +162,7 @@ public partial class App : Application
             p => MemoryStore.Compose(prompts.Read(p.Prompt ?? settings.Chat.DefaultPrompt), settings.Chat.Memory ? memory.Read() : ""),
             home, _secrets, BackendFactory.CreateApiHttpClient(), tools,
             new Hotline.Core.Backends.Agy.AgyProjects(Hotline.Core.Backends.Agy.AgyProjects.DirectoryFor(home), Path.Combine(privateDir, "agy", "Hotline")),
-            Path.Combine(scratchDir, "codex", "Hotline"));
+            Path.Combine(scratchDir, "codex", "Hotline"), () => _popup.UsagePlaced);
         _backends = new BackendCache(() => settings.Chat.Connections, p => BackendFactory.Create(p, deps));
         HistoryStore? history = null;
         if (settings.Chat.SaveHistory)
@@ -174,7 +174,7 @@ public partial class App : Application
         ConnectionProfile? Profile(string id) => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase));
         var usageMeter = new Hotline.Core.Usage.UsageMeter(new Hotline.Core.Usage.UsageStore(() => DateTimeOffset.UtcNow),
             id => Profile(id) is { } p ? Hotline.Core.Usage.UsageProbes.Create(p, deps) : null, id => Profile(id)?.Type,
-            () => settings.Chat.UsageMeter, () => _panelShown, () => DateTimeOffset.UtcNow) { Log = _log.Info };
+            () => settings.Chat.UsageMeter, () => _panelShown, () => DateTimeOffset.UtcNow) { Log = _log.Info, Placed = () => _popup.UsagePlaced };
         _popup.Shown += () => _panelShown = true;
         _popup.Hidden += () => { _panelShown = false; usageMeter.PanelHidden(); };
         // CLI chats live in the CLI's own history; Hotline keeps the messages too only for API/local connections or when asked.

@@ -168,6 +168,8 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
     `agy` started by Hotline.
   - With Settings › Chat and history › **Check usage limits** off, opening runs no check, and Refresh still does.
   - Open the notice on Claude Code, then pick another connection: the notice closes, and the ring shows the new one.
+  - Take **Usage limits** off the bar: Ctrl+Shift+L does nothing, and after a Codex answer `hotline.log` shows no usage
+    check; put it back and the ring fills after the next answer.
 
 When done, leave Hotline running in the tray with the panel closed.
 

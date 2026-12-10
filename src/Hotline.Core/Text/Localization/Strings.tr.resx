@@ -1068,5 +1068,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_AsOf" xml:space="preserve"><value>{0} itibarıyla</value></data>
   <data name="Guide_Usage_Title" xml:space="preserve"><value>Kullanım sınırları</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>Kullanım halkası, geçerli yapay zekânın planından ne kadar kaldığını gösterir: Claude Code ve Codex'in 5 saatlik ve haftalık sınırları, agy'nin model grupları ve bir API anahtarının istek ve token sınırları. Ayarlar › Pencere › Düğme satırları'ndan ekleyin; Ctrl+Shift+L sayıları gösterir. Yanıtlar bunları geldikçe ücretsiz bildirir. Claude Code, Codex ve agy için sayıları açmak, değer iki dakikadan eskiyse CLI'ya da sorar; bu bir model turu kullanmaz ve panel gizliyken hiçbir şey denetlenmez. Yenile yeniden sorar.
-Yerel modeller, Gemini API ve sınır bildirmeyen sunucular halkayı göstermez. Ayarlar › Sohbet ve geçmiş › Kullanım sınırlarını denetle otomatik denetimleri kapatır.</value></data>
+Yerel modeller, Gemini API ve sınır bildirmeyen sunucular halkayı göstermez. Ayarlar › Sohbet ve geçmiş › Kullanım sınırlarını denetle otomatik denetimleri kapatır. Halka çubukta değilken Hotline onun için hiçbir şey okumaz veya denetlemez.</value></data>
 </root>

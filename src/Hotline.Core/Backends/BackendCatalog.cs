@@ -11,7 +11,7 @@ public sealed record BackendDeps(
     Func<string, bool> FileExists, string? LocalAppData, string? PathEnv,
     Func<ConnectionProfile, string> SystemPrompt, string HomeDirectory,
     ISecretStore? Secrets = null, HttpClient? Http = null, Tools.IToolHost? ToolHost = null, AgyProjects? AgyProjects = null,
-    string? CodexWorkspace = null);
+    string? CodexWorkspace = null, Func<bool>? ReadUsageLimits = null);
 
 public static class BackendFactory
 {
@@ -40,7 +40,8 @@ public static class BackendFactory
         BackendType.Codex => new Codex.CodexBackend(p,
             () => Codex.CodexLocator.Find(p.CliPath, deps.FileExists, deps.PathEnv,
                 System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64"),
-            deps.CodexWorkspace ?? Path.Combine(Path.GetTempPath(), "hotline-codex", "Hotline"), deps.Processes, deps.Log, deps.SystemPrompt, deps.HomeDirectory),
+            deps.CodexWorkspace ?? Path.Combine(Path.GetTempPath(), "hotline-codex", "Hotline"), deps.Processes, deps.Log, deps.SystemPrompt, deps.HomeDirectory,
+            readLimits: deps.ReadUsageLimits),
         BackendType.OpenAiCompatible or BackendType.Local => new Api.OpenAiBackend(p, Http(deps), Secrets(deps), deps.SystemPrompt, deps.Log, deps.ToolHost),
         BackendType.Anthropic => new Api.AnthropicBackend(p, Http(deps), Secrets(deps), deps.SystemPrompt, deps.Log, deps.ToolHost),
         BackendType.Gemini => new Api.GeminiBackend(p, Http(deps), Secrets(deps), deps.SystemPrompt, deps.Log, deps.ToolHost),

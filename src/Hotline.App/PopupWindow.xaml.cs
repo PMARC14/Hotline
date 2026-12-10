@@ -139,8 +139,14 @@ public sealed partial class PopupWindow : Window, IPlacementSource
 
     /// <summary>Rebuilds both button rows from the model (see <see cref="ToolbarRenderer"/>); the fit to the panel's width
     /// follows after layout (ProviderBar, through <see cref="ToolbarChanged"/>).</summary>
+    private volatile bool _usagePlaced;
+
+    /// <summary>The usage item is on a row or in the ⋯ menu: only then does the usage meter read or check anything (any thread).</summary>
+    public bool UsagePlaced => _usagePlaced;
+
     public void ApplyToolbar(ToolbarModel model)
     {
+        _usagePlaced = !Hotline.Core.Windowing.ToolbarEditor.Hidden(model).Contains("usage", StringComparer.OrdinalIgnoreCase);
         _rows.Apply(model);
         ToolbarChanged?.Invoke();
     }

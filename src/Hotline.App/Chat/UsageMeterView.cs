@@ -25,6 +25,7 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
     {
         popup.UsageButton.Content = _ring;
         popup.UsageButton.Click += (_, _) => Open();
+        popup.ToolbarChanged += () => { if (Meter?.Active != true) notices.Remove(Tag); Refresh(); }; // placed or taken off the bar
         // After the provider bar has switched the chat (its handler runs after this one): the open notice was the old
         // connection's, so it goes; the ring follows.
         popup.ProviderBox.SelectionChanged += (_, _) => popup.DispatcherQueue.TryEnqueue(() =>
@@ -50,7 +51,7 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
     public void Refresh()
     {
         var id = chat.BackendId;
-        var shows = Meter?.Shows(id) == true;
+        var shows = Meter is { Active: true } meter && meter.Shows(id); // off the bar: nothing to show, and its shortcut does nothing
         popup.UsageButton.Visibility = shows ? Visibility.Visible : Visibility.Collapsed;
         popup.UsageButton.IsEnabled = shows;
         if (!shows)
@@ -74,7 +75,7 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
 
     private void Open()
     {
-        if (Meter is not { } meter) return;
+        if (Meter is not { Active: true } meter) return;
         var id = chat.BackendId;
         ShowNotice();
         _ = meter.RefreshAsync(id, force: false, CancellationToken.None); // Changed updates the notice when it is done

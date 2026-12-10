@@ -9,7 +9,7 @@ namespace Hotline.Core.Tests;
 public sealed class UsageMeterTests : TempDirTest
 {
     private DateTimeOffset _now = new(2026, 12, 10, 12, 0, 0, TimeSpan.Zero);
-    private bool _auto = true, _visible = true;
+    private bool _auto = true, _visible = true, _placed = true;
     private readonly Dictionary<string, BackendType> _types = new(StringComparer.OrdinalIgnoreCase)
     {
         ["claude"] = BackendType.ClaudeCode, ["agy"] = BackendType.Antigravity, ["codex"] = BackendType.Codex,
@@ -41,7 +41,7 @@ public sealed class UsageMeterTests : TempDirTest
     {
         _store = new UsageStore(() => _now);
         return new UsageMeter(_store, id => _probes.GetValueOrDefault(id), id => _types.TryGetValue(id, out var t) ? t : null,
-            () => _auto, () => _visible, () => _now) { Log = _logged.Add };
+            () => _auto, () => _visible, () => _now) { Log = _logged.Add, Placed = () => _placed };
     }
 
     private FakeProbe Probe(string id) => _probes[id] = new FakeProbe();
@@ -373,5 +373,40 @@ public sealed class UsageMeterTests : TempDirTest
         old.SetResult(Reading(0.9)); // the old one ends late: stores nothing
         await dying;
         Assert.Equal(0.3, _store.Get("claude")!.Reading!.Windows[0].Fraction);
+    }
+
+    // ---- the item not on the bar: the meter does nothing (owner, 2026-12-10) -------------------------
+
+    [Fact]
+    public async Task Not_placed_the_meter_keeps_nothing_and_checks_nothing()
+    {
+        var m = Meter();
+        var p = Probe("agy");
+        _placed = false;
+        Assert.False(m.Active);
+        m.OnAnswer("claude", Reading());
+        m.OnLimits("claude", Reading());
+        for (var i = 0; i < 5; i++) m.OnAnswer("agy", null);
+        await m.RefreshAsync("agy", force: false, default);
+        await m.RefreshAsync("agy", force: true, default);
+        await m.WhenIdleAsync();
+        Assert.Equal(0, p.Calls);
+        Assert.Null(_store!.Get("claude"));
+    }
+
+    [Fact]
+    public async Task Placed_again_it_works_again()
+    {
+        var m = Meter();
+        _placed = false;
+        m.OnAnswer("claude", Reading());
+        _placed = true;
+        Assert.True(m.Active);
+        m.OnAnswer("claude", Reading(0.2));
+        Assert.Equal(0.2, _store!.Get("claude")!.Reading!.Windows[0].Fraction);
+        var p = Probe("agy");
+        p.Next.SetResult(Reading());
+        await m.RefreshAsync("agy", force: true, default);
+        Assert.Equal(1, p.Calls);
     }
 }

@@ -1068,5 +1068,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_AsOf" xml:space="preserve"><value>Stand {0}</value></data>
   <data name="Guide_Usage_Title" xml:space="preserve"><value>Nutzungslimits</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>Der Nutzungsring zeigt, wie viel vom Tarif der aktuellen KI übrig ist: die 5-Stunden- und Wochenlimits von Claude Code und Codex, die Modellgruppen von agy und die Anfrage- und Token-Limits eines API-Schlüssels. Fügen Sie ihn unter Einstellungen › Fenster › Schaltflächenzeilen hinzu; Ctrl+Shift+L zeigt die Zahlen. Antworten melden sie laufend und kostenlos. Bei Claude Code, Codex und agy fragt das Öffnen der Zahlen außerdem die CLI, wenn der Wert älter als zwei Minuten ist; das braucht keinen Modellaufruf, und solange das Fenster ausgeblendet ist, wird nichts geprüft. Aktualisieren fragt erneut.
-Lokale Modelle, die Gemini-API und Server, die keine Limits melden, zeigen den Ring nicht. Einstellungen › Chat und Verlauf › Nutzungslimits prüfen schaltet die automatischen Prüfungen aus.</value></data>
+Lokale Modelle, die Gemini-API und Server, die keine Limits melden, zeigen den Ring nicht. Einstellungen › Chat und Verlauf › Nutzungslimits prüfen schaltet die automatischen Prüfungen aus. Ohne den Ring in der Leiste liest und prüft Hotline nichts dafür.</value></data>
 </root>

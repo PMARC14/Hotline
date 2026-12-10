@@ -1068,5 +1068,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_AsOf" xml:space="preserve"><value>Lúc {0}</value></data>
   <data name="Guide_Usage_Title" xml:space="preserve"><value>Giới hạn sử dụng</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>Vòng sử dụng cho biết gói của AI hiện tại còn bao nhiêu: giới hạn 5 giờ và hằng tuần của Claude Code và Codex, các nhóm mô hình của agy, và giới hạn yêu cầu và token của một khóa API. Thêm nó trong Cài đặt › Cửa sổ › Các hàng nút; Ctrl+Shift+L hiện các con số. Các câu trả lời báo chúng khi đến, miễn phí. Với Claude Code, Codex và agy, mở các con số cũng hỏi CLI khi số liệu đã cũ hơn hai phút; việc này không dùng lượt mô hình nào, và không kiểm tra gì khi bảng đang ẩn. Làm mới sẽ hỏi lại.
-Mô hình cục bộ, API Gemini và máy chủ không báo giới hạn sẽ không hiện vòng này. Cài đặt › Trò chuyện và lịch sử › Kiểm tra giới hạn sử dụng tắt các lần kiểm tra tự động.</value></data>
+Mô hình cục bộ, API Gemini và máy chủ không báo giới hạn sẽ không hiện vòng này. Cài đặt › Trò chuyện và lịch sử › Kiểm tra giới hạn sử dụng tắt các lần kiểm tra tự động. Khi vòng không có trên thanh, Hotline không đọc hay kiểm tra gì cho nó.</value></data>
 </root>

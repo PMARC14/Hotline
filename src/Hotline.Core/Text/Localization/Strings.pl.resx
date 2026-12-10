@@ -1068,5 +1068,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_AsOf" xml:space="preserve"><value>Stan na {0}</value></data>
   <data name="Guide_Usage_Title" xml:space="preserve"><value>Limity użycia</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>Pierścień użycia pokazuje, ile zostało z planu bieżącej AI: 5-godzinne i tygodniowe limity Claude Code i Codex, grupy modeli agy oraz limity żądań i tokenów klucza API. Dodaj go w Ustawienia › Okno › Wiersze przycisków; Ctrl+Shift+L pokazuje liczby. Odpowiedzi podają je na bieżąco i bez kosztów. W przypadku Claude Code, Codex i agy otwarcie liczb pyta też CLI, gdy odczyt ma ponad dwie minuty; nie zużywa to tury modelu, a gdy panel jest ukryty, nic nie jest sprawdzane. Odśwież pyta ponownie.
-Modele lokalne, API Gemini i serwery, które nie podają limitów, nie pokazują pierścienia. Ustawienia › Czat i historia › Sprawdzaj limity użycia wyłącza automatyczne sprawdzanie.</value></data>
+Modele lokalne, API Gemini i serwery, które nie podają limitów, nie pokazują pierścienia. Ustawienia › Czat i historia › Sprawdzaj limity użycia wyłącza automatyczne sprawdzanie. Gdy pierścienia nie ma na pasku, Hotline niczego dla niego nie odczytuje ani nie sprawdza.</value></data>
 </root>
