@@ -16,14 +16,17 @@ dry=0
 source "$(dirname "$0")/lib/store-capture.sh"
 
 # The tour: SECONDS|ACTION|CAPTION. ACTION: demo:math|summary|slash (a demo conversation), tap (the key press that hides the
-# panel), page:TAG (Settings on that page; the first one moves the window onto the screen), close (closes Settings).
+# panel), open:TAG (opens Settings on that page and moves it onto the screen, no caption: before the first page), page:TAG
+# (Settings on that page), close (closes Settings). Each step starts at its scheduled time, so the captions stay with the
+# pictures however long a link takes. The summary demo goes last of the three: its answer keeps typing after its scene.
 steps=(
     "9|demo:math|Press the Copilot key: ask anything, answers stream in."
     "1|tap|"
-    "8|demo:summary|Text you selected in another app comes along with your question."
-    "1|tap|"
     "4|demo:slash|Type / for quick actions. Write your own as simple text files."
     "1|tap|"
+    "9|demo:summary|Text you selected in another app comes along with your question."
+    "1|tap|"
+    "5|open:Connections|"
     "7|page:Connections|Use Claude Code, Codex or Gemini sign-ins, your own API key, or a local model."
     "8|page:Window|Arrange the bar: drag buttons between rows and add your own."
     "5|page:Appearance|Light, dark or high contrast, with your accent colour."
@@ -60,9 +63,8 @@ run_step() { # ACTION
     case "$1" in
         demo:*) open_link "hotline://demo?scene=${1#demo:}" ;;
         tap) open_link "hotline://key?state=tap" ;;
-        page:*)
-            open_link "hotline://settings?page=${1#page:}"
-            if [ "$placed" = 0 ]; then sleep 4; place_settings 440 120; placed=1; fi ;;
+        open:*) open_link "hotline://settings?page=${1#open:}"; sleep 4; place_settings 440 120 ;;
+        page:*) open_link "hotline://settings?page=${1#page:}" ;;
         close) close_settings ;;
     esac
 }
@@ -89,12 +91,15 @@ else
         "$(winpath "$rec")" &
     recorder=$!
     sleep "$lead"
-    placed=0
+    begun=$(date +%s.%N); at=0 # each step at its scheduled time (lead + the steps before it), like its caption
     for s in "${steps[@]}"; do
         sec=${s%%|*}; rest=${s#*|}; action=${rest%%|*}
+        wait_s=$(python -c "import sys; print(max(0.0, float(sys.argv[1]) + float(sys.argv[2]) - (float(sys.argv[3]) - float(sys.argv[4]))))" "$at" 0 "$(date +%s.%N)" "$begun")
+        sleep "$wait_s"
         run_step "$action"
-        sleep "$sec"
+        at=$(python -c "print($at + $sec)")
     done
+    sleep "$(python -c "import sys; print(max(0.0, float(sys.argv[1]) - (float(sys.argv[2]) - float(sys.argv[3]))))" "$at" "$(date +%s.%N)" "$begun")"
     close_settings
     wait "$recorder"
 fi
