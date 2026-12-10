@@ -82,7 +82,8 @@ if [ "$video" = 1 ]; then
         -loop 1 -t 3 -framerate 30 -i "$(winpath "$work/title.png")" \
         -i "$(winpath "$work/recording.mp4")" \
         -loop 1 -t 3 -framerate 30 -i "$(winpath "$work/end.png")" \
-        -filter_complex "[0]scale=1920:1080,format=yuv420p,fade=out:st=2.5:d=0.5[a];[1]fade=in:d=0.5[b];[2]scale=1920:1080,format=yuv420p,fade=in:d=0.5[c];[a][b][c]concat=n=3:v=1:a=0" \
-        -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart "$(winpath "$out/trailer.mp4")"
+        "${store_silence[@]}" \
+        -filter_complex "[0]scale=1920:1080,format=yuv420p,fade=out:st=2.5:d=0.5[a];[1]fade=in:d=0.5[b];[2]scale=1920:1080,format=yuv420p,fade=in:d=0.5[c];[a][b][c]concat=n=3:v=1:a=0[v]" \
+        "${store_encode[@]}" "$(winpath "$out/trailer.mp4")"
     echo "$out/trailer.mp4"
 fi

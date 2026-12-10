@@ -18,8 +18,9 @@ The English **Short description** and **Description** match Partner Center, with
 
 Do these in order. "Paste" means copy the text from the section of this file with the same name. Nothing here is submitted until
 you press **Submit to the Store** at the end. The Store version is the Hotline version with `.0` added (0.7.18 becomes 0.7.18.0);
-below, 0.7.N.0 stands for the bundle you built, and it must be higher than the last version uploaded (0.3.0.0). The text fields
-are filled anew from the sections below; the pictures, trailer and logos already uploaded stay unless you replace them.
+below, 0.7.N.0 stands for the bundle you built, and it must be higher than the last version in Partner Center (it shows it on the
+Packages page). The text fields are filled anew from the sections below. The 0.7 update is the first with a trailer and super hero
+art, and its screenshots are new: upload all of them from `artifacts/store/` as the rows below say.
 
 ### 1. Start the update
 
@@ -50,9 +51,9 @@ are filled anew from the sections below; the pictures, trailer and logos already
 | Product features | The 20 **Product features**, one per box, without the "1." to "20." numbers. |
 | Short description (under *Supplemental fields*) | **Short description**. |
 | Short title | **Short title**. |
-| Screenshots (Desktop) | Keep the uploaded ones; set each caption from **Screenshot captions**. New ones, if wanted: `scripts/make-store-media.sh`. |
-| Trailer | Keep it; its title is under **Trailer**. |
-| Store logos and images | Keep them (new ones: `scripts/make-store-art.sh`). |
+| Screenshots (Desktop) | Replace them with `artifacts/store/en/screenshot-1..4.png` in that order; set each caption from **Screenshot captions**. |
+| Trailer | Upload `artifacts/store/video/trailer.mp4` with the thumbnail `trailer-thumbnail.png`; title and details under **Trailer**. |
+| Store logos and images | Poster (2:3) `artifacts/store/en/poster-1440x2160.png`, box art (1:1) `boxart-2160x2160.png`, and **16:9 Super hero art** `hero-3840x2160.png` (the logo alone; without it the trailer isn't shown at the top of the listing). New ones: `scripts/make-store-art.sh`. |
 | Keywords | **Search terms**: one comma-separated term per box (7 terms, at most 40 characters each, 21 words in all). |
 | Copyright and trademark info | **Copyright and trademark info**. |
 | Additional license terms | **Additional license terms** (Apache 2.0; the Fluent Emoji artwork's MIT license is in the copyright line). |
@@ -70,7 +71,8 @@ paste, from `store/listings/<file>`, the **Short description**, **Description**,
 **Screenshot captions** and **Search terms** (each file has them as sections in the same order; the headings are in that
 language), set the product name to `Hotline AI`, and upload that language's pictures from `artifacts/store/<lang>/`
 (`screenshot-1..4.png`, `poster-1440x2160.png`, `boxart-2160x2160.png`). The shared fields (license, copyright, developer,
-trailer, logos, short title) are entered once, not per language.
+logos, short title) are entered once, not per language. If a language's page asks for its own trailer or Super hero art, use
+the English files: the trailer has no speech or text besides the logo cards, and the hero art is the logo alone.
 
 | Partner Center language | File |
 |---|---|
@@ -220,7 +222,20 @@ Edit and resend a message, regenerate an answer, and search, pin and export chat
 
 ## Trailer
 
-`trailer.mp4` (1920x1080, 38 s, no audio) with `trailer-thumbnail.png`. Title: "Hotline AI in 30 seconds".
+Title (255 characters at most; the same in every language):
+
+Hotline AI: your AI on the Copilot key
+
+- **Files:** `artifacts/store/video/trailer.mp4` with the thumbnail `artifacts/store/video/trailer-thumbnail.png` (PNG,
+  1920x1080, the title card). Made by `scripts/make-store-media.sh`.
+- **What it shows (38 s, no speech, no captions needed):** the title card; a question answered with a formula, code and a
+  table; the `/` quick-actions menu; selected text summarized; Settings; the end card "Free and open source · Microsoft
+  Store".
+- **Encoding (Partner Center's MP4 rules):** H.264 High, 1920x1080, 30 fps, 2 B-frames, closed GOP of 15, fast start, no edit
+  lists, and a silent AAC-LC stereo track (48 kHz, 384 kbps). A file without an audio track stalled during upload.
+- **Shown at the top of the listing** only together with the 16:9 Super hero art (**Store logos and images** above).
+- **Longer tour (for 1.0, not uploaded now):** `artifacts/store/video/tour.mp4` (86 s, English captions burned in, from
+  `scripts/make-store-tour.sh`); title "Hotline AI tour: every feature in 90 seconds".
 
 ## Search terms (up to 7; 40 characters each, at most 21 words in all; 7 keywords of up to 3 words = 21 words. Adds Codex, assistant, LLM and shortcut to the earlier seven)
 
