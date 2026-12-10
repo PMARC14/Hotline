@@ -1,13 +1,13 @@
-# Store-Eintrag — Hotline AI (Deutsch)
+# Store listing: Hotline AI, German
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Deutsch. Product name stays "Hotline AI".
+Center › the submission › Store listings › German. Product name stays "Hotline AI".
 
-## Kurzbeschreibung
+## Short description
 
 Du hast die Copilot-Taste nun mal, also nutze sie: ein schnelles, natives KI-Chatpanel für die KI, die du schon hast (Claude, Codex, Gemini), deinen API-Schlüssel oder ein lokales Modell. Kein Konto bei uns. Ordne die Leiste und nimm den Chat in andere Apps mit.
 
-## Beschreibung
+## Description
 
 Du hast die Copilot-Taste nun mal, also kannst du sie genauso gut nutzen. Hotline AI macht daraus ein schnelles, natives KI-Chatpanel, das mit der KI deiner Wahl spricht.
 
@@ -55,11 +55,11 @@ Keine Copilot-Taste? Lege eine beliebige Tastenkombination fest, zum Beispiel Ct
 
 Hotline AI ist eine unabhängige App und steht in keiner Verbindung zu Microsoft, Anthropic, Google oder OpenAI und wird von diesen weder unterstützt noch empfohlen. Die Nutzung von Claude Code, Codex, der Antigravity CLI oder einer KI-API setzt ein eigenes Konto beim jeweiligen Dienst voraus.
 
-## Neuigkeiten in dieser Version
+## What's new in this version
 
 Bearbeite eine Nachricht und sende sie erneut, generiere eine Antwort neu, durchsuche und exportiere Chats als Markdown und hefte sie an. Eine Anzeige zeigt, wie voll der Kontext des Modells ist. Beim ersten Start wählst du eine KI, die du schon hast, oder fügst einen API-Schlüssel hinzu. Das Panel öffnet sich auf dem Monitor unter deiner Maus; verschieben, skalieren und anheften geht auch über Monitore mit unterschiedlicher Skalierung hinweg. Ordne die Schaltflächenzeilen in den Einstellungen an, füge eigene Schaltflächen und ein Mehr-Menü hinzu und gib jedem Leistenbefehl ein Tastenkürzel. Setze einen Chat in einem Terminal, Open WebUI, llama.cpp oder LM Studio fort. Einstellungen > Sicherung exportiert und importiert dein Setup, niemals API-Schlüssel. Einstellungen > Erweitert erstellt ein Support-Paket für Fehlerberichte, bereinigt um Namen, Pfade und Schlüssel. Die Sprachausgabe und andere Screenreader lesen jetzt Hinweise und jede fertige Antwort vor (Ctrl+Shift+A liest sie erneut vor). Sicherer: API-Schlüssel gehen nur über https oder an diesen PC, „Immer erlauben“ für MCP-Tools lässt sich widerrufen, Server-Geheimnisse können in der Anmeldeinformationsverwaltung liegen, und jede Datei, die Hotline ersetzt, wird vorher gesichert. Dieses Update stellt Einstellungen und Schaltflächenzeilen einmalig auf ein neues, dauerhaftes Dateiformat um; deine Verbindungen bleiben erhalten, die alten Dateien liegen im Backups-Ordner.
 
-## Produktmerkmale
+## Product features
 
 1. Öffnet sich per Copilot-Taste (oder beliebiger Tastenkombination) auf dem Monitor, an dem du arbeitest, bereit zum Tippen
 2. Funktioniert mit deiner Claude Code-, ChatGPT- (Codex CLI) oder Gemini-Anmeldung (Antigravity CLI): kein API-Schlüssel nötig
@@ -82,13 +82,13 @@ Bearbeite eine Nachricht und sende sie erneut, generiere eine Antwort neu, durch
 19. Einstellungen > Sicherung exportiert und importiert Einstellungen, Leiste, MCP, Töne, Verbindungen, Schnellaktionen und Prompts; niemals API-Schlüssel
 20. Tastenkürzel im Panel für die Schaltflächen der Leiste, auch eigene; Panel verschieben, anheften und skalieren, mit Breite in Pixeln oder Prozent und breiterem Chat
 
-## Screenshot-Beschriftungen
+## Screenshot captions
 
 1. Copilot-Taste drücken: Frag irgendwas, die Antwort erscheint live.
 2. Markierter Text kommt mit deiner Frage mit.
 3. Schnellaktionen mit /: übersetzen, zusammenfassen, korrigieren, erklären.
 4. Nutze die KI, die du schon hast, und richte alles nach deinem Geschmack ein.
 
-## Suchbegriffe
+## Search terms
 
 KI-Chat-Assistent, Copilot-Taste Tastenkürzel, Claude Code Integration, Codex Gemini CLI, Anthropic OpenAI API-Schlüssel, OpenRouter-kompatibel, Lokales LLM llama.cpp

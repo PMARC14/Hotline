@@ -1,4 +1,5 @@
-# Build + unit tests on every pull request and every push to main.
+# Build + unit tests on every pull request and every push to main. A change to docs, Store text or the Store-media scripts
+# only skips the Windows jobs (a skipped job counts as passed, so the required build-test check doesn't block the merge).
 name: CI
 
 on:
@@ -15,7 +16,37 @@ permissions:
   contents: read
 
 jobs:
+  # What changed: "code" is false when every changed file is a doc, Store text or a Store-media script.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: diff
+        env: # through env, not ${{ }} in the script
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) range="$BASE...HEAD" ;;
+            push) range="$BEFORE..HEAD" ;;
+            *) echo "code=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          if ! files=$(git diff --name-only "$range" 2>/dev/null) || [ -z "$files" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0 # unknown range (new branch, force push): build
+          fi
+          minor='^(docs/|store/|scripts/make-store-[^/]*\.sh$|scripts/lib/store-capture\.sh$|scripts/check-store-listings\.py$)|\.md$'
+          if printf '%s\n' "$files" | grep -Evq "$minor"; then code=true; else code=false; fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "code=$code"; printf '%s\n' "$files"
+
   build-test:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,6 +67,8 @@ jobs:
 
   # Windows on ARM: unit tests and the app build on a real ARM64 runner (native, not emulated).
   build-test-arm64:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: windows-11-arm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

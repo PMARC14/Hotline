@@ -1,13 +1,13 @@
-# Daftar Store — Hotline AI (Bahasa Indonesia)
+# Store listing: Hotline AI, Indonesian
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Bahasa Indonesia. Product name stays "Hotline AI".
+Center › the submission › Store listings › Indonesian. Product name stays "Hotline AI".
 
-## Deskripsi singkat
+## Short description
 
 Terlanjur punya tombol Copilot, manfaatkan saja: panel obrolan AI native yang cepat untuk AI yang sudah Anda punya (Claude, Codex, Gemini), kunci API sendiri, atau model lokal. Tanpa akun di kami. Atur bilahnya dan bawa obrolan ke aplikasi lain.
 
-## Deskripsi
+## Description
 
 Terlanjur punya tombol Copilot, manfaatkan saja sekalian. Hotline AI mengubahnya menjadi panel obrolan AI native yang cepat dan terhubung ke AI pilihan Anda.
 
@@ -55,11 +55,11 @@ Tidak ada tombol Copilot? Atur pintasan apa pun yang Anda suka, misalnya Ctrl+Al
 
 Hotline AI adalah aplikasi independen dan tidak berafiliasi dengan atau didukung oleh Microsoft, Anthropic, Google, atau OpenAI. Menggunakan Claude Code, Codex, Antigravity CLI, atau API AI memerlukan akun Anda sendiri di layanan tersebut.
 
-## Yang baru di versi ini
+## What's new in this version
 
 Edit lalu kirim ulang pesan, buat ulang jawaban, serta cari, sematkan, dan ekspor obrolan sebagai Markdown. Meter menunjukkan seberapa penuh konteks model. Saat pertama dijalankan, Anda dibantu memilih AI yang sudah dimiliki atau menambahkan kunci API. Panel terbuka di monitor tempat mouse berada; pindahkan, ubah ukuran, dan sematkan, bahkan lintas monitor dengan skala berbeda. Atur baris tombol di Pengaturan, tambahkan tombol sendiri dan menu Lainnya, dan beri setiap perintah bilah sebuah pintasan. Lanjutkan obrolan di terminal, Open WebUI, llama.cpp, atau LM Studio. Pengaturan > Cadangan mengekspor dan mengimpor konfigurasi Anda, tanpa kunci API. Pengaturan > Lanjutan membuat paket dukungan untuk laporan bug, dengan nama, path, dan kunci yang sudah dihapus. Narator dan pembaca layar lain kini membacakan pemberitahuan dan setiap jawaban yang selesai (Ctrl+Shift+A membacanya lagi). Lebih aman: kunci API hanya dikirim lewat https atau ke PC ini, "Selalu izinkan" untuk alat MCP bisa dicabut, rahasia server dapat disimpan di Manajer Kredensial, dan setiap file yang diganti Hotline dicadangkan terlebih dahulu. Pembaruan ini memindahkan pengaturan dan baris tombol ke format file baru yang tahan lama, satu kali saja; koneksi Anda tetap ada dan file lama disimpan di folder cadangan.
 
-## Fitur produk
+## Product features
 
 1. Terbuka dengan tombol Copilot (atau pintasan apa pun) di monitor tempat mouse Anda berada, siap mengetik
 2. Bekerja dengan akun Claude Code, ChatGPT (Codex CLI), atau Gemini (Antigravity CLI) Anda: tanpa kunci API
@@ -82,13 +82,13 @@ Edit lalu kirim ulang pesan, buat ulang jawaban, serta cari, sematkan, dan ekspo
 19. Pengaturan > Cadangan mengekspor dan mengimpor pengaturan, bilah, MCP, suara, koneksi, aksi cepat, dan prompt; tanpa kunci API
 20. Pintasan dalam panel untuk tombol bilah, termasuk tombol Anda; pindahkan, sematkan, ubah ukuran panel, lebar dalam piksel atau persen, opsi obrolan lebih lebar
 
-## Keterangan tangkapan layar
+## Screenshot captions
 
 1. Tekan tombol Copilot: tanyakan apa saja, jawabannya langsung mengalir.
 2. Teks yang dipilih ikut bersama pertanyaan Anda.
 3. Aksi cepat dengan /: terjemahkan, ringkas, perbaiki, jelaskan.
 4. Gunakan AI yang sudah Anda punya, dan atur semuanya sesuai keinginan.
 
-## Istilah pencarian
+## Search terms
 
 Asisten obrolan AI, Pintasan tombol Copilot, Integrasi Claude Code, Codex Gemini CLI, Kunci API Anthropic OpenAI, Kompatibel OpenRouter, LLM lokal llama.cpp

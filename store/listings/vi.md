@@ -1,13 +1,13 @@
-# Trang Store — Hotline AI (Tiếng Việt)
+# Store listing: Hotline AI, Vietnamese
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Tiếng Việt. Product name stays "Hotline AI".
+Center › the submission › Store listings › Vietnamese. Product name stays "Hotline AI".
 
-## Mô tả ngắn
+## Short description
 
 Đằng nào cũng vướng phím Copilot thì dùng luôn: bảng trò chuyện AI gốc, nhanh chóng cho AI bạn đã có (Claude, Codex, Gemini), khóa API riêng hoặc mô hình cục bộ. Không cần tài khoản với chúng tôi. Sắp xếp thanh nút và mang cuộc trò chuyện sang ứng dụng khác.
 
-## Mô tả
+## Description
 
 Đằng nào cũng vướng phím Copilot, vậy thì dùng luôn cho tiện. Hotline AI biến nó thành một bảng trò chuyện AI gốc, nhanh chóng để trao đổi với AI bạn chọn.
 
@@ -55,11 +55,11 @@ Không có phím Copilot? Hãy đặt bất kỳ phím tắt nào bạn thích, 
 
 Hotline AI là một ứng dụng độc lập và không liên kết hay được chứng thực bởi Microsoft, Anthropic, Google hoặc OpenAI. Việc sử dụng Claude Code, Codex, Antigravity CLI hoặc API của AI yêu cầu tài khoản của riêng bạn với dịch vụ đó.
 
-## Có gì mới trong phiên bản này
+## What's new in this version
 
 Sửa rồi gửi lại tin nhắn, tạo lại câu trả lời, cùng tìm kiếm, ghim và xuất cuộc trò chuyện dưới dạng Markdown. Một thước đo cho biết ngữ cảnh của mô hình đã đầy đến đâu. Lần chạy đầu tiên giúp bạn chọn AI đã có hoặc thêm khóa API. Bảng mở trên màn hình có con trỏ chuột; di chuyển, đổi kích thước và ghim bảng, kể cả giữa các màn hình có tỷ lệ thu phóng khác nhau. Sắp xếp các hàng nút trong Cài đặt, thêm nút riêng và menu Thêm, rồi gán phím tắt cho mọi lệnh trên thanh. Tiếp tục cuộc trò chuyện trong terminal, Open WebUI, llama.cpp hoặc LM Studio. Cài đặt > Sao lưu xuất và nhập thiết lập của bạn, không bao gồm khóa API. Cài đặt > Nâng cao tạo gói hỗ trợ cho báo cáo lỗi, đã xóa tên, đường dẫn và khóa. Trình tường thuật và các trình đọc màn hình khác nay đọc các thông báo và từng câu trả lời đã hoàn tất (Ctrl+Shift+A đọc lại). An toàn hơn: khóa API chỉ đi qua https hoặc tới chính PC này, "Luôn cho phép" với công cụ MCP có thể thu hồi, bí mật máy chủ có thể lưu trong Trình quản lý thông tin xác thực, và mọi tệp Hotline thay thế đều được sao lưu trước. Bản cập nhật này chuyển cài đặt và các hàng nút sang định dạng tệp mới, bền vững, chỉ một lần; kết nối của bạn được giữ nguyên và tệp cũ được lưu trong thư mục sao lưu.
 
-## Tính năng sản phẩm
+## Product features
 
 1. Mở bằng phím Copilot (hoặc phím tắt bất kỳ) trên màn hình có con trỏ chuột, sẵn sàng để gõ
 2. Hoạt động với tài khoản Claude Code, ChatGPT (Codex CLI) hoặc Gemini (Antigravity CLI): không cần khóa API
@@ -82,13 +82,13 @@ Sửa rồi gửi lại tin nhắn, tạo lại câu trả lời, cùng tìm ki�
 19. Cài đặt > Sao lưu xuất và nhập cài đặt, thanh nút, MCP, âm thanh, kết nối, thao tác nhanh, lời nhắc; không kèm khóa API
 20. Phím tắt trong bảng cho các nút trên thanh, gồm cả nút của bạn; di chuyển, ghim, đổi cỡ bảng, độ rộng theo pixel hoặc %, tùy chọn cuộc trò chuyện rộng hơn
 
-## Chú thích ảnh chụp màn hình
+## Screenshot captions
 
 1. Nhấn phím Copilot: hỏi bất cứ điều gì, câu trả lời hiện ra theo thời gian thực.
 2. Văn bản đã chọn đi cùng câu hỏi của bạn.
 3. Thao tác nhanh với /: dịch, tóm tắt, sửa, giải thích.
 4. Dùng AI bạn đã có, và thiết lập mọi thứ theo ý bạn.
 
-## Từ khóa tìm kiếm
+## Search terms
 
 Trợ lý AI, Phím tắt Copilot, Claude Code, Codex Gemini CLI, API Anthropic OpenAI, Tương thích OpenRouter, LLM cục bộ llama.cpp

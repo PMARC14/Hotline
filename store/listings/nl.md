@@ -1,13 +1,13 @@
-# Store-vermelding — Hotline AI (Nederlands)
+# Store listing: Hotline AI, Dutch
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Nederlands. Product name stays "Hotline AI".
+Center › the submission › Store listings › Dutch. Product name stays "Hotline AI".
 
-## Korte beschrijving
+## Short description
 
 Je zit opgescheept met de Copilot-toets, dus gebruik hem: een snel, native AI-chatpaneel voor de AI die je al hebt (Claude, Codex, Gemini), je eigen API-sleutel of een lokaal model. Geen account bij ons. Deel de balk in en zet de chat voort in een andere app.
 
-## Beschrijving
+## Description
 
 Je zit opgescheept met de Copilot-toets, dus je kunt hem maar beter gebruiken. Hotline AI verandert hem in een snel, native AI-chatpaneel dat praat met de AI die jij kiest.
 
@@ -55,11 +55,11 @@ Geen Copilot-toets? Stel elke gewenste sneltoets in, bijvoorbeeld Ctrl+Alt+H.
 
 Hotline AI is een onafhankelijke app en is niet gelieerd aan of goedgekeurd door Microsoft, Anthropic, Google of OpenAI. Voor het gebruik van Claude Code, Codex, de Antigravity CLI of een AI-API heb je een eigen account bij die dienst nodig.
 
-## Nieuw in deze versie
+## What's new in this version
 
 Bewerk een bericht en verstuur het opnieuw, genereer een antwoord opnieuw, en zoek, zet vast en exporteer chats als Markdown. Een meter laat zien hoe vol de context van het model zit. De eerste keer helpt Hotline je een AI te kiezen die je al hebt of een API-sleutel toe te voegen. Het paneel opent op het scherm onder je muis; verplaats, schaal en zet het vast, ook tussen schermen met verschillende schaling. Deel de knoppenrijen in via Instellingen, voeg eigen knoppen en een menu Meer toe en geef elke balkopdracht een sneltoets. Zet een chat voort in een terminal, Open WebUI, llama.cpp of LM Studio. Instellingen > Back-up exporteert en importeert je configuratie, nooit API-sleutels. Instellingen > Geavanceerd maakt een ondersteuningspakket voor bugmeldingen, met namen, paden en sleutels eruit gehaald. Verteller en andere schermlezers lezen nu meldingen en elk voltooid antwoord voor (Ctrl+Shift+A leest het opnieuw voor). Veiliger: API-sleutels gaan alleen via https of naar deze pc, "Altijd toestaan" voor MCP-hulpmiddelen kun je intrekken, serversecrets kunnen in Windows Referentiebeheer staan en van elk bestand dat Hotline vervangt, wordt eerst een back-up gemaakt. Deze update zet instellingen en knoppenrijen eenmalig over naar een nieuw, duurzaam bestandsformaat; je verbindingen blijven behouden en de oude bestanden staan in de map met back-ups.
 
-## Productkenmerken
+## Product features
 
 1. Opent met de Copilot-toets (of een eigen sneltoets) op het scherm onder je muis, klaar om te typen
 2. Werkt met je aanmelding voor Claude Code, ChatGPT (Codex CLI) of Gemini (Antigravity CLI): geen API-sleutel nodig
@@ -82,13 +82,13 @@ Bewerk een bericht en verstuur het opnieuw, genereer een antwoord opnieuw, en zo
 19. Instellingen > Back-up exporteert en importeert instellingen, balk, MCP, geluiden, verbindingen, snelle acties en prompts; nooit API-sleutels
 20. Sneltoetsen in het paneel voor de knoppen in de balk, ook je eigen; verplaats, zet vast en schaal het paneel, met breedtes in pixels of procenten en een bredere chat
 
-## Bijschriften bij schermafbeeldingen
+## Screenshot captions
 
 1. Druk op de Copilot-toets: vraag wat je wilt, antwoorden verschijnen live.
 2. Geselecteerde tekst gaat mee met je vraag.
 3. Snelle acties met /: vertalen, samenvatten, verbeteren, uitleggen.
 4. Gebruik de AI die je al hebt en stel alles in zoals jij wilt.
 
-## Zoektermen
+## Search terms
 
 AI-chatassistent, Copilot-toets sneltoets, Claude Code integratie, Codex Gemini CLI, Anthropic OpenAI API-sleutel, OpenRouter compatibel, Lokaal LLM llama.cpp

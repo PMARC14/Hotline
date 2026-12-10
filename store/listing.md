@@ -68,8 +68,8 @@ The Store listing languages are the ones the package declares: English (United S
 section any more (that was for region-specific listings, and it was removed): every language in the package list gets its own
 listing, and Partner Center asks for all of them before you can submit. Open each language from the **Store listings** page and
 paste, from `store/listings/<file>`, the **Short description**, **Description**, **What's new**, **Product features**,
-**Screenshot captions** and **Search terms** (each file has them as sections in the same order; the headings are in that
-language), set the product name to `Hotline AI`, and upload that language's pictures from `artifacts/store/<lang>/`
+**Screenshot captions** and **Search terms** (each file has them as sections in the same order, with these English headings;
+only the text under them is translated), set the product name to `Hotline AI`, and upload that language's pictures from `artifacts/store/<lang>/`
 (`screenshot-1..4.png`, `poster-1440x2160.png`, `boxart-2160x2160.png`). The shared fields (license, copyright, developer,
 logos, short title) are entered once, not per language. If a language's page asks for its own trailer or Super hero art, use
 the English files: the trailer has no speech or text besides the logo cards, and the hero art is the logo alone.

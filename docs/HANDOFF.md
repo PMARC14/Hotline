@@ -97,7 +97,7 @@ the Claude Code memory for this project (everything durable from it is in this f
 
 ## Release
 
-A push to `main` that changes code builds a prerelease. Install the newest (or `scripts/install.sh`), run
+A push to `main` that changes code builds a prerelease (docs, Store text and the Store-media scripts don't, and CI skips its Windows jobs for them). Install the newest (or `scripts/install.sh`), run
 [TESTING.md](TESTING.md) › "Not yet checked by hand", then **Actions › Promote** with its tag.
 
 **Signing, checked 2026-11-30:** CI signs with the release `.pfx` (repo secrets; no Artifact Signing variables are set). In

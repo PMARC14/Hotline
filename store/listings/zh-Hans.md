@@ -1,14 +1,14 @@
-# Store 商品信息 — Hotline AI (简体中文)
+# Store listing: Hotline AI, Chinese (Simplified)
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › 中文(简体). Product name stays "Hotline AI".
+Center › the submission › Store listings › Chinese (Simplified). Product name stays "Hotline AI".
 
 
-## 简短说明
+## Short description
 
 既然摆脱不掉 Copilot 键，不如物尽其用：为你已有的 AI（Claude、Codex、Gemini）、自己的 API 密钥或本地模型打造的快速原生 AI 聊天面板。无需在我们这里注册账号。自由排列工具栏，还能将聊天转移至其他应用。
 
-## 说明
+## Description
 
 既然摆脱不掉 Copilot 键，那不如物尽其用。Hotline AI 能将它变成一个快速、原生的 AI 聊天面板，随时与你选择的 AI 对话。
 
@@ -56,11 +56,11 @@ Hotline AI 没有服务器，也不收集任何内容：无账户、无分析统
 
 Hotline AI 是一款独立应用，与 Microsoft、Anthropic、Google 或 OpenAI 无任何关联，亦未获其认可。使用 Claude Code、Codex、Antigravity CLI 或 AI API 需要拥有相应服务的账户。
 
-## 此版本的新增功能
+## What's new in this version
 
 可编辑并重新发送消息、重新生成回答，还能搜索、固定聊天并导出为 Markdown。仪表会显示模型上下文已用了多少。首次运行会引导你选择已有的 AI 或添加 API 密钥。它会在鼠标所在的显示器上打开；即使显示器缩放比例不同，也能移动、调整大小和固定。在设置中排列按钮行，添加自定义按钮和“更多”菜单，并为每个工具栏命令设置快捷键。可在终端、Open WebUI、llama.cpp 或 LM Studio 中继续聊天。“设置 > 备份”可导出和导入配置，绝不包含 API 密钥。“设置 > 高级”可生成用于问题反馈的支持包，其中的名称、路径和密钥均已移除。讲述人等屏幕阅读器现在会朗读通知和每条完成的回答（Ctrl+Shift+A 可再读一遍）。更安全：API 密钥只会通过 https 或发送到本机，MCP 工具的“始终允许”可以撤销，服务器密钥可存放在凭据管理器中，Hotline 替换的每个文件都会先备份。本次更新会将设置和按钮行一次性迁移到新的长期文件格式；你的连接会保留，旧文件保存在 backups 文件夹中。
 
-## 产品功能
+## Product features
 
 1. 按 Copilot 键（或任意快捷键）在鼠标所在的显示器上打开，随即可输入
 2. 使用你的 Claude Code、ChatGPT（Codex CLI）或 Gemini（Antigravity CLI）登录：无需 API 密钥
@@ -83,13 +83,13 @@ Hotline AI 是一款独立应用，与 Microsoft、Anthropic、Google 或 OpenAI
 19. “设置 > 备份”导出和导入设置、工具栏、MCP、音效、连接、快速操作与提示词；绝不导出 API 密钥
 20. 面板内快捷键支持工具栏按钮（包括自定义按钮）；移动、固定和调整面板大小，支持像素或百分比宽度及加宽聊天选项
 
-## 屏幕截图说明
+## Screenshot captions
 
 1. 按下 Copilot 键：随便问，回答即刻呈现。
 2. 选中的文本会随问题一起发送。
 3. 用 / 快速操作：翻译、总结、修改、解释。
 4. 使用你已有的 AI，一切按你的方式设置。
 
-## 搜索词
+## Search terms
 
 AI 聊天助手, Copilot 键快捷键, Claude Code 集成, Codex Gemini CLI, Anthropic OpenAI API 密钥, 兼容 OpenRouter, 本地 LLM llama.cpp
