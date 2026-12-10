@@ -25,7 +25,13 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
     {
         popup.UsageButton.Content = _ring;
         popup.UsageButton.Click += (_, _) => Open();
-        popup.ProviderBox.SelectionChanged += (_, _) => Refresh();
+        // After the provider bar has switched the chat (its handler runs after this one): the open notice was the old
+        // connection's, so it goes; the ring follows.
+        popup.ProviderBox.SelectionChanged += (_, _) => popup.DispatcherQueue.TryEnqueue(() =>
+        {
+            try { notices.Remove(Tag); Refresh(); }
+            catch (Exception) { /* never break the panel over the meter */ }
+        });
         if (Meter is { } meter)
             meter.Changed += id => popup.DispatcherQueue.TryEnqueue(() =>
             {
@@ -78,7 +84,7 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
     {
         var id = chat.BackendId;
         notices.ShowTagged(Tag, Strings.Bar_usage, _text, InfoBarSeverity.Informational, closable: true,
-            action: Meter is { } meter && meter.Shows(id) ? (Strings.Usage_Refresh, () => _ = meter.RefreshAsync(id, force: true, CancellationToken.None)) : null);
+            action: Meter is { } meter && meter.Shows(id) ? (Strings.Usage_Refresh, () => _ = meter.RefreshAsync(chat.BackendId, force: true, CancellationToken.None)) : null);
     }
 
     private static Microsoft.UI.Xaml.Media.Brush? Brush(string key) =>

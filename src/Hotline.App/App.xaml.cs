@@ -174,7 +174,7 @@ public partial class App : Application
         ConnectionProfile? Profile(string id) => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase));
         var usageMeter = new Hotline.Core.Usage.UsageMeter(new Hotline.Core.Usage.UsageStore(() => DateTimeOffset.UtcNow),
             id => Profile(id) is { } p ? Hotline.Core.Usage.UsageProbes.Create(p, deps) : null, id => Profile(id)?.Type,
-            () => settings.Chat.UsageMeter, () => _panelShown, () => DateTimeOffset.UtcNow);
+            () => settings.Chat.UsageMeter, () => _panelShown, () => DateTimeOffset.UtcNow) { Log = _log.Info };
         _popup.Shown += () => _panelShown = true;
         _popup.Hidden += () => { _panelShown = false; usageMeter.PanelHidden(); };
         // CLI chats live in the CLI's own history; Hotline keeps the messages too only for API/local connections or when asked.

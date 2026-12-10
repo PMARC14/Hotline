@@ -18,11 +18,15 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
     public const int AgyAnswersPerCheck = 5;
 
     private readonly Lock _gate = new();
-    private readonly Dictionary<string, Task> _inflight = new(StringComparer.OrdinalIgnoreCase);
+    // A check, and the panel showing it started under: one that a hide cancelled no longer counts as running.
+    private readonly Dictionary<string, (Task Task, CancellationToken Visible)> _inflight = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, int> _answers = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource _visible = new();
 
     public UsageStore Store => store;
+
+    /// <summary>Where a failed check is noted: the connection and the reason, never a CLI's arguments or output.</summary>
+    public Action<string>? Log { get; init; }
 
     /// <summary>A connection's reading changed (or a check failed).</summary>
     public event Action<string>? Changed;
@@ -44,14 +48,17 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
         _ => true,
     };
 
+    /// <summary>A turn reported limits: kept even when it then failed or was stopped (a refused turn's limits matter most).</summary>
+    public void OnLimits(string connectionId, UsageReading limits)
+    {
+        store.Put(connectionId, limits);
+        Changed?.Invoke(connectionId);
+    }
+
     /// <summary>An answer finished: keep the limits it reported; count agy answers for the every-fifth check.</summary>
     public void OnAnswer(string connectionId, UsageReading? limits)
     {
-        if (limits is not null)
-        {
-            store.Put(connectionId, limits);
-            Changed?.Invoke(connectionId);
-        }
+        if (limits is not null) OnLimits(connectionId, limits);
         if (typeOf(connectionId) != BackendType.Antigravity) return;
         int count;
         lock (_gate) count = _answers[connectionId] = _answers.GetValueOrDefault(connectionId) + 1;
@@ -67,10 +74,11 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
         if (!force && (!autoChecks() || !store.IsStale(connectionId))) return Task.CompletedTask;
         lock (_gate)
         {
-            if (_inflight.TryGetValue(connectionId, out var running)) return running;
+            if (_inflight.TryGetValue(connectionId, out var running) && !running.Visible.IsCancellationRequested) return running.Task;
             if (probeFor(connectionId) is not { } probe) return Task.CompletedTask;
-            var check = CheckAsync(connectionId, probe, _visible.Token, ct);
-            _inflight[connectionId] = check;
+            var visible = _visible.Token;
+            var check = CheckAsync(connectionId, probe, visible, ct);
+            _inflight[connectionId] = (check, visible);
             return check;
         }
     }
@@ -90,7 +98,7 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
     /// <summary>Completes when no check is in flight (tests; and before the app exits).</summary>
     public Task WhenIdleAsync()
     {
-        lock (_gate) return Task.WhenAll(_inflight.Values.ToArray());
+        lock (_gate) return Task.WhenAll(_inflight.Values.Select(v => v.Task).ToArray());
     }
 
     private async Task CheckAsync(string connectionId, IUsageProbe probe, CancellationToken visible, CancellationToken ct)
@@ -106,13 +114,22 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
                 store.Put(connectionId, reading with { TakenAt = now() });
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested) { return; }
-            catch (UsageProbeException ex) { store.Failed(connectionId, ex.Message); }
-            catch (Exception) { store.Failed(connectionId, Strings.Usage_CheckFailed); }
+            catch (UsageProbeException ex)
+            {
+                store.Failed(connectionId, ex.Message);
+                Log?.Invoke($"usage check {connectionId} failed: {ex.Message}");
+            }
+            catch (Exception ex)
+            {
+                store.Failed(connectionId, Strings.Usage_CheckFailed);
+                Log?.Invoke($"usage check {connectionId} failed: {ex.GetType().Name}"); // never the message: it may hold CLI output
+            }
             Changed?.Invoke(connectionId);
         }
         finally
         {
-            lock (_gate) _inflight.Remove(connectionId);
+            lock (_gate)
+                if (_inflight.TryGetValue(connectionId, out var mine) && mine.Visible == visible) _inflight.Remove(connectionId); // not a newer check's
         }
     }
 }

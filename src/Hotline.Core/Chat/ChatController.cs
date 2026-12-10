@@ -361,6 +361,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         {
             // Keep the question in context even with no reply, so a follow-up ("shorter please") still makes sense.
             if (OwnsTurn()) Keep(conversationId, user, assistantId, backend, reply.ToString(), completed: false);
+            if (limits is not null) UsageMeter?.OnLimits(backend.Id, limits);
             Current(new AssistantCancelled(assistantId));
         }
         catch (Exception ex) when (!OwnsTurn())
@@ -369,6 +370,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         }
         catch (BackendException ex)
         {
+            if (backend is not null && limits is not null) UsageMeter?.OnLimits(backend.Id, limits); // e.g. the turn its limit refused
             Fail(user, text, attachments);
             Current(new AssistantFailed(assistantId, ex.Kind, ex.Message));
         }

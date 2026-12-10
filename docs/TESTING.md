@@ -167,6 +167,7 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
   - No console window or agy updater window opens; with the panel hidden, Task Manager shows no `claude`, `codex` or
     `agy` started by Hotline.
   - With Settings › Chat and history › **Check usage limits** off, opening runs no check, and Refresh still does.
+  - Open the notice on Claude Code, then pick another connection: the notice closes, and the ring shows the new one.
 
 When done, leave Hotline running in the tray with the panel closed.
 

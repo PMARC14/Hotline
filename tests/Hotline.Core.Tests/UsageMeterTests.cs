@@ -23,21 +23,25 @@ public sealed class UsageMeterTests : TempDirTest
         public int Calls;
         public TaskCompletionSource<UsageReading> Next = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public CancellationToken LastToken;
+        /// <summary>Ignores cancellation (a process that takes a while to end).</summary>
+        public bool SlowToDie;
         public async Task<UsageReading> ReadAsync(CancellationToken ct)
         {
             Calls++;
             LastToken = ct;
             var pending = Next;
-            using var _ = ct.Register(() => pending.TrySetCanceled(ct));
+            using var _ = SlowToDie ? default : ct.Register(() => pending.TrySetCanceled(ct));
             return await pending.Task;
         }
     }
+
+    private readonly List<string> _logged = [];
 
     private UsageMeter Meter()
     {
         _store = new UsageStore(() => _now);
         return new UsageMeter(_store, id => _probes.GetValueOrDefault(id), id => _types.TryGetValue(id, out var t) ? t : null,
-            () => _auto, () => _visible, () => _now);
+            () => _auto, () => _visible, () => _now) { Log = _logged.Add };
     }
 
     private FakeProbe Probe(string id) => _probes[id] = new FakeProbe();
@@ -258,5 +262,116 @@ public sealed class UsageMeterTests : TempDirTest
         await c.SendAsync("hello", []);
         Assert.Equal(0.4, _store!.Get("claude")!.Reading!.Windows[0].Fraction);
         Assert.Equal("Hi", c.Messages[^1].Text); // a limits delta adds no text
+    }
+
+    // ---- review fixes (2026-12-10) -----------------------------------------------------------------
+
+    private sealed class FailingBackend(string id, Exception failure, params ChatDelta[] deltas) : IChatBackend
+    {
+        public string Id => id;
+        public string DisplayName => id;
+        public BackendCapabilities Capabilities { get; } = new(Images: false, TextFiles: true);
+        public async IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, [EnumeratorCancellation] CancellationToken ct)
+        {
+            await Task.Yield();
+            foreach (var d in deltas) yield return d;
+            throw failure;
+        }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    private ChatController Controller(IChatBackend backend, UsageMeter m) =>
+        new(_ => backend, null, TimeProvider.System, new FileLog(Path.Combine(_dir, "h.log"))) { BackendId = backend.Id, UsageMeter = m };
+
+    [Fact]
+    public async Task A_turn_refused_for_its_limit_still_reports_the_limits()
+    {
+        var m = Meter();
+        var backend = new FailingBackend("claude", new BackendException(BackendErrorKind.RateLimited, "limit"), new ChatDelta("", Limits: Reading(1.0)));
+        await Controller(backend, m).SendAsync("hello", []);
+        Assert.Equal(1.0, _store!.Get("claude")!.Reading!.Windows[0].Fraction);
+    }
+
+    private sealed class HangingBackend(string id, params ChatDelta[] deltas) : IChatBackend
+    {
+        public TaskCompletionSource Reached { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public string Id => id;
+        public string DisplayName => id;
+        public BackendCapabilities Capabilities { get; } = new(Images: false, TextFiles: true);
+        public async IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, [EnumeratorCancellation] CancellationToken ct)
+        {
+            await Task.Yield();
+            foreach (var d in deltas) yield return d;
+            Reached.TrySetResult();
+            await Task.Delay(Timeout.Infinite, ct);
+        }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task A_stopped_turn_still_reports_the_limits()
+    {
+        var m = Meter();
+        var backend = new HangingBackend("claude", new ChatDelta("partial"), new ChatDelta("", Limits: Reading(0.6)));
+        var c = Controller(backend, m);
+        var send = c.SendAsync("hello", []);
+        await backend.Reached.Task;
+        c.Cancel();
+        await send;
+        Assert.Equal(0.6, _store!.Get("claude")!.Reading!.Windows[0].Fraction);
+    }
+
+    [Fact]
+    public async Task Failed_agy_turns_do_not_count_toward_the_fifth_answer()
+    {
+        var m = Meter();
+        var p = Probe("agy");
+        for (var i = 0; i < 5; i++) await Controller(new FailingBackend("agy", new BackendException(BackendErrorKind.Failed, "x")), m).SendAsync("hi", []);
+        await m.WhenIdleAsync();
+        Assert.Equal(0, p.Calls);
+    }
+
+    [Fact]
+    public async Task A_failed_check_is_logged_with_its_reason_only()
+    {
+        var m = Meter();
+        var p = Probe("claude");
+        p.Next.SetException(new UsageProbeException("Claude Code isn't signed in."));
+        await m.RefreshAsync("claude", force: true, default);
+        var line = Assert.Single(_logged);
+        Assert.Contains("claude", line, StringComparison.Ordinal);
+        Assert.Contains("isn't signed in", line, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task An_unexpected_error_is_logged_by_type_without_its_message()
+    {
+        var m = Meter();
+        var p = Probe("claude");
+        p.Next.SetException(new InvalidOperationException("secret output"));
+        await m.RefreshAsync("claude", force: true, default);
+        var line = Assert.Single(_logged);
+        Assert.Contains(nameof(InvalidOperationException), line, StringComparison.Ordinal);
+        Assert.DoesNotContain("secret output", line, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Showing_again_while_a_hidden_check_is_still_ending_starts_a_new_check()
+    {
+        var m = Meter();
+        var p = Probe("claude");
+        p.SlowToDie = true;
+        var old = p.Next;
+        var dying = m.RefreshAsync("claude", force: true, default);
+        await Task.Delay(20);
+        m.PanelHidden(); // the old check's process takes a while to end
+        p.Next = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        p.Next.SetResult(Reading(0.3));
+        await m.RefreshAsync("claude", force: true, default); // shown again: a fresh check, not the dying one
+        Assert.Equal(2, p.Calls);
+        Assert.Equal(0.3, _store!.Get("claude")!.Reading!.Windows[0].Fraction);
+        old.SetResult(Reading(0.9)); // the old one ends late: stores nothing
+        await dying;
+        Assert.Equal(0.3, _store.Get("claude")!.Reading!.Windows[0].Fraction);
     }
 }
