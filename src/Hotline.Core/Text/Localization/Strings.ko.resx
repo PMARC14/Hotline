@@ -1048,4 +1048,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json 파일은 최신 버전의 Hotline(버전 {0})에서 작성되었으므로 Hotline에서 덮어쓰지 않습니다. Hotline을 업데이트하거나 파일을 직접 편집하세요.</value></data>
   <data name="Usage_FiveHour" xml:space="preserve"><value>5시간</value></data>
   <data name="Usage_Weekly" xml:space="preserve"><value>주간</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>요청</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>토큰</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>{0} 남음</value></data>
 </root>

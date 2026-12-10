@@ -1048,4 +1048,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json daha yeni bir Hotline sürümü tarafından yazıldı (sürüm {0}), bu nedenle Hotline bu dosyanın üzerine yazmayacak. Hotline uygulamasını güncelleyin veya dosyayı el ile düzenleyin.</value></data>
   <data name="Usage_FiveHour" xml:space="preserve"><value>5 saat</value></data>
   <data name="Usage_Weekly" xml:space="preserve"><value>Haftalık</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>İstekler</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Token'lar</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>{0} kaldı</value></data>
 </root>

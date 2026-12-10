@@ -1048,4 +1048,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json को Hotline के एक नए संस्करण (संस्करण {0}) द्वारा लिखा गया था, इसलिए Hotline इसे ओवरराइट नहीं करेगा। Hotline को अपडेट करें, या फ़ाइल को मैन्युअल रूप से संपादित करें।</value></data>
   <data name="Usage_FiveHour" xml:space="preserve"><value>5 घंटे</value></data>
   <data name="Usage_Weekly" xml:space="preserve"><value>साप्ताहिक</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>अनुरोध</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>टोकन</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>{0} बचे हैं</value></data>
 </root>

@@ -1048,4 +1048,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json 是由較新版本的 Hotline (版本 {0}) 所撰寫，因此 Hotline 不會覆寫它。請更新 Hotline，或手動編輯此檔案。</value></data>
   <data name="Usage_FiveHour" xml:space="preserve"><value>5 小時</value></data>
   <data name="Usage_Weekly" xml:space="preserve"><value>每週</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>請求</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>權杖</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>剩餘 {0}</value></data>
 </root>

@@ -1048,4 +1048,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json được tạo bởi phiên bản Hotline mới hơn (phiên bản {0}), vì vậy Hotline sẽ không ghi đè lên tệp. Hãy cập nhật Hotline hoặc chỉnh sửa tệp theo cách thủ công.</value></data>
   <data name="Usage_FiveHour" xml:space="preserve"><value>5 giờ</value></data>
   <data name="Usage_Weekly" xml:space="preserve"><value>Hằng tuần</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Yêu cầu</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Token</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>Còn {0}</value></data>
 </root>

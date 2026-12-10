@@ -1048,4 +1048,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json was written by a newer Hotline (version {0}), so Hotline will not overwrite it. Update Hotline, or edit the file by hand.</value></data>
   <data name="Usage_FiveHour" xml:space="preserve"><value>5 hours</value></data>
   <data name="Usage_Weekly" xml:space="preserve"><value>Weekly</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Tokens</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>{0} left</value></data>
 </root>
