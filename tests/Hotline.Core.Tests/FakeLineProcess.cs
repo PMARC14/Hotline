@@ -36,6 +36,9 @@ public sealed class FakeLineProcess : ILineProcess
 
     public Task WaitForExitAsync(TimeSpan timeout) => Task.CompletedTask;
 
+    /// <summary>Output the program writes without being asked (a one-shot command's whole answer).</summary>
+    public void Emit(params string[] lines) { foreach (var l in lines) _out.Writer.TryWrite(l); }
+
     /// <summary>Simulates the process dying: pending/next reads return null.</summary>
     public void Exit() { HasExited = true; _out.Writer.TryWrite(null); }
 

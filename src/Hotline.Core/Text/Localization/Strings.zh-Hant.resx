@@ -1051,4 +1051,9 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_Requests" xml:space="preserve"><value>請求</value></data>
   <data name="Usage_Tokens" xml:space="preserve"><value>權杖</value></data>
   <data name="Usage_Left" xml:space="preserve"><value>剩餘 {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>{0} 重設</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>找不到 {0}，因此無法檢查其用量。</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} 未登入。</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} 未能及時回報用量。</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline 無法讀取 {0} 的用量報告。</value></data>
 </root>

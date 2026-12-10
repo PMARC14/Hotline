@@ -1051,4 +1051,9 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_Requests" xml:space="preserve"><value>Запити</value></data>
   <data name="Usage_Tokens" xml:space="preserve"><value>Токени</value></data>
   <data name="Usage_Left" xml:space="preserve"><value>Залишилося: {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>скидається {0}</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} не знайдено, тому перевірити використання неможливо.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>У {0} не виконано вхід.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} не повідомив про використання вчасно.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline не вдалося прочитати звіт про використання від {0}.</value></data>
 </root>

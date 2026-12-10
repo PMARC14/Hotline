@@ -1051,4 +1051,9 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_Requests" xml:space="preserve"><value>अनुरोध</value></data>
   <data name="Usage_Tokens" xml:space="preserve"><value>टोकन</value></data>
   <data name="Usage_Left" xml:space="preserve"><value>{0} बचे हैं</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>{0} को रीसेट होगा</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} नहीं मिला, इसलिए इसका उपयोग जाँचा नहीं जा सकता।</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} में साइन इन नहीं है।</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} ने समय पर अपना उपयोग नहीं बताया।</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline {0} की उपयोग रिपोर्ट नहीं पढ़ सका।</value></data>
 </root>

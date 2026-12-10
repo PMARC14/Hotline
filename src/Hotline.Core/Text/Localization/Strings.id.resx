@@ -1051,4 +1051,9 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Usage_Requests" xml:space="preserve"><value>Permintaan</value></data>
   <data name="Usage_Tokens" xml:space="preserve"><value>Token</value></data>
   <data name="Usage_Left" xml:space="preserve"><value>Sisa {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>direset {0}</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} tidak ditemukan, jadi penggunaannya tidak dapat diperiksa.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} belum masuk.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} tidak melaporkan penggunaannya tepat waktu.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline tidak dapat membaca laporan penggunaan dari {0}.</value></data>
 </root>
