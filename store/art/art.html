@@ -73,6 +73,9 @@
       if (!el) return;
       el.textContent = el.textContent.replace(/ ([:;!?»])/g, ' $1').replace(/(«) /g, '$1 ');
       if (/[ऀ-ॿ]/.test(el.textContent)) el.style.lineHeight = '1.4';
+      // Korean wraps only at spaces; Japanese at phrase boundaries (Edge needs lang="ja" for that). Chinese may wrap anywhere.
+      if (/[가-힣]/.test(el.textContent)) el.style.wordBreak = 'keep-all';
+      else if (/[぀-ヿ]/.test(el.textContent)) { el.lang = 'ja'; el.style.wordBreak = 'auto-phrase'; }
     });
     if (kind === 'tile') ['title', 'sub', 'key'].forEach(id => document.getElementById(id).remove());
     if (kind === 'box' || kind === 'card') document.getElementById('key').remove();

@@ -64,6 +64,9 @@ public sealed class ForegroundWindowTracker : IDisposable
 
     public Func<uint, bool>? IsOurProcess { get; set; }
 
+    /// <summary>Another program's window became the foreground window (never raised while suppressed).</summary>
+    public event Action<nint>? ForegroundChanged;
+
     public ForegroundWindowTracker(FileLog log, Func<uint, bool>? isOurProcess = null)
     {
         _log = log;
@@ -101,7 +104,7 @@ public sealed class ForegroundWindowTracker : IDisposable
     private void OnWinEvent(nint hWinEventHook, uint eventType, nint hwnd, int idObject, int idChild, uint idEventThread, uint dwmsEventTime)
     {
         if (_suppressed > 0 || eventType != EVENT_SYSTEM_FOREGROUND || idObject != OBJID_WINDOW || hwnd == 0) return;
-        try { TryRemember(hwnd); }
+        try { TryRemember(hwnd); ForegroundChanged?.Invoke(hwnd); }
         catch (Exception ex) { _log.Error("foreground window hook callback failed", ex); }
     }
 
