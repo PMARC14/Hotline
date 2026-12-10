@@ -67,6 +67,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         presenter.SetBorderAndTitleBar(hasBorder: true, hasTitleBar: false);
         AppWindow.SetPresenter(presenter);
         AppWindow.IsShownInSwitchers = false;
+        AppWindow.Changed += OnAppWindowChanged;
         AppWindow.SetIcon("Assets\\Hotline.ico");
         AppWindow.Closing += (_, e) => { e.Cancel = true; HidePopup(); };
 
@@ -202,7 +203,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     {
         // The open sound plays only when it really opens (not back from the file picker).
         var hiddenForDialog = _hiddenForDialog;
-        var wasShown = AppWindow.IsVisible && !_geometry.Offscreen || hiddenForDialog;
+        var wasShown = ShownOnScreen || hiddenForDialog;
         _hiddenForDialog = false;
         var fg = hiddenForDialog ? _foreground.RevalidateShowTarget(PreviousForeground) : _foreground.ResolveForShow();
         PreviousForeground = fg;
@@ -229,6 +230,8 @@ public sealed partial class PopupWindow : Window, IPlacementSource
             _log.Error("opening while the off-screen self-test still held the panel; ending it");
             _geometry.EndOffscreen();
         }
+        // Windows can leave the panel minimized (see OnAppWindowChanged): restore it before it is placed.
+        if (Native.IsIconic(Hwnd) && AppWindow.Presenter is OverlappedPresenter minimized) minimized.Restore();
         // Already open (a tap action other than toggle, the key pressed again) or back from the file picker: it stays where it
         // is; placing it again could move an open chat to the monitor the mouse is on now.
         if (context is not null) _geometry.Place(context);
@@ -280,6 +283,22 @@ public sealed partial class PopupWindow : Window, IPlacementSource
             DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, modal.Dispose);
         };
         timer.Start();
+    }
+
+    /// <summary>On screen for the user: visible, not minimized, not parked off-screen by the self-test.</summary>
+    private bool ShownOnScreen => AppWindow.IsVisible && !Native.IsIconic(Hwnd) && !_geometry.Offscreen;
+
+    /// <summary>
+    /// Explorer minimizes and restores the app that owns the Copilot key around key presses; minimizing a hidden window
+    /// shows it minimized, and Hotline then took it for open (the next press "closed" it and nothing appeared). A minimized
+    /// panel is a closed one: hide it (an open one closes the normal way).
+    /// </summary>
+    private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        if (!Native.IsIconic(Hwnd) || !AppWindow.IsVisible) return;
+        _log.Info($"Windows minimized the panel ({(_open ? "open" : "closed")}); hiding it");
+        if (_open) HidePopup();
+        else using (_foreground.Suppress()) AppWindow.Hide();
     }
 
     private long _shownAtMs;
@@ -381,7 +400,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         var previous = PreviousForeground == 0 ? "none" : Native.ClassNameOf(PreviousForeground);
         var foreground = fg == Hwnd ? "panel" : Native.ClassNameOf(fg);
         _log.Info($"toggle: visible={AppWindow.IsVisible} pinned={Pinned} foreground={foreground} focus={focusName} previous={previous}");
-        if (_guard.ShouldShowOnToggle(AppWindow.IsVisible && !_geometry.Offscreen)) ShowPopup(readSelection);
+        if (_guard.ShouldShowOnToggle(ShownOnScreen)) ShowPopup(readSelection);
         else HidePopup(); // gives focus back (see HidePopup)
     }
 
@@ -487,10 +506,30 @@ public sealed partial class PopupWindow : Window, IPlacementSource
             _reclaimed++;
             _log.Info("lost focus right after opening; taking it back");
             // Closed meanwhile (the key pressed again): never give focus to a hidden panel.
-            DispatcherQueue.TryEnqueue(() => { if (_open && AppWindow.IsVisible && !Native.ForceForeground(Hwnd)) _log.Error("could not take focus back"); });
+            DispatcherQueue.TryEnqueue(() => TakeFocusBack(retry: true));
             return;
         }
         ConsiderBlur(retried: false);
+    }
+
+    /// <summary>
+    /// Takes the foreground back after Windows handed it away right after opening. SetForegroundWindow can report success
+    /// while another window keeps the foreground; then a click into that window changes nothing Windows reports and the
+    /// panel can't close. So check, and try once more a moment later.
+    /// </summary>
+    private void TakeFocusBack(bool retry)
+    {
+        if (!_open || !ShownOnScreen) return; // closed meanwhile (the key pressed again): never give focus to a hidden panel
+        Native.ForceForeground(Hwnd);
+        var fg = Native.GetForegroundWindow();
+        if (fg == Hwnd) return;
+        if (!retry) { _log.Error($"could not take focus back ({Describe(fg)} keeps it)"); return; }
+        _log.Info($"focus not back yet ({Describe(fg)} keeps it); trying again");
+        var timer = DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(100);
+        timer.IsRepeating = false;
+        timer.Tick += (_, _) => TakeFocusBack(retry: false);
+        timer.Start();
     }
 
     /// <summary>
