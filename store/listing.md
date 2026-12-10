@@ -16,7 +16,9 @@ The English **Short description** and **Description** match Partner Center, with
 
 ## Submission guide: a listing update in Partner Center, entered from scratch (Store version 0.7.N.0)
 
-Do these in order. "Paste" means copy the text from the section of this file with the same name. Nothing here is submitted until
+Do these in order. "Paste" means copy the text from the section of this file with the same name. Easier: run
+`python scripts/make-store-text.py`, which writes every box as its own file in `artifacts/store/text/<lang>/`, numbered in
+Partner Center's order (each product feature, caption and search term separately, without numbers): open one, Ctrl+A, Ctrl+C. Nothing here is submitted until
 you press **Submit to the Store** at the end. The Store version is the Hotline version with `.0` added (0.7.18 becomes 0.7.18.0);
 below, 0.7.N.0 stands for the bundle you built, and it must be higher than the last version in Partner Center (it shows it on the
 Packages page). The text fields are filled anew from the sections below. The 0.7 update is the first with a trailer and super hero
