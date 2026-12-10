@@ -10,8 +10,9 @@ HANDOFF › New PC lists them.
 - **Commits:** author `pmarc14 <16502495+PMARC14@users.noreply.github.com>`; no co-author trailer or generated-by footer
   unless asked on that item.
 - **Tests:** TDD in `src/Hotline.Core`; run `dotnet test --project tests/Hotline.Core.Tests/Hotline.Core.Tests.csproj`, then
-  `bash scripts/ci-local.sh --repeat 3` before a PR. No smoke tests and no automated mouse or key input on the owner's PC:
-  app changes get hand-check steps in `docs/TESTING.md`.
+  `bash scripts/ci-local.sh --repeat 3` before a PR. No smoke tests on the owner's PC. Automated mouse or key input only
+  through `tests/input/focus.ps1`, and only when the owner agrees to that run; other app changes get hand-check steps in
+  `docs/TESTING.md`.
 - **Testing on the owner's PC:** leave the panel and windows closed afterwards; never send keystrokes, use the clipboard or
   open visible windows without asking. Prefer `hotline://selftest` (off-screen).
 - **Settings are files** under `%USERPROFILE%\.hotline`, applied live; never overwrite one without a backup set.
