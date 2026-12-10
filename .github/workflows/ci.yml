@@ -39,7 +39,7 @@ jobs:
           if ! files=$(git diff --name-only "$range" 2>/dev/null) || [ -z "$files" ]; then
             echo "code=true" >> "$GITHUB_OUTPUT"; exit 0 # unknown range (new branch, force push): build
           fi
-          minor='^(docs/|store/|scripts/make-store-[^/]*\.sh$|scripts/lib/store-capture\.sh$|scripts/check-store-listings\.py$)|\.md$'
+          minor='^(docs/|store/|scripts/make-store-[^/]*\.sh$|scripts/lib/store-capture\.sh$|scripts/check-store-listings\.py$|scripts/make-store-text\.py$)|\.md$'
           if printf '%s\n' "$files" | grep -Evq "$minor"; then code=true; else code=false; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "code=$code"; printf '%s\n' "$files"

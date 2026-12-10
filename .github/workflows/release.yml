@@ -17,7 +17,7 @@ on:
     tags: ['v*']
     # Not for docs, Store text or the Store-media scripts: those change nothing in the app.
     paths-ignore: ['docs/**', '**/*.md', 'store/**', 'scripts/make-store-*.sh', 'scripts/lib/store-capture.sh',
-      'scripts/check-store-listings.py', '.github/workflows/ci.yml', '.github/workflows/winget.yml']
+      'scripts/check-store-listings.py', 'scripts/make-store-text.py', '.github/workflows/ci.yml', '.github/workflows/winget.yml']
   workflow_dispatch:
     inputs:
       version:
