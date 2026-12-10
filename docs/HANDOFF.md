@@ -3,12 +3,12 @@
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
 **State (2026-12-09):** `main` has everything to #102 (1.0 road items 1–3 except I, review fixes, Copilot key focus fixes,
-real-input checks); stable v0.6.4; prerelease **v0.7.23** is the 0.7 Store build. Next: the 0.7 Store update (listing ready in all 17 languages), then item I and 1.0 ([Roadmap](#roadmap)). Open PR:
+real-input checks); stable v0.6.4; prerelease **v0.7.23** is the 0.7 Store build. Next: the 0.7 Store update (listing ready in all 17 languages), then 1.0 (items I and U) and 1.1 plugins first ([Roadmap](#roadmap)). Open PR:
 #93 (1.1 plugins). The laptop is the development PC again.
 
 Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copilot key, translations),
 [configuration.md](configuration.md) (every file and setting, file rules), [TESTING.md](TESTING.md) (tests and hand checks),
-[RELEASING.md](RELEASING.md) (versions, signing, Store), [design-x-plugins.md](design-x-plugins.md) (1.1 plugins),
+[RELEASING.md](RELEASING.md) (versions, signing, Store), [design-x-plugins.md](design-x-plugins.md) (1.1 plugins), [design-usage-meter.md](design-usage-meter.md) (1.0 usage meter),
 [store/listing.md](../store/listing.md) (Store listing and submission guide).
 
 **Contents:** [State](#state) | [Owner to do](#owner-to-do) | [Roadmap](#roadmap) | [New PC](#new-pc) | [Release](#release) |
@@ -47,8 +47,8 @@ Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91 (
 | Milestone | Contents | Gate |
 |---|---|---|
 | **0.7 Store update** (now, v0.7.23) | Everything to #102: S1 file formats, E1 security, P1 memory, F1 chat basics, D2 support and accessibility, multi-monitor, mouse default, spoken answers | Owner hand check and promote; Store bundle; certification |
-| **1.0** | **I** local-model presets; What's new gains a sentence for it (retranslate the changed sentences); `version.txt` 1.0 | Owner hand check, promote, Store update |
-| **1.1** (additive, free under the format rules) | **X** plugins (slice 1 is #93; slice 2: the usage-meter sample and its section in the context meter's flyout, [design-x-plugins.md](design-x-plugins.md)); **N** profiles, sync, themes; **K** read-aloud; **L** `hotline ask` CLI; **J** web search and MCP gallery; **H** PDF and Office text; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview if untested) | Per feature |
+| **1.0** | **I** local-model presets; **U** usage meter, built in ([design-usage-meter.md](design-usage-meter.md): the active connection's limits from each answer, on-demand checks, `usage` bar item); What's new gains a sentence for each (retranslate the changed sentences); `version.txt` 1.0 | Owner hand check, promote, Store update |
+| **1.1** (additive, free under the format rules) | **X** plugins, first in 1.1 ([design-x-plugins.md](design-x-plugins.md): `meters` and `text` capabilities, Settings › Plugins, the service-status demo; slice 1 is #93); **N** profiles, sync, themes; **K** read-aloud; **L** `hotline ask` CLI; **J** web search and MCP gallery; **H** PDF and Office text; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview if untested) | Per feature |
 | **Maintenance** | Refactor step 5 ([Refactor plan](#refactor-plan)); older hand checks (mixed scaling, Click to Do on a Copilot+ PC) | — |
 
 Formats are settled since S1: a compatible change is free, a breaking one needs a version bump and a conversion.
