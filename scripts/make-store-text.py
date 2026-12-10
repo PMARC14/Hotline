@@ -1,10 +1,11 @@
-"""Splits the Store listings into one plain-text file per Partner Center box, for Ctrl+A, Ctrl+C.
+"""Writes each Store listing as one plain-text file to copy from: artifacts/store/text/<lang>.txt.
 
 Usage: python scripts/make-store-text.py
-Reads store/listing.md (English) and store/listings/<lang>.md; writes artifacts/store/text/<lang>/ with the files numbered in
-the order Partner Center asks for them: product name, description, what's new, the 20 features, the 4 screenshot captions,
-the 7 search terms, short description, copyright, license terms, developer (English also: short title, trailer title).
-The folder is rebuilt each run. Run scripts/check-store-listings.py first; this script only splits, it doesn't check limits.
+Reads store/listing.md (English) and store/listings/<lang>.md. Each field sits under a divider line, in the order Partner
+Center asks for them: product name, description, what's new, product features, screenshot captions, search terms, short
+description, copyright, license terms, developer (English also: short title, trailer title). Features, captions and search
+terms are one per line without numbers, so each line is one box. The folder is rebuilt each run. Run
+scripts/check-store-listings.py first; this script only rearranges, it doesn't check limits.
 """
 import importlib.util
 import re
@@ -28,39 +29,41 @@ def numbered(text):
     return re.findall(r"^\d+\.\s+(.+)$", text, flags=re.M)
 
 
-def write(folder, name, text):
-    (folder / f"{name}.txt").write_text(text.strip() + "\n", encoding="utf-8")
+def block(title, text):
+    return f"──────── {title} ────────\n{text.strip()}\n"
 
 
-def split(path, folder, english):
+def listing(path, english):
     found = check.sections(path.read_text(encoding="utf-8"))
     get = (lambda prefix: by_prefix(found, prefix))
-    folder.mkdir(parents=True, exist_ok=True)
-    write(folder, "01 Product name", "Hotline AI")
-    write(folder, "02 Description", get("Description"))
-    write(folder, "03 What's new in this version", get("What's new in this version"))
-    for n, feature in enumerate(numbered(get("Product features")), 1):
-        write(folder, f"04 Product feature {n:02}", feature)
-    for n, caption in enumerate(numbered(get("Screenshot captions")), 1):
-        write(folder, f"05 Screenshot caption {n}", caption)
-    for n, term in enumerate([t.strip() for t in get("Search terms").split(",") if t.strip()], 1):
-        write(folder, f"06 Search term {n}", term)
-    write(folder, "07 Short description", get("Short description"))
-    for n, heading in enumerate(["Copyright and trademark info", "Additional license terms", "Developed by"], 8):
-        write(folder, f"{n:02} {heading}", get(heading))
+    terms = [t.strip() for t in get("Search terms").split(",") if t.strip()]
+    blocks = [
+        block("Product name", "Hotline AI"),
+        block("Description", get("Description")),
+        block("What's new in this version", get("What's new in this version")),
+        block("Product features (one box per line)", "\n".join(numbered(get("Product features")))),
+        block("Screenshot captions (screenshot 1 to 4, one per line)", "\n".join(numbered(get("Screenshot captions")))),
+        block("Search terms (one box per line)", "\n".join(terms)),
+        block("Short description", get("Short description")),
+        block("Copyright and trademark info", get("Copyright and trademark info")),
+        block("Additional license terms", get("Additional license terms")),
+        block("Developed by", get("Developed by")),
+    ]
     if english:
-        write(folder, "11 Short title", get("Short title"))
         trailer = get("Trailer")
-        write(folder, "12 Trailer title", trailer.split("\n\n")[1] if trailer else "")
+        blocks += [block("Short title (entered once)", get("Short title")),
+                   block("Trailer title (entered once)", trailer.split("\n\n")[1] if trailer else "")]
+    return "\n".join(blocks)
 
 
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
-    split(ROOT / "store" / "listing.md", OUT / "en", english=True)
+    OUT.mkdir(parents=True)
+    (OUT / "en.txt").write_text(listing(ROOT / "store" / "listing.md", english=True), encoding="utf-8")
     for path in sorted((ROOT / "store" / "listings").glob("*.md")):
-        split(path, OUT / path.stem, english=False)
-    print(f"{OUT}: {len(list(OUT.iterdir()))} languages")
+        (OUT / f"{path.stem}.txt").write_text(listing(path, english=False), encoding="utf-8")
+    print(f"{OUT}: {len(list(OUT.iterdir()))} files")
 
 
 if __name__ == "__main__":
