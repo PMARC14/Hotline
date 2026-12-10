@@ -15,7 +15,7 @@ namespace Hotline.Core.Backends.Codex;
 /// turn replays the conversation as text. Images go as temporary files, deleted after the turn.
 /// </summary>
 public sealed class CodexBackend(ConnectionProfile profile, Func<string?> locateExe, string workspace, ILineProcessFactory processes,
-    FileLog log, Func<ConnectionProfile, string> systemPrompt, string homeDirectory) : IChatBackend, ICliSessionBackend
+    FileLog log, Func<ConnectionProfile, string> systemPrompt, string homeDirectory, string? codexHome = null) : IChatBackend, ICliSessionBackend
 {
     private ILineProcess? _process;
     private readonly SemaphoreSlim _turnGate = new(1, 1);
@@ -135,6 +135,11 @@ public sealed class CodexBackend(ConnectionProfile profile, Func<string?> locate
                 log.Error($"codex turn failed: {error}");
                 throw CodexErrors.Map(error);
             }
+            // The limits Codex recorded for this turn in its session log (ephemeral chats have none).
+            if ((parser.ThreadId ?? resume) is { } turnThread
+                && Usage.CodexLimits.ReadRollout(codexHome ?? Usage.CodexLimits.Home(Environment.GetEnvironmentVariable("CODEX_HOME"), homeDirectory),
+                    turnThread, DateTimeOffset.UtcNow) is { } limits)
+                yield return new ChatDelta("", Limits: limits);
         }
         finally
         {
