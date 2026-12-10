@@ -8,7 +8,7 @@
       "usesGenerativeAI": true,
       "allowedAppInvokers": ["*"],
       "inputs": [ { "name": "text", "kind": "Text" } ],
-      "inputCombinations": [ { "inputs": ["text"], "description": "Ask Hotline about '${text.ShortText}'" } ],
+      "inputCombinations": [ { "inputs": ["text"], "description": "Ask Hotline about this text" } ],
       "invocation": { "type": "Uri", "uri": "hotline-action://ask", "inputData": { "text": "${text.Text}" } }
     },
     {
@@ -19,7 +19,7 @@
       "allowedAppInvokers": ["*"],
       "inputs": [ { "name": "image", "kind": "Photo" } ],
       "inputCombinations": [ { "inputs": ["image"], "description": "Ask Hotline about this image" } ],
-      "invocation": { "type": "Uri", "uri": "hotline-action://ask", "inputData": { "image": "${image.Path}" } }
+      "invocation": { "type": "Uri", "uri": "hotline-action://ask", "inputData": { "image": "${image.FullPath}" } }
     },
     {
       "id": "Hotline.Summarize",
