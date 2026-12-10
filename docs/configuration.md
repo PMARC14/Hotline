@@ -228,7 +228,7 @@ Format `"version": 3`. Edited by Settings › Window › Button rows and Setting
   "version": 3,
   "shortcuts": { "stop": "Esc", "pin": "Ctrl+K", "captureScreen": "" },
   "top": { "left": ["effort"], "center": ["model"], "right": ["provider"] },
-  "bottom": { "left": ["pin", "captureWindow", "captureScreen", "captureRegion", "copyLastAnswer"],
+  "bottom": { "left": ["pin", "copyLastAnswer", "captureWindow", "captureScreen", "captureRegion"],
               "center": ["prompt", "continueIn"], "right": ["recent", "newChat", "settings"] },
   "menu": [],
   "style": { "width": 1, "fill": true, "outline": false, "filled": false },

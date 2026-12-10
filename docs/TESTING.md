@@ -48,7 +48,7 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **Default entry by place**: in a translated interface, a model or effort named like the Default label can be picked as itself; typing the label (or English "Default") in Settings › AI connections still means default.
 - [ ] **Settings notices**: a failed action, a save problem, Reset settings and an outside toolbar.json edit all show their notice under the page title (not above it), with the same spacing; every confirmation (remove a connection, delete an action, approve all tools, agy read-only rules, reset, Reset all shortcuts, import with programs) has Cancel as the default button.
 - [ ] **MCP read-only trust**: with an API connection on "Use Hotline's tools", a read-only MCP tool asks in the panel (Allow once / Always / Deny); after Always it runs unasked; with `"trustReadOnlyHints": true` on its server in `mcp.json` it runs unasked from the start, and removing the key asks again at the next call.
-- [ ] **Default bar**: with no `toolbar.json` (or after **Reset the bar**) bottom-left ends with Copy last answer; an existing file keeps its layout.
+- [ ] **Default bar**: with no `toolbar.json` (or after **Reset the bar**) bottom-left reads Pin, Copy last answer, then the three captures; an existing file keeps its layout.
 
 ### Files, upgrade, reset, and backup
 - [ ] **Safe edits**: add unknown keys to `settings.json`, `connections\*.json`, and `toolbar.json`; save a Settings edit and verify unknown keys survive, `version` stays `1`/`3`, originals go to one `backups\<stamp>-save\` folder, and no `.bak`/`.bad` files are created.
