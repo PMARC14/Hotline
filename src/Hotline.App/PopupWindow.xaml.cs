@@ -285,7 +285,6 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     /// <summary>Between a show and a hide (AppWindow.IsVisible can lag behind a hide that is under way).</summary>
     private bool _open;
     private int _reclaimed;
-    private bool _reclaimPending; // a reclaim is under way: log when WinUI reports the panel active again
     private int _shows;
     private long _consoleReclaimLaunch = long.MinValue;
 
@@ -441,11 +440,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
 
     private void OnActivated(object sender, WindowActivatedEventArgs e)
     {
-        if (e.WindowActivationState != WindowActivationState.Deactivated)
-        {
-            _foreground.NotePanelFocused();
-            if (_reclaimPending) { _reclaimPending = false; _log.Info("focus taken back: the panel is active again"); }
-        }
+        if (e.WindowActivationState != WindowActivationState.Deactivated) _foreground.NotePanelFocused();
         if (e.WindowActivationState == WindowActivationState.Deactivated)
         {
             // Who took focus (the pinned-close sound and the forgotten spot were both about this moment).
@@ -491,15 +486,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
             _reclaimed++;
             _log.Info("lost focus right after opening; taking it back");
             // Closed meanwhile (the key pressed again): never give focus to a hidden panel.
-            // Activate as an open does: ForceForeground alone (AttachThreadInput) can put the window in front without WinUI
-            // counting it as active, and then the next click elsewhere sends no Deactivated, so the panel never hides.
-            DispatcherQueue.TryEnqueue(() =>
-            {
-                if (!_open || !AppWindow.IsVisible) return;
-                _reclaimPending = true;
-                Activate();
-                if (!Native.ForceForeground(Hwnd)) _log.Error("could not take focus back");
-            });
+            DispatcherQueue.TryEnqueue(() => { if (_open && AppWindow.IsVisible && !Native.ForceForeground(Hwnd)) _log.Error("could not take focus back"); });
             return;
         }
         ConsiderBlur(retried: false);
@@ -553,7 +540,6 @@ public sealed partial class PopupWindow : Window, IPlacementSource
             case BlurAction.Reclaim:
                 _consoleReclaimLaunch = Hotline.Core.Processes.ProcessLaunches.Last; // once per launch: never a tug of war
                 _log.Info($"a window from a program Hotline started ({Native.ClassNameOf(fg)}) took focus; keeping the panel");
-                Activate(); // as in ReclaimsFocus: WinUI must count the panel active, or the next click away goes unnoticed
                 if (!Native.ForceForeground(Hwnd)) _log.Error("could not take focus back");
                 break;
             case BlurAction.Hide:
