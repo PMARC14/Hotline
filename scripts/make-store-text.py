@@ -92,7 +92,6 @@ __LANGS__
  const show = () => document.querySelectorAll('.lang').forEach(d => d.classList.toggle('on', d.id === pick.value));
  pick.onchange = show; show();
  document.querySelectorAll('textarea').forEach(t => {
-   t.style.height = '0'; t.style.height = (t.scrollHeight + 4) + 'px';
    t.addEventListener('focus', () => t.select());
  });
  document.querySelectorAll('button').forEach(b => b.onclick = async () => {
@@ -114,7 +113,10 @@ def page(listings):
             if g != group:
                 parts.append(f"<h2>{escape(g)}</h2>")
                 group = g
-            rows = max(1, min(30, (text or "").count("\n") + 1))
+            # Sized from the text, not measured: boxes of hidden languages measure as zero. One line, two for a long
+            # paragraph, five (scroll or drag for more) for several paragraphs.
+            text = text or ""
+            rows = 5 if "\n" in text.strip() else 2 if len(text) > 110 else 1
             parts.append(f'<div class="box"><label>{escape(label)}</label><textarea readonly rows="{rows}">{escape(text or "")}</textarea>'
                          '<button type="button">Copy</button></div>')
         parts.append("</div>")
