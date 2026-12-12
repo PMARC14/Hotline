@@ -32,6 +32,7 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
 
     public async IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, [EnumeratorCancellation] CancellationToken ct)
     {
+        ApiRequestPolicy.RequireTextEndpoint(profile);
         var endpoint = ApiCommon.Endpoint(profile);
         var key = ApiCommon.Key(profile, secrets);
         var local = profile.Type == BackendType.Local;
@@ -104,7 +105,7 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
             }
 
             if ((calls.Count == 0 || offered.Count == 0) && !done && finish is null)
-                yield return ChatDelta.StatusNote(Strings.Api_AnswerCutOff);
+                yield return ChatDelta.CutOffNote(Strings.Api_AnswerCutOff);
             // A text answer that hit the token limit is kept, and says so (Gemini's MAX_TOKENS does the same).
             if ((calls.Count == 0 || offered.Count == 0) && finish is "length")
                 yield return ChatDelta.StatusNote(L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finish));

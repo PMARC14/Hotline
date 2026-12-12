@@ -1,7 +1,9 @@
 namespace Hotline.Core.Diagnostics;
 
 /// <summary>Minimal thread-safe append logger with one-file rotation. Never throws. Every message goes through <see cref="LogText.Clean"/>.</summary>
-public sealed class FileLog(string path, long maxBytes = 1_000_000)
+/// <param name="path">Log file path, or null to disable file output.</param>
+/// <param name="maxBytes">File size at which the log rotates.</param>
+public sealed class FileLog(string? path, long maxBytes = 1_000_000)
 {
     private readonly Lock _gate = new();
 
@@ -28,6 +30,7 @@ public sealed class FileLog(string path, long maxBytes = 1_000_000)
 
     private void Write(string level, string message)
     {
+        if (path is null) return;
         lock (_gate)
         {
             try

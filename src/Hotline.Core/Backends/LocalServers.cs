@@ -22,7 +22,7 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
     private const int MaxConcurrentProbes = 4;
 
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromMilliseconds(500);
-    internal static readonly Lazy<HttpClient> SharedHttp = new(CreateHttpClient);
+    private static readonly Lazy<HttpClient> SharedLoopbackHttp = new(CreateLoopbackHttpClient);
     public static IReadOnlyList<LocalServer> Presets { get; } = Array.AsReadOnly<LocalServer>([
         new(Studio, new($"http://127.0.0.1:{StudioPort}/v1")),
         new(Llama, new($"http://127.0.0.1:{LlamaPort}/v1")),
@@ -31,34 +31,51 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
     private sealed record ContextRead(Uri Endpoint, string? Model, Task<int?> Window);
     private readonly Dictionary<string, ContextRead> _context = new(StringComparer.OrdinalIgnoreCase);
 
-    public static HttpClient CreateHttpClient() => new(new SocketsHttpHandler
+    /// <summary>The discovery transport: loopback only, and never the Ollama port (Hotline does not probe or suggest it).</summary>
+    public static HttpClient CreateHttpClient() => CreateClient(ConnectDiscoveryAsync);
+
+    /// <summary>
+    /// The transport for a connection the user configured: never a proxy, redirect or DNS lookup, and any loopback host
+    /// (<see cref="Uri.IsLoopback"/>) and port, including one Hotline would not discover on its own.
+    /// </summary>
+    public static HttpClient CreateLoopbackHttpClient() => CreateClient(ConnectLoopbackAsync);
+
+    private static HttpClient CreateClient(Func<SocketsHttpConnectionContext, CancellationToken, ValueTask<Stream>> connect) => new(new SocketsHttpHandler
     {
         AllowAutoRedirect = false,
         UseProxy = false,
         UseCookies = false,
         ConnectTimeout = TimeSpan.FromSeconds(30),
-        ConnectCallback = ConnectLoopbackAsync,
+        ConnectCallback = connect,
         SslOptions = new()
         {
             CertificateChainPolicy = new() { DisableCertificateDownloads = true, RevocationMode = X509RevocationMode.NoCheck },
         },
     }) { Timeout = Timeout.InfiniteTimeSpan };
 
-    internal static bool IsLoopbackProfile(ConnectionProfile profile) =>
-        profile.Type == BackendType.Local && LoopbackEndpoint(ApiCommon.Endpoint(profile)) is not null;
+    /// <summary>Selects the shared proxy-free transport for a loopback HTTP(S) endpoint.</summary>
+    public static HttpClient HttpForEndpoint(Uri endpoint, HttpClient fallback) =>
+        endpoint is { IsLoopback: true, Scheme: "http" or "https" } ? SharedLoopbackHttp.Value : fallback;
 
-    // Resolve localhost to loopback addresses here so discovery never uses DNS or a hosts-file override.
-    private static async ValueTask<Stream> ConnectLoopbackAsync(SocketsHttpConnectionContext context, CancellationToken ct)
+    private static ValueTask<Stream> ConnectDiscoveryAsync(SocketsHttpConnectionContext context, CancellationToken ct) =>
+        context.DnsEndPoint.Port == OllamaPort
+            ? throw new HttpRequestException("Unexpected local model server port.")
+            : ConnectLoopbackAsync(context, ct, allowNamedLoopback: false);
+
+    private static ValueTask<Stream> ConnectLoopbackAsync(SocketsHttpConnectionContext context, CancellationToken ct) =>
+        ConnectLoopbackAsync(context, ct, allowNamedLoopback: true);
+
+    // Resolve the loopback names here so a connection never uses DNS or a hosts-file override.
+    private static async ValueTask<Stream> ConnectLoopbackAsync(SocketsHttpConnectionContext context, CancellationToken ct, bool allowNamedLoopback)
     {
         var target = context.DnsEndPoint;
-        if (target.Port == OllamaPort) throw new HttpRequestException("Unexpected local model server port.");
-        IPAddress[] addresses = target.Host.ToLowerInvariant() switch
-        {
-            "127.0.0.1" => [IPAddress.Loopback],
-            "::1" or "[::1]" => [IPAddress.IPv6Loopback],
-            "localhost" => [IPAddress.IPv6Loopback, IPAddress.Loopback],
-            _ => throw new HttpRequestException("Expected a loopback host."),
-        };
+        var named = target.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+            || allowNamedLoopback && target.Host.Equals("loopback", StringComparison.OrdinalIgnoreCase);
+        var addresses = named
+            ? new[] { IPAddress.IPv6Loopback, IPAddress.Loopback }
+            : IPAddress.TryParse(target.Host, out var literal) && IPAddress.IsLoopback(literal)
+                ? [literal]
+                : throw new HttpRequestException("Expected a loopback host.");
         if (addresses.Length == 1) return await ConnectAsync(addresses[0], target.Port, ct).ConfigureAwait(false);
         // localhost: race both loopback families so an IPv4-only server never waits on a refused ::1 attempt.
         using var race = CancellationTokenSource.CreateLinkedTokenSource(ct);

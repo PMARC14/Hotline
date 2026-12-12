@@ -77,11 +77,13 @@ public sealed class ModelCatalog(HttpClient http, ISecretStore secrets, Func<Con
 
     private async Task<string> GetAsync(ConnectionProfile p, string path, Action<HttpRequestMessage, string> addKey, CancellationToken ct)
     {
+        if (p.EndpointHasWrongType)
+            throw new ModelListException(L.F(Strings.Api_BadEndpoint, p.Name, "(not text)"));
         var info = ConnectionTypes.Of(p.Type);
         var key = secrets.Get(SecretKeys.ApiKey(p.Id));
         if (string.IsNullOrEmpty(key) && !info.ApiKeyOptional)
             throw new ModelListException(L.F(Strings.Models_NeedKey, p.Name));
-        var endpoint = (string.IsNullOrWhiteSpace(p.Endpoint) ? info.DefaultEndpoint : p.Endpoint)!.Trim().TrimEnd('/');
+        var endpoint = Api.ApiCommon.Endpoint(p);
         // A hand-edited endpoint must end as a normal "couldn't list models", never as a UriFormatException.
         if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https")
             || !Uri.TryCreate($"{endpoint}/{path}", UriKind.Absolute, out var target))
@@ -92,9 +94,9 @@ public sealed class ModelCatalog(HttpClient http, ISecretStore secrets, Func<Con
         if (!string.IsNullOrEmpty(key)) addKey(request, key);
         // Headers first, so the size cap applies before the whole body is buffered; the time limit then covers the body too.
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        var loopback = LocalServers.IsLoopbackProfile(p);
+        var loopback = target.IsLoopback;
         limit.CancelAfter(TimeSpan.FromSeconds(loopback ? 20 : 30));
-        var client = loopback ? LoopbackHttp ?? LocalServers.SharedHttp.Value : http;
+        var client = loopback && LoopbackHttp is not null ? LoopbackHttp : LocalServers.HttpForEndpoint(target, http);
         try
         {
             using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);

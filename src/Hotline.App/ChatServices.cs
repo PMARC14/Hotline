@@ -46,7 +46,7 @@ internal sealed class ChatServices
         var tools = createTools(memory);
         var deps = new BackendDeps(new SystemLineProcessFactory(job), agyWorkspace, log, File.Exists,
             Environment.GetEnvironmentVariable("LOCALAPPDATA"), Environment.GetEnvironmentVariable("PATH"),
-            p => MemoryStore.Compose(prompts.Read(p.Prompt ?? settings.Chat.DefaultPrompt), settings.Chat.Memory ? memory.Read() : ""),
+            p => prompts.ReadForChat(p.Prompt, settings.Chat.DefaultPrompt, settings.Chat.Memory ? memory : null),
             home, secrets, BackendFactory.CreateApiHttpClient(), tools,
             new Hotline.Core.Backends.Agy.AgyProjects(Hotline.Core.Backends.Agy.AgyProjects.DirectoryFor(home), Path.Combine(privateDir, "agy", "Hotline")),
             Path.Combine(scratchDir, "codex", "Hotline"), () => popup.UsagePlaced);

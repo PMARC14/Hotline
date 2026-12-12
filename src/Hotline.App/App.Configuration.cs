@@ -8,6 +8,7 @@ using Hotline.Core.Plugins;
 using Hotline.Core.Settings;
 using Hotline.Core.State;
 using Hotline.Core.Upgrade;
+using Hotline.WindowsInterop;
 
 namespace Hotline.App;
 

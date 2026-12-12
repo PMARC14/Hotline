@@ -34,6 +34,7 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
 
     public async IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, [EnumeratorCancellation] CancellationToken ct)
     {
+        ApiRequestPolicy.RequireTextEndpoint(profile);
         var endpoint = ApiCommon.Endpoint(profile);
         var key = ApiCommon.Key(profile, secrets)!;
         ApiRequestPolicy.RequireSafeTransport(profile, endpoint, key);

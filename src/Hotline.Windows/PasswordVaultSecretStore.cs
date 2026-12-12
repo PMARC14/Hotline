@@ -2,7 +2,7 @@ using Hotline.Core.Backends;
 using Hotline.Core.Diagnostics;
 using Windows.Security.Credentials;
 
-namespace Hotline.App.Chat;
+namespace Hotline.WindowsInterop;
 
 /// <summary>API keys in Windows Credential Locker (per user, encrypted), never in settings.json.</summary>
 internal sealed class PasswordVaultSecretStore(FileLog log) : ISecretStore

@@ -54,6 +54,9 @@ public sealed partial class PromptLibrary(string directory)
         return DefaultText;
     }
 
+    public string ReadForChat(string? connectionPrompt, string? defaultPrompt, MemoryStore? memory) =>
+        MemoryStore.Compose(Read(connectionPrompt ?? defaultPrompt), memory?.Read() ?? "");
+
     /// <summary>Creates a new prompt (a copy of the default text) with a unique name; returns the name.</summary>
     public string Create(string? baseName = null)
     {

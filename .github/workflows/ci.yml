@@ -62,10 +62,10 @@ jobs:
         shell: bash
         run: bash scripts/build-msix.sh --unsigned
 
-      - name: Build app (x64)
+      - name: Build app and CLI (x64)
         run: dotnet build src/Hotline.App/Hotline.App.csproj -c Release -p:Platform=x64
 
-  # Windows on ARM: unit tests and the app build on a real ARM64 runner (native, not emulated).
+  # Windows on ARM: unit tests and package build on a native ARM64 runner.
   build-test-arm64:
     needs: changes
     if: needs.changes.outputs.code == 'true'
@@ -80,5 +80,9 @@ jobs:
       - name: Unit tests
         run: dotnet test --project tests/Hotline.Core.Tests/Hotline.Core.Tests.csproj -c Release
 
-      - name: Build app (ARM64)
+      - name: Build unsigned MSIX (ARM64)
+        shell: bash
+        run: bash scripts/build-msix.sh --unsigned --arch arm64
+
+      - name: Build app and CLI (ARM64)
         run: dotnet build src/Hotline.App/Hotline.App.csproj -c Release -p:Platform=ARM64 -r win-arm64

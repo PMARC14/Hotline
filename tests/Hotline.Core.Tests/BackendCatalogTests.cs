@@ -48,6 +48,22 @@ public sealed class BackendCatalogTests : TempDirTest
         Assert.True(BackendFactory.IsAvailable(type));
     }
 
+    [Theory]
+    [InlineData(BackendType.Gemini, typeof(Hotline.Core.Backends.Api.GeminiBackend))]
+    [InlineData(BackendType.OpenAiCompatible, typeof(Hotline.Core.Backends.Api.OpenAiBackend))]
+    [InlineData(BackendType.Local, typeof(Hotline.Core.Backends.Api.OpenAiBackend))]
+    [InlineData(BackendType.Anthropic, typeof(Hotline.Core.Backends.Api.AnthropicBackend))]
+    [InlineData(BackendType.ClaudeCode, null)]
+    [InlineData(BackendType.Codex, null)]
+    [InlineData(BackendType.Antigravity, null)]
+    public async Task Api_composition_does_not_require_process_dependencies(BackendType type, Type? expected)
+    {
+        using var http = BackendFactory.CreateApiHttpClient();
+        await using var backend = BackendFactory.Create(new ConnectionProfile { Id = "x", Type = type }, http,
+            new InMemorySecretStore(), _ => "prompt", new FileLog(null));
+        Assert.Equal(expected, backend?.GetType());
+    }
+
     [Fact]
     public async Task Cache_creates_once_per_id_and_disposes_all()
     {

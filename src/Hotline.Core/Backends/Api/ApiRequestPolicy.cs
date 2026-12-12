@@ -9,6 +9,16 @@ namespace Hotline.Core.Backends.Api;
 /// <summary>Destination, credential and attachment rules for API requests.</summary>
 internal static class ApiRequestPolicy
 {
+    /// <summary>
+    /// A saved endpoint that is not text must stop the request: Endpoint() would fall back to the type's public default
+    /// and send the key and prompt there. Call before reading the key.
+    /// </summary>
+    public static void RequireTextEndpoint(ConnectionProfile p)
+    {
+        if (p.EndpointHasWrongType)
+            throw new BackendException(BackendErrorKind.NotConfigured, L.F(Strings.Api_BadEndpoint, ApiCommon.Name(p), "(not text)"));
+    }
+
     /// <summary>A key only travels over https, or plain http to this PC (local servers).</summary>
     public static void RequireSafeTransport(ConnectionProfile p, string endpoint, string? key)
     {

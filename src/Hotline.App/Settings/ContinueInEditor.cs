@@ -213,9 +213,10 @@ internal sealed class ContinueInEditor(SettingsPageContext context)
         try
         {
             using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(10) };
+            using var limit = new CancellationTokenSource(http.Timeout);
             using var request = new HttpRequestMessage(HttpMethod.Get, url.GetLeftPart(UriPartial.Path).TrimEnd('/') + "/api/models");
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
-            using var response = await http.SendAsync(request);
+            using var response = await LocalServers.HttpForEndpoint(url, http).SendAsync(request, limit.Token);
             if (!response.IsSuccessStatusCode) return L.F(Strings.ContinueSet_TestFailed, (int)response.StatusCode);
             var models = JsonNode.Parse(await response.Content.ReadAsStringAsync())?["data"]?.AsArray().Count ?? 0;
             return L.F(Strings.ContinueSet_TestOk, models);
