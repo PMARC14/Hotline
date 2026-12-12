@@ -19,6 +19,7 @@ public sealed class ModelCatalog(HttpClient http, ISecretStore secrets, Func<Con
 
     /// <summary>Most bytes read from a model-list answer (injectable for tests).</summary>
     public int MaxBodyBytes { get; init; } = Api.ApiCommon.MaxModelListBytes;
+    internal HttpClient? LoopbackHttp { get; init; }
 
     public async Task<IReadOnlyList<ModelInfo>> GetAsync(ConnectionProfile p, bool refresh, CancellationToken ct)
     {
@@ -91,10 +92,12 @@ public sealed class ModelCatalog(HttpClient http, ISecretStore secrets, Func<Con
         if (!string.IsNullOrEmpty(key)) addKey(request, key);
         // Headers first, so the size cap applies before the whole body is buffered; the time limit then covers the body too.
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        limit.CancelAfter(TimeSpan.FromSeconds(30));
+        var loopback = LocalServers.IsLoopbackProfile(p);
+        limit.CancelAfter(TimeSpan.FromSeconds(loopback ? 20 : 30));
+        var client = loopback ? LoopbackHttp ?? LocalServers.SharedHttp.Value : http;
         try
         {
-            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
             // Never followed: the key headers would go along to wherever it points.
             if (Api.ApiCommon.RedirectTarget(response, target) is { } moved)
                 throw new ModelListException(L.F(Strings.Api_Redirected, p.Name, Api.ApiCommon.RedactApiKey(moved, key)));
@@ -111,7 +114,8 @@ public sealed class ModelCatalog(HttpClient http, ISecretStore secrets, Func<Con
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException)
         {
-            throw new ModelListException(L.F(Strings.Api_Unreachable, endpoint, Api.ApiCommon.RedactApiKey(ex.Message, key)));
+            var help = ex is HttpRequestException transport ? LocalServers.RefusedMessage(p, transport) : null;
+            throw new ModelListException(help ?? L.F(Strings.Api_Unreachable, endpoint, Api.ApiCommon.RedactApiKey(ex.Message, key)));
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {

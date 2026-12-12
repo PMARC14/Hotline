@@ -1,4 +1,5 @@
 using System.Globalization;
+using Hotline.Core.Backends;
 using Hotline.Core.Chat;
 using Hotline.Core.Settings;
 using Microsoft.UI.Xaml;
@@ -12,10 +13,12 @@ namespace Hotline.App.Chat;
 /// red from 95 %), with the numbers in its tooltip; a click (or its shortcut) says the same in a notice. Exact when the
 /// backend counted the last turn, "about" otherwise (ContextMeter).
 /// </summary>
-internal sealed class ContextMeterView(PopupWindow popup, ChatController chat, HotlineSettings settings, NoticeArea notices)
+internal sealed class ContextMeterView(PopupWindow popup, ChatController chat, HotlineSettings settings, NoticeArea notices,
+    LocalServers localServers, UiTasks tasks)
 {
     private readonly ProgressRing _ring = new() { IsIndeterminate = false, Minimum = 0, Maximum = 100, Width = 16, Height = 16, MinWidth = 0, MinHeight = 0 };
     private string _text = "";
+    private Task<int?>? _pending;
 
     public void Initialize()
     {
@@ -23,6 +26,7 @@ internal sealed class ContextMeterView(PopupWindow popup, ChatController chat, H
         popup.ContextButton.Click += (_, _) => notices.ShowTagged("context-meter", null, _text, InfoBarSeverity.Informational, closable: true);
         popup.ProviderBox.SelectionChanged += (_, _) => Refresh();
         popup.ModelBox.SelectionChanged += (_, _) => Refresh();
+        popup.Shown += Refresh;
         Refresh();
     }
 
@@ -30,8 +34,22 @@ internal sealed class ContextMeterView(PopupWindow popup, ChatController chat, H
     public void Refresh()
     {
         var profile = settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, chat.BackendId, StringComparison.OrdinalIgnoreCase));
+        int? detected = null;
+        if (popup.IsShown && profile is { Type: BackendType.Local, ContextWindow: null })
+        {
+            var lookup = localServers.ContextWindowAsync(profile);
+            if (lookup.IsCompletedSuccessfully) detected = lookup.Result;
+            else if (_pending != lookup)
+            {
+                _pending = lookup;
+                tasks.Run("read local model context", async () =>
+                {
+                    if (await lookup is not null && _pending == lookup) Refresh();
+                });
+            }
+        }
         var reading = ContextMeter.Read(chat.Messages, chat.LastUsage, chat.BackendId,
-            ContextMeter.WindowFor(profile?.Model, profile?.ContextWindow, null), profile?.Model);
+            ContextMeter.WindowFor(profile?.Model, profile?.ContextWindow, detected), profile?.Model);
         _ring.Value = reading.Fraction is { } f ? Math.Clamp(f * 100, 0, 100) : 0;
         if (Brush(reading.LevelOf switch
             {

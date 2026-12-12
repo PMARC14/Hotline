@@ -421,6 +421,9 @@ Deny:
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} rejected the API key.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} answered {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>Can't reach {0}: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>LM Studio refused the connection at {0}. In LM Studio, go to Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>llama.cpp refused the connection at {0}. Start it with llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>Connection refused at {0}. Start the local model server and check that it listens at this address.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} didn't answer in time.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Add an API key for {0} in Settings › AI connections.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>The endpoint for {0} isn't a valid http(s) address: {1}</value></data>
@@ -616,8 +619,8 @@ Deny:
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex couldn't finish this answer.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex is reconnecting…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Choose how Hotline connects</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Pick the AI Hotline should use. Nothing is sent and nothing runs until you do.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>Claude Code, Codex or Antigravity isn't installed on this PC. Install one and sign in to it, or use an API key.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Pick the AI Hotline should use.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Install and sign in to Claude Code, Codex or Antigravity, start a local model server, or use an API key.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Not installed on this PC: {0}. Install it and sign in to use it here.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>Use {0}</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>Use an API key…</value></data>
@@ -830,6 +833,10 @@ The panel opens on the monitor you're working on, ready to type. Esc or clicking
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Choosing an AI</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Pick the effort, model and provider in the button row.
 Settings › AI connections adds them: Claude Code, Codex or Antigravity installed on this PC (they use their own sign-in), an API key (Anthropic, Gemini, OpenAI-compatible) or a local model server. Test checks a key and model.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Running a local model</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>In LM Studio, download a model and choose Developer › Start server. For llama.cpp, run llama-server -m model.gguf -c 16384 with your GGUF model file.
+Pick the running server on the first-run card, or open Settings › AI connections › Add connection and choose LM Studio or llama.cpp. Pick a model in the button row.
+The context meter can read the window size from the local server. Set contextWindow in the connection file to specify the size yourself.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Screens, files and selected text</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>The + button attaches files, the window you were in, the whole screen or a region you drag out. You can also paste or drop images and files.
 Text you had selected in the app you came from comes along by itself. Models that can't see images get the text in the screenshot instead.</value></data>

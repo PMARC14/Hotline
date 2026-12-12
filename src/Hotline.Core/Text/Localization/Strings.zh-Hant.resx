@@ -421,6 +421,9 @@
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} 拒絕了 API 金鑰。</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} 回應 {1}。</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>無法連線到 {0}:{1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>LM Studio 在 {0} 拒絕連線。請在 LM Studio 中選擇 Developer › Start server。</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>llama.cpp 在 {0} 拒絕連線。請執行 llama-server -m model.gguf -c 16384 啟動伺服器。</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>連線至 {0} 時遭到拒絕。請啟動本機模型伺服器，並確認它正在此位址接聽連線。</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} 未及時回應。</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>請在 [設定] › [AI 連線] 中為 {0} 新增 API 金鑰。</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>{0} 的端點不是有效的 http(s) 位址:{1}</value></data>
@@ -616,8 +619,8 @@
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex 無法完成此回答。</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex 正在重新連線…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>選擇 Hotline 的連線方式</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>選擇 Hotline 要使用的 AI。在你選擇之前,不會傳送或執行任何內容。</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>此電腦未安裝 Claude Code、Codex 或 Antigravity。請安裝其中一個並登入,或使用 API 金鑰。</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>選擇 Hotline 要使用的 AI。</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>請安裝並登入 Claude Code、Codex 或 Antigravity、啟動本機模型伺服器，或使用 API 金鑰。</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>此電腦未安裝: {0}。請安裝並登入以在此處使用。</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>使用 {0}</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>使用 API 金鑰…</value></data>
@@ -829,6 +832,10 @@
   <data name="Guide_Connections_Title" xml:space="preserve"><value>選擇 AI</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>在按鈕列中選擇思考程度、模型與提供者。
 設定 › AI 連線可新增選項：安裝在此電腦上的 Claude Code、Codex 或 Antigravity（使用各自的登入資訊）、API 金鑰（Anthropic、Gemini、相容 OpenAI 的金鑰）或本機模型伺服器。「測試」可檢查金鑰與模型。</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>執行本機模型</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>在 LM Studio 中下載模型，然後選擇 Developer › Start server。若使用 llama.cpp，請將指令中的模型檔換成你的 GGUF 檔案，再執行 llama-server -m model.gguf -c 16384。
+在首次執行卡片上選擇正在執行的伺服器，或前往設定 › AI 連線 › 新增連線，選擇 LM Studio 或 llama.cpp。接著在按鈕列選擇模型。
+內容視窗用量指示器可從本機伺服器讀取視窗大小。若要手動指定大小，請在連線檔中設定 contextWindow。</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>螢幕、檔案與選取文字</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ 按鈕可附加檔案、您剛剛所在的視窗、整個螢幕或拖曳選取的區域。您也可以直接貼上或拖放影像與檔案。
 在原本應用程式中選取的文字會自動一併帶入。無法檢視影像的模型會改為接收螢幕擷取畫面中的文字。</value></data>

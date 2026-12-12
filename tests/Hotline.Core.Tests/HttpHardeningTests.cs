@@ -169,7 +169,8 @@ public sealed class HttpHardeningTests : TempDirTest
     public async Task Concurrent_lookups_share_the_cache_without_errors()
     {
         var handler = new Handler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":[{"id":"a"}]}""") });
-        var catalog = new ModelCatalog(new HttpClient(handler), new InMemorySecretStore(), (_, _) => Task.FromResult(""), TimeProvider.System);
+        using var client = new HttpClient(handler);
+        var catalog = new ModelCatalog(client, new InMemorySecretStore(), (_, _) => Task.FromResult(""), TimeProvider.System) { LoopbackHttp = client };
         var tasks = Enumerable.Range(0, 200).Select(i => Task.Run(() => catalog.GetAsync(
             new ConnectionProfile { Id = $"c{i % 20}", Name = "L", Type = BackendType.Local, Endpoint = "http://localhost:1/v1" }, i % 3 == 0, default)));
         foreach (var models in await Task.WhenAll(tasks)) Assert.Equal("a", Assert.Single(models).Id);

@@ -421,6 +421,9 @@
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} відхилив ключ API.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} відповів: {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>Не вдається зв'язатися з {0}: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>Підключення до LM Studio за адресою {0} відхилено. У LM Studio виберіть Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>Підключення до llama.cpp за адресою {0} відхилено. Запустіть сервер командою llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>Підключення за адресою {0} відхилено. Запустіть локальний сервер моделей і перевірте, чи приймає він підключення за цією адресою.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} не відповів вчасно.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Додайте ключ API для {0} у Настройки › Підключення ШІ.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>Кінцева точка для {0} не є дійсною адресою http(s): {1}</value></data>
@@ -616,8 +619,8 @@
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex не вдалося завершити цю відповідь.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex повторно підключається…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Виберіть, як підключається Hotline</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Виберіть ШІ, яким користуватиметься Hotline. Доти нічого не надсилається й не запускається.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>На цьому ПК не встановлено Claude Code, Codex чи Antigravity. Установіть один із них і ввійдіть або скористайтеся ключем API.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Виберіть ШІ, який використовуватиме Hotline.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Установіть Claude Code, Codex або Antigravity та ввійдіть в обліковий запис, запустіть локальний сервер моделей або скористайтеся ключем API.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Не встановлено на цьому ПК: {0}. Установіть його та ввійдіть, щоб використовувати тут.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>Використовувати {0}</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>Використати ключ API…</value></data>
@@ -829,6 +832,10 @@
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Вибір ШІ</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Оберіть рівень зусиль, модель і постачальника в рядку кнопок.
 Параметри › Підключення ШІ додає їх: Claude Code, Codex або Antigravity, установлені на цьому ПК (вони використовують власний вхід), ключ API (Anthropic, Gemini, сумісний з OpenAI) або локальний сервер моделей. Кнопка «Тест» перевіряє ключ і модель.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Запуск локальної моделі</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>У LM Studio завантажте модель і виберіть Developer › Start server. Для llama.cpp виконайте команду llama-server -m model.gguf -c 16384 зі своїм файлом моделі GGUF.
+Виберіть запущений сервер на початковій картці або виберіть LM Studio чи llama.cpp у меню Налаштування › Підключення ШІ › Додати підключення. Виберіть модель на панелі кнопок.
+Індикатор контексту може отримати розмір вікна з локального сервера. Щоб указати розмір самостійно, задайте contextWindow у файлі підключення.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Екрани, файли та виділений текст</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Кнопка «+» вкладає файли, вікно, у якому ви працювали, весь екран або виділену область. Також можна вставляти або перетягувати зображення та файли.
 Текст, виділений у попередній програмі, додається автоматично. Моделі, які не розпізнають зображення, замість цього отримують текст зі знімка екрана.</value></data>

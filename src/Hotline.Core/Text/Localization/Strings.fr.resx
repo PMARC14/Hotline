@@ -421,6 +421,9 @@ Refuser :
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} a refusé la clé API.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} a répondu {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>Impossible de joindre {0} : {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>La connexion à LM Studio a été refusée à l’adresse {0}. Dans LM Studio, choisissez Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>La connexion à llama.cpp a été refusée à l’adresse {0}. Démarrez-le avec llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>La connexion a été refusée à l’adresse {0}. Démarrez le serveur de modèles local et vérifiez qu’il écoute à cette adresse.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} n'a pas répondu à temps.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Ajoutez une clé API pour {0} dans Paramètres › Connexions IA.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>Le point de terminaison de {0} n'est pas une adresse http(s) valide : {1}</value></data>
@@ -616,8 +619,8 @@ Refuser :
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex n'a pas pu terminer cette réponse.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex se reconnecte…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Choisissez comment Hotline se connecte</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Choisissez l'IA que Hotline doit utiliser. Rien n'est envoyé ni exécuté avant.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>Claude Code, Codex ou Antigravity n'est pas installé sur ce PC. Installez-en un et connectez-vous, ou utilisez une clé API.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Choisissez l’IA que Hotline doit utiliser.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Installez Claude Code, Codex ou Antigravity et connectez-vous, démarrez un serveur de modèles local ou utilisez une clé API.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Non installé sur ce PC : {0}. Installez-le et connectez-vous pour l'utiliser ici.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>Utiliser {0}</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>Utiliser une clé API…</value></data>
@@ -829,6 +832,10 @@ Le panneau s'ouvre sur l'écran sur lequel vous travaillez, prêt pour la saisie
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Choisir une IA</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Choisissez le niveau d'effort, le modèle et le fournisseur dans la rangée de boutons.
 Paramètres › Connexions IA permet de les ajouter : Claude Code, Codex ou Antigravity installés sur ce PC (ils utilisent leur propre connexion), une clé API (Anthropic, Gemini, compatible OpenAI) ou un serveur de modèles local. Tester vérifie la clé et le modèle.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Exécuter un modèle local</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>Dans LM Studio, téléchargez un modèle et choisissez Developer › Start server. Pour llama.cpp, exécutez llama-server -m model.gguf -c 16384 avec votre fichier de modèle GGUF.
+Choisissez le serveur démarré sur la carte de démarrage, ou sélectionnez LM Studio ou llama.cpp dans Paramètres › Connexions IA › Ajouter une connexion. Choisissez un modèle dans la rangée de boutons.
+La jauge de contexte peut lire la taille de la fenêtre auprès du serveur local. Pour fixer cette taille vous-même, renseignez contextWindow dans le fichier de connexion.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Écrans, fichiers et texte sélectionné</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Le bouton + joint des fichiers, la fenêtre active, l'écran entier ou une zone délimitée par glissement. Vous pouvez aussi coller ou glisser-déposer des images et des fichiers.
 Le texte que vous aviez sélectionné dans l'application d'origine est inclus automatiquement. Les modèles qui ne gèrent pas les images reçoivent à la place le texte présent dans la capture d'écran.</value></data>

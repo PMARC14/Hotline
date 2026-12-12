@@ -421,6 +421,9 @@ Tolak:
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} menolak kunci API.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} merespons {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>Tidak dapat menjangkau {0}: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>Koneksi ke LM Studio di {0} ditolak. Di LM Studio, pilih Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>Koneksi ke llama.cpp di {0} ditolak. Jalankan server dengan perintah llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>Koneksi di {0} ditolak. Jalankan server model lokal dan pastikan server menerima koneksi di alamat ini.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} tidak menjawab tepat waktu.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Tambahkan kunci API untuk {0} di Pengaturan › Koneksi AI.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>Titik akhir untuk {0} bukan alamat http(s) yang valid: {1}</value></data>
@@ -616,8 +619,8 @@ Tolak:
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex tidak dapat menyelesaikan jawaban ini.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex sedang menyambung ulang…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Pilih cara Hotline terhubung</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Pilih AI yang akan digunakan Hotline. Tidak ada yang dikirim atau dijalankan sebelum Anda memilih.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>Claude Code, Codex, atau Antigravity belum terpasang di PC ini. Pasang salah satunya dan masuk, atau gunakan kunci API.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Pilih AI yang akan digunakan Hotline.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Instal Claude Code, Codex, atau Antigravity dan masuk ke akun Anda, jalankan server model lokal, atau gunakan kunci API.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Belum terpasang di PC ini: {0}. Pasang dan masuk untuk menggunakannya di sini.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>Gunakan {0}</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>Gunakan kunci API…</value></data>
@@ -829,6 +832,10 @@ Panel terbuka di monitor yang sedang Anda gunakan, siap untuk mengetik. Esc atau
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Memilih AI</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Pilih effort, model, dan penyedia di baris tombol.
 Pengaturan › Koneksi AI menambahkannya: Claude Code, Codex, atau Antigravity yang terpasang di PC ini (menggunakan masuk mandiri), kunci API (kompatibel dengan Anthropic, Gemini, OpenAI), atau server model lokal. Uji untuk memeriksa kunci dan model.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Menjalankan model lokal</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>Di LM Studio, unduh model dan pilih Developer › Start server. Untuk llama.cpp, jalankan perintah llama-server -m model.gguf -c 16384 dengan berkas model GGUF Anda.
+Pilih server yang sedang berjalan di kartu awal, atau pilih LM Studio atau llama.cpp di Pengaturan › Koneksi AI › Tambah koneksi. Pilih model di bilah tombol.
+Meter konteks dapat membaca ukuran jendela dari server lokal. Untuk menentukan ukurannya sendiri, atur contextWindow di berkas koneksi.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Layar, file, dan teks terpilih</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Tombol + melampirkan file, jendela tempat Anda berada sebelumnya, seluruh layar, atau area yang Anda pilih dengan menyeret. Anda juga dapat menempelkan atau menjatuhkan gambar dan file.
 Teks yang Anda pilih di aplikasi sebelumnya akan otomatis disertakan. Model yang tidak dapat melihat gambar akan menerima teks dalam tangkapan layar sebagai gantinya.</value></data>

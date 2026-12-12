@@ -18,11 +18,13 @@ internal sealed class ChatServices
     public HistoryStore? History { get; }
     public ChatController Chat { get; }
     public PluginSession Plugins { get; }
+    public LocalServers LocalServers { get; }
     public string ScratchDirectory { get; }
 
     public ChatServices(string dataDir, string privateDir, string home, PopupWindow popup, SettingsService settingsService,
         PromptLibrary prompts, ISecretStore secrets, KillOnCloseJob job, FileLog log, Func<MemoryStore, HotlineToolHost> createTools)
     {
+        LocalServers = new LocalServers(LocalServers.CreateHttpClient(), secrets);
         var settings = settingsService.Current;
         // Chat-only CLI chats run in folders named "Hotline": Claude Code and Codex list sessions by folder, agy names its
         // project after it (Plan 9). The older folders held only the agent file and temporary attachments.

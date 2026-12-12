@@ -421,6 +421,9 @@ Reddet:
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} API anahtarını reddetti.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} şu yanıtı verdi: {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>{0} adresine ulaşılamıyor: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>{0} adresindeki LM Studio bağlantıyı reddetti. LM Studio’da Developer › Start server seçeneğini kullanın.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>{0} adresindeki llama.cpp bağlantıyı reddetti. Sunucuyu llama-server -m model.gguf -c 16384 komutuyla başlatın.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>{0} adresinde bağlantı reddedildi. Yerel model sunucusunu başlatın ve bu adresi dinlediğini kontrol edin.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} zamanında yanıt vermedi.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Ayarlar › Yapay zekâ bağlantıları'nda {0} için bir API anahtarı ekleyin.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>{0} için uç nokta geçerli bir http(s) adresi değil: {1}</value></data>
@@ -616,8 +619,8 @@ Reddet:
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex bu yanıtı tamamlayamadı.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex yeniden bağlanıyor…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Hotline'ın nasıl bağlanacağını seçin</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Hotline'ın kullanacağı yapay zekâyı seçin. Siz seçene kadar hiçbir şey gönderilmez ve çalıştırılmaz.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>Bu bilgisayarda Claude Code, Codex veya Antigravity yüklü değil. Birini yükleyip oturum açın veya bir API anahtarı kullanın.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Hotline’ın kullanacağı yapay zekâyı seçin.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Claude Code, Codex veya Antigravity’yi yükleyip oturum açın, bir yerel model sunucusu başlatın ya da API anahtarı kullanın.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Bu bilgisayarda yüklü değil: {0}. Burada kullanmak için yükleyip oturum açın.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>{0} kullan</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>API anahtarı kullan…</value></data>
@@ -829,6 +832,10 @@ Panel, çalıştığınız monitörde açılır ve yazmaya hazırdır. Sabitlenm
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Bir AI seçme</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Düğme satırında çaba düzeyini, modeli ve sağlayıcıyı seçin.
 Ayarlar › Yapay zekâ bağlantıları yenilerini ekler: Bu bilgisayarda yüklü Claude Code, Codex veya Antigravity (kendi oturumlarını kullanırlar), bir API anahtarı (Anthropic, Gemini, OpenAI uyumlu) veya yerel bir model sunucusu. Test, anahtarı ve modeli denetler.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Yerel model çalıştırma</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>LM Studio’da bir model indirin ve Developer › Start server seçeneğini kullanın. llama.cpp için GGUF model dosyanızla llama-server -m model.gguf -c 16384 komutunu çalıştırın.
+Başlangıç kartından çalışan sunucuyu seçin veya Ayarlar › Yapay zekâ bağlantıları › Bağlantı ekle altında LM Studio ya da llama.cpp’yi seçin. Düğme çubuğundan bir model seçin.
+Bağlam göstergesi pencere boyutunu yerel sunucudan okuyabilir. Boyutu kendiniz belirtmek için bağlantı dosyasında contextWindow değerini ayarlayın.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Ekranlar, dosyalar ve seçilen metin</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ düğmesi dosyaları, içinde bulunduğunuz pencereyi, tüm ekranı veya sürükleyerek seçtiğiniz bir alanı ekler. Resimleri ve dosyaları yapıştırabilir veya sürükleyip bırakabilirsiniz.
 Geldiğiniz uygulamada seçtiğiniz metin kendiliğinden eklenir. Resimleri göremeyen modeller, bunun yerine ekran görüntüsündeki metni alır.</value></data>

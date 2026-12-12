@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using Hotline.Core.Backends;
 using Hotline.Core.Settings;
 
@@ -14,7 +15,8 @@ public class ModelCatalogTests
         var http = new RecordingHandler(respond);
         var secrets = new InMemorySecretStore();
         var clock = new ManualTimeProvider();
-        return (new ModelCatalog(new HttpClient(http), secrets, (_, _) => Task.FromResult("m1\tModel One\n"), clock), http, secrets, clock);
+        var client = new HttpClient(http);
+        return (new ModelCatalog(client, secrets, (_, _) => Task.FromResult("m1\tModel One\n"), clock) { LoopbackHttp = client }, http, secrets, clock);
     }
 
     [Fact]
@@ -131,6 +133,15 @@ public class ModelCatalogTests
     }
 
     // ---- Test connection (Settings › AI connections) ------------------------------------------
+
+    [Fact]
+    public async Task Test_connection_includes_local_startup_help_on_refusal()
+    {
+        var (catalog, _, _, _) = New(_ => throw new HttpRequestException("transport failed", new SocketException((int)SocketError.ConnectionRefused)));
+        var profile = new ConnectionProfile { Id = "studio", Type = BackendType.Local, Endpoint = "http://localhost:1234/v1" };
+        var ex = await Assert.ThrowsAsync<ModelListException>(() => catalog.TestAsync(profile, TestContext.Current.CancellationToken));
+        Assert.Contains("Developer › Start server", ex.Message);
+    }
 
     [Fact]
     public async Task Test_connection_reports_the_model_count_and_the_chosen_model()
