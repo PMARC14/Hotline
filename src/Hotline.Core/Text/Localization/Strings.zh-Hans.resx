@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 本地模型、Gemini API 以及不报告限制的服务器不显示用量环。“设置 › 聊天和记录 › 检查用量限制”可关闭自动检查。不在栏中时，Hotline 不会为它读取或检查任何内容。</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>聊天在转移前已更改。请重新打开并选择“继续在”。</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>副本还没有 API 密钥：请在副本的设置中添加。</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>用量环显示</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>栏上的用量环显示哪个限制。通知始终列出所有限制。</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>用得最多的限制</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>短期限制（5 小时或每分钟）</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>每周限制</value></data>
 </root>

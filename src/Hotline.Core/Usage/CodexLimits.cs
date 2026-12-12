@@ -54,8 +54,8 @@ public static class CodexLimits
     {
         if (limits.ValueKind != JsonValueKind.Object) return null;
         var windows = new List<UsageWindow>();
-        if (Window(limits, "primary", Strings.Usage_FiveHour) is { } five) windows.Add(five);
-        if (Window(limits, "secondary", Strings.Usage_Weekly) is { } week) windows.Add(week);
+        if (Window(limits, "primary", Strings.Usage_FiveHour) is { } five) windows.Add(five with { Kind = UsageWindowKind.Short });
+        if (Window(limits, "secondary", Strings.Usage_Weekly) is { } week) windows.Add(week with { Kind = UsageWindowKind.Weekly });
         return windows.Count == 0 ? null : new UsageReading(windows, now);
     }
 

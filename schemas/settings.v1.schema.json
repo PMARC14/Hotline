@@ -278,6 +278,12 @@
           "default": true,
           "description": "A screen reader hears the finished answer as plain text (about 2,000 characters), not only 'Answer ready' (unit: boolean)."
         },
+        "usageRing": {
+          "type": ["string", "null"],
+          "enum": ["fullest", "short", "weekly", null],
+          "default": "fullest",
+          "description": "Which window the usage ring shows: the fullest, only the short one (5 hours, or per minute for an API key), or only the weekly one (unit: enum)."
+        },
         "usageMeter": {
           "type": ["boolean", "null"],
           "default": true,

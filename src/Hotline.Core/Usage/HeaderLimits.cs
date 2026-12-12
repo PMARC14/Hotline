@@ -37,9 +37,10 @@ public static partial class HeaderLimits
         var remaining = Number(remainingText);
         if (remaining is null) return null;
         var limit = Number(limitText);
-        return limit is > 0
+        return (limit is > 0
             ? new UsageWindow(label, Math.Clamp(1 - remaining.Value / limit.Value, 0, 1), resets)
-            : new UsageWindow(label, null, resets, L.F(Strings.Usage_Left, remaining.Value.ToString("N0", CultureInfo.CurrentCulture)));
+            : new UsageWindow(label, null, resets, L.F(Strings.Usage_Left, remaining.Value.ToString("N0", CultureInfo.CurrentCulture))))
+            with { Kind = UsageWindowKind.Short }; // per-minute limits: the short window
     }
 
     private static double? Number(string? text) =>

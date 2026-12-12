@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Lokale Modelle, die Gemini-API und Server, die keine Limits melden, zeigen den Ring nicht. Einstellungen › Chat und Verlauf › Nutzungslimits prüfen schaltet die automatischen Prüfungen aus. Ohne den Ring in der Leiste liest und prüft Hotline nichts dafür.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>Der Chat hat sich geändert, bevor er übergeben werden konnte. Öffnen Sie ihn erneut und wählen Sie „Fortsetzen in“.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Die Kopie hat noch keinen API-Schlüssel: Fügen Sie ihn in den Einstellungen der Kopie hinzu.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>Nutzungsring zeigt</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Welches Limit den Nutzungsring in der Leiste füllt. Die Meldung listet immer alle auf.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Das vollste Limit</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>Das kurze Limit (5 Stunden oder pro Minute)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Das Wochenlimit</value></data>
 </root>

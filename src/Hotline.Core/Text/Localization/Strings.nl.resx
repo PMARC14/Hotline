@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Lokale modellen, de Gemini-API en servers die geen limieten melden tonen de ring niet. Instellingen › Chat en geschiedenis › Gebruikslimieten controleren zet de automatische controles uit. Staat de ring niet in de balk, dan leest en controleert Hotline er niets voor.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>De chat is veranderd voordat hij kon worden verplaatst. Open hem opnieuw en kies Doorgaan in.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>De kopie heeft nog geen API-sleutel: voeg die toe in de instellingen van de kopie.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>Gebruiksring toont</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Welke limiet de gebruiksring in de balk vult. De melding toont ze altijd allemaal.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>De volste limiet</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>De korte limiet (5 uur, of per minuut)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>De weeklimiet</value></data>
 </root>

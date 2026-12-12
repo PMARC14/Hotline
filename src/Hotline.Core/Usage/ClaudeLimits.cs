@@ -33,8 +33,11 @@ public static class ClaudeLimits
             return null;
         DateTimeOffset? resets = w.TryGetProperty("resetsAt", out var r) && r.ValueKind == JsonValueKind.Number && r.TryGetInt64(out var s)
             && s is > 0 and < 253_402_300_800 ? DateTimeOffset.FromUnixTimeSeconds(s) : null;
-        return new UsageWindow(Label(name), Math.Clamp(used, 0, 1), resets);
+        return new UsageWindow(Label(name), Math.Clamp(used, 0, 1), resets) { Kind = KindOf(name) };
     }
+
+    private static UsageWindowKind KindOf(string name) =>
+        name == "five_hour" ? UsageWindowKind.Short : name.StartsWith("seven_day", StringComparison.Ordinal) ? UsageWindowKind.Weekly : UsageWindowKind.Other;
 
     private static string Label(string name) => name switch
     {

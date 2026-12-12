@@ -14,7 +14,7 @@ namespace Hotline.App.Chat;
 /// while out of date), every limit in its tooltip; a click (or its shortcut) shows them in a notice with a Refresh link and
 /// starts a check when the reading is missing or old (UsageMeter). Hidden for connections that report no limits.
 /// </summary>
-internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, NoticeArea notices)
+internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, NoticeArea notices, Func<UsageRing> ring)
 {
     private const string Tag = "usage-meter";
     private readonly ProgressRing _ring = new() { IsIndeterminate = false, Minimum = 0, Maximum = 100, Width = 16, Height = 16, MinWidth = 0, MinHeight = 0 };
@@ -63,7 +63,7 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
         }
         var now = DateTimeOffset.UtcNow;
         var state = Meter!.Store.Get(id);
-        var fullest = state?.Reading?.Fullest(now);
+        var fullest = state?.Reading?.Ring(now, ring()); // chat.usageRing: the fullest window, or only the short or weekly one
         _ring.Value = fullest is { } f ? Math.Clamp(f * 100, 0, 100) : 0;
         if (Brush(fullest switch { >= 0.95 => "SystemFillColorCriticalBrush", >= 0.8 => "SystemFillColorCautionBrush", _ => "AccentFillColorDefaultBrush" }) is { } brush)
             _ring.Foreground = brush;

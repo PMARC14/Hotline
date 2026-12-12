@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Model lokal, API Gemini, dan server yang tidak melaporkan batas tidak menampilkan cincin ini. Pengaturan › Obrolan dan riwayat › Periksa batas penggunaan mematikan pemeriksaan otomatis. Jika tidak ada di bilah, Hotline tidak membaca atau memeriksa apa pun untuknya.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>Obrolan berubah sebelum bisa dipindahkan. Buka lagi dan pilih Lanjutkan di.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Salinan belum punya kunci API: tambahkan di pengaturan salinan.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>Cincin penggunaan menampilkan</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Batas mana yang mengisi cincin penggunaan di bilah. Pemberitahuan selalu mencantumkan semuanya.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Batas yang paling penuh</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>Batas pendek (5 jam, atau per menit)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Batas mingguan</value></data>
 </root>

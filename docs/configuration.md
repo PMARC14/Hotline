@@ -103,6 +103,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `chat.saveHistory` / `historyRetentionDays` | `true` / `30` | Save history on/off and retention days (`1–3650`) |
 | `chat.notifyWhenDone` | `true` | Windows toast when an answer finishes in background; clicking opens it |
 | `chat.usageMeter` | `true` | The usage meter may check a CLI's limits by itself (Claude Code and agy `/usage`, Codex app-server; no model turn) when opened and its reading is over two minutes old, and after every fifth agy answer; never while the panel is hidden. `false`: only what answers report, and **Refresh**. While the `usage` item is off the bar the meter does nothing at all |
+| `chat.usageRing` | `"fullest"` | Which window fills the usage ring: `fullest` (whichever is fullest), `short` (the 5-hour window, or per minute for an API key), or `weekly`; empty when the connection has no such window. The notice always lists every window |
 | `chat.readAnswers` | `true` | A screen reader hears the finished answer as plain text (cut after about 2,000 characters); `false`: only "Answer ready". **Read last answer** (`readAnswer`, Ctrl+Shift+A) reads it again |
 | `chat.notifyShowsText` | `false` | Include answer text in toast (`false` shows `"Answer ready"` and title) |
 | `chat.historyListSize` | `300` | Saved chats read for history list (`10–5000`; file-only) |
