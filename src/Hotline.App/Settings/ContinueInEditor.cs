@@ -1,43 +1,38 @@
-using System.Net.Http.Headers;
-using System.Text.Json.Nodes;
 using Hotline.Core.Backends;
 using Hotline.Core.Settings;
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml;
+using System.Net.Http.Headers;
+using System.Text.Json.Nodes;
 
 namespace Hotline.App.Settings;
 
-/// <summary>
-/// Settings › Chat › Continue in: the shared list of "Continue this chat in" targets (web pages, Open WebUI, apps), and
-/// the same editor for a connection's own list. Everything but the Open WebUI API key (Credential Locker) is in the
-/// settings files.
-/// </summary>
-public sealed partial class SettingsWindow
+/// <summary>The Continue in editor shared by the Chat page and connection form.</summary>
+internal sealed class ContinueInEditor(SettingsPageContext context)
 {
     /// <summary>The shared list (settings.json chat.continueIn), on the Chat page.</summary>
-    private void BuildContinueInSection()
+    internal void BuildShared(StackPanel pageHost)
     {
-        PageHost.Children.Add(new TextBlock
+        pageHost.Children.Add(new TextBlock
         {
             Text = Strings.ContinueSet_Title, Style = (Style)Application.Current.Resources["SubtitleTextBlockStyle"], Margin = new Thickness(0, 16, 0, 4),
         });
-        PageHost.Children.Add(new TextBlock { Text = Strings.ContinueSet_Intro, TextWrapping = TextWrapping.Wrap, Opacity = 0.8, Margin = new Thickness(0, 0, 0, 8) });
+        pageHost.Children.Add(new TextBlock { Text = Strings.ContinueSet_Intro, TextWrapping = TextWrapping.Wrap, Opacity = 0.8, Margin = new Thickness(0, 0, 0, 8) });
         var host = new StackPanel { Spacing = 4 };
-        PageHost.Children.Add(host);
-        BuildTargetList(host, () => ContinueTargets.Shared(_settings.Current), list => _settings.Update(s => s.Chat.ContinueIn = list));
+        pageHost.Children.Add(host);
+        BuildTargetList(host, () => ContinueTargets.Shared(context.Settings.Current), list => context.Settings.Update(s => s.Chat.ContinueIn = list));
     }
 
     /// <summary>A connection's "Continue in" choice: the shared list (null), its own list, or none ([]).</summary>
-    private UIElement ConnectionContinueIn(ConnectionProfile p, Func<Action<ConnectionProfile>, Task> save)
+    internal UIElement BuildForConnection(ConnectionProfile p, Func<Action<ConnectionProfile>, Task> save)
     {
         var panel = new StackPanel { Spacing = 4 };
         var choice = new ComboBox { MinWidth = 220 };
-        choice.Items.Add(new ComboBoxItem { Content = Strings.ContinueSet_Shared, Tag = "shared" });
-        choice.Items.Add(new ComboBoxItem { Content = Strings.ContinueSet_Own, Tag = "own" });
-        choice.Items.Add(new ComboBoxItem { Content = Strings.ContinueSet_None, Tag = "none" });
-        string Current() => p.ContinueIn is null ? "shared" : p.ContinueIn.Count == 0 ? "none" : "own";
-        choice.SelectedItem = choice.Items.OfType<ComboBoxItem>().First(i => (string)i.Tag == Current());
+        choice.Items.Add(new ComboBoxItem { Content = Strings.ContinueSet_Shared, Tag = ConnectionContinueMode.Shared });
+        choice.Items.Add(new ComboBoxItem { Content = Strings.ContinueSet_Own, Tag = ConnectionContinueMode.Own });
+        choice.Items.Add(new ComboBoxItem { Content = Strings.ContinueSet_None, Tag = ConnectionContinueMode.None });
+        choice.SelectedItem = choice.Items.OfType<ComboBoxItem>().First(i => (ConnectionContinueMode)i.Tag == ContinueTargets.ModeFor(p));
         var own = new StackPanel { Spacing = 4, Margin = new Thickness(16, 0, 0, 0) };
         void ShowOwn()
         {
@@ -50,21 +45,15 @@ public sealed partial class SettingsWindow
         {
             try
             {
-                if (choice.SelectedItem is not ComboBoxItem { Tag: string tag } || tag == Current()) return;
-                // Own list: starts as a copy of the shared one (or the llama.cpp entry when that is empty).
-                List<ContinueTarget> shared = [.. ContinueTargets.Shared(_settings.Current)];
-                await save(x => x.ContinueIn = tag switch
-                {
-                    "shared" => null,
-                    "none" => [],
-                    _ => shared.Count > 0 ? shared : [ContinueTargets.ReadyMade[0].Target],
-                });
+                if (choice.SelectedItem is not ComboBoxItem { Tag: ConnectionContinueMode mode } || mode == ContinueTargets.ModeFor(p)) return;
+                var targets = ContinueTargets.CreateOverride(context.Settings.Current, mode);
+                await save(x => x.ContinueIn = targets);
                 ShowOwn();
             }
-            catch (Exception ex) { Fail("changing the Continue in list failed", ex); }
+            catch (Exception ex) { context.Fail("changing the Continue in list failed", ex); }
         };
         ShowOwn();
-        panel.Children.Add(Card(Strings.ContinueSet_Title, Strings.ContinueSet_ConnectionDesc, choice));
+        panel.Children.Add(context.Card(Strings.ContinueSet_Title, Strings.ContinueSet_ConnectionDesc, choice));
         panel.Children.Add(own);
         return panel;
     }
@@ -93,7 +82,7 @@ public sealed partial class SettingsWindow
                         set(list);
                         Rebuild();
                     }
-                    catch (Exception ex) { Fail("editing a Continue in target failed", ex); }
+                    catch (Exception ex) { context.Fail("editing a Continue in target failed", ex); }
                 };
                 var remove = new Button { Content = Strings.Common_Remove };
                 AutomationProperties.SetName(remove, $"{Strings.Common_Remove} {t.Name}");
@@ -106,10 +95,10 @@ public sealed partial class SettingsWindow
                         set(list);
                         Rebuild();
                     }
-                    catch (Exception ex) { Fail("removing a Continue in target failed", ex); }
+                    catch (Exception ex) { context.Fail("removing a Continue in target failed", ex); }
                 };
                 var where = t.Kind == ContinueKind.App ? t.Command : t.Url;
-                host.Children.Add(Card(t.Name, $"{KindName(t.Kind)} · {where}", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { edit, remove } }));
+                host.Children.Add(context.Card(t.Name, $"{KindName(t.Kind)} · {where}", new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { edit, remove } }));
             }
             var add = new MenuFlyout();
             foreach (var (_, ready) in ContinueTargets.ReadyMade) AddItem(ready.Name, ready);
@@ -132,7 +121,7 @@ public sealed partial class SettingsWindow
                         set([.. get(), created]);
                         Rebuild();
                     }
-                    catch (Exception ex) { Fail("adding a Continue in target failed", ex); }
+                    catch (Exception ex) { context.Fail("adding a Continue in target failed", ex); }
                 };
                 add.Items.Add(item);
             }
@@ -169,12 +158,12 @@ public sealed partial class SettingsWindow
         var form = new StackPanel { Spacing = 8, MinWidth = 420, Children = { name, where, hint } };
         if (t.Kind == ContinueKind.OpenWebUi)
         {
-            if (_secrets.Get(Chat.ContinueIn.ApiKeyName(t.Url ?? "")) is not null) key.PlaceholderText = Strings.ContinueSet_KeySaved;
+            if (context.Secrets.Get(Chat.ContinueIn.ApiKeyName(t.Url ?? "")) is not null) key.PlaceholderText = Strings.ContinueSet_KeySaved;
             var test = new Button { Content = Strings.ContinueSet_Test };
             test.Click += async (_, _) =>
             {
                 try { status.Text = await TestOpenWebUiAsync(where.Text, key.Password); }
-                catch (Exception ex) { _log.Error("testing Open WebUI failed", ex); status.Text = L.F(Strings.ContinueSet_TestFailed, ex.Message); }
+                catch (Exception ex) { context.Log.Error("testing Open WebUI failed", ex); status.Text = L.F(Strings.ContinueSet_TestFailed, ex.Message); }
             };
             form.Children.Add(model);
             form.Children.Add(key);
@@ -185,14 +174,14 @@ public sealed partial class SettingsWindow
 
         var dialog = new ContentDialog
         {
-            XamlRoot = Root.XamlRoot, Title = KindName(t.Kind), Content = form,
+            XamlRoot = context.XamlRoot, Title = KindName(t.Kind), Content = form,
             PrimaryButtonText = Strings.ContinueSet_Save, CloseButtonText = Strings.Common_Cancel, DefaultButton = ContentDialogButton.Primary,
         };
         dialog.PrimaryButtonClick += (_, e) =>
         {
             if (string.IsNullOrWhiteSpace(where.Text) || string.IsNullOrWhiteSpace(name.Text)) { status.Text = Strings.ContinueSet_Invalid; e.Cancel = true; }
         };
-        if (await ShowDialogAsync(dialog) != ContentDialogResult.Primary) return null;
+        if (await context.ShowDialogAsync(dialog) != ContentDialogResult.Primary) return null;
 
         var url = where.Text.Trim();
         if (t.Kind == ContinueKind.OpenWebUi)
@@ -201,8 +190,8 @@ public sealed partial class SettingsWindow
             var typed = key.Password.Trim();
             var oldName = Chat.ContinueIn.ApiKeyName(t.Url ?? "");
             var newName = Chat.ContinueIn.ApiKeyName(url);
-            if (typed.Length > 0) _secrets.Set(newName, typed);
-            else if (newName != oldName && _secrets.Get(oldName) is { } saved) _secrets.Set(newName, saved);
+            if (typed.Length > 0) context.Secrets.Set(newName, typed);
+            else if (newName != oldName && context.Secrets.Get(oldName) is { } saved) context.Secrets.Set(newName, saved);
         }
         return t with
         {
@@ -219,7 +208,7 @@ public sealed partial class SettingsWindow
     {
         if (!Uri.TryCreate(address.Trim(), UriKind.Absolute, out var url) || url.Scheme is not ("http" or "https")) return Strings.Continue_NotAWebAddress;
         if (url.Scheme != Uri.UriSchemeHttps && !url.IsLoopback) return Strings.Continue_InsecureKey;
-        var key = typedKey.Trim().Length > 0 ? typedKey.Trim() : _secrets.Get(Chat.ContinueIn.ApiKeyName(address));
+        var key = typedKey.Trim().Length > 0 ? typedKey.Trim() : context.Secrets.Get(Chat.ContinueIn.ApiKeyName(address));
         if (string.IsNullOrWhiteSpace(key)) return Strings.Continue_NoKey;
         try
         {
