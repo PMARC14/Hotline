@@ -1083,6 +1083,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>가장 많이 찬 한도</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>짧은 한도(5시간 또는 분당)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>주간 한도</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0}이(가) Office 첨부 파일 한도를 초과합니다.</value></data>
   <data name="Nav_Plugins" xml:space="preserve"><value>플러그인</value></data>
   <data name="Plugin_AttachMenu" xml:space="preserve"><value>플러그인에서</value></data>
   <data name="Plugin_ReadFailed" xml:space="preserve"><value>{0}을(를) 읽을 수 없습니다({1})</value></data>

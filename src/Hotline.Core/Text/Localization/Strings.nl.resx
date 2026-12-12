@@ -1083,6 +1083,7 @@ Lokale modellen, de Gemini-API en servers die geen limieten melden tonen de ring
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>De volste limiet</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>De korte limiet (5 uur, of per minuut)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>De weeklimiet</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} overschrijdt de limieten voor Office-bijlagen.</value></data>
   <data name="Nav_Plugins" xml:space="preserve"><value>Plug-ins</value></data>
   <data name="Plugin_AttachMenu" xml:space="preserve"><value>Uit een plug-in</value></data>
   <data name="Plugin_ReadFailed" xml:space="preserve"><value>Kon {0} niet lezen ({1})</value></data>

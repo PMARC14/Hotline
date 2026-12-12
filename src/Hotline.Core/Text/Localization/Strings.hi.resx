@@ -1083,6 +1083,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>सबसे भरी हुई सीमा</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>छोटी सीमा (5 घंटे, या प्रति मिनट)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>साप्ताहिक सीमा</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} Office अनुलग्नकों की सीमा से बड़ी है।</value></data>
   <data name="Nav_Plugins" xml:space="preserve"><value>प्लगइन</value></data>
   <data name="Plugin_AttachMenu" xml:space="preserve"><value>प्लगइन से</value></data>
   <data name="Plugin_ReadFailed" xml:space="preserve"><value>{0} को पढ़ा नहीं जा सका ({1})</value></data>

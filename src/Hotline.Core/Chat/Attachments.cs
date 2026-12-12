@@ -36,8 +36,12 @@ public static class AttachmentFactory
             throw new AttachmentRejectedException(L.F(Strings.Attach_LargerMb, "Bitmap", MaxBitmapInputBytes / (1024 * 1024)));
     }
 
-    public static bool IsImage(string name, string? mimeType) => ImageTypes.ContainsKey(Path.GetExtension(name))
-        || (mimeType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ?? false);
+    public static bool IsImage(string name, string? mimeType)
+    {
+        var ext = Path.GetExtension(name);
+        return !OfficeText.Supports(ext) && !OfficeText.IsLegacy(ext)
+            && (ImageTypes.ContainsKey(ext) || (mimeType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ?? false));
+    }
 
     public static async Task<Attachment> FromImageAsync(string name, byte[] data, AttachmentLimits limits,
         Func<byte[], Task<byte[]>> normalize)
@@ -47,9 +51,20 @@ public static class AttachmentFactory
         return FromBytes(Path.ChangeExtension(name, ".png"), "image/png", png, limits);
     }
 
-    public static Attachment FromBytes(string name, string? mimeType, byte[] data, AttachmentLimits limits)
+    public static Attachment FromBytes(string name, string? mimeType, byte[] data, AttachmentLimits limits,
+        CancellationToken cancellationToken = default)
     {
         var ext = Path.GetExtension(name);
+        if (OfficeText.Supports(ext))
+        {
+            using var stream = new MemoryStream(data, writable: false);
+            var result = OfficeText.Extract(stream, ext, limits.MaxTextBytes, cancellationToken);
+            if (result.Text is { } text) return CreateText(name, Encoding.UTF8.GetBytes(text));
+            throw new AttachmentRejectedException(L.F(result.Failure == OfficeTextFailure.LimitExceeded
+                ? Strings.Attach_OfficeLimits : Strings.Attach_Unreadable, name));
+        }
+        if (OfficeText.IsLegacy(ext)) throw new AttachmentRejectedException(L.F(Strings.Attach_Unsupported, name));
+
         var isImageMime = mimeType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ?? false;
         if (ImageTypes.TryGetValue(ext, out var imageMime) || isImageMime)
         {
@@ -65,11 +80,14 @@ public static class AttachmentFactory
                 throw new AttachmentRejectedException(L.F(Strings.Attach_LargerKb, name, limits.MaxTextBytes / 1024));
             if (!IsUtf8(data))
                 throw new AttachmentRejectedException($"{name} isn't UTF-8 text.");
-            return new Attachment(Ids.New(), name, AttachmentKind.Text, "text/plain", data);
+            return CreateText(name, data);
         }
 
         throw new AttachmentRejectedException(L.F(Strings.Attach_Unsupported, name));
     }
+
+    private static Attachment CreateText(string name, byte[] data)
+        => new(Ids.New(), name, AttachmentKind.Text, "text/plain", data);
 
     private static bool IsUtf8(byte[] data)
     {
@@ -103,6 +121,7 @@ public sealed class AttachmentTray(AttachmentLimits limits)
 {
     private readonly List<Attachment> _items = [];
     private string? _selectionId;
+    private CancellationTokenSource? _intake;
 
     /// <summary>
     /// The selection from the app the panel opened over, as one chip: the same text again changes nothing (false); other text
@@ -124,6 +143,23 @@ public sealed class AttachmentTray(AttachmentLimits limits)
 
     public IReadOnlyList<Attachment> Items => _items;
 
+    public CancellationToken IntakeToken => (_intake ??= new()).Token;
+
+    public void CancelPendingIntake()
+    {
+        if (_intake is not { } pending) return;
+        _intake = null;
+        pending.Cancel();
+        pending.Dispose();
+    }
+
+    public bool TryAdd(Attachment attachment, CancellationToken intakeToken)
+    {
+        if (intakeToken.IsCancellationRequested) return false;
+        Add(attachment);
+        return true;
+    }
+
     public void Add(Attachment attachment)
     {
         if (_items.Count >= limits.MaxCount)
@@ -144,6 +180,7 @@ public sealed class AttachmentTray(AttachmentLimits limits)
     {
         var all = _items.ToList();
         _items.Clear();
+        CancelPendingIntake();
         return all;
     }
 }
