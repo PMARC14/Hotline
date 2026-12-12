@@ -47,96 +47,117 @@ public enum PluginErrorKind
 /// </summary>
 public static partial class PluginHost
 {
-    public const int MaxMeters = 16, MaxLabel = 40, MaxDetail = 160, MaxAnswerChars = 64 * 1024;
+    public const int MaxMeters = 16, MaxLabel = 40, MaxDetail = 160, MaxAnswerBytes = 64 * 1024;
     public const int MaxTitle = 60, MaxTextBytes = 48 * 1024;
-    public static readonly TimeSpan MinTimeout = TimeSpan.FromSeconds(1), MaxTimeout = TimeSpan.FromMinutes(5);
+    public static readonly TimeSpan MinTimeout = TimeSpan.FromSeconds(1), MaxTimeout = TimeSpan.FromSeconds(15);
 
     public static async Task<MeterAnswer> MetersAsync(PluginManifest manifest, string folder, TimeSpan timeout, CancellationToken ct)
     {
-        var (line, error) = await AskAsync(manifest, folder, """{"op":"meters","version":1}""", timeout, ct);
+        var (line, error) = await AskAsync(manifest, folder, PluginManifest.MetersCapability, """{"op":"meters","version":1}""", timeout, ct);
         return error is not null ? new([], error.Message) : ParseMeters(line!);
     }
 
     public static async Task<TextAnswer> TextAsync(PluginManifest manifest, string folder, TimeSpan timeout, CancellationToken ct)
     {
-        ct.ThrowIfCancellationRequested();
-        if (!manifest.Provides(PluginManifest.TextCapability))
-            return new TextAnswer.Failure(new(PluginErrorKind.UnsupportedCapability, $"{manifest.Name} does not provide text"));
-
-        var (line, error) = await AskAsync(manifest, folder, """{"op":"text","version":1}""", timeout, ct);
+        var (line, error) = await AskAsync(manifest, folder, PluginManifest.TextCapability, """{"op":"text","version":1}""", timeout, ct);
         return error is not null ? new TextAnswer.Failure(error) : ParseText(line!);
     }
 
-    private static async Task<(string? Text, PluginError? Error)> AskAsync(PluginManifest manifest, string folder, string request, TimeSpan timeout,
-        CancellationToken ct)
+    private static async Task<(string? Text, PluginError? Error)> AskAsync(
+        PluginManifest manifest, string folder, string capability, string request, TimeSpan timeout, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
+        if (!manifest.Provides(capability))
+            return (null, new(PluginErrorKind.UnsupportedCapability, $"{manifest.Name} does not provide {capability}"));
+
         timeout = timeout < MinTimeout ? MinTimeout : timeout > MaxTimeout ? MaxTimeout : timeout;
-        PluginError TimeoutError() => new(PluginErrorKind.TimedOut, $"{manifest.Name} did not answer within {timeout.TotalSeconds:0} s");
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(timeout);
+        try { return await RunAsync(manifest, folder, request, deadline.Token); }
+        catch (OperationCanceledException)
+        {
+            ct.ThrowIfCancellationRequested();
+            return (null, new(PluginErrorKind.TimedOut, $"{manifest.Name} did not answer within {timeout.TotalSeconds:0} s"));
+        }
+    }
+
+    private static async Task<(string? Text, PluginError? Error)> RunAsync(
+        PluginManifest manifest, string folder, string request, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        var safeFolder = SafeDirectory.IsUnlinkedLocalPath(folder, directory: true);
+        ct.ThrowIfCancellationRequested();
+        if (!safeFolder) return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name}: the plugin folder must be on a local drive without links"));
+
         var program = CommandResolver.Find(manifest.Command, folder, Environment.GetEnvironmentVariable("PATH"),
-            Environment.GetEnvironmentVariable("PATHEXT"), File.Exists);
+            Environment.GetEnvironmentVariable("PATHEXT"), candidate =>
+            {
+                ct.ThrowIfCancellationRequested();
+                return SafeDirectory.IsUnlinkedLocalPath(candidate, directory: false);
+            });
+        ct.ThrowIfCancellationRequested();
         if (program is null) return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name}: {PluginText.Clean(manifest.Command, 80)} was not found"));
+        program = Path.GetFullPath(program);
         // A batch file runs through cmd.exe, which would read & | < > ^ % ! " in its arguments as commands.
         if (Path.GetExtension(program).ToLowerInvariant() is ".cmd" or ".bat" && manifest.Args.Any(CmdUnsafe().IsMatch))
             return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name}: a batch file's arguments can't contain & | < > ^ % ! or quotes"));
         var psi = new ProcessStartInfo(program)
         {
-            WorkingDirectory = folder,
+            WorkingDirectory = Path.GetFullPath(folder),
             CreateNoWindow = true,
             RedirectStandardInput = true,
             StandardInputEncoding = new UTF8Encoding(false),
-            StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8,
         };
         foreach (var a in manifest.Args) psi.ArgumentList.Add(a);
 
+        ct.ThrowIfCancellationRequested();
         using var job = new KillOnCloseJob(_ => { }); // this request's: closing it ends the plugin and every helper it started
+        ct.ThrowIfCancellationRequested();
         if (OperatingSystem.IsWindows() && job.Handle == 0)
             return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name} could not get a process job"));
         ChildProcess process;
         try { process = ChildProcess.Start(psi, job); }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or ArgumentException)
         {
+            ct.ThrowIfCancellationRequested();
             return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name} could not start: {PluginText.Clean(ex.Message, 200)}"));
         }
         using (process)
-        using (var cts = CancellationTokenSource.CreateLinkedTokenSource(ct))
         // A helper can keep the pipe open after the plugin exits. End the whole job to unblock a pending read.
-        using (cts.Token.Register(() =>
+        using (ct.Register(() =>
         {
             if (process.CreatedInJob) job.Dispose();
             else process.KillTree();
         }))
         {
-            cts.CancelAfter(timeout);
             _ = DrainAsync(process.StandardError); // a full stderr pipe must not stall the plugin
             try
             {
+                ct.ThrowIfCancellationRequested();
                 try
                 {
-                    await process.StandardInput.WriteLineAsync(request.AsMemory(), cts.Token);
+                    await process.StandardInput.WriteLineAsync(request.AsMemory(), ct);
                     process.StandardInput.Close();
                 }
                 catch (IOException) { } // it answered without reading the request and already closed its input: read what it said
-                var text = await new BoundedLineReader(process.StandardOutput, MaxAnswerChars).ReadLineAsync(cts.Token);
+                var text = await BoundedLineReader.ReadUtf8LineAsync(process.StandardOutput.BaseStream, MaxAnswerBytes, ct);
                 ct.ThrowIfCancellationRequested();
-                if (cts.IsCancellationRequested) return (null, TimeoutError());
                 if (!string.IsNullOrWhiteSpace(text)) return (text, null);
-                try { await process.WaitForExitAsync(cts.Token).WaitAsync(TimeSpan.FromSeconds(1), cts.Token); }
-                catch (Exception ex) when (ex is TimeoutException or OperationCanceledException) { ct.ThrowIfCancellationRequested(); }
-                if (cts.IsCancellationRequested) return (null, TimeoutError());
+                try { await process.WaitForExitAsync(ct).WaitAsync(TimeSpan.FromSeconds(1), ct); }
+                catch (TimeoutException) { }
+                ct.ThrowIfCancellationRequested();
                 var code = process.HasExited ? $" (exit {SafeExitCode(process)})" : "";
                 return (null, new(PluginErrorKind.NoAnswer, $"{manifest.Name} gave no answer{code}"));
             }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            catch (OutputTooLongException)
             {
-                return (null, TimeoutError());
+                ct.ThrowIfCancellationRequested();
+                return (null, new(PluginErrorKind.AnswerTooLong, $"{manifest.Name} answered with too much text"));
             }
-            catch (OutputTooLongException) { return (null, new(PluginErrorKind.AnswerTooLong, $"{manifest.Name} answered with too much text")); }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
             {
                 ct.ThrowIfCancellationRequested();
-                if (cts.IsCancellationRequested) return (null, TimeoutError());
                 return (null, new(PluginErrorKind.ProcessFailed, $"{manifest.Name} failed: {PluginText.Clean(ex.Message, 200)}"));
             }
             finally { process.KillTree(); }
@@ -181,7 +202,10 @@ public static partial class PluginHost
             }
             return meters.Count == 0 && list.GetArrayLength() > 0 ? new([], "the plugin's answer has no meters") : new(meters, null);
         }
-        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return new([], "the plugin's answer is not JSON"); }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+        {
+            return new([], "the plugin's answer contains invalid JSON");
+        }
     }
 
     private static TextAnswer ParseText(string line)

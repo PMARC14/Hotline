@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Diagnostics;
 using System.Text;
 using Hotline.Core.Plugins;
+using Hotline.Core.Processes;
 
 namespace Hotline.Core.Tests;
 
@@ -188,6 +190,15 @@ public sealed class PluginTests : TempDirTest
         Assert.Equal("\n  AB\n\nCD\nE\n", result.Text);
     }
 
+    [Theory]
+    [InlineData("before\u0085after", "before\nafter")]
+    [InlineData("before\u001b]0;hidden\npayload\u0007after", "beforeafter")]
+    [InlineData("before\u0090hidden\r\npayload\u009cafter", "beforeafter")]
+    [InlineData("before\u001b_hidden\rpayload\u001b\\after", "beforeafter")]
+    [InlineData("before\u009dhidden\npayload", "before")]
+    public void Multiline_text_keeps_line_breaks_only_outside_terminal_control_strings(string text, string clean) =>
+        Assert.Equal(clean, PluginText.CleanMultiline(text, PluginHost.MaxTextBytes));
+
     [Fact]
     public async Task Title_and_body_are_capped_without_splitting_unicode()
     {
@@ -209,16 +220,32 @@ public sealed class PluginTests : TempDirTest
         Assert.True(Encoding.UTF8.GetByteCount(truncated.Text) <= 48 * 1024);
     }
 
-    [Fact]
-    public async Task An_oversized_text_answer_line_is_rejected()
+    [Theory]
+    [InlineData('x', 64 * 1024)]
+    [InlineData('\u754c', 30_000)]
+    public async Task An_oversized_text_answer_line_is_rejected(char character, int count)
     {
         if (!OperatingSystem.IsWindows()) return;
-        var body = new string('x', 64 * 1024);
+        var body = new string(character, count);
         var folder = Answering("oversized", $$"""{"title":"Large","text":"{{body}}"}""", "text");
 
         var failure = Assert.IsType<TextAnswer.Failure>(await AskForText(folder));
 
         Assert.Equal(PluginErrorKind.AnswerTooLong, failure.Error.Kind);
+    }
+
+    [Fact]
+    public async Task A_multibyte_answer_at_the_wire_limit_is_accepted()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        const string json = """{"title":"Hello","text":"World界"}""";
+        var reply = json + new string(' ', 64 * 1024 - Encoding.UTF8.GetByteCount(json));
+        Assert.Equal(64 * 1024, Encoding.UTF8.GetByteCount(reply));
+        var folder = Answering("wire-limit", reply + "\r\nignored", "text");
+
+        var result = Assert.IsType<TextAnswer.Success>(await AskForText(folder));
+
+        Assert.Equal("World\u754c", result.Text);
     }
 
     [Fact]
@@ -229,6 +256,68 @@ public sealed class PluginTests : TempDirTest
         var failure = Assert.IsType<TextAnswer.Failure>(await PluginHost.TextAsync(manifest, _dir, TimeSpan.FromSeconds(30), Ct));
 
         Assert.Equal(PluginErrorKind.UnsupportedCapability, failure.Error.Kind);
+    }
+
+    [Fact]
+    public async Task Meters_refuses_a_plugin_that_only_declares_text()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var folder = Answering("text-only", """{"meters":[{"label":"Plugin ran"}]}""", "text");
+
+        var answer = await PluginHost.MetersAsync(Manifest(folder), folder, PluginHost.MaxTimeout, Ct);
+
+        Assert.Empty(answer.Meters);
+        Assert.Contains("does not provide meters", answer.Problem);
+    }
+
+    [Fact]
+    public async Task Meters_honors_precancellation_before_looking_up_the_command()
+    {
+        var manifest = PluginManifest.Parse("""{"version":1,"command":"never-run.exe","provides":["meters"]}""").Manifest!;
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            PluginHost.MetersAsync(manifest, _dir, PluginHost.MaxTimeout, new CancellationToken(canceled: true)));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_junction_in_the_executable_or_working_directory_path_is_refused(bool redirectWorkingDirectory)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var folder = Answering("junction", """{"title":"Plugin ran","text":"No junction was blocked"}""", "text");
+        var real = Directory.CreateDirectory(Path.Combine(_dir, "target", "nested")).FullName;
+        var cmd = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        File.Copy(cmd, Path.Combine(real, "tool.exe"));
+        File.Copy(Path.Combine(folder, "answer.json"), Path.Combine(real, "answer.json"));
+        var link = Path.Combine(_dir, "link");
+        var psi = new ProcessStartInfo(cmd) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true };
+        foreach (var arg in new[] { "/d", "/c", "mklink", "/j", link, Path.GetDirectoryName(real)! }) psi.ArgumentList.Add(arg);
+        using var mklink = ProcessLaunches.Start(psi)!;
+        var output = await mklink.StandardOutput.ReadToEndAsync(Ct);
+        await mklink.WaitForExitAsync(Ct);
+        Assert.True(mklink.ExitCode == 0, output);
+
+        try
+        {
+            var redirectedFolder = Path.Combine(link, "nested");
+            var manifest = Manifest(folder) with { Command = redirectWorkingDirectory ? cmd : Path.Combine(redirectedFolder, "tool.exe") };
+
+            var failure = Assert.IsType<TextAnswer.Failure>(await PluginHost.TextAsync(
+                manifest, redirectWorkingDirectory ? redirectedFolder : folder, PluginHost.MaxTimeout, Ct));
+
+            Assert.Equal(PluginErrorKind.LaunchFailed, failure.Error.Kind);
+        }
+        finally { Directory.Delete(link); }
+    }
+
+    [Fact]
+    public void A_meter_label_with_an_isolated_surrogate_is_a_plugin_error()
+    {
+        var answer = PluginHost.ParseMeters("""{"meters":[{"label":"\ud800"}]}""");
+
+        Assert.Empty(answer.Meters);
+        Assert.NotNull(answer.Problem);
     }
 
     [Theory]
@@ -273,6 +362,47 @@ public sealed class PluginTests : TempDirTest
 
         Assert.Equal(PluginErrorKind.TimedOut, failure.Error.Kind);
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"took {watch.Elapsed}");
+    }
+
+    [Fact]
+    public async Task A_plugin_request_cannot_wait_longer_than_the_fifteen_second_limit()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var folder = Plugin("over-time-limit", """{"version":1,"command":"powershell.exe","args":["-NoProfile","-Command","Start-Sleep 600"],"provides":["text"]}""");
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(Ct);
+        cancel.CancelAfter(TimeSpan.FromSeconds(19));
+
+        var failure = Assert.IsType<TextAnswer.Failure>(await PluginHost.TextAsync(Manifest(folder), folder, TimeSpan.FromMinutes(1), cancel.Token));
+
+        Assert.Equal(PluginErrorKind.TimedOut, failure.Error.Kind);
+        Assert.Contains("15 s", failure.Error.Message);
+    }
+
+    [Fact]
+    public async Task The_deadline_includes_process_setup()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var folder = Answering("slow-setup", """{"title":"Plugin ran","text":"Setup exceeded the deadline"}""", "text");
+        var manifest = Manifest(folder);
+        manifest = manifest with { Args = new SlowArguments(manifest.Args) };
+
+        var failure = Assert.IsType<TextAnswer.Failure>(await PluginHost.TextAsync(manifest, folder, TimeSpan.FromSeconds(1), Ct));
+
+        Assert.Equal(PluginErrorKind.TimedOut, failure.Error.Kind);
+    }
+
+    private sealed class SlowArguments(IReadOnlyList<string> args) : IReadOnlyList<string>
+    {
+        public int Count => args.Count;
+        public string this[int index] => args[index];
+
+        public IEnumerator<string> GetEnumerator()
+        {
+            Thread.Sleep(TimeSpan.FromSeconds(1.5));
+            return args.GetEnumerator();
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     [Fact]
@@ -333,7 +463,7 @@ public sealed class PluginTests : TempDirTest
     public async Task A_silent_plugin_is_stopped_at_the_timeout()
     {
         if (!OperatingSystem.IsWindows()) return;
-        var folder = Plugin("silent", """{ "version": 1, "name": "Silent", "command": "powershell.exe", "args": ["-NoProfile", "-Command", "Start-Sleep 600"] }""");
+        var folder = Plugin("silent", """{ "version": 1, "name": "Silent", "command": "powershell.exe", "args": ["-NoProfile", "-Command", "Start-Sleep 600"], "provides": ["meters"] }""");
         var watch = Stopwatch.StartNew();
 
         var answer = await PluginHost.MetersAsync(Manifest(folder), folder, TimeSpan.FromSeconds(3), Ct);
@@ -346,7 +476,7 @@ public sealed class PluginTests : TempDirTest
     public async Task What_a_plugin_starts_ends_with_its_request()
     {
         if (!OperatingSystem.IsWindows()) return;
-        var folder = Plugin("helper", """{ "version": 1, "name": "Helper", "command": "powershell.exe", "args": ["-NoProfile", "-File", "helper.ps1"] }""",
+        var folder = Plugin("helper", """{ "version": 1, "name": "Helper", "command": "powershell.exe", "args": ["-NoProfile", "-File", "helper.ps1"], "provides": ["meters"] }""",
             ("helper.ps1", """
                 $p = Start-Process ping.exe -ArgumentList '-n','120','127.0.0.1' -NoNewWindow -PassThru -RedirectStandardOutput NUL
                 [Console]::Out.WriteLine('{"meters":[{"label":"' + $p.Id + '"}]}')
@@ -368,7 +498,7 @@ public sealed class PluginTests : TempDirTest
     public async Task A_flood_on_stderr_does_not_stall_the_answer()
     {
         if (!OperatingSystem.IsWindows()) return;
-        var folder = Plugin("loud", """{ "version": 1, "name": "Loud", "command": "powershell.exe", "args": ["-NoProfile", "-File", "loud.ps1"] }""",
+        var folder = Plugin("loud", """{ "version": 1, "name": "Loud", "command": "powershell.exe", "args": ["-NoProfile", "-File", "loud.ps1"], "provides": ["meters"] }""",
             ("loud.ps1", """
                 [Console]::Error.Write('x' * 300000)
                 [Console]::Out.WriteLine('{"meters":[{"label":"Done"}]}')
@@ -380,15 +510,15 @@ public sealed class PluginTests : TempDirTest
     public async Task Failures_are_problems_and_only_the_callers_cancel_throws()
     {
         if (!OperatingSystem.IsWindows()) return;
-        var exits = Plugin("exits", """{ "version": 1, "name": "Exits", "command": "cmd.exe", "args": ["/c", "exit", "3"] }""");
-        var missing = Plugin("missing", """{ "version": 1, "name": "Missing", "command": "no-such-plugin-program.exe" }""");
-        var batch = Plugin("batch", """{ "version": 1, "name": "Batch", "command": "run.cmd", "args": ["a & calc"] }""", ("run.cmd", "@echo {}"));
+        var exits = Plugin("exits", """{ "version": 1, "name": "Exits", "command": "cmd.exe", "args": ["/c", "exit", "3"], "provides": ["meters"] }""");
+        var missing = Plugin("missing", """{ "version": 1, "name": "Missing", "command": "no-such-plugin-program.exe", "provides": ["meters"] }""");
+        var batch = Plugin("batch", """{ "version": 1, "name": "Batch", "command": "run.cmd", "args": ["a & calc"], "provides": ["meters"] }""", ("run.cmd", "@echo {}"));
 
         Assert.Contains("exit 3", (await PluginHost.MetersAsync(Manifest(exits), exits, TimeSpan.FromSeconds(30), Ct)).Problem);
         Assert.Contains("not found", (await PluginHost.MetersAsync(Manifest(missing), missing, TimeSpan.FromSeconds(30), Ct)).Problem);
         Assert.Contains("batch file", (await PluginHost.MetersAsync(Manifest(batch), batch, TimeSpan.FromSeconds(30), Ct)).Problem);
 
-        var slow = Plugin("slow", """{ "version": 1, "name": "Slow", "command": "powershell.exe", "args": ["-NoProfile", "-Command", "Start-Sleep 600"] }""");
+        var slow = Plugin("slow", """{ "version": 1, "name": "Slow", "command": "powershell.exe", "args": ["-NoProfile", "-Command", "Start-Sleep 600"], "provides": ["meters"] }""");
         using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(2));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => PluginHost.MetersAsync(Manifest(slow), slow, TimeSpan.FromSeconds(60), cancel.Token));
     }

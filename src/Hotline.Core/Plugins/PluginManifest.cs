@@ -16,7 +16,7 @@ public sealed record PluginManifest(string Name, string Command, IReadOnlyList<s
     public const int CurrentVersion = 1;
     public const int MinRefreshSeconds = 60, DefaultRefreshSeconds = 120;
     public const int MaxArgs = 32, MaxArgLength = 1024;
-    internal const string TextCapability = "text";
+    internal const string MetersCapability = "meters", TextCapability = "text";
 
     public bool Provides(string what) => ProvidesList.Contains(what, StringComparer.OrdinalIgnoreCase);
     public string CommandLine => CommandLineForDisplay(WindowsCommandLine.Build(Command, Args));
@@ -49,7 +49,7 @@ public sealed record PluginManifest(string Name, string Command, IReadOnlyList<s
                 foreach (var item in list.EnumerateArray())
                 {
                     var capability = item.ValueKind == JsonValueKind.String ? item.GetString() : null;
-                    if (capability is null || (!capability.Equals("meters", StringComparison.OrdinalIgnoreCase) &&
+                    if (capability is null || (!capability.Equals(MetersCapability, StringComparison.OrdinalIgnoreCase) &&
                         !capability.Equals(TextCapability, StringComparison.OrdinalIgnoreCase)))
                         return (null, "plugin.json's provides only supports meters and text");
                     if (!provides.Contains(capability, StringComparer.OrdinalIgnoreCase)) provides.Add(capability);
@@ -172,7 +172,7 @@ public static partial class PluginText
         {
             var category = Rune.GetUnicodeCategory(rune);
             var separator = category is UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator;
-            if (multiline && (rune.Value == '\n' || separator)) clean.Append('\n');
+            if (multiline && (rune.Value is '\n' or '\u0085' || separator)) clean.Append('\n');
             else if (separator || category is UnicodeCategory.Control or UnicodeCategory.Format)
             {
                 if (!multiline) clean.Append(' ');
@@ -184,8 +184,8 @@ public static partial class PluginText
 
     // CSI, OSC, other terminal control strings, and short ESC sequences. Terminal commands can use ESC or C1 controls.
     [GeneratedRegex(@"(?:\x1B\[|\x9B)[0-?]*[ -/]*[@-~]?|" +
-        @"(?:\x1B\]|\x9D)[^\x07\x1B\x9C\r\n]*(?:\x07|\x1B\\|\x9C)?|" +
-        @"(?:\x1B[P^_X]|[\x90\x98\x9E\x9F])[^\x1B\x9C\r\n]*(?:\x1B\\|\x9C)?|" +
+        @"(?:\x1B\]|\x9D)[^\x07\x1B\x9C]*(?:\x07|\x1B\\|\x9C)?|" +
+        @"(?:\x1B[P^_X]|[\x90\x98\x9E\x9F])[^\x1B\x9C]*(?:\x1B\\|\x9C)?|" +
         @"\x1B[ -/]*[0-~]?")]
     private static partial Regex Escape();
 
