@@ -89,7 +89,7 @@ public static partial class PluginHost
     {
         ct.ThrowIfCancellationRequested();
         if (!manifest.Provides(capability))
-            return (null, new(PluginErrorKind.UnsupportedCapability, $"{manifest.Name} does not provide {capability}"));
+            return (null, new(PluginErrorKind.UnsupportedCapability, $"It does not provide {capability}"));
 
         timeout = timeout < MinTimeout ? MinTimeout : timeout > MaxTimeout ? MaxTimeout : timeout;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -105,7 +105,7 @@ public static partial class PluginHost
         catch (OperationCanceledException)
         {
             ct.ThrowIfCancellationRequested();
-            return (null, new(PluginErrorKind.TimedOut, $"{manifest.Name} did not answer within {timeout.TotalSeconds:0} s"));
+            return (null, new(PluginErrorKind.TimedOut, $"It did not answer within {timeout.TotalSeconds:0} s"));
         }
     }
 
@@ -115,7 +115,7 @@ public static partial class PluginHost
         ct.ThrowIfCancellationRequested();
         var safeFolder = SafeDirectory.IsUnlinkedLocalPath(folder, directory: true);
         ct.ThrowIfCancellationRequested();
-        if (!safeFolder) return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name}: the plugin folder must be on a local drive without links"));
+        if (!safeFolder) return (null, new(PluginErrorKind.LaunchFailed, $"The plugin folder must be on a local drive without links"));
 
         var program = CommandResolver.Find(manifest.Command, folder, Environment.GetEnvironmentVariable("PATH"),
             Environment.GetEnvironmentVariable("PATHEXT"), candidate =>
@@ -124,11 +124,11 @@ public static partial class PluginHost
                 return SafeDirectory.IsUnlinkedLocalPath(candidate, directory: false);
             });
         ct.ThrowIfCancellationRequested();
-        if (program is null) return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name}: {PluginText.Clean(manifest.Command, 80)} was not found"));
+        if (program is null) return (null, new(PluginErrorKind.LaunchFailed, $"{PluginText.Clean(manifest.Command, 80)} was not found"));
         program = Path.GetFullPath(program);
         // A batch file runs through cmd.exe, which would read & | < > ^ % ! " in its arguments as commands.
         if (Path.GetExtension(program).ToLowerInvariant() is ".cmd" or ".bat" && manifest.Args.Any(CmdUnsafe().IsMatch))
-            return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name}: a batch file's arguments can't contain & | < > ^ % ! or quotes"));
+            return (null, new(PluginErrorKind.LaunchFailed, $"A batch file's arguments can't contain & | < > ^ % ! or quotes"));
         return (program, null);
     }
 
@@ -151,13 +151,13 @@ public static partial class PluginHost
         using var job = new KillOnCloseJob(_ => { }); // this request's: closing it ends the plugin and every helper it started
         ct.ThrowIfCancellationRequested();
         if (OperatingSystem.IsWindows() && job.Handle == 0)
-            return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name} could not get a process job"));
+            return (null, new(PluginErrorKind.LaunchFailed, $"It could not get a process job"));
         ChildProcess process;
         try { process = ChildProcess.Start(psi, job); }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or ArgumentException)
         {
             ct.ThrowIfCancellationRequested();
-            return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name} could not start: {PluginText.Clean(ex.Message, 200)}"));
+            return (null, new(PluginErrorKind.LaunchFailed, $"It could not start: {PluginText.Clean(ex.Message, 200)}"));
         }
         using (process)
         // A helper can keep the pipe open after the plugin exits. End the whole job to unblock a pending read.
@@ -184,17 +184,17 @@ public static partial class PluginHost
                 catch (TimeoutException) { }
                 ct.ThrowIfCancellationRequested();
                 var code = process.HasExited ? $" (exit {SafeExitCode(process)})" : "";
-                return (null, new(PluginErrorKind.NoAnswer, $"{manifest.Name} gave no answer{code}"));
+                return (null, new(PluginErrorKind.NoAnswer, $"It gave no answer{code}"));
             }
             catch (OutputTooLongException)
             {
                 ct.ThrowIfCancellationRequested();
-                return (null, new(PluginErrorKind.AnswerTooLong, $"{manifest.Name} answered with too much text"));
+                return (null, new(PluginErrorKind.AnswerTooLong, $"It answered with too much text"));
             }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
             {
                 ct.ThrowIfCancellationRequested();
-                return (null, new(PluginErrorKind.ProcessFailed, $"{manifest.Name} failed: {PluginText.Clean(ex.Message, 200)}"));
+                return (null, new(PluginErrorKind.ProcessFailed, $"It failed: {PluginText.Clean(ex.Message, 200)}"));
             }
             finally { process.KillTree(); }
         }

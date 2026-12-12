@@ -519,6 +519,7 @@ public sealed class PluginTests : TempDirTest
         var answer = await PluginHost.MetersAsync(Manifest(folder), folder, TimeSpan.FromSeconds(3), Ct);
 
         Assert.Contains("did not answer", answer.Problem);
+        Assert.DoesNotContain("Silent", answer.Problem); // the notice names the plugin itself
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(20), $"took {watch.Elapsed}");
     }
 

@@ -47,6 +47,32 @@ public sealed class PluginAppTests
     }
 
     [Fact]
+    public async Task A_later_successful_read_clears_the_last_error()
+    {
+        var clock = new PluginClock();
+        var fail = true;
+        var entries = new[] { Entry("both", 60, "meters", "text") };
+        var session = new PluginSession(() => entries, clock,
+            (_, _) => Task.FromResult<MeterAnswer>(fail ? new([], "offline") : new([new("Good", 0.5, "", null)], null)),
+            (_, _) => Task.FromResult<TextAnswer>(fail ? new TextAnswer.Failure(new(PluginErrorKind.ReportedError, "offline"))
+                : new TextAnswer.Success("t.txt", "ok")));
+        await session.DiscoverAsync(Ct);
+        await session.RefreshMetersAsync(Ct);
+        await session.RequestTextAsync("both", Ct);
+        Assert.Equal("offline", session.LastError(entries[0]));
+        fail = false;
+        await session.RequestTextAsync("both", Ct);
+        Assert.Null(session.LastError(entries[0]));
+        fail = true;
+        await session.RequestTextAsync("both", Ct);
+        Assert.Equal("offline", session.LastError(entries[0]));
+        fail = false;
+        clock.Elapsed += TimeSpan.FromSeconds(60);
+        await session.RefreshMetersAsync(Ct);
+        Assert.Null(session.LastError(entries[0]));
+    }
+
+    [Fact]
     public async Task Inflight_and_cancelled_meter_attempts_count_toward_the_refresh_interval()
     {
         var clock = new PluginClock();

@@ -160,6 +160,7 @@ public sealed class PluginSession
         var answer = await ReadAsync(request, _readText, answer =>
         {
             if (answer is TextAnswer.Failure failure) _errors[id] = failure.Error.Message;
+            else _errors.Remove(id);
         }).ConfigureAwait(false);
         ct.ThrowIfCancellationRequested();
         return answer is null ? null : new PluginTextResult(answer, request.Plugin);
@@ -193,6 +194,7 @@ public sealed class PluginSession
             {
                 _meterAnswers[plugin.Id] = answer;
                 if (answer.Problem is { } error) _errors[plugin.Id] = error;
+                else _errors.Remove(plugin.Id);
             }).ConfigureAwait(false);
         }
         finally

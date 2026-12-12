@@ -1,6 +1,6 @@
 # Privacy policy
 
-*Last updated: 11 October 2026*
+*Last updated: 12 December 2026*
 
 Hotline is a free, open-source app for Windows that opens an AI chat panel from the Copilot key. This policy explains
 what Hotline does with your information. The source code is public, so you can check every statement here.
@@ -34,6 +34,16 @@ The AI connection is something you set up. It can be:
 | Antigravity CLI / agy (your Google sign-in) | Google | Google's |
 | Anthropic API, Gemini API, OpenAI-compatible APIs (your key) | That provider (Anthropic, Google, OpenAI, OpenRouter, …) | That provider's |
 | A local model server | Only a program running on your own PC | — |
+
+**Usage limits.** If you add the Usage limits item to the bar, opening it can run your connection's own CLI
+(`claude`, `codex`, `agy`) or read your API provider's rate-limit headers, so it asks the same service you already
+use for your limits. It runs only while the panel is open, sends none of your chats, and can be turned off in
+Settings › Chat.
+
+**Plugins** are off by default. A plugin you enable is a program that runs on your PC, with the permissions of your
+account. Hotline sends it nothing but a request for its meters or text, but the program itself may contact services:
+the `service-status` sample reads the public status pages of Anthropic, OpenAI and GitHub. Read a plugin before you
+enable it; disabling it stops it at once.
 
 Hotline also asks your chosen provider for its list of models, so it can show them in the model picker. That request
 contains no messages.

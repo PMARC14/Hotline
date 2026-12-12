@@ -127,6 +127,19 @@ public sealed class UsageMeterTests : TempDirTest
         Assert.Equal(1, p.Calls);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Refresh_while_the_panel_is_hidden_starts_no_check(bool force)
+    {
+        var m = Meter();
+        var p = Probe("claude");
+        _visible = false;
+        await m.RefreshAsync("claude", force, default).WaitAsync(TimeSpan.FromSeconds(5));
+        await m.WhenIdleAsync();
+        Assert.Equal(0, p.Calls);
+    }
+
     [Fact]
     public async Task Fifth_agy_answer_while_hidden_is_dropped()
     {

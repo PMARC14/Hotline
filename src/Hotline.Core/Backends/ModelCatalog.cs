@@ -87,7 +87,7 @@ public sealed class ModelCatalog(HttpClient http, ISecretStore secrets, Func<Con
             || !Uri.TryCreate($"{endpoint}/{path}", UriKind.Absolute, out var target))
             throw new ModelListException(L.F(Strings.Api_BadEndpoint, p.Name, endpoint));
         if (!string.IsNullOrEmpty(key) && uri.Scheme != Uri.UriSchemeHttps && !uri.IsLoopback)
-            throw new ModelListException($"Not sending the API key for {p.Name} over plain http to {uri.Host}; use an https:// endpoint.");
+            throw new ModelListException(L.F(Strings.Api_PlainHttp, p.Name, uri.Host));
         using var request = new HttpRequestMessage(HttpMethod.Get, target);
         if (!string.IsNullOrEmpty(key)) addKey(request, key);
         // Headers first, so the size cap applies before the whole body is buffered; the time limit then covers the body too.
