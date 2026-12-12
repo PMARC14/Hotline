@@ -18,10 +18,13 @@ public static class OcrPlan
         _ => (!backendTakesImages, backendTakesImages),
     };
 
-    public static Attachment TextAttachment(string imageName, string? text)
+    public static Attachment TextAttachment(Attachment image, string? text)
     {
         var body = string.IsNullOrWhiteSpace(text) ? "(no text found)" : text.Trim();
-        return new Attachment(Ids.New(), L.F(Strings.Attach_TextIn, imageName), AttachmentKind.Text, "text/plain",
-            Encoding.UTF8.GetBytes("Text in screenshot:\n" + body));
+        return new Attachment(Ids.New(), L.F(Strings.Attach_TextIn, image.Name), AttachmentKind.Text, "text/plain",
+            Encoding.UTF8.GetBytes("Text in screenshot:\n" + body)) { OcrSourceImageId = image.Id };
     }
+
+    public static IEnumerable<Attachment> AttachmentsForEdit(IReadOnlyList<Attachment> attachments) =>
+        attachments.Where(attachment => attachment.OcrSourceImageId is null);
 }

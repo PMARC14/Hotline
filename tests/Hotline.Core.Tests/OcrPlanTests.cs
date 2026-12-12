@@ -30,10 +30,23 @@ public sealed class OcrPlanTests : TempDirTest
     [InlineData("x.png", "  ", "Text in screenshot:\n(no text found)")] // an image without text says so
     public void Recognized_text_becomes_a_text_attachment(string file, string recognized, string expected)
     {
-        var a = OcrPlan.TextAttachment(file, recognized);
+        var image = new Attachment("image", file, AttachmentKind.Image, "image/png", [1]);
+        var a = OcrPlan.TextAttachment(image, recognized);
         Assert.Equal(AttachmentKind.Text, a.Kind);
         Assert.Equal($"Text in {file}", a.Name);
         Assert.Equal(expected, a.AsText());
+    }
+
+    [Fact]
+    public void Editing_an_image_turn_restores_only_original_attachments()
+    {
+        var image = new Attachment("pic", "shot.png", AttachmentKind.Image, "image/png", [1]);
+        var generated = OcrPlan.TextAttachment(image, "image text");
+        var uploaded = new Attachment("uploaded", generated.Name, generated.Kind, generated.MimeType, generated.Data);
+
+        var restored = OcrPlan.AttachmentsForEdit([image, generated, uploaded]);
+
+        Assert.Equal(new[] { image, uploaded }, restored);
     }
 
     [Fact]

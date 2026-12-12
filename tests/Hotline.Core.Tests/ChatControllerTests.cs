@@ -141,8 +141,9 @@ public sealed class ChatControllerTests : TempDirTest
             new ManualTimeProvider(), new FileLog(Path.Combine(_dir, "h.log"))) { BackendId = "fake" };
         c.Event += _events.Add;
         await c.SendAsync("q", []);
+        var questionId = Assert.Single(_events.OfType<UserMessageAdded>()).Message.Id;
         _events.Clear();
-        await c.RetryAsync();
+        await c.RetryAsync(questionId);
         Assert.DoesNotContain(_events, e => e is UserMessageAdded);
         Assert.Equal("q", c.Messages[0].Text);
         Assert.Equal("ok", c.Messages[1].Text);
@@ -237,6 +238,7 @@ public sealed class ChatControllerTests : TempDirTest
         var c = New(new FakeBackend(new ChatDelta("old")) { Gate = gate, SlowCancel = true,
             Throw = lateFailure ? new BackendException(BackendErrorKind.Failed, "teardown blew up") : null });
         var send = c.SendAsync("q", []);
+        var questionId = c.Messages[0].Id;
         c.NewChat();
         var afterReset = _events.Count;
         gate.TrySetResult();
@@ -244,7 +246,8 @@ public sealed class ChatControllerTests : TempDirTest
         Assert.DoesNotContain(_events.Skip(afterReset), e => e is AssistantCancelled or AssistantCompleted or AssistantDelta or AssistantStatus or AssistantFailed);
         if (!lateFailure) return;
         _events.Clear();
-        await c.RetryAsync();
+        await c.RetryAsync(questionId);
+        Assert.Null(c.FailedQuestion);
         Assert.Empty(_events); // nothing to retry in the new chat
     }
 
@@ -266,6 +269,7 @@ public sealed class ChatControllerTests : TempDirTest
         history.Append(id, new ChatMessage("saved", ChatRole.Assistant, "saved answer", [], DateTimeOffset.UnixEpoch));
 
         var oldTurn = c.SendAsync("old question", []);
+        var oldQuestionId = c.Messages[0].Id;
         c.NewChat();
         Assert.True(await c.ResumeAsync(id));
         backend = newBackend;
@@ -286,7 +290,8 @@ public sealed class ChatControllerTests : TempDirTest
         Assert.Equal(["saved answer"], persisted);
         Assert.Equal(["saved answer", "new question", "new answer"], history.Load(id).Select(e => e.Text));
         _events.Clear();
-        await c.RetryAsync();
+        await c.RetryAsync(oldQuestionId);
+        Assert.Null(c.FailedQuestion);
         Assert.Empty(_events);
     }
 
