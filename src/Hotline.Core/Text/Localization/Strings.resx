@@ -1046,4 +1046,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 opens the panel menu. Choose Move or Resize, use arrow keys, then Enter to finish or Esc to cancel.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json was written by a newer Hotline (version {0}; this one writes {1}), so Hotline will not overwrite it. Update Hotline, or edit the file by hand.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json was written by a newer Hotline (version {0}), so Hotline will not overwrite it. Update Hotline, or edit the file by hand.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>The chat changed before it could move. Open it again and choose Continue in.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>The copy has no API key yet: add it in the copy's settings.</value></data>
 </root>

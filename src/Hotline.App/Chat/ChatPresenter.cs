@@ -243,17 +243,14 @@ internal sealed class ChatPresenter
             if (action.TextAttachment() is { } selection) inputs.Add(selection);
             if (image is not null) inputs.Add(image);
             var command = action.DraftAfter("");
-            if (delivery == AppActionDelivery.Send && !_chat.IsBusy && !string.IsNullOrEmpty(_chat.BackendId))
-            {
-                await SendAsync(plain: false, staged: new StagedAction(command, inputs));
-                return;
-            }
-
+            // Always a staged notice: a send that goes through removes it, and one that is refused (no connection, OCR
+            // unavailable, the chat changed) leaves it with its Send button instead of losing the action.
             var tag = "app-action-" + Ids.New();
             var staged = new StagedAction(command, inputs, tag);
             var label = command.Length > 0 ? command : inputs.FirstOrDefault()?.Name ?? Strings.Attach_Selection;
             _notices.ShowTagged(tag, null, label, InfoBarSeverity.Informational, closable: true,
                 action: (Strings.Bar_CustomSend, () => _tasks.Run("send the action", () => SendAsync(plain: false, staged: staged))));
+            if (delivery == AppActionDelivery.Send && !_chat.IsBusy) await SendAsync(plain: false, staged: staged);
             return;
         }
 
@@ -390,13 +387,15 @@ internal sealed class ChatPresenter
         {
             if (!_chat.CanRewind(editing, out var reason)) { Refuse(reason); return; }
             _log.Info("chat edit and resend");
-            if (!await _chat.RewindAndSendAsync(editing, message.Text, attachments, () =>
-                {
-                    commitDraft();
-                    _editing = null;
-                    _notices.Remove(EditTag);
-                }))
-                ShowRewindFailure();
+            SetBusy(true); // the bar is locked while the history is rewritten: the turn goes to the connection shown now
+            var rewound = await _chat.RewindAndSendAsync(editing, message.Text, attachments, () =>
+            {
+                commitDraft();
+                _editing = null;
+                _notices.Remove(EditTag);
+            });
+            SetBusy(_chat.IsBusy); // the turn has ended (or never began): the bar follows the controller
+            if (!rewound) ShowRewindFailure();
             return;
         }
         commitDraft();
@@ -517,7 +516,10 @@ internal sealed class ChatPresenter
         _log.Info("chat regenerate");
         _tasks.Run("regenerate", async () =>
         {
-            if (!await _chat.RegenerateAsync(answerId, ClearEdit)) ShowRewindFailure();
+            SetBusy(true);
+            var rewound = await _chat.RegenerateAsync(answerId, ClearEdit);
+            SetBusy(_chat.IsBusy);
+            if (!rewound) ShowRewindFailure();
         });
     }
 

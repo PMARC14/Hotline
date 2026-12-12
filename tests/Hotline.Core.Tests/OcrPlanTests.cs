@@ -98,4 +98,14 @@ public sealed class OcrPlanTests : TempDirTest
         var c = new ChatController(_ => backend, null, new ManualTimeProvider(), new FileLog(Path.Combine(_dir, "h.log"))) { BackendId = "fake" };
         Assert.False(c.CurrentCapabilities!.Images);
     }
+
+    [Fact]
+    public void Screenshot_text_whose_picture_was_not_kept_survives_an_edit()
+    {
+        // A text-only connection: only the OCR text was sent and kept, not the picture it came from.
+        var image = new Attachment("img", "shot.png", AttachmentKind.Image, "image/png", [1]);
+        var generated = OcrPlan.TextAttachment(image, "hello");
+        Assert.Equal([generated], OcrPlan.AttachmentsForEdit([generated]));
+        Assert.Equal([image], OcrPlan.AttachmentsForEdit([image, generated])); // rebuilt from the picture on send
+    }
 }

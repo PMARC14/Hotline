@@ -154,7 +154,7 @@ public sealed class ChatController(Func<string, IChatBackend?> resolveBackend, H
         try
         {
             await history.TruncateFromAsync(conversationId, fromMessageId, _messages.Take(keptCount).Select(m => m.Id).ToHashSet())
-                .ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
+                .ConfigureAwait(ConfigureAwaitOptions.ForceYielding | ConfigureAwaitOptions.ContinueOnCapturedContext); // the record update below runs on the chat's thread
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

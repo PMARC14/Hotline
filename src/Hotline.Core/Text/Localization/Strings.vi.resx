@@ -1046,4 +1046,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 mở menu bảng điều khiển. Chọn Di chuyển hoặc Đổi kích thước, sử dụng các phím mũi tên, sau đó nhấn Enter để hoàn tất hoặc Esc để hủy.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json được tạo bởi phiên bản Hotline mới hơn (phiên bản {0}; phiên bản này ghi {1}), vì vậy Hotline sẽ không ghi đè lên tệp. Hãy cập nhật Hotline hoặc chỉnh sửa tệp theo cách thủ công.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json được tạo bởi phiên bản Hotline mới hơn (phiên bản {0}), vì vậy Hotline sẽ không ghi đè lên tệp. Hãy cập nhật Hotline hoặc chỉnh sửa tệp theo cách thủ công.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>Cuộc trò chuyện đã thay đổi trước khi kịp chuyển. Hãy mở lại và chọn Tiếp tục trong.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Bản sao chưa có khóa API: hãy thêm khóa trong cài đặt của bản sao.</value></data>
 </root>

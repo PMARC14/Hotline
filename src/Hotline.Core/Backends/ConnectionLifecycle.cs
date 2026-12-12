@@ -11,16 +11,23 @@ public static class ConnectionLifecycle
     /// <param name="update">Applies a change to the settings and saves them (SettingsService.Update); returns the save's problems.</param>
     /// <returns>The copy's id.</returns>
     public static string Duplicate(Func<Action<HotlineSettings>, IReadOnlyList<string>> update, ISecretStore secrets, string sourceId,
-        string dataDirectory)
+        string dataDirectory) => DuplicateWithKey(update, secrets, sourceId, dataDirectory).Id;
+
+    /// <summary><see cref="Duplicate"/>, also saying when the source had an API key the copy didn't get (the save reported a
+    /// problem, or a key was already stored under the copy's id), so the person can add it.</summary>
+    public static (string Id, bool KeyNotCopied) DuplicateWithKey(Func<Action<HotlineSettings>, IReadOnlyList<string>> update,
+        ISecretStore secrets, string sourceId, string dataDirectory)
     {
         string? copyId = null;
         var problems = update(s => copyId = ConnectionEditor.Duplicate(s.Chat, sourceId, ConnectionFileIds(dataDirectory)).Id);
-        if (problems.Count == 0 && copyId is not null && secrets.Get(SecretKeys.ApiKey(sourceId)) is { } key)
+        if (copyId is null || secrets.Get(SecretKeys.ApiKey(sourceId)) is not { } key) return (copyId!, false);
+        var destination = SecretKeys.ApiKey(copyId);
+        if (problems.Count == 0 && secrets.TryGet(destination, out var existing) && existing is null)
         {
-            var destination = SecretKeys.ApiKey(copyId);
-            if (secrets.TryGet(destination, out var existing) && existing is null) secrets.Set(destination, key);
+            secrets.Set(destination, key);
+            return (copyId, false);
         }
-        return copyId!;
+        return (copyId, true);
     }
 
     private static IEnumerable<string> ConnectionFileIds(string dataDirectory)

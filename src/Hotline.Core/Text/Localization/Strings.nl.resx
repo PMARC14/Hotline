@@ -1046,4 +1046,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 opent het paneelmenu. Kies Verplaatsen of Grootte wijzigen, gebruik de pijltoetsen en druk op Enter om te voltooien of Esc om te annuleren.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json is geschreven door een nieuwere versie van Hotline (versie {0}; deze versie schrijft {1}), dus Hotline zal het niet overschrijven. Werk Hotline bij of bewerk het bestand handmatig.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json is geschreven door een nieuwere versie van Hotline (versie {0}), dus Hotline zal het niet overschrijven. Werk Hotline bij of bewerk het bestand handmatig.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>De chat is veranderd voordat hij kon worden verplaatst. Open hem opnieuw en kies Doorgaan in.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>De kopie heeft nog geen API-sleutel: voeg die toe in de instellingen van de kopie.</value></data>
 </root>

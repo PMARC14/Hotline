@@ -11,7 +11,7 @@ public sealed class ContinueHandoff(ChatController chat, Func<string, ValueTask>
     public async Task ResumeAsync(string conversationId, long destinationVersion, string backendId, Action launch)
     {
         bool SameChat() => chat.ConversationId == conversationId && chat.DestinationVersion == destinationVersion;
-        if (!SameChat()) return;
+        if (!SameChat()) throw new InvalidOperationException(Strings.Continue_ChatChanged);
         if (chat.IsBusy || _stopping) throw new InvalidOperationException(Strings.Recent_Busy);
 
         // A turn can reopen the backend while disposal is pending, even if it finishes before disposal does.
@@ -22,9 +22,8 @@ public sealed class ContinueHandoff(ChatController chat, Func<string, ValueTask>
         try
         {
             await stopBackend(backendId);
-            if (!SameChat()) return;
-            if (chat.IsBusy) throw new InvalidOperationException(Strings.Recent_Busy);
-            if (turnStarted) return;
+            if (!SameChat()) throw new InvalidOperationException(Strings.Continue_ChatChanged);
+            if (chat.IsBusy || turnStarted) throw new InvalidOperationException(Strings.Recent_Busy);
             launch();
             chat.NewChat();
         }

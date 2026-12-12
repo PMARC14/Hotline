@@ -98,8 +98,10 @@ public sealed partial class SettingsWindow
         {
             try
             {
-                _selectedConnection = ConnectionLifecycle.Duplicate(change => _settings.Update(change), _secrets, _selectedConnection!, DataDirectory);
+                var (copy, keyNotCopied) = ConnectionLifecycle.DuplicateWithKey(change => _settings.Update(change), _secrets, _selectedConnection!, DataDirectory);
+                _selectedConnection = copy;
                 ShowPage("Connections");
+                if (keyNotCopied) Banner(Strings.Conn_KeyNotCopied, InfoBarSeverity.Warning);
             }
             catch (Exception ex) { Fail("duplicating a connection failed", ex); }
         };

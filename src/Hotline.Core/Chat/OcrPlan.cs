@@ -25,6 +25,8 @@ public static class OcrPlan
             Encoding.UTF8.GetBytes("Text in screenshot:\n" + body)) { OcrSourceImageId = image.Id };
     }
 
+    /// <summary>A message's attachments for editing: screenshot text is dropped only when its picture is there to read it
+    /// from again on send (a text-only connection kept the text alone, and that text must stay).</summary>
     public static IEnumerable<Attachment> AttachmentsForEdit(IReadOnlyList<Attachment> attachments) =>
-        attachments.Where(attachment => attachment.OcrSourceImageId is null);
+        attachments.Where(a => a.OcrSourceImageId is not { } source || !attachments.Any(i => i.Id == source));
 }

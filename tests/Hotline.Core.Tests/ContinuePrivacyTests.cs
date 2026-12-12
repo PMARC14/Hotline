@@ -70,7 +70,8 @@ public sealed class ContinuePrivacyTests : TempDirTest
         if (switchChat) chat.NewChat();
         var idBeforeDisposal = chat.ConversationId;
         disposed.SetResult();
-        await pending;
+        if (switchChat) await Assert.ThrowsAsync<InvalidOperationException>(() => pending); // says so: the chat changed
+        else await pending;
 
         Assert.Equal(!switchChat, launched);
         Assert.Equal(switchChat, idBeforeDisposal == chat.ConversationId);
@@ -88,7 +89,7 @@ public sealed class ContinuePrivacyTests : TempDirTest
         var pending = handoff.ResumeAsync(originalId, chat.DestinationVersion, chat.BackendId, () => launched = true);
         await chat.SendAsync("hi", []);
         disposed.SetResult();
-        await pending;
+        await Assert.ThrowsAsync<InvalidOperationException>(() => pending); // says so: wait for the answer
 
         Assert.False(launched);
         Assert.Equal(originalId, chat.ConversationId);

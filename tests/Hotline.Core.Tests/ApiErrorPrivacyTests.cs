@@ -11,7 +11,7 @@ namespace Hotline.Core.Tests;
 
 public sealed class ApiErrorPrivacyTests : TempDirTest
 {
-    private const string Key = "grain.Join";
+    private const string Key = "grain.Join.4f8a2c91"; // opaque, and as long as real keys (short placeholders aren't redacted)
     private const string Message = $"API key {Key} rejected. Check gateway settings for {Key}.";
     private const string Body = $$$"""{"type":"error","error":{"type":"authentication_error","message":"{{{Message}}}"}}""";
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
