@@ -1,6 +1,9 @@
 using Hotline.App.Chat;
-using Hotline.App.Interop;
+using Hotline.Core.Chat;
 using Hotline.Core.Processes;
+using Hotline.Core.Settings;
+using Hotline.Core.State;
+using Hotline.Core.Tools;
 
 namespace Hotline.App;
 
@@ -10,7 +13,7 @@ public partial class App
     /// MCP tools for API connections: servers from ~/.hotline/mcp.json plus the Windows on-device agent registry's
     /// connectors when odr.exe exists (discovered once in the background). Approvals go to the panel.
     /// </summary>
-    private Hotline.Core.Tools.McpToolHost ToolHost(string dataDir, KillOnCloseJob job, Hotline.Core.State.StateStore state)
+    private McpToolHost ToolHost(string dataDir, KillOnCloseJob job, StateStore state)
     {
         var mcpPath = Path.Combine(dataDir, "mcp.json");
         _odrPath = Hotline.Core.Tools.OdrDiscovery.FindOdr(File.Exists, Environment.GetEnvironmentVariable("WINDIR"), Environment.GetEnvironmentVariable("LOCALAPPDATA"));
@@ -42,11 +45,15 @@ public partial class App
         return _toolHost;
     }
 
-    /// <summary>MCP servers are started by the MCP SDK (not in the kill-on-close job): stop them before a restart.</summary>
-    private void StopToolServers()
+    private HotlineToolHost CreateChatToolHost(string dataDir, KillOnCloseJob job, StateStore state, MemoryStore memory, HotlineSettings settings)
     {
-        try { if (_toolHost is { } host) Task.Run(async () => await host.DisposeAsync()).Wait(TimeSpan.FromSeconds(3)); }
-        catch (Exception ex) { _log?.Error("stopping MCP servers failed", ex); }
+        // Hotline's own tools (remember) + the MCP tools; saving a memory asks in the panel unless chat.memoryTool says otherwise.
+        return new HotlineToolHost(ToolHost(dataDir, job, state), memory,
+            () => settings.Chat.Memory ? settings.Chat.MemoryTool : MemoryToolMode.Off, // memory off: nothing to save into
+            (request, ct) => _presenter?.AskToolApprovalAsync(request, ct) ?? Task.FromResult(Hotline.Core.Tools.ToolDecision.Deny),
+            () => _popup!.DispatcherQueue.TryEnqueue(() => _settingsService!.Update(s => s.Chat.MemoryTool = MemoryToolMode.Allow, UpdateSource.Automatic)), // Update may Reload: UI thread
+            fact => _popup!.DispatcherQueue.TryEnqueue(() =>
+                _presenter?.Notice(L.F(Strings.Memory_Saved, fact), Microsoft.UI.Xaml.Controls.InfoBarSeverity.Success)));
     }
 
     private string? _toolRuleWarnings;
