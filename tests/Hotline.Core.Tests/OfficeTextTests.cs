@@ -31,6 +31,37 @@ public class OfficeTextTests
         Assert.True(file.CanRead);
     }
 
+    [Theory]
+    [InlineData("drawing")]
+    [InlineData("pict")]
+    public void Word_keeps_text_box_paragraphs_in_document_order(string container)
+    {
+        using var file = Zip(("word/document.xml", Doc($"""
+            <w:p><w:r><w:t>before</w:t><w:{container}><w:txbxContent>
+              <w:p><w:r><w:t>first box paragraph</w:t></w:r></w:p>
+              <w:p><w:r><w:t>second box paragraph</w:t></w:r></w:p>
+            </w:txbxContent></w:{container}><w:t>after</w:t></w:r></w:p>
+            """)));
+
+        Assert.Equal("before\nfirst box paragraph\nsecond box paragraph\nafter",
+            OfficeText.Extract(file, ".docx", TestContext.Current.CancellationToken).Text);
+    }
+
+    [Fact]
+    public void Word_keeps_one_representation_of_a_text_box_with_a_fallback()
+    {
+        using var file = Zip(("word/document.xml", Doc("""
+            <w:p><w:r><w:t>before</w:t></w:r><w:r>
+              <mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
+                <mc:Choice Requires="wps"><w:drawing><wps:txbx><w:txbxContent><w:p><w:r><w:t>box</w:t></w:r></w:p></w:txbxContent></wps:txbx></w:drawing></mc:Choice>
+                <mc:Fallback><w:pict><w:txbxContent><w:p><w:r><w:t>box</w:t></w:r></w:p></w:txbxContent></w:pict></mc:Fallback>
+              </mc:AlternateContent>
+            </w:r><w:r><w:t>after</w:t></w:r></w:p>
+            """)));
+
+        Assert.Equal("before\nbox\nafter", OfficeText.Extract(file, ".docx", TestContext.Current.CancellationToken).Text);
+    }
+
     [Fact]
     public void Excel_uses_workbook_order_and_names_with_sparse_cells_and_cached_values()
     {
@@ -109,6 +140,83 @@ public class OfficeTextTests
         Assert.Equal(failure, OfficeText.Extract(file, ".docx", TestContext.Current.CancellationToken).Failure);
     }
 
+    [Fact]
+    public void Over_limit_zip_directories_are_rejected_with_bounded_allocations()
+    {
+        using var smaller = Zip(Enumerable.Range(0, 2_001).Select(i => ($"unused/{i}", "")).ToArray());
+        using var larger = Zip(Enumerable.Range(0, 100_000).Select(i => ($"unused/{i}", "")).ToArray());
+        OfficeText.Extract(smaller, ".docx", TestContext.Current.CancellationToken);
+
+        var smallerCost = RejectionAllocations(smaller, OfficeTextFailure.LimitExceeded);
+        var largerCost = RejectionAllocations(larger, OfficeTextFailure.LimitExceeded);
+
+        Assert.InRange(largerCost, 0, smallerCost + 256 * 1024);
+
+        // Lower both advertised ZIP64 counts while leaving the directory intact.
+        var bytes = larger.GetBuffer().AsSpan(0, (int)larger.Length);
+        var zip64End = (int)BinaryPrimitives.ReadUInt64LittleEndian(bytes[(bytes.Length - 34)..]);
+        BinaryPrimitives.WriteUInt64LittleEndian(bytes[(zip64End + 24)..], 1);
+        BinaryPrimitives.WriteUInt64LittleEndian(bytes[(zip64End + 32)..], 1);
+        Assert.InRange(RejectionAllocations(larger, OfficeTextFailure.InvalidDocument), 0, 256 * 1024);
+
+        static long RejectionAllocations(MemoryStream file, OfficeTextFailure failure)
+        {
+            var start = GC.GetAllocatedBytesForCurrentThread();
+            var result = OfficeText.Extract(file, ".docx", TestContext.Current.CancellationToken);
+            var allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+            Assert.Equal(failure, result.Failure);
+            return allocated;
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Deep_XML_is_rejected_even_in_ignored_content(bool afterCellValue)
+    {
+        var nested = string.Concat(Enumerable.Repeat("<ignored>", 8_192))
+            + string.Concat(Enumerable.Repeat("</ignored>", 8_192));
+        using var file = afterCellValue
+            ? Workbook($"<worksheet xmlns=\"{Sheet}\"><sheetData><row><c><v>1</v>{nested}</c></row></sheetData></worksheet>")
+            : Zip(("word/document.xml", Doc(nested)));
+        var start = GC.GetAllocatedBytesForCurrentThread();
+
+        var result = OfficeText.Extract(file, afterCellValue ? ".xlsx" : ".docx", TestContext.Current.CancellationToken);
+
+        Assert.Equal(OfficeTextFailure.LimitExceeded, result.Failure);
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - start, 0, 1024 * 1024);
+    }
+
+    [Fact]
+    public void Decompressed_bytes_are_limited_across_parts()
+    {
+        var ignoredContent = new string('x', 24 * 1024 * 1024);
+        var sheet = $"<worksheet xmlns=\"{Sheet}\"><!--{ignoredContent}--><sheetData/></worksheet>";
+        using var withinBudget = Workbook(sheet, sheet);
+        using var overBudget = Workbook(sheet, sheet, sheet);
+
+        Assert.Equal("## Sheet 1\n## Sheet 2", OfficeText.Extract(withinBudget, ".xlsx", TestContext.Current.CancellationToken).Text);
+        Assert.Equal(OfficeTextFailure.LimitExceeded,
+            OfficeText.Extract(overBudget, ".xlsx", TestContext.Current.CancellationToken).Failure);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Truncation_stops_reading_the_current_and_remaining_parts(bool remainingPart)
+    {
+        var text = new string('x', 40);
+        var tail = "<!--" + new string('x', 32 * 1024) + "--><unclosed>";
+        using var file = remainingPart
+            ? Workbook($"<worksheet xmlns=\"{Sheet}\"><sheetData><row><c><v>{text}</v></c></row></sheetData></worksheet>", tail)
+            : Zip(("word/document.xml", Doc($"<w:p><w:r><w:t>{text}</w:t>{tail}</w:r></w:p>")));
+
+        var result = OfficeText.Extract(file, remainingPart ? ".xlsx" : ".docx", 32, TestContext.Current.CancellationToken);
+
+        Assert.EndsWith("\n[truncated]", result.Text);
+        Assert.Null(result.Failure);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -166,6 +274,16 @@ public class OfficeTextTests
     }
 
     [Fact]
+    public void Conflicting_entries_for_the_same_part_are_rejected()
+    {
+        using var file = Zip(
+            ("word/document.xml", Doc("<w:p><w:r><w:t>first</w:t></w:r></w:p>")),
+            ("word/document.xml", Doc("<w:p><w:r><w:t>second</w:t></w:r></w:p>")));
+
+        Assert.Equal(OfficeTextFailure.InvalidDocument, OfficeText.Extract(file, ".docx", TestContext.Current.CancellationToken).Failure);
+    }
+
+    [Fact]
     public void A_readable_part_with_a_bad_zip_checksum_is_rejected()
     {
         using var file = Zip(("word/document.xml", Doc("")));
@@ -185,6 +303,19 @@ public class OfficeTextTests
     }
 
     [Fact]
+    public void Cancellation_stops_reads_during_zip_directory_loading()
+    {
+        using var file = Zip([("word/document.xml", Doc("")), .. Enumerable.Range(1, 1_999).Select(i => ($"unused/{i}", ""))]);
+        var bytes = file.ToArray();
+        var directoryOffset = BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan()[^6..]);
+        using var source = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        using var stream = new CancelAtDirectory(bytes, directoryOffset, source);
+
+        Assert.Throws<OperationCanceledException>(() => OfficeText.Extract(stream, ".docx", source.Token));
+        Assert.Equal(0, stream.ReadsAfterCancellation);
+    }
+
+    [Fact]
     public void Attachment_factory_keeps_the_filename_and_uses_its_text_limit()
     {
         using var file = Zip(("word/document.xml", Doc($"<w:p><w:r><w:t>{new string('x', 40)}</w:t></w:r></w:p>")));
@@ -200,6 +331,16 @@ public class OfficeTextTests
     private static string Slide(string paragraphs) => $"<p:sld xmlns:p=\"{Presentation}\" xmlns:a=\"{Drawing}\"><p:cSld>{paragraphs}</p:cSld></p:sld>";
     private static string Rels(params string[] relationships) => $"<Relationships xmlns=\"{PackageRels}\">{string.Concat(relationships)}</Relationships>";
     private static string Rel(string id, string type, string target) => $"<Relationship Id=\"{id}\" Type=\"{OfficeRels}/{type}\" Target=\"{target}\"/>";
+
+    private static MemoryStream Workbook(params string[] sheets)
+    {
+        var indexes = Enumerable.Range(1, sheets.Length);
+        var list = string.Concat(indexes.Select(i => $"<sheet name=\"Sheet {i}\" r:id=\"s{i}\"/>"));
+        return Zip(
+            [("xl/workbook.xml", $"<workbook xmlns=\"{Sheet}\" xmlns:r=\"{OfficeRels}\"><sheets>{list}</sheets></workbook>"),
+             ("xl/_rels/workbook.xml.rels", Rels(indexes.Select(i => Rel($"s{i}", "worksheet", $"worksheets/sheet{i}.xml")).ToArray())),
+             .. sheets.Select((xml, i) => ($"xl/worksheets/sheet{i + 1}.xml", xml))]);
+    }
 
     private static MemoryStream Zip(params (string Path, string Xml)[] parts)
         => Zip(CompressionLevel.Fastest, parts);
@@ -217,5 +358,23 @@ public class OfficeTextTests
         }
         result.Position = 0;
         return result;
+    }
+
+    private sealed class CancelAtDirectory(byte[] bytes, int directoryOffset, CancellationTokenSource source) : MemoryStream(bytes)
+    {
+        public int ReadsAfterCancellation { get; private set; }
+
+        public override long Seek(long offset, SeekOrigin origin)
+        {
+            var position = base.Seek(offset, origin);
+            if (origin == SeekOrigin.Begin && position == directoryOffset) source.Cancel();
+            return position;
+        }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (source.IsCancellationRequested) ReadsAfterCancellation++;
+            return base.Read(buffer, offset, count);
+        }
     }
 }

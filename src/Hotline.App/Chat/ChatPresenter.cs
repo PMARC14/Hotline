@@ -599,6 +599,7 @@ internal sealed class ChatPresenter
                 if (_chat.Messages.Count == 0) _chatTitle = null; // the first message changes: so does the title
                 break;
             case ConversationReset:
+                _attachments.CancelPendingFiles();
                 _draft.EditTarget = null;
                 _notices.Remove(EditTag);
                 _transcriptVersion++;

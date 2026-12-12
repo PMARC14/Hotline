@@ -1,8 +1,9 @@
 using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
 
 namespace Hotline.Core.Tests;
 
-public class AttachmentTrayTests
+public class AttachmentTrayTests : TempDirTest
 {
     private static Attachment Img(string name) => new(Ids.New(), name, AttachmentKind.Image, "image/png", [1]);
 
@@ -30,6 +31,35 @@ public class AttachmentTrayTests
         await Assert.ThrowsAsync<AttachmentRejectedException>(() => AttachmentFactory.FromImageAsync("large.bmp", [1], limits, _ => Task.FromResult(new byte[3])));
         Assert.Throws<AttachmentRejectedException>(() => AttachmentFactory.RequireBitmapSize(256UL * 1024 * 1024 + 1));
         AttachmentFactory.RequireBitmapSize(256UL * 1024 * 1024);
+    }
+
+    [Fact]
+    public async Task A_pending_office_attachment_cannot_enter_the_tray_after_reset()
+    {
+        var tray = new AttachmentTray(new AttachmentLimits());
+        var backend = new FakeBackend(new ChatDelta("ok"));
+        var chat = new ChatController(_ => backend, null, new ManualTimeProvider(), new FileLog(Path.Combine(_dir, "chat.log")))
+            { BackendId = backend.Id };
+        chat.Event += e =>
+        {
+            if (e is ConversationReset) tray.CancelPendingIntake();
+        };
+        var extracted = new TaskCompletionSource<Attachment>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var intakeToken = tray.IntakeToken;
+
+        async Task<bool> AttachAsync() => tray.TryAdd(await extracted.Task, intakeToken);
+
+        var pending = AttachAsync();
+        chat.NewChat();
+        tray.TakeAll();
+        extracted.SetResult(new Attachment(Ids.New(), "old.docx", AttachmentKind.Text, "text/plain", "old chat"u8.ToArray()));
+
+        Assert.False(await pending);
+        Assert.Empty(tray.Items);
+        Assert.True(intakeToken.IsCancellationRequested);
+        await chat.SendAsync("new chat", tray.Items.ToArray());
+        Assert.Empty(Assert.Single(Assert.Single(backend.Calls)).Attachments);
+        Assert.True(tray.TryAdd(Img("new.png"), tray.IntakeToken));
     }
 
     [Fact]

@@ -51,13 +51,14 @@ public static class AttachmentFactory
         return FromBytes(Path.ChangeExtension(name, ".png"), "image/png", png, limits);
     }
 
-    public static Attachment FromBytes(string name, string? mimeType, byte[] data, AttachmentLimits limits)
+    public static Attachment FromBytes(string name, string? mimeType, byte[] data, AttachmentLimits limits,
+        CancellationToken cancellationToken = default)
     {
         var ext = Path.GetExtension(name);
         if (OfficeText.Supports(ext))
         {
             using var stream = new MemoryStream(data, writable: false);
-            var result = OfficeText.Extract(stream, ext, limits.MaxTextBytes, CancellationToken.None);
+            var result = OfficeText.Extract(stream, ext, limits.MaxTextBytes, cancellationToken);
             if (result.Text is { } text) return CreateText(name, Encoding.UTF8.GetBytes(text));
             throw new AttachmentRejectedException(L.F(result.Failure == OfficeTextFailure.LimitExceeded
                 ? Strings.Attach_OfficeLimits : Strings.Attach_Unreadable, name));
@@ -120,6 +121,7 @@ public sealed class AttachmentTray(AttachmentLimits limits)
 {
     private readonly List<Attachment> _items = [];
     private string? _selectionId;
+    private CancellationTokenSource? _intake;
 
     /// <summary>
     /// The selection from the app the panel opened over, as one chip: the same text again changes nothing (false); other text
@@ -141,6 +143,23 @@ public sealed class AttachmentTray(AttachmentLimits limits)
 
     public IReadOnlyList<Attachment> Items => _items;
 
+    public CancellationToken IntakeToken => (_intake ??= new()).Token;
+
+    public void CancelPendingIntake()
+    {
+        if (_intake is not { } pending) return;
+        _intake = null;
+        pending.Cancel();
+        pending.Dispose();
+    }
+
+    public bool TryAdd(Attachment attachment, CancellationToken intakeToken)
+    {
+        if (intakeToken.IsCancellationRequested) return false;
+        Add(attachment);
+        return true;
+    }
+
     public void Add(Attachment attachment)
     {
         if (_items.Count >= limits.MaxCount)
@@ -161,6 +180,7 @@ public sealed class AttachmentTray(AttachmentLimits limits)
     {
         var all = _items.ToList();
         _items.Clear();
+        CancelPendingIntake();
         return all;
     }
 }

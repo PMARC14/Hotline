@@ -1,5 +1,7 @@
+using System.Buffers.Binary;
 using System.Globalization;
 using System.IO.Compression;
+using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Xml;
 
@@ -13,9 +15,12 @@ public sealed record OfficeTextResult(string? Text, OfficeTextFailure? Failure);
 public static class OfficeText
 {
     private const int MaxEntries = 2_000;
+    private const int MaxXmlDepth = 128;
     private const int MaxPartBytes = 32 * 1024 * 1024;
+    private const int MaxPackageBytes = 64 * 1024 * 1024;
     private const string OpenXml = "http://schemas.openxmlformats.org/";
     private const string StrictOpenXml = "http://purl.oclc.org/ooxml/";
+    private const string MarkupCompatibility = OpenXml + "markup-compatibility/2006";
     private const string PackageRelationships = OpenXml + "package/2006/relationships";
     private const string OfficeRelationships = OpenXml + "officeDocument/2006/relationships";
     private const string StrictOfficeRelationships = StrictOpenXml + "officeDocument/relationships";
@@ -36,18 +41,43 @@ public static class OfficeText
 
         try
         {
-            using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: true);
-            if (archive.Entries.Count > MaxEntries) return new(null, OfficeTextFailure.LimitExceeded);
-            if (archive.Entries.Any(entry => entry.IsEncrypted)) return new(null, OfficeTextFailure.InvalidDocument);
+            // ZipArchive also buffers non-seekable input, but the directory check needs random access first.
+            using var buffered = stream.CanSeek ? null : new MemoryStream();
+            if (buffered is not null)
+            {
+                var buffer = new byte[81920];
+                int read;
+                while ((read = stream.Read(buffer)) != 0)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    buffered.Write(buffer, 0, read);
+                }
+                stream = buffered;
+            }
+            using var archiveInput = new CancelableArchiveStream(stream, cancellationToken);
+            CheckEntryCount(archiveInput, cancellationToken);
+            using var archive = new ZipArchive(archiveInput, ZipArchiveMode.Read, leaveOpen: true);
+            var entries = archive.Entries;
+            if (entries.Count > MaxEntries) return new(null, OfficeTextFailure.LimitExceeded);
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var entry in entries)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (entry.IsEncrypted || !names.Add(entry.FullName)) return new(null, OfficeTextFailure.InvalidDocument);
+            }
 
             var output = new TextOutput(maxTextBytes);
-            var package = new Package(archive, cancellationToken);
-            switch (extension.ToLowerInvariant())
+            var package = new Package(archive, output, cancellationToken);
+            try
             {
-                case ".docx": package.ReadWord(output); break;
-                case ".xlsx": package.ReadWorkbook(output); break;
-                case ".pptx": package.ReadPresentation(output); break;
+                switch (extension.ToLowerInvariant())
+                {
+                    case ".docx": package.ReadWord(); break;
+                    case ".xlsx": package.ReadWorkbook(); break;
+                    case ".pptx": package.ReadPresentation(); break;
+                }
             }
+            catch (OfficeOutputFullException) { }
             cancellationToken.ThrowIfCancellationRequested();
             return new(output.Finish(), null);
         }
@@ -58,25 +88,70 @@ public static class OfficeText
         }
     }
 
-    private sealed class Package(ZipArchive archive, CancellationToken cancellationToken)
+    private static void CheckEntryCount(Stream stream, CancellationToken cancellationToken)
     {
-        public void ReadWord(TextOutput output) => ReadPart("word/document.xml", xml =>
+        const int endRecordSize = 22;
+        const int locatorSize = 20;
+        var length = stream.Length;
+        if (length < endRecordSize) throw new InvalidDataException("Missing ZIP end record.");
+
+        // Search the same comment window as ZipArchive and use the last record signature.
+        var tail = new byte[(int)Math.Min(length, endRecordSize + ushort.MaxValue)];
+        stream.Position = length - tail.Length;
+        stream.ReadExactly(tail);
+        cancellationToken.ThrowIfCancellationRequested();
+        var offset = tail.AsSpan(0, tail.Length - endRecordSize + 4).LastIndexOf("PK\u0005\u0006"u8);
+        if (offset < 0) throw new InvalidDataException("Missing ZIP end record.");
+
+        var end = tail.AsSpan(offset, endRecordSize);
+        ulong count = BinaryPrimitives.ReadUInt16LittleEndian(end[10..]);
+        if (count == ushort.MaxValue || BinaryPrimitives.ReadUInt16LittleEndian(end[4..]) == ushort.MaxValue
+            || BinaryPrimitives.ReadUInt32LittleEndian(end[16..]) == uint.MaxValue)
+        {
+            var endPosition = length - tail.Length + offset;
+            if (endPosition < locatorSize) throw new InvalidDataException("Missing ZIP64 locator.");
+            Span<byte> locator = stackalloc byte[locatorSize];
+            stream.Position = endPosition - locatorSize;
+            stream.ReadExactly(locator);
+            if (locator[..4].SequenceEqual("PK\u0006\u0007"u8))
+            {
+                Span<byte> record = stackalloc byte[56];
+                var recordOffset = BinaryPrimitives.ReadUInt64LittleEndian(locator[8..]);
+                if (length < record.Length || recordOffset > (ulong)(length - record.Length))
+                    throw new InvalidDataException("Invalid ZIP64 record offset.");
+                stream.Position = (long)recordOffset;
+                stream.ReadExactly(record);
+                if (!record[..4].SequenceEqual("PK\u0006\u0006"u8)) throw new InvalidDataException("Invalid ZIP64 end record.");
+                count = BinaryPrimitives.ReadUInt64LittleEndian(record[32..]);
+            }
+        }
+        cancellationToken.ThrowIfCancellationRequested();
+        // ZipArchive also rejects a directory that contains more entries than this advertised count.
+        if (count > MaxEntries) throw new OfficeLimitException();
+    }
+
+    private sealed class Package(ZipArchive archive, TextOutput output, CancellationToken cancellationToken)
+    {
+        private readonly DecompressionBudget _budget = new();
+        private readonly char[] _textBuffer = new char[4096];
+
+        public void ReadWord() => ReadPart("word/document.xml", xml =>
         {
             var ns = RequireRoot(xml, "document", "wordprocessingml");
             foreach (var bodyElement in Elements(xml, ns, "body", direct: true))
             {
                 using var body = bodyElement.ReadSubtree();
                 body.Read();
-                ReadWordBody(body, ns, output);
+                ReadWordBody(body, ns);
                 return;
             }
             throw new InvalidDataException("The document body is missing.");
         });
 
-        private void ReadWordBody(XmlReader body, string ns, TextOutput output)
+        private void ReadWordBody(XmlReader body, string ns, bool separateFromPrevious = false)
         {
             var scopes = new Stack<(int Depth, string Separator, bool HasItem)>();
-            scopes.Push((body.Depth, "\n", false));
+            scopes.Push((body.Depth, "\n", separateFromPrevious));
             while (Read(body))
             {
                 if (body.NodeType == XmlNodeType.EndElement && body.Depth == scopes.Peek().Depth)
@@ -92,26 +167,41 @@ public static class OfficeText
                 if (scope.HasItem) output.Append(scope.Separator);
                 scopes.Push((scope.Depth, scope.Separator, true));
                 if (name == "p")
-                    ReadWordParagraph(body, ns, output);
+                    ReadWordParagraph(body, ns);
                 else if (!body.IsEmptyElement)
                     scopes.Push((body.Depth, name == "tr" ? "\t" : "\n", false));
             }
         }
 
-        private void ReadWordParagraph(XmlReader xml, string ns, TextOutput output)
+        private void ReadWordParagraph(XmlReader xml, string ns)
         {
             using var paragraph = xml.ReadSubtree();
             paragraph.Read();
+            var paragraphStart = output.Length;
+            var afterBox = false;
             foreach (var element in Elements(paragraph, ns, "r"))
             {
                 using var run = element.ReadSubtree();
                 run.Read();
                 while (Read(run))
                 {
-                    if (run.Depth != 1 || run.NodeType != XmlNodeType.Element || run.NamespaceURI != ns) continue;
+                    if (run.IsStartElement("AlternateContent", MarkupCompatibility))
+                    {
+                        afterBox |= ReadAlternateWordBoxes(run, ns, paragraphStart);
+                        continue;
+                    }
+                    if (run.NodeType != XmlNodeType.Element || run.NamespaceURI != ns) continue;
+                    if (run.LocalName == "txbxContent")
+                    {
+                        afterBox |= ReadWordBox(run, ns, paragraphStart);
+                        continue;
+                    }
+                    if (run.Depth != 1 || run.LocalName is not ("t" or "tab" or "br")) continue;
+                    if (afterBox) output.Append("\n");
+                    afterBox = false;
                     switch (run.LocalName)
                     {
-                        case "t": output.Append(ReadText(run)); break;
+                        case "t": AppendText(run); break;
                         case "tab": output.Append("\t"); break;
                         case "br": output.Append("\n"); break;
                     }
@@ -119,7 +209,38 @@ public static class OfficeText
             }
         }
 
-        public void ReadWorkbook(TextOutput output)
+        private bool ReadWordBox(XmlReader xml, string ns, int paragraphStart)
+        {
+            var before = output.Length;
+            using var box = xml.ReadSubtree();
+            box.Read();
+            ReadWordBody(box, ns, separateFromPrevious: before > paragraphStart);
+            return output.Length > before;
+        }
+
+        private bool ReadAlternateWordBoxes(XmlReader xml, string ns, int paragraphStart)
+        {
+            using var alternate = xml.ReadSubtree();
+            alternate.Read();
+            while (Read(alternate))
+            {
+                if (alternate.Depth != 1 || alternate.NodeType != XmlNodeType.Element
+                    || alternate.NamespaceURI != MarkupCompatibility || alternate.LocalName is not ("Choice" or "Fallback")) continue;
+                using var branch = alternate.ReadSubtree();
+                branch.Read();
+                var foundBox = false;
+                var wroteText = false;
+                foreach (var box in Elements(branch, ns, "txbxContent"))
+                {
+                    foundBox = true;
+                    wroteText |= ReadWordBox(box, ns, paragraphStart);
+                }
+                if (foundBox) return wroteText;
+            }
+            return false;
+        }
+
+        public void ReadWorkbook()
         {
             const string workbook = "xl/workbook.xml";
             var sheets = ReadPartList(workbook, "workbook", "spreadsheetml", "sheets", "sheet", withNames: true);
@@ -136,7 +257,12 @@ public static class OfficeText
                 ReadPart(sharedPath, xml =>
                 {
                     var ns = RequireRoot(xml, "sst", "spreadsheetml");
-                    foreach (var item in Elements(xml, ns, "si", direct: true)) shared.Add(ReadRichString(item, ns));
+                    foreach (var item in Elements(xml, ns, "si", direct: true))
+                    {
+                        var text = new StringBuilder();
+                        ReadRichString(item, ns, element => text.Append(ReadText(element)));
+                        shared.Add(text.ToString());
+                    }
                 });
             }
 
@@ -147,13 +273,13 @@ public static class OfficeText
                 output.StartLine();
                 output.Append("## ");
                 output.Append(name);
-                if (part.Type == "worksheet") ReadSheet(part.Path, shared, output);
+                if (part.Type == "worksheet") ReadSheet(part.Path, shared);
                 else if (part.Type is not ("chartsheet" or "dialogsheet" or "macrosheet" or "xlMacrosheet" or "xlIntlMacrosheet"))
                     throw new InvalidDataException("The sheet relationship has an unexpected type.");
             }
         }
 
-        private void ReadSheet(string path, List<string> shared, TextOutput output) => ReadPart(path, xml =>
+        private void ReadSheet(string path, List<string> shared) => ReadPart(path, xml =>
         {
             var ns = RequireRoot(xml, "worksheet", "spreadsheetml");
             foreach (var sheetData in Elements(xml, ns, "sheetData", direct: true))
@@ -171,50 +297,51 @@ public static class OfficeText
                         var column = Column(cell.GetAttribute("r"), previousColumn + 1);
                         if (column <= previousColumn) throw new InvalidDataException("Cells are out of order.");
                         output.AppendTabs(column - Math.Max(1, previousColumn));
-                        output.Append(ReadCell(cell, ns, shared));
+                        ReadCell(cell, ns, shared);
                         previousColumn = column;
                     }
                 }
             }
         });
 
-        private string ReadCell(XmlReader xml, string ns, List<string> shared)
+        private void ReadCell(XmlReader xml, string ns, List<string> shared)
         {
             var type = xml.GetAttribute("t");
             using var cell = xml.ReadSubtree();
             cell.Read();
             foreach (var element in Elements(cell, ns, type == "inlineStr" ? "is" : "v", direct: true))
             {
-                if (type == "inlineStr") return ReadRichString(element, ns);
-                var value = ReadText(element);
-                if (type != "s") return value;
-                if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index)
-                    && (uint)index < shared.Count) return shared[index];
-                throw new InvalidDataException("The shared string index is invalid.");
+                if (type == "inlineStr") ReadRichString(element, ns, AppendText);
+                else if (type != "s") AppendText(element);
+                else
+                {
+                    var value = ReadText(element);
+                    if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var index) || (uint)index >= shared.Count)
+                        throw new InvalidDataException("The shared string index is invalid.");
+                    output.Append(shared[index]);
+                }
+                return;
             }
-            return "";
         }
 
-        private string ReadRichString(XmlReader xml, string ns)
+        private void ReadRichString(XmlReader xml, string ns, Action<XmlReader> appendText)
         {
-            var text = new StringBuilder();
             using var item = xml.ReadSubtree();
             item.Read();
             while (Read(item))
             {
                 if (item.Depth != 1 || item.NodeType != XmlNodeType.Element || item.NamespaceURI != ns) continue;
-                if (item.LocalName == "t") text.Append(ReadText(item));
+                if (item.LocalName == "t") appendText(item);
                 else if (item.LocalName == "r")
                 {
                     using var run = item.ReadSubtree();
                     run.Read();
-                    foreach (var element in Elements(run, ns, "t", direct: true)) text.Append(ReadText(element));
+                    foreach (var element in Elements(run, ns, "t", direct: true)) appendText(element);
                 }
             }
-            return text.ToString();
         }
 
-        public void ReadPresentation(TextOutput output)
+        public void ReadPresentation()
         {
             const string presentation = "ppt/presentation.xml";
             var slides = ReadPartList(presentation, "presentation", "presentationml", "sldIdLst", "sldId", withNames: false);
@@ -238,7 +365,7 @@ public static class OfficeText
                         output.StartLine();
                         using var content = paragraph.ReadSubtree();
                         content.Read();
-                        foreach (var text in Elements(content, drawing, "t")) output.Append(ReadText(text));
+                        foreach (var text in Elements(content, drawing, "t")) AppendText(text);
                     }
                 });
             }
@@ -308,17 +435,22 @@ public static class OfficeText
         {
             var entry = archive.GetEntry(path) ?? throw new InvalidDataException("The Office part is missing.");
             if (entry.Length > MaxPartBytes) throw new OfficeLimitException();
-            using var data = new PartStream(entry, cancellationToken);
-            using var xml = XmlReader.Create(data, new XmlReaderSettings
+            using var data = new PartStream(entry, _budget, cancellationToken);
+            using var source = XmlReader.Create(data, new XmlReaderSettings
             {
                 DtdProcessing = DtdProcessing.Prohibit,
                 XmlResolver = null,
                 IgnoreComments = true,
                 IgnoreProcessingInstructions = true,
             });
-            xml.MoveToContent();
-            read(xml);
-            while (Read(xml)) { } // Validate the whole XML part, including content beyond the output limit.
+            using var xml = new PartReader(source, output, cancellationToken);
+            try
+            {
+                xml.MoveToContent();
+                read(xml);
+                while (xml.Read()) { } // Verify complete XML and ZIP integrity if extraction did not truncate.
+            }
+            finally { xml.ThrowIfReadFailed(); }
         }
 
         private bool Read(XmlReader xml)
@@ -342,6 +474,22 @@ public static class OfficeText
             using var text = xml.ReadSubtree();
             text.Read();
             return text.ReadElementContentAsString();
+        }
+
+        private void AppendText(XmlReader xml)
+        {
+            using var text = xml.ReadSubtree();
+            text.Read();
+            while (Read(text))
+            {
+                if (text.NodeType == XmlNodeType.Element)
+                    throw new InvalidDataException("An Office text element contains another element.");
+                if (text.NodeType is not (XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace))
+                    continue;
+                int count;
+                while ((count = text.ReadValueChunk(_textBuffer, 0, _textBuffer.Length)) != 0)
+                    output.Append(_textBuffer.AsSpan(0, count));
+            }
         }
 
         private static string RequireRoot(XmlReader xml, string name, string family)
@@ -373,6 +521,7 @@ public static class OfficeText
     }
 
     private sealed class OfficeLimitException : Exception;
+    private sealed class OfficeOutputFullException : Exception;
 
     private sealed class TextOutput(long limit)
     {
@@ -380,7 +529,8 @@ public static class OfficeText
         private readonly StringBuilder _text = new();
         private long _bytes;
         private bool _hasLine;
-        private bool _truncated;
+        public bool IsTruncated { get; private set; }
+        public int Length => _text.Length;
 
         public void StartLine()
         {
@@ -390,12 +540,11 @@ public static class OfficeText
 
         public void AppendTabs(int count)
         {
-            if (count > 0 && !_truncated) Append(new string('\t', count));
+            if (count > 0) Append(new string('\t', count));
         }
 
-        public void Append(string value)
+        public void Append(ReadOnlySpan<char> value)
         {
-            if (_truncated) return;
             var remaining = limit - _bytes;
             var bytes = value.Length <= remaining ? Encoding.UTF8.GetByteCount(value) : remaining + 1;
             if (bytes <= remaining)
@@ -412,13 +561,14 @@ public static class OfficeText
                 _bytes += rune.Utf8SequenceLength;
                 chars += rune.Utf16SequenceLength;
             }
-            _text.Append(value.AsSpan(0, chars));
-            _truncated = true;
+            _text.Append(value[..chars]);
+            IsTruncated = true;
+            throw new OfficeOutputFullException();
         }
 
         public string Finish()
         {
-            if (!_truncated) return _text.ToString();
+            if (!IsTruncated) return _text.ToString();
             if (limit < Marker.Length) throw new OfficeLimitException();
             while (_bytes + 1 + Marker.Length > limit && _text.Length > 0)
             {
@@ -439,8 +589,90 @@ public static class OfficeText
         }
     }
 
+    // All subtree readers advance through this reader, including when Dispose drains an unfinished subtree.
+    private sealed class PartReader(XmlReader source, TextOutput output, CancellationToken cancellationToken) : XmlReader
+    {
+        private ExceptionDispatchInfo? _readFailure;
+
+        public void ThrowIfReadFailed() => _readFailure?.Throw();
+
+        public override bool Read()
+        {
+            ThrowIfReadFailed();
+            if (output.IsTruncated) return false;
+            try
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var read = source.Read();
+                if (read && source.Depth > MaxXmlDepth) throw new OfficeLimitException();
+                return read;
+            }
+            catch (Exception ex)
+            {
+                // Subtree disposal can suppress a read failure. Preserve it for the caller.
+                _readFailure = ExceptionDispatchInfo.Capture(ex);
+                throw;
+            }
+        }
+
+        public override int AttributeCount => source.AttributeCount;
+        public override string BaseURI => source.BaseURI;
+        public override int Depth => source.Depth;
+        public override bool EOF => source.EOF;
+        public override bool IsEmptyElement => source.IsEmptyElement;
+        public override string LocalName => source.LocalName;
+        public override string NamespaceURI => source.NamespaceURI;
+        public override XmlNameTable NameTable => source.NameTable;
+        public override XmlNodeType NodeType => source.NodeType;
+        public override string Prefix => source.Prefix;
+        public override ReadState ReadState => source.ReadState;
+        public override string Value => source.Value;
+        public override bool CanReadValueChunk => source.CanReadValueChunk;
+        public override int ReadValueChunk(char[] buffer, int index, int count) => source.ReadValueChunk(buffer, index, count);
+        public override string? GetAttribute(string name) => source.GetAttribute(name);
+        public override string? GetAttribute(string name, string? namespaceURI) => source.GetAttribute(name, namespaceURI);
+        public override string GetAttribute(int i) => source.GetAttribute(i);
+        public override string? LookupNamespace(string prefix) => source.LookupNamespace(prefix);
+        public override bool MoveToAttribute(string name) => source.MoveToAttribute(name);
+        public override bool MoveToAttribute(string name, string? ns) => source.MoveToAttribute(name, ns);
+        public override void MoveToAttribute(int i) => source.MoveToAttribute(i);
+        public override bool MoveToElement() => source.MoveToElement();
+        public override bool MoveToFirstAttribute() => source.MoveToFirstAttribute();
+        public override bool MoveToNextAttribute() => source.MoveToNextAttribute();
+        public override bool ReadAttributeValue() => source.ReadAttributeValue();
+        public override void ResolveEntity() => source.ResolveEntity();
+    }
+
+    private sealed class DecompressionBudget
+    {
+        public int Remaining = MaxPackageBytes;
+    }
+
+    // ZipArchive reads the directory synchronously. Check cancellation between its reads without owning the input.
+    private sealed class CancelableArchiveStream(Stream source, CancellationToken cancellationToken) : Stream
+    {
+        public override bool CanRead => source.CanRead;
+        public override bool CanSeek => source.CanSeek;
+        public override bool CanWrite => false;
+        public override long Length => source.Length;
+        public override long Position { get => source.Position; set => source.Position = value; }
+
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        public override int Read(Span<byte> buffer)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            return source.Read(buffer);
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => source.Seek(offset, origin);
+        public override void Flush() => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
     // ZipArchive exposes the advertised size and checksum. Verify both against the bytes the XML parser reads.
-    private sealed class PartStream(ZipArchiveEntry entry, CancellationToken cancellationToken) : Stream
+    private sealed class PartStream(ZipArchiveEntry entry, DecompressionBudget budget, CancellationToken cancellationToken) : Stream
     {
         private static readonly uint[] CrcTable = CreateCrcTable();
         private readonly Stream _source = entry.Open();
@@ -459,9 +691,11 @@ public static class OfficeText
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (buffer.IsEmpty) return 0;
-            var read = _source.Read(buffer[..(int)Math.Min(buffer.Length, MaxPartBytes - _bytes + 1)]);
+            var remaining = Math.Min(MaxPartBytes - _bytes, budget.Remaining);
+            var read = _source.Read(buffer[..(int)Math.Min(buffer.Length, remaining + 1)]);
+            if (read > remaining) throw new OfficeLimitException();
             _bytes += read;
-            if (_bytes > MaxPartBytes) throw new OfficeLimitException();
+            budget.Remaining -= read;
             foreach (var value in buffer[..read]) _crc = CrcTable[(_crc ^ value) & 0xFF] ^ (_crc >> 8);
             if (read == 0 && (_bytes != entry.Length || ~_crc != entry.Crc32))
                 throw new InvalidDataException("The Office part failed ZIP integrity checks.");
