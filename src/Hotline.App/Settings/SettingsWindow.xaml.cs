@@ -23,7 +23,7 @@ public sealed partial class SettingsWindow : Window
     internal SettingsWindow(SettingsService settings, ISecretStore secrets, ModelCatalog models, Func<string, ValueTask> invalidate,
         PromptLibrary prompts, string settingsFile, string logsDir, FileLog log, Hotline.Core.Tools.McpToolHost? toolHost = null,
         string? mcpPath = null, string? odrPath = null, Func<double>? barRoom = null,
-        Hotline.Core.State.StateStore? state = null)
+        Hotline.Core.State.StateStore? state = null, Hotline.Core.Plugins.PluginSession? plugins = null)
     {
         _settings = settings;
         _log = log;
@@ -46,6 +46,7 @@ public sealed partial class SettingsWindow : Window
             ["Window"] = new WindowPage(_pageContext, schema, state, barRoom).Build,
             ["Chat"] = new ChatPage(_pageContext, schema, state, continueIn).Build,
             ["Tools"] = new ToolsPage(_pageContext, toolHost, mcpPath ?? "", odrPath, state).Build,
+            ["Plugins"] = new PluginsPage(_pageContext, plugins).Build,
             ["Advanced"] = new AdvancedPage(_pageContext, schema, logsDir, state, invalidate).Build,
             ["Backup"] = new BackupPage(_pageContext, state).Build,
             ["Guide"] = new GuidePage(_pageContext).Build,

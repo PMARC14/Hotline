@@ -1,8 +1,10 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Hotline.Core.Backends;
 using Hotline.Core.Backends.Api;
 using Hotline.Core.Files;
+using Hotline.Core.Plugins;
 using Hotline.Core.Tools;
 
 namespace Hotline.Core.Settings;
@@ -14,15 +16,17 @@ internal static class ImportReview
         IReadOnlyList<SkippedFile> skipped, ISecretStore secrets)
     {
         var endpointReview = BuildEndpointReview(plan, secrets, new RealFileSystem());
-        return new(secrets, plan, skipped, BuildExecutionReview(root, plan, endpointReview),
-            rootDirectory: root, endpointReview: endpointReview);
+        var settingsBytes = plan.FirstOrDefault(p => p.Path == SettingsStore.FileName).Data;
+        var pluginReview = BuildPluginReview(root, settingsBytes);
+        return new(secrets, plan, skipped, BuildExecutionReview(root, plan, endpointReview, pluginReview),
+            rootDirectory: root, endpointReview: endpointReview, pluginReview: pluginReview);
     }
 
     internal static bool EndpointReviewChanged(PreparedImport plan, IFileSystem files) =>
         BuildEndpointReview(plan.Files, plan.Secrets, files).Any(p => plan.EndpointReview.GetValueOrDefault(p.Key) != p.Value);
 
     private static string BuildExecutionReview(string rootDirectory, IReadOnlyList<(string Path, string Full, byte[] Data)> plan,
-        IReadOnlyDictionary<string, string> endpointReview)
+        IReadOnlyDictionary<string, string> endpointReview, IReadOnlyDictionary<string, PluginExecution?> pluginReview)
     {
         if (plan.Count == 0) return "";
         var planned = plan.ToDictionary(p => p.Path, p => p.Data, StringComparer.OrdinalIgnoreCase);
@@ -48,6 +52,7 @@ internal static class ImportReview
         {
             var (settings, legacy, _) = SettingsStore.ParseSettings(PackageValidator.DecodeUtf8(settingsBytes), new ReadProblems());
             if (settings is not null) AppendRules(blocks, settings.Tools.Approvals);
+            if (pluginReview.Count > 0) AppendPlugins(blocks, pluginReview);
             if (settings?.Chat?.ContinueIn is { } shared)
                 AppendContinueTargets(blocks, "settings.json › chat.continueIn", shared);
             if (legacy is not null)
@@ -121,6 +126,51 @@ internal static class ImportReview
         || p.Args is { Count: > 0 }
         || !string.IsNullOrWhiteSpace(p.WorkingDirectory)
         || (p.ContinueIn is { } list && list.Any(IsExecutableContinueTarget));
+
+    private static Dictionary<string, PluginExecution?> BuildPluginReview(string root, byte[]? settingsBytes)
+    {
+        var review = new Dictionary<string, PluginExecution?>(StringComparer.OrdinalIgnoreCase);
+        if (settingsBytes is null) return review;
+        var (settings, _, _) = SettingsStore.ParseSettings(PackageValidator.DecodeUtf8(settingsBytes), new ReadProblems());
+        if (settings?.Plugins.Enabled is not { Count: > 0 } enabled) return review;
+        var installed = PluginCatalog.Find(Path.Combine(root, "plugins"), enabled)
+            .ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
+        foreach (var id in enabled.Distinct(StringComparer.OrdinalIgnoreCase))
+            review.Add(id, PluginHost.ReviewExecution(installed.GetValueOrDefault(id)));
+        return review;
+    }
+
+    private static void AppendPlugins(List<string> blocks, IReadOnlyDictionary<string, PluginExecution?> review)
+    {
+        blocks.Add("settings.json › plugins.enabled\n" + string.Join("\n", review.Select(p =>
+            p.Value is { } execution
+                ? $"  {p.Key}: {execution.CommandLine} [{string.Join(", ", execution.Manifest.ProvidesList)}]"
+                : $"  {PluginText.Clean(p.Key, 64)}: (will stay disabled)")));
+    }
+
+    internal static bool PluginReviewChanged(PreparedImport plan)
+    {
+        var reviewed = plan.PluginReview.Where(p => p.Value is not null).ToArray();
+        if (reviewed.Length == 0) return false;
+        var current = PluginCatalog.Find(Path.Combine(plan.RootDirectory, "plugins"), reviewed.Select(p => p.Key))
+            .ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
+        return reviewed.Any(p => !p.Value!.Matches(PluginHost.ReviewExecution(current.GetValueOrDefault(p.Key))));
+    }
+
+    internal static byte[] ReviewedPluginSettings(PreparedImport plan, byte[] data)
+    {
+        if (plan.PluginReview.Values.All(p => p is not null)) return data;
+        var enabled = plan.PluginReview.Where(p => p.Value is not null).Select(p => p.Key);
+        using var document = JsonDocument.Parse(PackageValidator.DecodeUtf8(data), SettingsFileSnapshot.ReadOptions);
+        var root = SettingsWriter.ObjectTree(document.RootElement);
+        foreach (var (_, value) in root.Where(p => p.Key.Equals("plugins", StringComparison.OrdinalIgnoreCase)))
+        {
+            if (value is not JsonObject plugins) continue;
+            foreach (var key in plugins.Select(p => p.Key).Where(key => key.Equals("enabled", StringComparison.OrdinalIgnoreCase)).ToArray())
+                plugins[key] = new JsonArray(enabled.Select(id => (JsonNode?)JsonValue.Create(id)).ToArray());
+        }
+        return JsonSerializer.SerializeToUtf8Bytes(root, SettingsStore.Options);
+    }
 
     private static void AppendContinueTargets(List<string> blocks, string prefix, IReadOnlyList<ContinueTarget> targets)
     {

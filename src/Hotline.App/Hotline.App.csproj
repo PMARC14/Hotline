@@ -25,6 +25,8 @@
     <Content Include="Public\**" />
     <!-- The JSON Schemas of the file formats (docs/configuration.md › File rules), shipped for editors and tools. -->
     <Content Include="..\..\schemas\*.json" Link="schemas\%(Filename)%(Extension)" />
+    <Content Include="..\..\samples\plugins\**\*" Link="samples\plugins\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
     <Manifest Include="$(ApplicationManifest)" />
   </ItemGroup>
   <ItemGroup>

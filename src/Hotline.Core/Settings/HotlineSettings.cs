@@ -46,6 +46,13 @@ public sealed class HotlineSettings
     public DiagnosticsSettings Diagnostics { get; set; } = new();
     public ChatSettings Chat { get; set; } = new();
     public ToolsSettings Tools { get; set; } = new();
+    public PluginsSettings Plugins { get; set; } = new();
+}
+
+/// <summary>Plugins (folders under %USERPROFILE%\.hotline\plugins): only the ids listed here ever run.</summary>
+public sealed class PluginsSettings
+{
+    public List<string> Enabled { get; set; } = SettingsDefaults.Get<List<string>>("plugins", "enabled");
 }
 
 public sealed class GeneralSettings

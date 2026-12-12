@@ -4,6 +4,7 @@ using Hotline.App.Settings;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Files;
+using Hotline.Core.Plugins;
 using Hotline.Core.Settings;
 using Hotline.Core.State;
 using Hotline.Core.Upgrade;
@@ -58,11 +59,11 @@ public partial class App
     }
 
     private void InitializeSettingsWindow(string dataDir, SettingsStore store, StateStore state, UpgradeResult upgrade,
-        HotlineSettings settings, BackendLifetime backends)
+        HotlineSettings settings, BackendLifetime backends, PluginSession plugins)
     {
         _settingsHost = new SettingsHost(() => new SettingsWindow(_settingsService!, _secrets!, _models!, backends.InvalidateBackend,
             _prompts!, store.FilePath, Path.Combine(dataDir, "logs"), _log!, _toolHost, Path.Combine(dataDir, "mcp.json"), _odrPath,
-            () => BarRoom(settings.Window), state), _log!);
+            () => BarRoom(settings.Window), state, plugins), _log!);
         _presenter!.SettingsRequested += () => { _popup!.HidePopup(); _settingsHost.Show(); };
         void ShowUpgradeOnce()
         {
