@@ -529,7 +529,7 @@ Deny:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Custom button "{0}" has a built-in id; ignored</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Custom button "{0}" should be an object; ignored</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Custom button "{0}": "quickAction" must be the name of a file in actions\ (letters, digits, _ and -, at most {1} characters); ignored</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Custom button "{0}" needs exactly one of "quickAction" and "text"; ignored</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Custom button "{0}" needs one action: "quickAction", "text" or "plugin"; ignored</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} isn't "{0}.png" (a picture in icons\); the icon is used</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" should be text; ignored</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} isn't an icon code (E000-F8FF); the default icon is used</value></data>
@@ -918,7 +918,7 @@ API keys are kept in Windows Credential Locker, never in a file.</value></data>
   <data name="Bar_CustomSends" xml:space="preserve"><value>Sends text</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Delete the button "{0}"?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Enter a label.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Choose a quick action or enter some text.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Choose a quick action, enter text or specify a plugin ID.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>That quick action name isn't valid.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>There are already 24 custom buttons; delete one first.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>The bottom left group is full (40 items); make room there first.</value></data>
@@ -1076,4 +1076,30 @@ Local models, the Gemini API and servers that report no limits don't show the ri
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>The fullest limit</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>The short limit (5 hours, or per minute)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>The weekly limit</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Plugins</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>From a plugin</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>Couldn't read {0} ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} is unavailable. Check for an enabled text plugin with that ID in Settings › Plugins.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>No readings reported.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Install samples</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Plugin protocol (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>No plugins installed.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID: {0}
+Capabilities: {1}
+Command: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Last error: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>Enable {0}?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>This program runs with your Windows permissions. Enable it only if you trust it.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>The plugin changed. Review its details before enabling it.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Samples installed and turned off ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>There are no new samples to install.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Plugin sample folders and files must be local and cannot be links.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>Custom button "{0}" has an invalid plugin ID and was skipped.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>Plugin folder ID</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Plugins</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Open Settings › Plugins to see installed plugins and their commands. Install samples copies example plugins with their switches off. Enable only programs you trust, since they run with your Windows permissions.
+Open Usage limits to see readings from enabled meter plugins. The service status sample checks Claude, OpenAI and GitHub when you open the notice.
+To attach text from an enabled plugin, choose From a plugin in the attach menu or use a custom button configured with its plugin ID. You can remove the attachment before sending.</value></data>
 </root>

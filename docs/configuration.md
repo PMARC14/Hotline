@@ -118,7 +118,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `chat.memoryTool` | `ask` | Allow API remember tool (`ask`, `allow`, `off`; requires `chat.memory`; OpenAI-style needs tools enabled) |
 | `diagnostics.verboseLogging` | `false` | Verbose `hotline.log` (including scrubbed MCP stderr) + key-status line in panel |
 | `diagnostics.testLinks` | `false` | Enable `hotline://demo`, `hotline://selftest`, `hotline://grips` (file-only) |
-| `plugins.enabled` | `[]` | Plugin folders (under `plugins\`) that may run; nothing else there runs. See [samples/plugins](../samples/plugins/README.md) |
+| `plugins.enabled` | `[]` | Case-insensitive folder IDs allowed to run from `plugins\`. Settings › Plugins shows each installed plugin's command and capabilities before enabling it. [Plugin protocol and samples](../samples/plugins/README.md) |
 | `tools.approvals` | `{}` | MCP approval rules (`server/tool` or `server/*`: `allow`, `ask`, `deny`; unknown words act as `deny` with warning) |
 
 **Selection clipboard fallback:** `Ctrl+C` runs only when UIA reports no text pattern, and never in terminals (Windows Terminal, console hosts, PuTTY, WezTerm, Alacritty, mintty, ConEmu, etc.), RDP/VM consoles, or IDEs with integrated terminals (VS Code, Cursor, Visual Studio, JetBrains). Clipboard must hold only supported memory formats (≤ 64 MB). Hotline waits up to 450 ms, restores within a 2 s watch window if owned by the target process, and leaves external clipboard changes untouched.
@@ -257,7 +257,10 @@ Built-in layout ids: `pin`, `captureWindow`, `captureScreen`, `captureRegion`, `
 - **Pickers:** `effort`, `model`, `provider` have default spans `3, 4, 5` (min widths `56, 84, 72` DIPs), shrink then hide in `effort → provider → model` order, and never enter overflow.
 - **Appearance:** `outline: true` draws a 1.5 px border (`accent` or `outlineColor` `#RRGGBB`); `filled: true` draws a background. Pickers and buttons inherit separately (`override` → `style` → defaults).
 - **Overflow:** short rows move `center` then `left` last buttons, then `right` first buttons, into an automatic `...` menu (keeping at least the rightmost button, and keeping `more` as long as possible).
-- **Custom buttons:** `label` (≤ 40 chars), `icon` (Segoe Fluent hex `E000–F8FF`), optional `<id>.png` in `icons\` (PNG ≤ 256 KB, `16–256` px), one action (`quickAction` name or `text` ≤ 2000 chars + `send`), and optional `shortcut`.
+- **Custom buttons** take `label` (≤ 40 chars), `icon` (Segoe Fluent hex `E000–F8FF`), optional `<id>.png` in `icons\` (PNG ≤ 256 KB, `16–256` px), and optional `shortcut`. Set one action per button.
+  - `"quickAction": "<name>"` applies an action from `actions\`.
+  - `"text": "..."` inserts up to 2000 characters. Optional `"send": true` sends immediately.
+  - `"plugin": "<id>"` asks an enabled plugin for `text` and attaches its titled answer to the draft. The person can remove the attachment before sending. The attach menu's **From a plugin** entry offers the same enabled text plugins.
 - **Reading and saving:** follows [File rules](#file-rules) and [Backups](#backups). Files below v3 use defaults with a warning; higher versions load read-only. Outside edits trigger a reload notice in Settings.
 - **Defaults:** the example above is the shipped bar. A file that lists an area keeps it as written, so a bar saved before `copyLastAnswer` joined the default gets it only by adding it or by **Reset the bar** (layout and look back to the defaults; `shortcuts` kept).
 

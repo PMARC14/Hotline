@@ -241,7 +241,9 @@ public sealed partial record ToolbarModel
             if (quickAction is not null && !IsActionName(quickAction))
                 { warnings.Add(W(Strings.BarW_ButtonAction, id, MaxActionName)); continue; }
             var text = String(b, "text", id, warnings) is { } t && Clean(t, MaxText, true) is { Length: > 0 } x ? x : null;
-            if ((quickAction is null) == (text is null)) { warnings.Add(W(Strings.BarW_ButtonOneOf, id)); continue; }
+            var plugin = String(b, "plugin", id, warnings);
+            if (b["plugin"] is not null && !Plugins.PluginCatalog.IsId(plugin))
+                { warnings.Add(W(Strings.Plugin_BadButtonId, id)); continue; }
             // Only the name is checked here (Resolve reads no files): the renderer falls back to the glyph if the picture is gone.
             var iconFile = String(b, "iconFile", id, warnings);
             if (iconFile is not null && !CustomIcons.IsFileName(iconFile, id))
@@ -249,9 +251,11 @@ public sealed partial record ToolbarModel
                 warnings.Add(W(Strings.BarW_ButtonIconFile, id, Show(b["iconFile"])));
                 iconFile = null;
             }
-            buttons.Add(new CustomButton(id, label.Length > 0 ? label : id, Icon(b["icon"], id, warnings), quickAction, text,
+            var button = new CustomButton(id, label.Length > 0 ? label : id, Icon(b["icon"], id, warnings), quickAction, text,
                 text is not null && (Bool(b["send"], $"buttons.{id}.send", warnings) ?? false), iconFile,
-                String(b, "shortcut", id, warnings)));
+                String(b, "shortcut", id, warnings)) { Plugin = plugin };
+            if (!button.HasOneAction) { warnings.Add(W(Strings.BarW_ButtonOneOf, id)); continue; }
+            buttons.Add(button);
         }
         return buttons;
     }

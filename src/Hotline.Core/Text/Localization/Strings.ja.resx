@@ -529,7 +529,7 @@
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>カスタムボタン "{0}" には組み込み ID があります。無視されました</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>カスタムボタン "{0}" はオブジェクトである必要があります。無視されました</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>カスタム ボタン "{0}": "quickAction" は actions\ 内のファイル名である必要があります (英数字、_、-、最大 {1} 文字)。無視されました</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>カスタム ボタン "{0}" には "quickAction" と "text" のいずれか1つのみが必要です。無視されました</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>カスタムボタン「{0}」には「quickAction」「text」「plugin」のうち 1 つだけを指定してください。このボタンはスキップされました。</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} は "{0}.png" (icons\ 内の画像) ではありません。アイコンが使用されます</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" はテキストである必要があります。無視されました</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} はアイコンコード (E000-F8FF) ではありません。デフォルトのアイコンが使用されます</value></data>
@@ -918,7 +918,7 @@ API キーは Windows Credential Locker に保管され、ファイルに保存�
   <data name="Bar_CustomSends" xml:space="preserve"><value>テキストを送信</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>ボタン "{0}" を削除しますか?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>ラベルを入力してください。</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>クイック アクションを選択するか、テキストを入力してください。</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>クイックアクションを選ぶか、テキストまたはプラグイン ID を入力してください。</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>そのクイック アクション名は無効です。</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>カスタム ボタンがすでに 24 個あります。先に 1 つ削除してください。</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>左下のグループがいっぱいです (40 項目)。先に空きを作ってください。</value></data>
@@ -1076,4 +1076,30 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>最も使っている上限</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>短い上限 (5 時間、または 1 分あたり)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>週間の上限</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>プラグイン</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>プラグインから</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>{0} を読み取れませんでした（{1}）</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} は利用できません。設定 › プラグインで、その ID のテキストプラグインが有効になっているか確認してください。</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>測定値が報告されていません。</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>サンプルをインストール</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>プラグインのプロトコル（README）</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>プラグインはインストールされていません。</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID：{0}
+機能：{1}
+コマンド：{2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>前回のエラー：{0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>{0} を有効にしますか？</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>このプログラムは、あなたの Windows アクセス権限で実行されます。信頼できる場合にのみ有効にしてください。</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>有効にする</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>プラグインが変更されました。有効にする前に詳細を確認してください。</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>サンプルをインストールしました。サンプルは無効になっています（{0}）。</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>新たにインストールできるサンプルはありません。</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>プラグインのサンプルのフォルダーやファイルはローカルにある必要があります。リンクは使用できません。</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>プラグイン ID が無効なため、カスタムボタン「{0}」をスキップしました。</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>プラグインのフォルダー ID</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>設定 › プラグインを開くと、インストール済みのプラグインと実行コマンドを確認できます。「サンプルをインストール」でサンプルをコピーすると、無効の状態で追加されます。プラグインはあなたの Windows アクセス権限で実行されるため、信頼できるものだけを有効にしてください。
+「使用量の上限」を開くと、有効なメータープラグインの測定値を確認できます。「Service status」サンプルは、通知を開いたときに Claude、OpenAI、GitHub の稼働状況を確認します。
+有効なプラグインからテキストを添付するには、添付メニューで「プラグインから」を選ぶか、プラグイン ID を設定したカスタムボタンを使用します。送信前に添付ファイルを取り除けます。</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>プラグイン</value></data>
 </root>

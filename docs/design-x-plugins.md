@@ -1,7 +1,7 @@
 # Design: plugins (1.1, item X)
 
-**Built** — Core supports `meters` and `text` plugins, both demonstrated by `hello`. The usage meter is
-built in, not a plugin ([design-usage-meter.md](design-usage-meter.md)); plugin meters show in its notice.
+**Built** — Settings › Plugins manages installed plugins and ships the Hello and Service status samples. Enabled plugins
+add readings to the Usage limits notice and attach text on request from the attach menu or a custom button.
 
 **Contents:** [What a plugin is](#what-a-plugin-is) | [What plugins do](#what-plugins-do) | [Useful for](#useful-for) |
 [Not for](#not-for) | [What's expected of a plugin](#whats-expected-of-a-plugin) | [Manifest and protocol](#manifest-and-protocol) |

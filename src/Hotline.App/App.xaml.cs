@@ -100,7 +100,7 @@ public partial class App : Application
 
         var selfTests = new SelfTestLinks(_presenter!, () => _settingsHost, () => _toolHost, () => _odrPath, DataDirectory, log);
         activation.ConnectPresenter(_presenter!, selfTests);
-        InitializeSettingsWindow(dataDir, store, state, upgrade, settings, backends);
+        InitializeSettingsWindow(dataDir, store, state, upgrade, settings, backends, services.Plugins);
         activation.ConnectSettings(_settingsHost!);
         WatchConfiguration(dataDir, store, settings, services.Chat, backends);
 
@@ -116,7 +116,7 @@ public partial class App : Application
         ChatServices services, BackendLifetime backends)
     {
         var chat = services.Chat;
-        _presenter = new ChatPresenter(_popup!, chat, new AttachmentTray(new AttachmentLimits()), settings, store, _log!, dataDir, state)
+        _presenter = new ChatPresenter(_popup!, chat, new AttachmentTray(new AttachmentLimits()), settings, store, _log!, dataDir, state, services.Plugins)
         {
             UpdateSettings = change => _settingsService!.Update(change, UpdateSource.Automatic),
         };

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Hotline.Core.Platform;
+using Hotline.Core.Processes;
 
 namespace Hotline.Core.Plugins;
 
@@ -18,6 +19,11 @@ public sealed record PluginManifest(string Name, string Command, IReadOnlyList<s
     internal const string TextCapability = "text";
 
     public bool Provides(string what) => ProvidesList.Contains(what, StringComparer.OrdinalIgnoreCase);
+    public string CommandLine => CommandLineForDisplay(WindowsCommandLine.Build(Command, Args));
+
+    private static string CommandLineForDisplay(string line) => string.Concat(line.Select(c =>
+        char.IsControl(c) || char.GetUnicodeCategory(c) is UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
+            ? $"\\u{(int)c:X4}" : c.ToString()));
 
     public static (PluginManifest? Manifest, string? Problem) Parse(string json)
     {
@@ -69,12 +75,19 @@ public sealed record PluginManifest(string Name, string Command, IReadOnlyList<s
             : [];
 }
 
-/// <summary>An enabled plugin's folder: its manifest, or why it can't be used.</summary>
+/// <summary>A plugin's folder: its manifest, or why it can't be used.</summary>
 public sealed record PluginEntry(string Id, string Folder, PluginManifest? Manifest, string? Problem);
 
 public static partial class PluginCatalog
 {
     public const int MaxManifestBytes = 64 * 1024;
+
+    public static IReadOnlyList<PluginEntry> Installed(string pluginsDir)
+    {
+        if (!Directory.Exists(pluginsDir)) return [];
+        return Find(pluginsDir, Directory.EnumerateDirectories(pluginsDir).Select(Path.GetFileName).OfType<string>()
+            .Order(StringComparer.OrdinalIgnoreCase));
+    }
 
     /// <summary>
     /// The plugins listed in <c>plugins.enabled</c> that have a folder under <paramref name="pluginsDir"/>. An id is a plain
@@ -115,7 +128,7 @@ public static partial class PluginCatalog
 
     public static bool IsId(string? id) => id is not null && Id().IsMatch(id) && !Reserved.Contains(id, StringComparer.OrdinalIgnoreCase);
 
-    [GeneratedRegex("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")]
+    [GeneratedRegex(@"\A[A-Za-z0-9][A-Za-z0-9_-]{0,63}\z")]
     private static partial Regex Id();
 }
 

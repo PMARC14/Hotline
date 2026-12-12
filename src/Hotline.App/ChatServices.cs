@@ -4,6 +4,7 @@ using Hotline.Core.Backends.Agy;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Processes;
+using Hotline.Core.Plugins;
 using Hotline.Core.Settings;
 using Hotline.Core.Tools;
 
@@ -16,6 +17,7 @@ internal sealed class ChatServices
     public BackendCache Backends { get; }
     public HistoryStore? History { get; }
     public ChatController Chat { get; }
+    public PluginSession Plugins { get; }
     public string ScratchDirectory { get; }
 
     public ChatServices(string dataDir, string privateDir, string home, PopupWindow popup, HotlineSettings settings,
@@ -31,6 +33,8 @@ internal sealed class ChatServices
         // there still resume there.
         var scratchDir = Path.Combine(dataDir, "scratch");
         ScratchDirectory = scratchDir;
+        var pluginsDir = Path.Combine(dataDir, "plugins");
+        Plugins = new PluginSession(() => PluginCatalog.Find(pluginsDir, settings.Plugins.Enabled));
         var agyWorkspace = new AgyWorkspace(Path.Combine(scratchDir, "agy", "Hotline"), TimeProvider.System);
         try { agyWorkspace.PruneAttachments(TimeSpan.FromDays(1)); } catch (IOException ex) { log.Error("attachment prune failed", ex); }
         var memory = new MemoryStore(Path.Combine(dataDir, "memory.md"));

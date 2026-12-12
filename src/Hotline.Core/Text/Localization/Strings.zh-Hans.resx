@@ -529,7 +529,7 @@
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>自定义按钮 "{0}" 使用了内置 ID；已忽略</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>自定义按钮 "{0}" 应为一个对象；已忽略</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>自定义按钮 "{0}"："quickAction" 必须是 actions\ 中的文件名（字母、数字、_ 和 -，最多 {1} 个字符）；已忽略</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>自定义按钮 "{0}" 需要 "quickAction" 和 "text" 之一且仅能包含其一；已忽略</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>自定义按钮“{0}”必须且只能指定一个操作（“quickAction”“text”或“plugin”），已跳过。</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} 不是 "{0}.png"（icons\ 中的图片）；将使用该图标</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" 应为文本；已忽略</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} 不是图标代码 (E000-F8FF)；已使用默认图标</value></data>
@@ -918,7 +918,7 @@ API 密钥保存在 Windows Credential Locker 中，绝不会写入文件.</valu
   <data name="Bar_CustomSends" xml:space="preserve"><value>发送文本</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>删除按钮 "{0}"？</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>请输入标签。</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>请选择快速操作或输入文本。</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>请选择快捷操作、输入文本或指定插件 ID。</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>该快速操作名称无效。</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>已有 24 个自定义按钮，请先删除一个。</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>左下分组已满 (40 个项目)，请先腾出空间。</value></data>
@@ -1076,4 +1076,30 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>用得最多的限制</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>短期限制（5 小时或每分钟）</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>每周限制</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>插件</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>从插件添加</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>无法读取 {0}（{1}）</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} 不可用。请在“设置 › 插件”中确认具有该 ID 的文本插件已启用。</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>没有报告读数。</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>安装示例</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>插件协议（README）</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>未安装任何插件。</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID：{0}
+功能：{1}
+命令：{2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>最近的错误：{0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>启用 {0}？</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>此程序将以你的 Windows 权限运行。请仅在信任该程序时启用。</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>启用</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>插件已更改。请先检查详细信息，再启用。</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>示例已安装，保持关闭（{0}）。</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>没有新的示例可安装。</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>示例插件的文件夹和文件必须位于本机，且不能是链接。</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>自定义按钮“{0}”的插件 ID 无效，已跳过。</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>插件文件夹 ID</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>打开“设置 › 插件”可以查看已安装的插件及其命令。“安装示例”会复制示例插件，并让它们保持关闭。插件会以你的 Windows 权限运行，因此请仅启用你信任的程序。
+打开“用量限制”可以查看已启用的仪表插件的读数。打开通知时，“Service status”示例会查询 Claude、OpenAI 和 GitHub 的服务状态。
+要附加来自已启用插件的文本，请在附件菜单中选择“从插件添加”，或使用已配置该插件 ID 的自定义按钮。发送前可以移除附件。</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>插件</value></data>
 </root>

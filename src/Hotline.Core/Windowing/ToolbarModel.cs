@@ -18,13 +18,17 @@ public enum Quadrant { BottomLeft, BottomCenter, BottomRight, TopLeft, TopCenter
 public sealed record ButtonStyle(double? Width = null, bool? Outline = null, bool? Filled = null, string? OutlineColor = null, bool? Fill = null);
 
 /// <summary>A user-defined button: runs the quick action of that name (a file in actions\) or inserts <see cref="Text"/>
-/// in the message box (and sends it when <see cref="Send"/>). Exactly one of the two is set. <see cref="IconFile"/> is
+/// in the message box (and sends it when <see cref="Send"/>), or attaches text from a plugin. Exactly one action is set. <see cref="IconFile"/> is
 /// its picture in icons\ (always "&lt;id&gt;.png", see <see cref="CustomIcons"/>), shown instead of the <see cref="Icon"/>
 /// glyph when it can be read; the glyph stays as the fallback. <see cref="Shortcut"/> optionally runs the same action
 /// while the panel has focus.</summary>
 public sealed record CustomButton(string Id, string Label, string Icon, string? QuickAction, string? Text, bool Send, string? IconFile = null,
     string? Shortcut = null)
 {
+    public string? Plugin { get; init; }
+
+    internal bool HasOneAction => (QuickAction is null ? 0 : 1) + (Text is null ? 0 : 1) + (Plugin is null ? 0 : 1) == 1;
+
     /// <summary>The user's binding when runtime validation disabled it. Written back unchanged.</summary>
     public string? RequestedShortcut { get; init; }
 }

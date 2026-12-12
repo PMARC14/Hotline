@@ -529,7 +529,7 @@ Từ chối:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Nút tùy chỉnh "{0}" có ID tích hợp sẵn; đã bỏ qua</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Nút tùy chỉnh "{0}" phải là một đối tượng; đã bỏ qua</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Nút tùy chỉnh "{0}": "quickAction" phải là tên tệp trong actions\ (chữ cái, chữ số, _ và -, tối đa {1} ký tự); đã bỏ qua</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Nút tùy chỉnh "{0}" cần chính xác một trong hai giá trị "quickAction" hoặc "text"; đã bỏ qua</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Đã bỏ qua nút tùy chỉnh “{0}” vì nút phải có đúng một hành động (“quickAction”, “text” hoặc “plugin”).</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} không phải là "{0}.png" (hình ảnh trong icons\); biểu tượng được sử dụng</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" phải là văn bản; đã bỏ qua</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} không phải là mã biểu tượng (E000-F8FF); dùng biểu tượng mặc định</value></data>
@@ -918,7 +918,7 @@ Khóa API được lưu giữ trong Windows Credential Locker, không bao giờ 
   <data name="Bar_CustomSends" xml:space="preserve"><value>Gửi văn bản</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Xóa nút "{0}"?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Nhập nhãn.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Chọn một thao tác nhanh hoặc nhập văn bản.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Hãy chọn một thao tác nhanh, nhập văn bản hoặc chỉ định mã plugin.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Tên thao tác nhanh đó không hợp lệ.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Đã có 24 nút tùy chỉnh; hãy xóa một nút trước.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>Nhóm dưới bên trái đã đầy (40 mục); hãy tạo chỗ trống ở đó trước.</value></data>
@@ -1076,4 +1076,30 @@ Mô hình cục bộ, API Gemini và máy chủ không báo giới hạn sẽ kh
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Giới hạn đầy nhất</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Giới hạn ngắn (5 giờ, hoặc mỗi phút)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Giới hạn hằng tuần</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Plugin</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>Từ một plugin</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>Không đọc được {0} ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} không khả dụng. Hãy kiểm tra trong Cài đặt › Plugin xem có plugin văn bản đã bật mang mã này hay không.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Chưa có số liệu.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Cài đặt mẫu</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Giao thức plugin (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Chưa cài đặt plugin nào.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>Mã: {0}
+Chức năng: {1}
+Lệnh: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Lỗi gần nhất: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>Bật {0}?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Chương trình này chạy với quyền Windows của bạn. Chỉ bật nếu bạn tin cậy chương trình.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Bật</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>Plugin đã thay đổi. Hãy xem lại thông tin trước khi bật.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Đã cài đặt và giữ các mẫu ở trạng thái tắt ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Không có mẫu mới để cài đặt.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Thư mục và tệp của plugin mẫu phải nằm trên máy và không được là liên kết.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>Đã bỏ qua nút tùy chỉnh “{0}” vì mã plugin không hợp lệ.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>Mã thư mục plugin</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Mở Cài đặt › Plugin để xem các plugin đã cài và lệnh chạy tương ứng. “Cài đặt mẫu” sao chép các plugin mẫu và giữ chúng ở trạng thái tắt. Chỉ bật chương trình bạn tin cậy vì chúng chạy với quyền Windows của bạn.
+Mở Giới hạn sử dụng để xem số liệu từ các plugin đo lường đã bật. Mẫu “Service status” kiểm tra Claude, OpenAI và GitHub khi bạn mở thông báo.
+Để đính kèm văn bản từ một plugin đã bật, chọn “Từ một plugin” trong menu đính kèm hoặc dùng nút tùy chỉnh đã cấu hình với mã plugin. Bạn có thể gỡ tệp đính kèm trước khi gửi.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Plugin</value></data>
 </root>

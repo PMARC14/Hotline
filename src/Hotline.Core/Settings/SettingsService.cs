@@ -76,6 +76,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         CopyInto(fromDisk.Window, Current.Window);
         CopyInto(fromDisk.General, Current.General);
         CopyInto(fromDisk.Tools, Current.Tools);
+        CopyInto(fromDisk.Plugins, Current.Plugins);
         MergeChat(fromDisk.Chat, Current.Chat);
         Current.SchemaVersion = fromDisk.SchemaVersion;
         store.AcceptBaseline(Current, baseline);

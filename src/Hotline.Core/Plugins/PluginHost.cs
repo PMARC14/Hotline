@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Hotline.Core.Chat;
 using Hotline.Core.Platform;
 using Hotline.Core.Processes;
 
@@ -17,7 +18,10 @@ public abstract record TextAnswer
 {
     private TextAnswer() { }
 
-    public sealed record Success(string Title, string Text) : TextAnswer;
+    public sealed record Success(string Title, string Text) : TextAnswer
+    {
+        public Attachment ToAttachment() => new(Ids.New(), Title, AttachmentKind.Text, "text/plain", Encoding.UTF8.GetBytes(Text));
+    }
     public sealed record Failure(PluginError Error) : TextAnswer;
 }
 
@@ -66,6 +70,7 @@ public static partial class PluginHost
     private static async Task<(string? Text, PluginError? Error)> AskAsync(PluginManifest manifest, string folder, string request, TimeSpan timeout,
         CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         timeout = timeout < MinTimeout ? MinTimeout : timeout > MaxTimeout ? MaxTimeout : timeout;
         PluginError TimeoutError() => new(PluginErrorKind.TimedOut, $"{manifest.Name} did not answer within {timeout.TotalSeconds:0} s");
         var program = CommandResolver.Find(manifest.Command, folder, Environment.GetEnvironmentVariable("PATH"),
@@ -174,9 +179,9 @@ public static partial class PluginHost
                     System.Globalization.DateTimeStyles.AssumeUniversal, out var at) ? at : null;
                 meters.Add(new Meter(label, fraction, PluginText.Clean(String(m, "detail"), MaxDetail), resets));
             }
-            return new(meters, null);
+            return meters.Count == 0 && list.GetArrayLength() > 0 ? new([], "the plugin's answer has no meters") : new(meters, null);
         }
-        catch (JsonException) { return new([], "the plugin's answer is not JSON"); }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return new([], "the plugin's answer is not JSON"); }
     }
 
     private static TextAnswer ParseText(string line)

@@ -529,7 +529,7 @@
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Користувацька кнопка "{0}" має вбудований ідентифікатор; проігноровано</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Користувацька кнопка "{0}" має бути об'єктом; проігноровано</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Власна кнопка "{0}": "quickAction" має бути назвою файлу в actions\ (літери, цифри, _ та -, не більше ніж {1} символів); проігноровано</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Для власної кнопки "{0}" потрібен лише один із параметрів: "quickAction" або "text"; проігноровано</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Користувацьку кнопку «{0}» пропущено, бо вона має містити рівно одну дію («quickAction», «text» або «plugin»).</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} не є "{0}.png" (зображення в icons\); використано піктограму</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" має бути текстом; проігноровано</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} не є кодом піктограми (E000-F8FF); використано стандартну піктограму</value></data>
@@ -918,7 +918,7 @@
   <data name="Bar_CustomSends" xml:space="preserve"><value>Надсилає текст</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Видалити кнопку "{0}"?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Введіть підпис.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Виберіть швидку дію або введіть текст.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Виберіть швидку дію, введіть текст або вкажіть ідентифікатор плагіна.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Ця назва швидкої дії неприпустима.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Уже є 24 власні кнопки; спочатку видаліть одну.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>Група внизу ліворуч заповнена (40 елементів); спочатку звільніть там місце.</value></data>
@@ -1076,4 +1076,30 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Найбільш заповнений ліміт</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Короткий ліміт (5 годин або на хвилину)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Тижневий ліміт</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Плагіни</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>З плагіна</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>Не вдалося прочитати дані з {0} ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>Плагін {0} недоступний. Перевірте в розділі «Налаштування › Плагіни», чи ввімкнено текстовий плагін із цим ідентифікатором.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Немає даних вимірювань.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Установити зразки</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Протокол плагінів (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Плагінів не встановлено.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>Ідентифікатор: {0}
+Можливості: {1}
+Команда: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Остання помилка: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>Увімкнути {0}?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Ця програма запускається з вашими дозволами Windows. Вмикайте її, лише якщо довіряєте їй.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Увімкнути</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>Плагін змінився. Перегляньте відомості про нього перед увімкненням.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Зразки встановлено й залишено вимкненими ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Немає нових зразків для встановлення.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Папки й файли зразків плагінів мають бути локальними та не можуть бути посиланнями.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>Користувацьку кнопку «{0}» пропущено через недійсний ідентифікатор плагіна.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>Ідентифікатор папки плагіна</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Відкрийте «Налаштування › Плагіни», щоб переглянути встановлені плагіни та їхні команди. «Установити зразки» копіює зразки плагінів і залишає їх вимкненими. Вмикайте лише програми, яким довіряєте, оскільки вони запускаються з вашими дозволами Windows.
+Відкрийте «Ліміти використання», щоб побачити показники ввімкнених плагінів. Зразок «Service status» перевіряє Claude, OpenAI та GitHub, коли ви відкриваєте сповіщення.
+Щоб прикріпити текст із ввімкненого плагіна, виберіть «З плагіна» в меню вкладень або скористайтеся користувацькою кнопкою з його ідентифікатором. Перед надсиланням можна видалити вкладення.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Плагіни</value></data>
 </root>

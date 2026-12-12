@@ -36,10 +36,10 @@ internal sealed class NoticeArea(PopupWindow popup, FileLog log)
 
     /// <summary>A bar that stays until <see cref="Remove"/> with the same tag (replaces an earlier one with that tag).</summary>
     public void ShowTagged(string tag, string? title, string message, InfoBarSeverity severity, bool closable = false,
-        (string Text, Action Click)? action = null, (string Text, Action Click)? second = null)
+        (string Text, Action Click)? action = null, (string Text, Action Click)? second = null, UIElement? content = null)
     {
         Remove(tag);
-        var bar = new InfoBar { Tag = tag, IsOpen = true, IsClosable = closable, Severity = severity, Title = title ?? "", Message = message };
+        var bar = new InfoBar { Tag = tag, IsOpen = true, IsClosable = closable, Severity = severity, Title = title ?? "", Message = message, Content = content };
         Button Make((string Text, Action Click) a)
         {
             var button = new Button { Content = a.Text };

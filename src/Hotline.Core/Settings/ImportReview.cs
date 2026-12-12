@@ -129,7 +129,7 @@ internal static class ImportReview
         var installed = Plugins.PluginCatalog.Find(Path.Combine(rootDirectory, "plugins"), enabled).ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
         blocks.Add("settings.json › plugins.enabled\n" + string.Join("\n", enabled.Select(id =>
             installed.TryGetValue(id, out var p) && p.Manifest is { } m
-                ? $"  {id}: {m.Command} {string.Join(' ', m.Args)}".TrimEnd()
+                ? $"  {id}: {m.CommandLine} [{string.Join(", ", m.ProvidesList)}]"
                 : $"  {id}: (not installed)")));
     }
 

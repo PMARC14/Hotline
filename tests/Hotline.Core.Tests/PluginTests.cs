@@ -135,6 +135,46 @@ public sealed class PluginTests : TempDirTest
     }
 
     [Fact]
+    public async Task Service_status_sample_uses_the_rollup_and_incident_name_without_network()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var samples = RepoFile("samples", "plugins");
+        PluginSamples.Install(samples, Plugins, "service-status");
+        var folder = Path.Combine(Plugins, "service-status");
+        File.WriteAllText(Path.Combine(folder, "mock.ps1"), """
+            function Invoke-RestMethod($Uri, $TimeoutSec, $MaximumRedirection) {
+                switch -Exact ($Uri) {
+                    'https://status.claude.com/api/v2/status.json' {
+                        @{ status = @{ indicator = 'none'; description = 'All Systems Operational' } }
+                    }
+                    'https://status.openai.com/api/v2/status.json' {
+                        @{ status = @{ indicator = 'major'; description = 'Service degraded' } }
+                    }
+                    'https://status.openai.com/api/v2/incidents/unresolved.json' {
+                        @{ incidents = @(@{ name = 'Elevated error rates' }) }
+                    }
+                    default { throw 'unavailable' }
+                }
+            }
+            & (Join-Path $PSScriptRoot 'status.ps1')
+            """);
+        var manifest = Manifest(folder);
+        var answer = await PluginHost.MetersAsync(manifest with { Args = [.. manifest.Args.SkipLast(1), "mock.ps1"] },
+            folder, TimeSpan.FromSeconds(15), Ct);
+
+        Assert.Null(answer.Problem);
+        Assert.Collection(answer.Meters,
+            meter => Assert.Equal(new("Claude", null, "All Systems Operational", null), meter),
+            meter => Assert.Equal(new("OpenAI", 0.67, "Elevated error rates", null), meter),
+            meter => Assert.Equal(new("GitHub", null, "Status unavailable", null), meter));
+        Assert.True(File.Exists(Path.Combine(folder, "README.md")));
+        Assert.DoesNotContain("service-status", PluginSamples.Plan(samples, Plugins));
+        Assert.Throws<IOException>(() => PluginSamples.Install(samples, Plugins, "service-status"));
+        Assert.True(File.Exists(Path.Combine(folder, "mock.ps1")));
+        Assert.Single(Directory.GetDirectories(Plugins));
+    }
+
+    [Fact]
     public async Task A_text_answer_keeps_line_breaks_and_spacing_after_cleaning()
     {
         if (!OperatingSystem.IsWindows()) return;

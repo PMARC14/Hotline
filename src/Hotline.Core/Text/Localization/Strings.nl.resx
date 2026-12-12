@@ -529,7 +529,7 @@ Weigeren:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Aangepaste knop "{0}" heeft een ingebouwde id; genegeerd</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Aangepaste knop "{0}" moet een object zijn; genegeerd</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Aangepaste knop "{0}": "quickAction" moet de naam zijn van een bestand in actions\ (letters, cijfers, _ en -, maximaal {1} tekens); genegeerd</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Aangepaste knop "{0}" vereist precies één van "quickAction" en "text"; genegeerd</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>De aangepaste knop ‘{0}’ is overgeslagen omdat er precies één actie moet zijn (‘quickAction’, ‘text’ of ‘plugin’).</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} is niet "{0}.png" (een afbeelding in icons\); het pictogram wordt gebruikt</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" moet tekst zijn; genegeerd</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} is geen pictogramcode (E000-F8FF); het standaardpictogram wordt gebruikt</value></data>
@@ -918,7 +918,7 @@ API-sleutels worden bewaard in Windows Credential Locker, nooit in een bestand.<
   <data name="Bar_CustomSends" xml:space="preserve"><value>Verzendt tekst</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Knop "{0}" verwijderen?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Voer een label in.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Kies een snelle actie of voer tekst in.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Kies een snelle actie, voer tekst in of geef een plug-in-ID op.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Die naam voor de snelle actie is niet geldig.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Er zijn al 24 aangepaste knoppen; verwijder er eerst een.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>De groep linksonder is vol (40 items); maak daar eerst ruimte.</value></data>
@@ -1076,4 +1076,30 @@ Lokale modellen, de Gemini-API en servers die geen limieten melden tonen de ring
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>De volste limiet</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>De korte limiet (5 uur, of per minuut)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>De weeklimiet</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Plug-ins</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>Uit een plug-in</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>Kon {0} niet lezen ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} is niet beschikbaar. Controleer in Instellingen › Plug-ins of er een tekstplug-in met die ID is ingeschakeld.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Geen meetwaarden gemeld.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Voorbeelden installeren</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Plug-inprotocol (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Er zijn geen plug-ins geïnstalleerd.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID: {0}
+Functies: {1}
+Opdracht: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Laatste fout: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>{0} inschakelen?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Dit programma wordt uitgevoerd met jouw Windows-machtigingen. Schakel het alleen in als je het vertrouwt.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Inschakelen</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>De plug-in is gewijzigd. Controleer de gegevens voordat je hem inschakelt.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Voorbeelden geïnstalleerd en uitgeschakeld gelaten ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Er zijn geen nieuwe voorbeelden om te installeren.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Mappen en bestanden van voorbeeldplug-ins moeten lokaal zijn en mogen geen koppelingen zijn.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>De aangepaste knop ‘{0}’ is overgeslagen vanwege een ongeldige plug-in-ID.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>ID van de plug-inmap</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Open Instellingen › Plug-ins om de geïnstalleerde plug-ins en hun opdrachten te bekijken. ‘Voorbeelden installeren’ kopieert voorbeeldplug-ins en laat ze uitgeschakeld. Schakel alleen programma’s in die je vertrouwt, want ze worden uitgevoerd met jouw Windows-machtigingen.
+Open Gebruikslimieten om meetwaarden van ingeschakelde plug-ins te bekijken. Het voorbeeld ‘Service status’ controleert Claude, OpenAI en GitHub wanneer je de melding opent.
+Kies ‘Uit een plug-in’ in het bijlagenmenu of gebruik een aangepaste knop met de ID van een ingeschakelde tekstplug-in. Je kunt de bijlage verwijderen voordat je het bericht verstuurt.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Plug-ins</value></data>
 </root>

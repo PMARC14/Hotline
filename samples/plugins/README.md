@@ -1,15 +1,19 @@
 # Hotline plugins
 
 A plugin is a small program Hotline runs when it needs something from it. It never runs inside Hotline, so any language works
-and a broken plugin can't crash the app. `hello/` is the smallest one; `usage-meter/` (to come) is the real example.
+and a broken plugin can't crash the app. [Hello](hello/) shows both capabilities. [Service status](service-status/README.md)
+shows how to fetch and display public service status.
 
 ## Install one
 
-1. Copy its folder to `%USERPROFILE%\.hotline\plugins\<id>\` (for example `plugins\hello\`).
-2. Add the folder name to `plugins.enabled` in `settings.json`: `"plugins": { "enabled": ["hello"] }`.
+1. In **Settings › Plugins**, choose **Install samples** or open the plugins folder and copy your own plugin to
+   `%USERPROFILE%\.hotline\plugins\<id>\` (for example `plugins\hello\`).
+2. Turn it on in **Settings › Plugins** and confirm its command line. The equivalent in `settings.json` is to add the
+   folder ID to `plugins.enabled`, for example `"plugins": { "enabled": ["hello"] }`.
 
 Nothing in the plugins folder runs unless it is listed there. A plugin id is a plain folder name: letters, digits, `-` and `_`.
-Importing a settings backup that turns a plugin on asks first and shows its command line.
+Installing samples leaves their switches off. Importing a settings backup that enables a plugin asks first and shows its
+command line and capabilities.
 
 ## plugin.json
 

@@ -529,7 +529,7 @@ Refuser :
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Le bouton personnalisé "{0}" a un ID intégré ; ignoré</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Le bouton personnalisé "{0}" doit être un objet ; ignoré</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Bouton personnalisé "{0}" : "quickAction" doit être le nom d'un fichier dans actions\ (lettres, chiffres, _ et -, au maximum {1} caractères) ; ignoré</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Le bouton personnalisé "{0}" requiert exactement l'un de "quickAction" et "text" ; ignoré</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Le bouton personnalisé « {0} » doit définir une seule action (« quickAction », « text » ou « plugin »). Il a été ignoré.</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} n'est pas "{0}.png" (une image dans icons\) ; l'icône est utilisée</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" doit être du texte ; ignoré</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} n'est pas un code d'icône (E000-F8FF) ; l'icône par défaut est utilisée</value></data>
@@ -918,7 +918,7 @@ Les clés API sont stockées dans Windows Credential Locker, jamais dans un fich
   <data name="Bar_CustomSends" xml:space="preserve"><value>Envoie du texte</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Supprimer le bouton "{0}" ?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Entrez un libellé.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Choisissez une action rapide ou entrez du texte.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Choisissez une action rapide, saisissez du texte ou indiquez un identifiant d’extension.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Ce nom d'action rapide n'est pas valide.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Il y a déjà 24 boutons personnalisés ; supprimez-en un d'abord.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>Le groupe en bas à gauche est plein (40 éléments) ; faites de la place d'abord.</value></data>
@@ -1076,4 +1076,30 @@ Les modèles locaux, l'API Gemini et les serveurs qui n'indiquent aucune limite 
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>La limite la plus remplie</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>La limite courte (5 heures, ou par minute)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>La limite hebdomadaire</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Extensions</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>Depuis une extension</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>Impossible de lire {0} ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} est indisponible. Vérifiez dans Paramètres › Extensions qu’une extension de texte portant cet identifiant est activée.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Aucune mesure disponible.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Installer les exemples</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Protocole des extensions (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Aucune extension installée.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>Identifiant : {0}
+Fonctionnalités : {1}
+Commande : {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Dernière erreur : {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>Activer {0} ?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Ce programme s’exécute avec vos autorisations Windows. Activez-le uniquement si vous lui faites confiance.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Activer</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>L’extension a changé. Vérifiez ses informations avant de l’activer.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Exemples installés et désactivés ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Aucun nouvel exemple à installer.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Les dossiers et fichiers des exemples d’extensions doivent être locaux et ne peuvent pas être des liens.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>Le bouton personnalisé « {0} » a été ignoré, car son identifiant d’extension est invalide.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>Identifiant du dossier de l’extension</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Ouvrez Paramètres › Extensions pour voir les extensions installées et leurs commandes. « Installer les exemples » copie les extensions d’exemple en les laissant désactivées. Activez uniquement les programmes auxquels vous faites confiance, car ils s’exécutent avec vos autorisations Windows.
+Ouvrez les limites d’utilisation pour voir les mesures des extensions activées. L’exemple « Service status » vérifie Claude, OpenAI et GitHub à l’ouverture de l’avis.
+Pour joindre du texte provenant d’une extension activée, choisissez « Depuis une extension » dans le menu des pièces jointes ou utilisez un bouton personnalisé configuré avec son identifiant. Vous pouvez retirer la pièce jointe avant l’envoi.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Extensions</value></data>
 </root>

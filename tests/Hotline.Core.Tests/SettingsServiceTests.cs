@@ -6,6 +6,21 @@ namespace Hotline.Core.Tests;
 public sealed class SettingsServiceTests : TempDirTest
 {
     private readonly SettingsFileSystem _files = new();
+
+    [Fact]
+    public void Reload_applies_and_removes_plugin_enablement_in_place()
+    {
+        var service = New(out var store);
+        var enabled = service.Current.Plugins.Enabled;
+        var disk = store.Load();
+        disk.Plugins.Enabled = ["hello"];
+
+        Assert.True(service.Reload(disk));
+        Assert.Same(enabled, service.Current.Plugins.Enabled);
+        Assert.Equal(["hello"], enabled);
+        Assert.True(service.Reload(store.Load(), force: true));
+        Assert.Empty(enabled);
+    }
     [Theory]
     [InlineData("{}")]
     [InlineData("{\"window\":{\"theme\":\"dark\"}}")]

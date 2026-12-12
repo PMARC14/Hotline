@@ -31,7 +31,8 @@ internal sealed partial class ToolbarQuadrantEditor
             text.Children.Add(new TextBlock
             {
                 FontSize = 12, Opacity = 0.7, TextTrimming = TextTrimming.CharacterEllipsis,
-                Text = b.QuickAction is { } action ? L.F(Strings.Bar_CustomRuns, action) : b.Send ? Strings.Bar_CustomSends : Strings.Bar_CustomInserts,
+                Text = b.Plugin is { } plugin ? $"{Strings.Plugin_AttachMenu} ({plugin})"
+                    : b.QuickAction is { } action ? L.F(Strings.Bar_CustomRuns, action) : b.Send ? Strings.Bar_CustomSends : Strings.Bar_CustomInserts,
             });
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { edit, delete } };
             Grid.SetColumn(text, 1);
