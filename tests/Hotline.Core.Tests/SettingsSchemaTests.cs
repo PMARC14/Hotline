@@ -16,6 +16,13 @@ public class SettingsSchemaTests
     }
 
     [Fact]
+    public void The_fallback_hotkey_applies_live()
+    {
+        var item = Assert.IsType<HotkeyItem>(SettingsSchema.Items.Single(i => i.Header == nameof(Hotline.Core.Text.Localization.Strings.Set_Hotkey)));
+        Assert.False(item.RequiresRestart);
+    }
+
+    [Fact]
     public void Toggles_round_trip()
     {
         foreach (var t in SettingsSchema.Items.OfType<ToggleItem>())
