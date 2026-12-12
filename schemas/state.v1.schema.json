@@ -176,8 +176,8 @@
       "properties": {
         "monitor": {
           "type": ["string", "null"],
-          "default": "active",
-          "description": "Target monitor: 'active', 'primary', or device name (unit: monitor identifier)."
+          "default": "mouse",
+          "description": "Monitor target: 'mouse' (under the pointer), 'active' (the app last used), 'primary', or device name (unit: monitor identifier)."
         },
         "x": {
           "type": ["number", "null"],
@@ -213,7 +213,7 @@
         "launch": {
           "type": "string",
           "pattern": "^[0-9a-fA-F]{64}$",
-          "description": "SHA-256 hex digest of server command, args and cwd (unit: SHA-256 hex)."
+          "description": "SHA-256 hex digest of the server command, args, cwd and env, plus a fingerprint of the Locker credentials it receives (unit: SHA-256 hex)."
         },
         "at": {
           "type": "string",

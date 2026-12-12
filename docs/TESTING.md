@@ -173,7 +173,8 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
   - Claude Code and Codex: after one answer the ring fills, and Ctrl+Shift+L lists 5 hours and Weekly with reset times.
   - agy: opening it shows "No reading yet", then fills within a few seconds (one `agy -p /usage`, no model turn).
   - Claude API key: per-minute Requests and Tokens appear after an answer.
-  - Local model or Gemini API: the item disappears from the bar; in the ⋯ menu it is greyed out.
+  - Local model or Gemini API: the item disappears from the bar; in the ⋯ menu it is greyed out, and hovering it (or
+    Narrator) gives "This connection reports no usage limits."
   - Rename the `claude` CLI path in its connection: Refresh shows "wasn't found", and the last ring stays, dimmed.
   - No console window or agy updater window opens; with the panel hidden, Task Manager shows no `claude`, `codex` or
     `agy` started by Hotline.
