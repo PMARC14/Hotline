@@ -57,7 +57,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     private async Task PickFilesAsync()
     {
         var picker = new FileOpenPicker { ViewMode = PickerViewMode.List, SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
-        picker.FileTypeFilter.Add("*");
+        picker.FileTypeFilter.Add("*"); // Includes Office documents and files identified by content type alone.
         WinRT.Interop.InitializeWithWindow.Initialize(picker, popup.Hwnd);
         IReadOnlyList<StorageFile> files = [];
         using (popup.Modal())
@@ -207,6 +207,8 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     {
         try
         {
+            if (OfficeText.Supports(Path.GetExtension(name)))
+                return await Task.Run(() => AttachmentFactory.FromBytes(name, mime, data, Limits));
             return AttachmentFactory.IsImage(name, mime)
                 ? await AttachmentFactory.FromImageAsync(name, data, Limits,
                     bytes => ImageProcessor.NormalizeAsync(bytes, settings.Chat.MaxImagePixels))

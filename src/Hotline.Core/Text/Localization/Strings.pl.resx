@@ -1083,4 +1083,5 @@ Modele lokalne, API Gemini i serwery, które nie podają limitów, nie pokazują
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Najbardziej wykorzystany limit</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Krótki limit (5 godzin lub na minutę)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Limit tygodniowy</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>Plik {0} przekracza limity dla załączników pakietu Office.</value></data>
 </root>

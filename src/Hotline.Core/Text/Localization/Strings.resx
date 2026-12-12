@@ -1083,4 +1083,5 @@ Local models, the Gemini API and servers that report no limits don't show the ri
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>The fullest limit</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>The short limit (5 hours, or per minute)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>The weekly limit</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} exceeds the Office attachment limits.</value></data>
 </root>

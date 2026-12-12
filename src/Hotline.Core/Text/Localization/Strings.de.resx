@@ -1083,4 +1083,5 @@ Lokale Modelle, die Gemini-API und Server, die keine Limits melden, zeigen den R
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Das vollste Limit</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Das kurze Limit (5 Stunden oder pro Minute)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Das Wochenlimit</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} überschreitet die Größen- oder Eintragsgrenze für Office-Anhänge.</value></data>
 </root>

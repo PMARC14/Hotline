@@ -1083,4 +1083,5 @@ Los modelos locales, la API de Gemini y los servidores que no informan de límit
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>El límite más lleno</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>El límite corto (5 horas o por minuto)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>El límite semanal</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} supera los límites para archivos de Office adjuntos.</value></data>
 </root>

@@ -1083,4 +1083,5 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Найбільш заповнений ліміт</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Короткий ліміт (5 годин або на хвилину)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Тижневий ліміт</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>Файл {0} перевищує обмеження для вкладень Office.</value></data>
 </root>
