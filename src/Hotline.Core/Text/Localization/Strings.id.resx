@@ -529,7 +529,7 @@ Tolak:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Tombol kustom "{0}" memiliki ID bawaan; diabaikan</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Tombol kustom "{0}" harus berupa objek; diabaikan</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Tombol kustom "{0}": "quickAction" harus berupa nama file di actions\ (huruf, angka, _ dan -, maksimal {1} karakter); diabaikan</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Tombol kustom "{0}" memerlukan salah satu dari "quickAction" atau "text"; diabaikan</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Tombol kustom “{0}” dilewati karena harus memiliki tepat satu tindakan (“quickAction”, “text”, atau “plugin”).</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} bukan "{0}.png" (gambar di icons\); ikon digunakan</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" harus berupa teks; diabaikan</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} bukan kode ikon (E000-F8FF); ikon default digunakan</value></data>
@@ -918,7 +918,7 @@ Kunci API disimpan di Windows Credential Locker, tidak pernah di dalam file.</va
   <data name="Bar_CustomSends" xml:space="preserve"><value>Mengirim teks</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Hapus tombol "{0}"?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Masukkan label.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Pilih aksi cepat atau masukkan teks.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Pilih tindakan cepat, masukkan teks, atau tentukan ID plugin.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Nama aksi cepat tersebut tidak valid.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Sudah ada 24 tombol kustom; hapus satu terlebih dahulu.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>Grup kiri bawah penuh (40 item); beri ruang di sana terlebih dahulu.</value></data>
@@ -1076,4 +1076,30 @@ Model lokal, API Gemini, dan server yang tidak melaporkan batas tidak menampilka
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Batas yang paling penuh</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Batas pendek (5 jam, atau per menit)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Batas mingguan</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Plugin</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>Dari plugin</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>Tidak dapat membaca {0} ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} tidak tersedia. Periksa Pengaturan › Plugin untuk memastikan plugin teks dengan ID tersebut aktif.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Tidak ada hasil pengukuran.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Pasang contoh</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Protokol plugin (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Belum ada plugin yang terpasang.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID: {0}
+Kemampuan: {1}
+Perintah: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Kesalahan terakhir: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>Aktifkan {0}?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Program ini berjalan dengan izin Windows Anda. Aktifkan hanya jika Anda memercayainya.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Aktifkan</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>Plugin telah berubah. Tinjau rinciannya sebelum mengaktifkannya.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Contoh terpasang dan tetap nonaktif ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Tidak ada contoh baru untuk dipasang.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Folder dan file contoh plugin harus bersifat lokal dan tidak boleh berupa tautan.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>Tombol kustom “{0}” dilewati karena ID pluginnya tidak valid.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>ID folder plugin</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Buka Pengaturan › Plugin untuk melihat plugin yang terpasang beserta perintahnya. “Pasang contoh” menyalin plugin contoh dan membiarkannya nonaktif. Aktifkan hanya program yang Anda percayai karena program tersebut berjalan dengan izin Windows Anda.
+Buka Batas penggunaan untuk melihat hasil pengukuran dari plugin aktif. Contoh “Service status” memeriksa Claude, OpenAI, dan GitHub saat Anda membuka pemberitahuan.
+Untuk melampirkan teks dari plugin aktif, pilih “Dari plugin” di menu lampiran atau gunakan tombol kustom yang dikonfigurasi dengan ID pluginnya. Anda dapat menghapus lampiran sebelum mengirim.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Plugin</value></data>
 </root>

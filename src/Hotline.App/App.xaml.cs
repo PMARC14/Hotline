@@ -90,7 +90,7 @@ public partial class App : Application
         var activation = new DesktopActivation(_popup, _settingsService, log);
         _popup.IsOurProcess = job.Owns;
 
-        var services = new ChatServices(dataDir, privateDir, home, _popup, settings, _prompts!, _secrets!, job, log,
+        var services = new ChatServices(dataDir, privateDir, home, _popup, _settingsService, _prompts!, _secrets!, job, log,
             memory => CreateChatToolHost(dataDir, job, state, memory, settings));
         var backends = new BackendLifetime(services.Backends, () => _presenter?.IsBusy == true, log);
         InitializeChatPanel(dataDir, store, state, settings, services, backends);
@@ -100,7 +100,7 @@ public partial class App : Application
 
         var selfTests = new SelfTestLinks(_presenter!, () => _settingsHost, () => _toolHost, () => _odrPath, DataDirectory, log);
         activation.ConnectPresenter(_presenter!, selfTests);
-        InitializeSettingsWindow(dataDir, store, state, upgrade, settings, backends);
+        InitializeSettingsWindow(dataDir, store, state, upgrade, settings, backends, services.Plugins);
         activation.ConnectSettings(_settingsHost!);
         WatchConfiguration(dataDir, store, settings, services.Chat, backends);
 
@@ -116,10 +116,11 @@ public partial class App : Application
         ChatServices services, BackendLifetime backends)
     {
         var chat = services.Chat;
-        _presenter = new ChatPresenter(_popup!, chat, new AttachmentTray(new AttachmentLimits()), settings, store, _log!, dataDir, state)
+        _presenter = new ChatPresenter(_popup!, chat, new AttachmentTray(new AttachmentLimits()), settings, store, _log!, dataDir, state, services.Plugins)
         {
             UpdateSettings = change => _settingsService!.Update(change, UpdateSource.Automatic),
         };
+        _settingsService!.EnabledPluginsChanged += _presenter.RefreshPlugins;
         _popup!.BeforeShow = foreground =>
         {
             if (Interop.SelectionReader.Read(foreground, _settingsService!.Current.Chat.AttachSelection, _log!) is { } selection)

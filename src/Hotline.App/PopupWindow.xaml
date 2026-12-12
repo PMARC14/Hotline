@@ -151,10 +151,11 @@
                             FontFamily="Segoe Fluent Icons" FontSize="20" Content="&#xE710;" ToolTipService.ToolTip="{local:Loc Key=Popup_AddMenu}" AutomationProperties.Name="{local:Loc Key=Popup_AddMenu}"
                             VerticalAlignment="Bottom">
                         <Button.Flyout>
-                            <MenuFlyout Placement="TopEdgeAlignedLeft">
+                            <MenuFlyout x:Name="AttachMenu" x:FieldModifier="internal" Placement="TopEdgeAlignedLeft">
                                 <MenuFlyoutItem x:Name="AttachFilesItem" x:FieldModifier="internal" Text="{local:Loc Key=Popup_AttachFiles}">
                                     <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE723;" /></MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>
+                                <MenuFlyoutSubItem x:Name="AttachPluginItem" x:FieldModifier="internal" Text="{local:Loc Key=Plugin_AttachMenu}" />
                                 <MenuFlyoutItem x:Name="CaptureWindowItem" x:FieldModifier="internal" Text="{local:Loc Key=Bar_captureWindow}">
                                     <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE7C4;" /></MenuFlyoutItem.Icon>
                                 </MenuFlyoutItem>

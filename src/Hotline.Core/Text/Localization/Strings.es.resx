@@ -529,7 +529,7 @@ Denegar:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>El botón personalizado "{0}" tiene un ID integrado; ignorado</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>El botón personalizado "{0}" debe ser un objeto; ignorado</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Botón personalizado "{0}": "quickAction" debe ser el nombre de un archivo en actions\ (letras, dígitos, _ y -, como máximo {1} caracteres); se ignora</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>El botón personalizado "{0}" necesita exactamente uno de "quickAction" y "text"; se ignora</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Se omitió el botón personalizado «{0}» porque debe tener una única acción («quickAction», «text» o «plugin»).</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} no es "{0}.png" (una imagen en icons\); se usa el icono</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" debe ser texto; ignorado</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} no es un código de icono (E000-F8FF); se usa el icono predeterminado</value></data>
@@ -918,7 +918,7 @@ Las claves de API se guardan en Windows Credential Locker, nunca en un archivo.<
   <data name="Bar_CustomSends" xml:space="preserve"><value>Envía texto</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>¿Eliminar el botón "{0}"?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Escribe una etiqueta.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Elige una acción rápida o escribe texto.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Elige una acción rápida, escribe texto o indica el ID de un complemento.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Ese nombre de acción rápida no es válido.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Ya hay 24 botones personalizados; elimina uno primero.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>El grupo inferior izquierdo está lleno (40 elementos); haz espacio allí primero.</value></data>
@@ -1076,4 +1076,30 @@ Los modelos locales, la API de Gemini y los servidores que no informan de límit
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>El límite más lleno</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>El límite corto (5 horas o por minuto)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>El límite semanal</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Complementos</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>Desde un complemento</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>No se pudo leer {0} ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} no está disponible. Comprueba en Configuración › Complementos que haya un complemento de texto habilitado con ese ID.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>No se recibieron lecturas.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Instalar ejemplos</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Protocolo de complementos (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>No hay complementos instalados.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID: {0}
+Funciones: {1}
+Comando: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Último error: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>¿Habilitar {0}?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Este programa se ejecuta con tus permisos de Windows. Habilítalo solo si confías en él.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Habilitar</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>El complemento ha cambiado. Revisa sus detalles antes de habilitarlo.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Se instalaron los ejemplos y se dejaron desactivados ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>No hay ejemplos nuevos para instalar.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Las carpetas y los archivos de los ejemplos deben ser locales y no pueden ser enlaces.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>Se omitió el botón personalizado «{0}» porque su ID de complemento no es válido.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>ID de la carpeta del complemento</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Abre Configuración › Complementos para ver los complementos instalados y sus comandos. «Instalar ejemplos» copia los complementos de ejemplo y los deja desactivados. Habilita solo los programas en los que confíes, porque se ejecutan con tus permisos de Windows.
+Abre Límites de uso para ver las lecturas de los complementos de medidores habilitados. El ejemplo «Service status» consulta el estado de Claude, OpenAI y GitHub cuando abres el aviso.
+Para adjuntar texto de un complemento habilitado, elige «Desde un complemento» en el menú de adjuntos o usa un botón personalizado configurado con su ID. Puedes quitar el adjunto antes de enviar.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Complementos</value></data>
 </root>

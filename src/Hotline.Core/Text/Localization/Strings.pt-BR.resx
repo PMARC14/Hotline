@@ -529,7 +529,7 @@ Negar:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>O botão personalizado "{0}" tem um ID integrado; ignorado</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>O botão personalizado "{0}" deve ser um objeto; ignorado</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Botão personalizado "{0}": "quickAction" deve ser o nome de um arquivo em actions\ (letras, dígitos, _ e -, no máximo {1} caracteres); ignorado</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>O botão personalizado "{0}" precisa de exatamente um entre "quickAction" e "text"; ignorado</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>O botão personalizado “{0}” foi ignorado porque precisa ter uma única ação (“quickAction”, “text” ou “plugin”).</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} não é "{0}.png" (uma imagem em icons\); o ícone será usado</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" deve ser texto; ignorado</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} não é um código de ícone (E000-F8FF); o ícone padrão foi usado</value></data>
@@ -918,7 +918,7 @@ As chaves de API são mantidas no Windows Credential Locker, nunca em um arquivo
   <data name="Bar_CustomSends" xml:space="preserve"><value>Envia texto</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Excluir o botão "{0}"?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Insira um rótulo.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Escolha uma ação rápida ou insira um texto.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Escolha uma ação rápida, digite algum texto ou informe o ID de um plug-in.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Esse nome de ação rápida não é válido.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Já existem 24 botões personalizados; exclua um primeiro.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>O grupo inferior esquerdo está cheio (40 itens); libere espaço nele primeiro.</value></data>
@@ -1076,4 +1076,30 @@ Modelos locais, a API do Gemini e servidores que não informam limites não most
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>O limite mais cheio</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>O limite curto (5 horas, ou por minuto)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>O limite semanal</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Plug-ins</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>De um plug-in</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>Não foi possível ler {0} ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} está indisponível. Confira em Configurações › Plug-ins se há um plug-in de texto ativado com esse ID.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Nenhuma leitura recebida.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Instalar exemplos</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Protocolo de plug-ins (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Nenhum plug-in instalado.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID: {0}
+Recursos: {1}
+Comando: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Último erro: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>Ativar {0}?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Este programa é executado com as suas permissões do Windows. Só o ative se confiar nele.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Ativar</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>O plug-in foi alterado. Confira os dados antes de ativá-lo.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Exemplos instalados e mantidos desativados ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Não há novos exemplos para instalar.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>As pastas e os arquivos dos exemplos de plug-ins devem ser locais e não podem ser links.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>O botão personalizado “{0}” foi ignorado porque o ID do plug-in é inválido.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>ID da pasta do plug-in</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Abra Configurações › Plug-ins para ver os plug-ins instalados e seus comandos. “Instalar exemplos” copia os plug-ins de exemplo e os mantém desativados. Só ative programas de confiança, pois eles são executados com as suas permissões do Windows.
+Abra Limites de uso para ver as leituras dos plug-ins ativados. O exemplo “Service status” consulta o status de Claude, OpenAI e GitHub quando você abre o aviso.
+Para anexar texto de um plug-in ativo, escolha “De um plug-in” no menu de anexos ou use um botão personalizado configurado com o ID do plug-in. Você pode remover o anexo antes de enviar.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Plug-ins</value></data>
 </root>

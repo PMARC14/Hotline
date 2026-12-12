@@ -529,7 +529,7 @@
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>कस्टम बटन "{0}" में एक बिल्ट-इन ID है; अनदेखा किया गया</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>कस्टम बटन "{0}" एक ऑब्जेक्ट होना चाहिए; अनदेखा किया गया</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>कस्टम बटन "{0}": "quickAction" actions\ में किसी फ़ाइल का नाम होना चाहिए (अक्षर, अंक, _ और -, अधिकतम {1} वर्ण); अनदेखा किया गया</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>कस्टम बटन "{0}" के लिए "quickAction" और "text" में से ठीक एक होना आवश्यक है; अनदेखा किया गया</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>कस्टम बटन “{0}” को छोड़ दिया गया क्योंकि उसमें ठीक एक कार्रवाई (“quickAction”, “text” या “plugin”) होनी चाहिए।</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} "{0}.png" नहीं है (icons\ में एक चित्र); आइकन का उपयोग किया गया है</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" टेक्स्ट होना चाहिए; अनदेखा किया गया</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} कोई आइकन कोड नहीं है (E000-F8FF); डिफ़ॉल्ट आइकन का उपयोग किया गया है</value></data>
@@ -918,7 +918,7 @@ API कुंजियाँ Windows Credential Locker में रखी ज�
   <data name="Bar_CustomSends" xml:space="preserve"><value>टेक्स्ट भेजता है</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>बटन "{0}" हटाएँ?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>लेबल दर्ज करें।</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>कोई त्वरित क्रिया चुनें या कुछ टेक्स्ट दर्ज करें।</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>कोई त्वरित कार्रवाई चुनें, टेक्स्ट दर्ज करें या प्लगइन आईडी दें।</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>वह त्वरित क्रिया नाम मान्य नहीं है।</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>पहले से ही 24 कस्टम बटन हैं; पहले एक हटाएँ।</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>नीचे बायाँ समूह भरा हुआ है (40 आइटम); पहले वहाँ जगह बनाएँ।</value></data>
@@ -1076,4 +1076,30 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>सबसे भरी हुई सीमा</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>छोटी सीमा (5 घंटे, या प्रति मिनट)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>साप्ताहिक सीमा</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>प्लगइन</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>प्लगइन से</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>{0} को पढ़ा नहीं जा सका ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} उपलब्ध नहीं है। सेटिंग्स › प्लगइन में देखें कि इस आईडी वाला टेक्स्ट प्लगइन चालू है या नहीं।</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>कोई माप नहीं मिला।</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>नमूने इंस्टॉल करें</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>प्लगइन प्रोटोकॉल (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>कोई प्लगइन इंस्टॉल नहीं है।</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>आईडी: {0}
+क्षमताएँ: {1}
+कमांड: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>पिछली त्रुटि: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>{0} चालू करें?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>यह प्रोग्राम आपकी Windows अनुमतियों के साथ चलता है। इसे तभी चालू करें जब आपको इस पर भरोसा हो।</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>चालू करें</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>प्लगइन बदल गया है। इसे चालू करने से पहले इसका विवरण देखें।</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>नमूने इंस्टॉल हो गए हैं और बंद हैं ({0})।</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>इंस्टॉल करने के लिए कोई नया नमूना नहीं है।</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>नमूना प्लगइन के फ़ोल्डर और फ़ाइलें स्थानीय होनी चाहिए और लिंक नहीं हो सकतीं।</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>कस्टम बटन “{0}” को छोड़ दिया गया क्योंकि उसकी प्लगइन आईडी अमान्य है।</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>प्लगइन फ़ोल्डर की आईडी</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>इंस्टॉल किए गए प्लगइन और उनके कमांड देखने के लिए सेटिंग्स › प्लगइन खोलें। “नमूने इंस्टॉल करें” नमूना प्लगइन की कॉपी बनाता है और उन्हें बंद रखता है। सिर्फ़ उन्हीं प्रोग्रामों को चालू करें जिन पर भरोसा हो, क्योंकि वे आपकी Windows अनुमतियों के साथ चलते हैं।
+चालू मीटर प्लगइन के माप देखने के लिए उपयोग सीमाएँ खोलें। सूचना खोलने पर “Service status” नमूना Claude, OpenAI और GitHub की स्थिति जाँचता है।
+चालू प्लगइन से टेक्स्ट जोड़ने के लिए अटैचमेंट मेन्यू में “प्लगइन से” चुनें या उसकी आईडी वाला कस्टम बटन इस्तेमाल करें। भेजने से पहले आप अटैचमेंट हटा सकते हैं।</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>प्लगइन</value></data>
 </root>

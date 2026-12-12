@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Hotline.Core.Backends;
 using Hotline.Core.Chat;
+using Hotline.Core.Plugins;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 using Hotline.Core.State;
@@ -83,14 +84,14 @@ internal sealed class ChatPresenter
     internal ContinueIn? ContinueIn { get => _recent.ContinueIn; set => _recent.ContinueIn = value; }
 
     public ChatPresenter(PopupWindow popup, ChatController chat, AttachmentTray tray, HotlineSettings settings, SettingsStore store, FileLog log,
-        string dataDirectory, StateStore state)
+        string dataDirectory, StateStore state, PluginSession plugins)
     {
         (_popup, _chat, _settings, _store, _log, _dataDirectory, _state) = (popup, chat, settings, store, log, dataDirectory, state);
         _theme = new PanelTheme(settings, OpenLink);
         _notices = new NoticeArea(popup, log);
         _tasks = new UiTasks(log, _notices);
         var visuals = new AttachmentVisuals(_theme, _notices, log);
-        _attachments = new AttachmentPanel(popup, tray, settings, _notices, visuals, _theme, _tasks, log);
+        _attachments = new AttachmentPanel(popup, tray, settings, _notices, visuals, _theme, _tasks, log, plugins, () => chat.DestinationVersion);
         _transcript = new TranscriptView(popup, _theme, visuals, _notices, id => _tasks.Run("retry", () => RetryAsync(id)),
             () => (_settings.Chat.ThinkingIndicator, _settings.Chat.ThinkingDelayMs));
         var actions = new QuickActions(Path.Combine(dataDirectory, "actions"));
@@ -107,9 +108,10 @@ internal sealed class ChatPresenter
         _notifier = new AnswerNotifier(popup, settings, log);
         _exporter = new ChatExporter(popup, chat, settings, _notices, log, CurrentChatTitle);
         _meter = new ContextMeterView(popup, chat, settings, _notices);
-        _usage = new UsageMeterView(popup, chat, _notices, () => _settings.Chat.UsageRing);
+        _usage = new UsageMeterView(popup, chat, _notices, plugins, () => _settings.Chat.UsageRing, () => _settings.Chat.UsageMeter, _tasks);
         _recent.ExportRequested = id => _tasks.Run("export a chat", () => _exporter.ExportAsync(id));
-        _customButtons = new ToolbarCustomActions(_composer, actions, () => _attachments.Items.Count > 0, _notices, () => _tasks.Run("send", () => SendAsync(plain: true)), log);
+        _customButtons = new ToolbarCustomActions(_composer, actions, () => _attachments.Items.Count > 0, _notices,
+            () => _tasks.Run("send", () => SendAsync(plain: true)), _attachments.RequestPluginText, log);
         _selfTest = new PanelSelfTest(popup, _transcript, _composer, settings, log, OnChatEvent, () => { _lastLook = null; ApplyAppearance(); }, NewChat,
             (text, app) => _attachments.AttachSelection(text, app), () => _attachments.TakeAll())
         {
@@ -196,6 +198,8 @@ internal sealed class ChatPresenter
         _meter?.Refresh(); // a connection's contextWindow may have changed
         _usage?.Refresh(); // or its type
     }
+
+    public void RefreshPlugins() => _usage.RefreshPlugins();
 
     public void NewChat()
     {
@@ -599,6 +603,8 @@ internal sealed class ChatPresenter
                 if (_chat.Messages.Count == 0) _chatTitle = null; // the first message changes: so does the title
                 break;
             case ConversationReset:
+                _attachments.EndPluginRequests();
+                _usage.Close();
                 _draft.EditTarget = null;
                 _notices.Remove(EditTag);
                 _transcriptVersion++;

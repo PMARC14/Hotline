@@ -3,6 +3,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Hotline.App.Capture;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.Plugins;
 using Hotline.Core.Settings;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -20,11 +21,12 @@ namespace Hotline.App.Chat;
 /// step that turns images into text for models that can't see them.
 /// </summary>
 internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, HotlineSettings settings, NoticeArea notices,
-    AttachmentVisuals visuals, PanelTheme theme, UiTasks tasks, FileLog log)
+    AttachmentVisuals visuals, PanelTheme theme, UiTasks tasks, FileLog log, PluginSession plugins, Func<long> destinationVersion)
 {
     private static readonly AttachmentLimits Limits = new();
     private bool _regionCaptureOpen;
     private bool _ocrMissingNoted;
+    private CancellationTokenSource _draftPluginRequests = new();
 
     public IReadOnlyList<Attachment> Items => tray.Items;
 
@@ -34,6 +36,30 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         popup.Root.DragOver += Root_DragOver;
         popup.Root.Drop += Root_Drop;
         popup.AttachFilesItem.Click += (_, _) => tasks.Run("pick files", PickFilesAsync);
+        _ = new FlyoutHold(popup, popup.AttachMenu);
+        popup.Hiding += EndPluginRequests;
+        popup.AppWindow.Changed += (_, _) => { if (!popup.IsOnScreen) EndPluginRequests(); };
+        var menuVersion = 0;
+        popup.AttachMenu.Closed += (_, _) => menuVersion++;
+        popup.AttachMenu.Opening += (_, _) =>
+        {
+            var menu = popup.AttachPluginItem;
+            menu.Items.Clear();
+            menu.Visibility = Visibility.Collapsed;
+            var version = ++menuVersion;
+            tasks.Run("list text plugins", async () =>
+            {
+                await plugins.DiscoverAsync(CancellationToken.None);
+                if (version != menuVersion || !popup.IsOnScreen) return;
+                foreach (var plugin in plugins.TextChoices())
+                {
+                    var item = new MenuFlyoutItem { Text = plugin.Manifest!.Name };
+                    item.Click += (_, _) => RequestPluginText(plugin.Id);
+                    menu.Items.Add(item);
+                }
+                menu.Visibility = menu.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            });
+        };
         popup.CaptureWindowItem.Click += (_, _) => tasks.Run("capture window", () => CaptureAsync(window: true));
         popup.CaptureScreenItem.Click += (_, _) => tasks.Run("capture screen", () => CaptureAsync(window: false));
         popup.CaptureRegionItem.Click += (_, _) => tasks.Run("capture region", CaptureRegionAsync);
@@ -47,12 +73,29 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     /// <summary>Everything in the tray, which is then empty.</summary>
     public IReadOnlyList<Attachment> TakeAll()
     {
+        EndPluginRequests();
         var all = tray.TakeAll();
         Refresh();
         return all;
     }
 
     // ---- sources ------------------------------------------------------------------------------
+
+    public void RequestPluginText(string id) => tasks.Run("attach plugin text", async () =>
+    {
+        if (!popup.IsOnScreen) return;
+        var destination = destinationVersion();
+        var ct = _draftPluginRequests.Token;
+        PluginTextResult? result;
+        try { result = await plugins.RequestTextAsync(id, ct); }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+        if (ct.IsCancellationRequested || !popup.IsOnScreen || destination != destinationVersion() || result is null ||
+            (result.Plugin is { } plugin && !plugins.IsCurrent(plugin))) return;
+        if (result.Answer is TextAnswer.Success text)
+            Add(text.ToAttachment());
+        else if (PluginSession.TextNotice(id, result.Answer) is { } notice)
+            notices.Show(notice, InfoBarSeverity.Warning);
+    });
 
     private async Task PickFilesAsync()
     {
@@ -244,8 +287,17 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
 
     public void Consume(IReadOnlyList<Attachment> snapshot)
     {
+        EndPluginRequests();
         tray.Consume(snapshot);
         Refresh();
+    }
+
+    public void EndPluginRequests()
+    {
+        var old = _draftPluginRequests;
+        _draftPluginRequests = new CancellationTokenSource();
+        old.Cancel();
+        old.Dispose();
     }
 
     public bool Add(Attachment attachment)

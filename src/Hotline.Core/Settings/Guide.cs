@@ -8,7 +8,7 @@ public static class Guide
 {
     public static readonly IReadOnlyList<string> Sections =
     [
-        "Open", "Connections", "Attach", "Voice", "Actions", "Memory", "History", "Change", "Background", "Usage",
+        "Open", "Connections", "Attach", "Voice", "Actions", "Memory", "History", "Change", "Background", "Usage", "Plugins",
         "Move", "Direction", "Rows", "Shortcuts", "Sounds", "Files", "Upgrade", "Help",
     ];
 

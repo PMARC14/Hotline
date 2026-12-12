@@ -529,7 +529,7 @@ Zabroń:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Niestandardowy przycisk "{0}" ma wbudowany identyfikator; zignorowano</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Niestandardowy przycisk "{0}" powinien być obiektem; zignorowano</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Niestandardowy przycisk "{0}": "quickAction" musi być nazwą pliku w actions\ (litery, cyfry, _ i -, maksymalnie {1} znaków); zignorowano</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Niestandardowy przycisk "{0}" wymaga dokładnie jednej z właściwości "quickAction" lub "text"; zignorowano</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Pominięto przycisk niestandardowy „{0}”, ponieważ musi mieć dokładnie jedną akcję („quickAction”, „text” lub „plugin”).</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} to nie "{0}.png" (obraz w icons\); użyto ikony</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" powinno być tekstem; zignorowano</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} nie jest kodem ikony (E000-F8FF); użyto domyślnej ikony</value></data>
@@ -918,7 +918,7 @@ Klucze API są przechowywane w Windows Credential Locker, nigdy w pliku.</value>
   <data name="Bar_CustomSends" xml:space="preserve"><value>Wysyła tekst</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Usunąć przycisk "{0}"?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Wpisz etykietę.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Wybierz szybką akcję lub wpisz tekst.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Wybierz szybką akcję, wpisz tekst lub podaj identyfikator wtyczki.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Ta nazwa szybkiej akcji jest nieprawidłowa.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Są już 24 własne przyciski; najpierw usuń jeden.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>Dolna lewa grupa jest pełna (40 elementów); najpierw zrób tam miejsce.</value></data>
@@ -1076,4 +1076,30 @@ Modele lokalne, API Gemini i serwery, które nie podają limitów, nie pokazują
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Najbardziej wykorzystany limit</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Krótki limit (5 godzin lub na minutę)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Limit tygodniowy</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Wtyczki</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>Z wtyczki</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>Nie udało się odczytać danych z {0} ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>Wtyczka {0} jest niedostępna. Sprawdź w Ustawieniach › Wtyczki, czy włączono wtyczkę tekstową o tym identyfikatorze.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Brak odczytów.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Zainstaluj przykłady</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Protokół wtyczek (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Nie zainstalowano żadnych wtyczek.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>Identyfikator: {0}
+Funkcje: {1}
+Polecenie: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Ostatni błąd: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>Włączyć {0}?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Ten program działa z Twoimi uprawnieniami w systemie Windows. Włącz go tylko, jeśli mu ufasz.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Włącz</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>Wtyczka się zmieniła. Sprawdź jej szczegóły przed włączeniem.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Zainstalowano przykłady. Pozostały wyłączone ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Brak nowych przykładów do zainstalowania.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Foldery i pliki przykładowych wtyczek muszą być lokalne i nie mogą być dowiązaniami.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>Pominięto przycisk niestandardowy „{0}” z powodu nieprawidłowego identyfikatora wtyczki.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>Identyfikator folderu wtyczki</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>W Ustawieniach › Wtyczki znajdziesz zainstalowane wtyczki i ich polecenia. Opcja „Zainstaluj przykłady” kopiuje przykładowe wtyczki i pozostawia je wyłączone. Włączaj tylko programy, którym ufasz, ponieważ działają z Twoimi uprawnieniami w systemie Windows.
+Otwórz Limity użycia, aby zobaczyć odczyty włączonych wtyczek. Przykład „Service status” sprawdza stan usług Claude, OpenAI i GitHub po otwarciu komunikatu.
+Aby dołączyć tekst z włączonej wtyczki, wybierz „Z wtyczki” w menu załączników lub użyj przycisku niestandardowego skonfigurowanego z jej identyfikatorem. Przed wysłaniem możesz usunąć załącznik.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Wtyczki</value></data>
 </root>

@@ -12,6 +12,7 @@ public enum UpdateSource { Settings, Automatic }
 public sealed class SettingsService(SettingsStore store, HotlineSettings settings, FileLog log)
 {
     public HotlineSettings Current { get; } = settings;
+    public IReadOnlyList<string> EnabledPlugins { get; private set; } = Array.AsReadOnly(settings.Plugins.Enabled.ToArray());
 
     /// <summary>What reading settings.json and the connection files ignored (see <see cref="SettingsStore.SettingsProblems"/>).</summary>
     public IReadOnlyList<string> Problems => store.SettingsProblems;
@@ -20,6 +21,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     public string? FileError => store.SettingsError;
 
     public event Action? Changed;
+    public event Action? EnabledPluginsChanged;
     /// <summary>After a save that left something undone (a file that couldn't be backed up or written, two connections for one file): the problems.</summary>
     public event Action<IReadOnlyList<string>>? SaveFailed;
     /// <summary>After a reload from disk: ids of connections whose settings changed or that were removed.</summary>
@@ -57,6 +59,8 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         var baseline = store.BaselineFor(fromDisk);
         if (_unsaved && !force)
         {
+            PublishPluginEnablement(EnabledPlugins.Intersect(fromDisk.Plugins.Enabled, StringComparer.OrdinalIgnoreCase));
+            RemoveUnpublishedPlugins();
             if (_automatic.Count > 0) SaveCurrent(_automaticRemoved, baseline, writeVersion);
             return false;
         }
@@ -68,6 +72,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         if (_automatic.Count == 0 && Snapshot(fromDisk) == previous)
         {
             store.AcceptBaseline(Current, baseline);
+            PublishPluginEnablement(fromDisk.Plugins.Enabled);
             return false;
         }
         var before = Current.Chat.Connections.ToDictionary(b => b.Id, b => System.Text.Json.JsonSerializer.Serialize(b, options), StringComparer.OrdinalIgnoreCase);
@@ -76,6 +81,8 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         CopyInto(fromDisk.Window, Current.Window);
         CopyInto(fromDisk.General, Current.General);
         CopyInto(fromDisk.Tools, Current.Tools);
+        CopyInto(fromDisk.Plugins, Current.Plugins);
+        PublishPluginEnablement(Current.Plugins.Enabled);
         MergeChat(fromDisk.Chat, Current.Chat);
         Current.SchemaVersion = fromDisk.SchemaVersion;
         store.AcceptBaseline(Current, baseline);
@@ -144,7 +151,8 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
 
     /// <summary>
     /// Applies the change in memory and saves it. Returns what the save could not do (empty when all went well); the same list is
-    /// raised as <see cref="SaveFailed"/>. The change itself always applies in memory. Automatic changes queue without writing
+    /// raised as <see cref="SaveFailed"/>. Changes apply in memory, except plugin additions that could not be saved.
+    /// Automatic changes queue without writing
     /// while settings.json is unreadable; explicit Settings edits retain the backed-up replacement path.
     /// </summary>
     public IReadOnlyList<string> Update(Action<HotlineSettings> change, UpdateSource source = UpdateSource.Settings)
@@ -155,6 +163,8 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         if (fromDisk is null && source == UpdateSource.Automatic)
         {
             ApplyAutomatic(change);
+            RevokeDisabledPlugins();
+            RemoveUnpublishedPlugins();
             _automatic.Add(change);
             IReadOnlyList<string> deferred = [Strings.Settings_SaveDeferred];
             Changed?.Invoke();
@@ -177,6 +187,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
 
     private IReadOnlyList<string> SaveCurrent(IEnumerable<string> removed, SettingsBaseline baseline, long writeVersion)
     {
+        RevokeDisabledPlugins();
         IReadOnlyList<string> problems;
         // A removal that failed is retried with every later save until it succeeds; a connection added back stays.
         var alive = Current.Chat.Connections.Select(b => b.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -187,7 +198,11 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
             // A file that differs from its last-written hash is backed up before replacement.
             problems = store.Save(Current, baseline, _pendingRemoved, writeVersion);
             _unsaved = problems.Count > 0; // something was skipped: memory is ahead of the disk
-            if (!_unsaved) { _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear(); }
+            if (!_unsaved)
+            {
+                PublishPluginEnablement(Current.Plugins.Enabled);
+                _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear();
+            }
             foreach (var problem in problems) log.Info($"settings: {problem}");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -196,7 +211,25 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
             log.Error("saving settings failed", ex);
             problems = [ex.GetType().Name];
         }
-        if (problems.Count > 0) SaveFailed?.Invoke(problems);
+        if (problems.Count > 0)
+        {
+            RemoveUnpublishedPlugins();
+            SaveFailed?.Invoke(problems);
+        }
         return problems;
+    }
+
+    private void RevokeDisabledPlugins() =>
+        PublishPluginEnablement(EnabledPlugins.Intersect(Current.Plugins.Enabled, StringComparer.OrdinalIgnoreCase));
+
+    private void RemoveUnpublishedPlugins() =>
+        Current.Plugins.Enabled.RemoveAll(id => !EnabledPlugins.Contains(id, StringComparer.OrdinalIgnoreCase));
+
+    private void PublishPluginEnablement(IEnumerable<string> enabled)
+    {
+        var ids = enabled.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        if (EnabledPlugins.SequenceEqual(ids, StringComparer.OrdinalIgnoreCase)) return;
+        EnabledPlugins = Array.AsReadOnly(ids);
+        EnabledPluginsChanged?.Invoke();
     }
 }

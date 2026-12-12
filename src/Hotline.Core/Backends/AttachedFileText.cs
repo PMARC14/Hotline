@@ -36,7 +36,7 @@ public static partial class AttachedFileText
         return last >= start ? last : outside;
     }
 
-    private static int LongestBacktickRun(string s)
+    internal static int LongestBacktickRun(string s)
     {
         int longest = 0, run = 0;
         foreach (var c in s)

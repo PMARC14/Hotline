@@ -529,7 +529,7 @@
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>自訂按鈕 "{0}" 使用了內建 ID；已略過</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>自訂按鈕 "{0}" 應為物件；已略過</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>自訂按鈕 "{0}"："quickAction" 必須是 actions\ 中的檔案名稱（英文字母、數字、_ 與 -，最多 {1} 個字元）；已略過</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>自訂按鈕 "{0}" 必須在 "quickAction" 與 "text" 中擇一使用；已略過</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>自訂按鈕「{0}」必須且只能指定一個動作（「quickAction」、「text」或「plugin」），已略過。</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} 不是 "{0}.png"（icons\ 中的圖片）；將使用該圖示</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" 應為文字；已略過</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} 不是圖示代碼 (E000-F8FF)；已使用預設圖示</value></data>
@@ -918,7 +918,7 @@ API 金鑰儲存在 Windows Credential Locker 中，絕不存於檔案。</value
   <data name="Bar_CustomSends" xml:space="preserve"><value>傳送文字</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>確定要刪除按鈕 "{0}" 嗎？</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>請輸入標籤。</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>請選擇快速動作或輸入文字。</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>請選擇快速動作、輸入文字或指定外掛 ID。</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>該快速動作名稱無效。</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>已有 24 個自訂按鈕；請先刪除一個。</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>左下群組已滿 (40 個項目)；請先騰出空間。</value></data>
@@ -1076,4 +1076,30 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>用得最多的限制</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>短期限制（5 小時或每分鐘）</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>每週限制</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>外掛</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>從外掛加入</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>無法讀取 {0}（{1}）</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} 無法使用。請在「設定 › 外掛」中確認具有該 ID 的文字外掛已啟用。</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>沒有回報讀數。</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>安裝範例</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>外掛通訊協定（README）</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>未安裝任何外掛。</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID：{0}
+功能：{1}
+命令：{2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>最近的錯誤：{0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>啟用 {0}？</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>此程式會以你的 Windows 權限執行。請只在信任此程式時啟用。</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>啟用</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>外掛已變更。請先檢查詳細資料，再啟用。</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>範例已安裝，維持關閉（{0}）。</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>沒有新的範例可安裝。</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>範例外掛的資料夾和檔案必須位於本機，且不能是連結。</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>自訂按鈕「{0}」的外掛 ID 無效，已略過。</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>外掛資料夾 ID</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>開啟「設定 › 外掛」可查看已安裝的外掛及其命令。「安裝範例」會複製範例外掛，並讓它們維持關閉。外掛會以你的 Windows 權限執行，因此請只啟用你信任的程式。
+開啟「用量限制」可查看已啟用的儀表外掛的讀數。開啟通知時，「Service status」範例會查詢 Claude、OpenAI 和 GitHub 的服務狀態。
+若要附加已啟用外掛提供的文字，請在附件選單中選擇「從外掛加入」，或使用已設定該外掛 ID 的自訂按鈕。傳送前可以移除附件。</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>外掛</value></data>
 </root>

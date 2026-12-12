@@ -685,6 +685,76 @@ public sealed class SettingsPackageTests : TempDirTest
     }
 
     [Fact]
+    public void Settings_that_turn_on_a_plugin_ask_before_importing()
+    {
+        Put(Data, "settings.json", """{ "version": 1, "plugins": { "enabled": ["usage-meter"] } }""");
+        Put(Target, "plugins/usage-meter/plugin.json", """{ "version": 1, "name": "Usage", "command": "powershell.exe", "args": ["-File", "u.ps1"], "provides": ["meters"] }""");
+        Put(Target, "plugins/usage-meter/powershell.exe", "");
+        using var zip = Export(Data, [SettingsCategory.Settings], out _);
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Settings], _secrets);
+        Assert.True(plan.RequiresExecutionConfirmation);
+        var exe = Path.Combine(Target, "plugins", "usage-meter", "powershell.exe");
+        Assert.Contains($"""usage-meter: "{exe}" -File u.ps1 [meters]""", plan.ExecutionReview, StringComparison.Ordinal);
+        Assert.Null(SettingsPackage.Import(plan, Backups, executionConfirmed: true, Now).Error);
+        Assert.Equal(["usage-meter"], new SettingsStore(Target).Load().Plugins.Enabled);
+    }
+
+    [Theory]
+    [InlineData("other.exe", "one", "meters")]
+    [InlineData("tool.exe", "two", "meters")]
+    [InlineData("tool.exe", "one", "text")]
+    public void Imported_enablement_rechecks_the_reviewed_manifest(string command, string arg, string capability)
+    {
+        Put(Data, "settings.json", """{"version":1,"plugins":{"enabled":["example"]}}""");
+        Put(Target, "plugins/example/tool.exe", "");
+        Put(Target, "plugins/example/other.exe", "");
+        Put(Target, "plugins/example/plugin.json", """{"version":1,"command":"tool.exe","args":["one"],"provides":["meters"]}""");
+        using var zip = Export(Data, [SettingsCategory.Settings], out _);
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Settings], _secrets);
+        Put(Target, "plugins/example/plugin.json", $$"""{"version":1,"command":"{{command}}","args":["{{arg}}"],"provides":["{{capability}}"]}""");
+
+        var result = SettingsPackage.Import(plan, Backups, executionConfirmed: true, Now);
+        Assert.NotNull(result.Error);
+        Assert.Empty(result.Written);
+    }
+
+    [Fact]
+    public void A_local_executable_added_after_import_review_requires_a_new_confirmation()
+    {
+        Put(Data, "settings.json", """{"version":1,"plugins":{"enabled":["example"]}}""");
+        var systemCommand = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        Assert.True(File.Exists(systemCommand));
+        Put(Target, "plugins/example/plugin.json", """{"version":1,"command":"cmd.exe","provides":["meters"]}""");
+        using var zip = Export(Data, [SettingsCategory.Settings], out _);
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Settings], _secrets);
+        Put(Target, "plugins/example/cmd.exe", "");
+
+        var result = SettingsPackage.Import(plan, Backups, executionConfirmed: true, Now);
+        Assert.NotNull(result.Error);
+        Assert.Empty(result.Written);
+    }
+
+    [Fact]
+    public void Import_leaves_missing_and_invalid_plugins_disabled_even_if_installed_after_review()
+    {
+        Put(Data, "settings.json",
+            """{"version":1,"Plugins":{"Enabled":["missing","broken","unresolved","available"],"futureFlag":true}}""");
+        Put(Target, "plugins/broken/plugin.json", "{");
+        Put(Target, "plugins/unresolved/plugin.json", """{"version":1,"command":"./missing.exe","provides":["text"]}""");
+        Put(Target, "plugins/available/plugin.json", """{"version":1,"command":"local.exe","provides":["text"]}""");
+        Put(Target, "plugins/available/local.exe", "");
+        using var zip = Export(Data, [SettingsCategory.Settings], out _);
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Settings], _secrets);
+        Put(Target, "plugins/missing/plugin.json", """{"version":1,"command":"local.exe","provides":["text"]}""");
+        Put(Target, "plugins/missing/local.exe", "");
+
+        var result = SettingsPackage.Import(plan, Backups, executionConfirmed: true, Now);
+        Assert.Null(result.Error);
+        Assert.Equal(["available"], new SettingsStore(Target).Load().Plugins.Enabled);
+        Assert.Contains("futureFlag", File.ReadAllText(Path.Combine(Target, "settings.json")), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void An_import_never_deletes()
     {
         Put(Target, "sounds/mine.wav", Wav());

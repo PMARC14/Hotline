@@ -149,7 +149,7 @@ public sealed class SettingsStore
 
     public static HotlineSettings Normalize(HotlineSettings s)
     {
-        s.General ??= new(); s.Activation ??= new(); s.Window ??= new(); s.Diagnostics ??= new(); s.Chat ??= new(); s.Tools ??= new();
+        s.General ??= new(); s.Activation ??= new(); s.Window ??= new(); s.Diagnostics ??= new(); s.Chat ??= new(); s.Tools ??= new(); s.Plugins ??= new();
         s.Chat.Connections = (s.Chat.Connections ?? []).Where(b => b is not null && !string.IsNullOrWhiteSpace(b.Id)).DistinctBy(b => b.Id, StringComparer.OrdinalIgnoreCase).ToList();
         foreach (var b in s.Chat.Connections)
         {
@@ -162,6 +162,7 @@ public sealed class SettingsStore
         s.Chat.DefaultBackend ??= SettingsDefaults.Get<string>("chat", "defaultConnection");
         s.Chat.DefaultBackend = s.Chat.Connections.FirstOrDefault(b => b.Id.Equals(s.Chat.DefaultBackend, StringComparison.OrdinalIgnoreCase))?.Id ?? s.Chat.DefaultBackend;
         s.Tools.Approvals ??= [];
+        s.Plugins.Enabled = (s.Plugins.Enabled ?? []).Where(id => !string.IsNullOrWhiteSpace(id)).ToList();
         s.Window.Anchor ??= new();
         foreach (var section in new object[] { s.Chat, s.Window, s.Window.Anchor })
             foreach (var property in section.GetType().GetProperties().Where(p => p.CanWrite))

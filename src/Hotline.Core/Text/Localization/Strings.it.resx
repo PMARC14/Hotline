@@ -529,7 +529,7 @@ Nega:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Il pulsante personalizzato "{0}" ha un ID integrato; ignorato</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Il pulsante personalizzato "{0}" deve essere un oggetto; ignorato</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Pulsante personalizzato "{0}": "quickAction" deve essere il nome di un file in actions\ (lettere, cifre, _ e -, al massimo {1} caratteri); ignorato</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Il pulsante personalizzato "{0}" richiede esattamente uno tra "quickAction" e "text"; ignorato</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Il pulsante personalizzato «{0}» è stato ignorato perché richiede una sola azione («quickAction», «text» o «plugin»).</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} non è "{0}.png" (un'immagine in icons\); viene usata l'icona</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" deve essere testo; ignorato</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} non è un codice icona (E000-F8FF); viene utilizzata l'icona predefinita</value></data>
@@ -918,7 +918,7 @@ Le chiavi API sono conservate in Windows Credential Locker, mai in un file.</val
   <data name="Bar_CustomSends" xml:space="preserve"><value>Invia testo</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Eliminare il pulsante "{0}"?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Inserisci un'etichetta.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Scegli un'azione rapida o inserisci del testo.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Scegli un’azione rapida, inserisci del testo o indica l’ID di un plugin.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Il nome dell'azione rapida non è valido.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Ci sono già 24 pulsanti personalizzati; eliminane prima uno.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>Il gruppo in basso a sinistra è pieno (40 elementi); libera prima spazio.</value></data>
@@ -1076,4 +1076,30 @@ I modelli locali, l'API Gemini e i server che non riportano limiti non mostrano 
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Il limite più pieno</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Il limite breve (5 ore, o al minuto)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Il limite settimanale</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Plugin</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>Da un plugin</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>Impossibile leggere {0} ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} non è disponibile. Verifica in Impostazioni › Plugin che sia attivo un plugin di testo con questo ID.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Nessuna lettura disponibile.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Installa esempi</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Protocollo dei plugin (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Nessun plugin installato.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID: {0}
+Funzionalità: {1}
+Comando: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Ultimo errore: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>Attivare {0}?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Questo programma viene eseguito con le tue autorizzazioni di Windows. Attivalo solo se ti fidi.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Attiva</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>Il plugin è cambiato. Controlla i dettagli prima di attivarlo.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Esempi installati e lasciati disattivati ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Non ci sono nuovi esempi da installare.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Le cartelle e i file degli esempi devono essere locali e non possono essere collegamenti.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>Il pulsante personalizzato «{0}» è stato ignorato perché l’ID del plugin non è valido.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>ID della cartella del plugin</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Apri Impostazioni › Plugin per vedere i plugin installati e i relativi comandi. «Installa esempi» copia i plugin di esempio e li lascia disattivati. Attiva solo i programmi di cui ti fidi, perché vengono eseguiti con le tue autorizzazioni di Windows.
+Apri Limiti di utilizzo per vedere le letture dei plugin attivati. L’esempio «Service status» controlla lo stato di Claude, OpenAI e GitHub quando apri l’avviso.
+Per allegare testo da un plugin attivo, scegli «Da un plugin» nel menu degli allegati o usa un pulsante personalizzato configurato con il suo ID. Puoi rimuovere l’allegato prima di inviarlo.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Plugin</value></data>
 </root>

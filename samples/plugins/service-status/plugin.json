@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Service status",
+  "command": "powershell.exe",
+  "args": ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "status.ps1"],
+  "provides": ["meters"],
+  "refreshSeconds": 300
+}

@@ -529,7 +529,7 @@ Reddet:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Özel düğme "{0}" yerleşik bir kimliğe sahip; yoksayıldı</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Özel düğme "{0}" bir nesne olmalıdır; yoksayıldı</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Özel düğme "{0}": "quickAction", actions\ içinde bir dosya adı olmalıdır (harfler, rakamlar, _ ve -, en fazla {1} karakter); yoksayıldı</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Özel düğme "{0}", "quickAction" ve "text" seçeneklerinden tam olarak birini gerektirir; yoksayıldı</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>“{0}” özel düğmesinde yalnızca bir eylem (“quickAction”, “text” veya “plugin”) bulunmalıdır; düğme atlandı.</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1}, "{0}.png" (icons\ içindeki bir resim) değil; simge kullanıldı</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" bir metin olmalıdır; yoksayıldı</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} bir simge kodu (E000-F8FF) değil; varsayılan simge kullanıldı</value></data>
@@ -918,7 +918,7 @@ API anahtarları Windows Credential Locker içinde saklanır, asla bir dosyada t
   <data name="Bar_CustomSends" xml:space="preserve"><value>Metin gönderir</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>"{0}" düğmesi silinsin mi?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Bir etiket girin.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Bir hızlı eylem seçin veya metin girin.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Bir hızlı eylem seçin, metin girin veya bir eklenti kimliği belirtin.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Bu hızlı eylem adı geçerli değil.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Zaten 24 özel düğme var; önce birini silin.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>Sol alt grup dolu (40 öğe); önce orada yer açın.</value></data>
@@ -1076,4 +1076,30 @@ Yerel modeller, Gemini API ve sınır bildirmeyen sunucular halkayı göstermez.
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>En dolu sınır</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Kısa sınır (5 saat veya dakika başına)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Haftalık sınır</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Eklentiler</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>Eklentiden</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>{0} okunamadı ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} kullanılamıyor. Ayarlar › Eklentiler bölümünde bu kimliğe sahip bir metin eklentisinin etkin olduğunu kontrol edin.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Ölçüm bildirilmedi.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Örnekleri yükle</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Eklenti protokolü (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Yüklü eklenti yok.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>Kimlik: {0}
+Yetenekler: {1}
+Komut: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Son hata: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>{0} etkinleştirilsin mi?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Bu program Windows izinlerinizle çalışır. Yalnızca güveniyorsanız etkinleştirin.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Etkinleştir</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>Eklenti değişti. Etkinleştirmeden önce ayrıntılarını inceleyin.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Örnekler yüklendi ve kapalı bırakıldı ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Yüklenecek yeni örnek yok.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Örnek eklenti klasörleri ve dosyaları yerel olmalı, bağlantı olmamalıdır.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>“{0}” özel düğmesi, geçersiz eklenti kimliği nedeniyle atlandı.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>Eklenti klasörünün kimliği</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Yüklü eklentileri ve çalıştırdıkları komutları görmek için Ayarlar › Eklentiler bölümünü açın. “Örnekleri yükle” örnek eklentileri kopyalar ve kapalı bırakır. Eklentiler Windows izinlerinizle çalıştığı için yalnızca güvendiğiniz programları etkinleştirin.
+Etkin ölçüm eklentilerinin değerlerini görmek için Kullanım sınırları’nı açın. “Service status” örneği bildirimi açtığınızda Claude, OpenAI ve GitHub’ın durumunu kontrol eder.
+Etkin bir eklentiden metin eklemek için ek menüsünde “Eklentiden”i seçin veya eklenti kimliğiyle yapılandırılmış özel bir düğme kullanın. Göndermeden önce eki kaldırabilirsiniz.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Eklentiler</value></data>
 </root>

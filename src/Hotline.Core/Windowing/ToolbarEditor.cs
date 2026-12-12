@@ -280,7 +280,7 @@ public static class ToolbarEditor
     // ---- Helpers ----
 
     /// <summary>Exactly one of quick action and text, as in the file (the writer would otherwise drop the text silently).</summary>
-    private static bool OneAction(CustomButton? b) => b is not null && (b.QuickAction is null) != (b.Text is null);
+    private static bool OneAction(CustomButton? b) => b?.HasOneAction == true;
 
     private static IEnumerable<string> All(ToolbarModel m) => ToolbarModel.BuiltIn.Concat(m.Buttons.Select(b => b.Id));
 

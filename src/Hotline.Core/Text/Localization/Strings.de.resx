@@ -529,7 +529,7 @@ Verweigern:
   <data name="BarW_ButtonBuiltIn" xml:space="preserve"><value>Benutzerdefinierte Schaltfläche "{0}" hat eine integrierte ID; ignoriert</value></data>
   <data name="BarW_ButtonObject" xml:space="preserve"><value>Benutzerdefinierte Schaltfläche "{0}" sollte ein Objekt sein; ignoriert</value></data>
   <data name="BarW_ButtonAction" xml:space="preserve"><value>Benutzerdefinierte Schaltfläche "{0}": "quickAction" muss der Name einer Datei in actions\ sein (Buchstaben, Ziffern, _ und -, maximal {1} Zeichen); ignoriert</value></data>
-  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Benutzerdefinierte Schaltfläche "{0}" erfordert genau eines von "quickAction" und "text"; ignoriert</value></data>
+  <data name="BarW_ButtonOneOf" xml:space="preserve"><value>Die benutzerdefinierte Schaltfläche „{0}“ braucht genau eine Aktion („quickAction“, „text“ oder „plugin“) und wurde übersprungen.</value></data>
   <data name="BarW_ButtonIconFile" xml:space="preserve"><value>"buttons.{0}.iconFile" {1} ist nicht "{0}.png" (ein Bild in icons\); das Symbol wird verwendet</value></data>
   <data name="BarW_ButtonText" xml:space="preserve"><value>"{0}" sollte Text sein; ignoriert</value></data>
   <data name="BarW_ButtonIcon" xml:space="preserve"><value>"{0}" {1} ist kein Symbolcode (E000-F8FF); das Standardsymbol wird verwendet</value></data>
@@ -918,7 +918,7 @@ API-Schlüssel werden in Windows Credential Locker gespeichert, niemals in einer
   <data name="Bar_CustomSends" xml:space="preserve"><value>Sendet Text</value></data>
   <data name="Bar_CustomDeleteConfirm" xml:space="preserve"><value>Schaltfläche "{0}" löschen?</value></data>
   <data name="Bar_CustomNeedsLabel" xml:space="preserve"><value>Geben Sie eine Beschriftung ein.</value></data>
-  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Wählen Sie eine Schnellaktion aus oder geben Sie Text ein.</value></data>
+  <data name="Bar_CustomNeedsAction" xml:space="preserve"><value>Wähle eine Schnellaktion, gib Text ein oder gib eine Plug-in-ID an.</value></data>
   <data name="Bar_CustomBadAction" xml:space="preserve"><value>Dieser Schnellaktionsname ist ungültig.</value></data>
   <data name="Bar_CustomTooMany" xml:space="preserve"><value>Es gibt bereits 24 benutzerdefinierte Schaltflächen; löschen Sie zuerst eine.</value></data>
   <data name="Bar_CustomGroupFull" xml:space="preserve"><value>Die Gruppe unten links ist voll (40 Elemente); schaffen Sie dort zuerst Platz.</value></data>
@@ -1076,4 +1076,30 @@ Lokale Modelle, die Gemini-API und Server, die keine Limits melden, zeigen den R
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Das vollste Limit</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Das kurze Limit (5 Stunden oder pro Minute)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Das Wochenlimit</value></data>
+  <data name="Nav_Plugins" xml:space="preserve"><value>Plug-ins</value></data>
+  <data name="Plugin_AttachMenu" xml:space="preserve"><value>Aus einem Plug-in</value></data>
+  <data name="Plugin_ReadFailed" xml:space="preserve"><value>{0} konnte nicht gelesen werden ({1})</value></data>
+  <data name="Plugin_TextUnavailable" xml:space="preserve"><value>{0} ist nicht verfügbar. Prüfe unter Einstellungen › Plug-ins, ob ein Text-Plug-in mit dieser ID aktiviert ist.</value></data>
+  <data name="Plugin_NoMeters" xml:space="preserve"><value>Keine Messwerte gemeldet.</value></data>
+  <data name="Plugin_InstallSamples" xml:space="preserve"><value>Beispiele installieren</value></data>
+  <data name="Plugin_Protocol" xml:space="preserve"><value>Plug-in-Protokoll (README)</value></data>
+  <data name="Plugin_NoInstalled" xml:space="preserve"><value>Keine Plug-ins installiert.</value></data>
+  <data name="Plugin_Details" xml:space="preserve"><value>ID: {0}
+Funktionen: {1}
+Befehl: {2}</value></data>
+  <data name="Plugin_LastError" xml:space="preserve"><value>Letzter Fehler: {0}</value></data>
+  <data name="Plugin_EnableTitle" xml:space="preserve"><value>{0} aktivieren?</value></data>
+  <data name="Plugin_EnableBody" xml:space="preserve"><value>Dieses Programm wird mit deinen Windows-Berechtigungen ausgeführt. Aktiviere es nur, wenn du ihm vertraust.</value></data>
+  <data name="Plugin_Enable" xml:space="preserve"><value>Aktivieren</value></data>
+  <data name="Plugin_Changed" xml:space="preserve"><value>Das Plug-in wurde geändert. Prüfe die Angaben vor dem Aktivieren.</value></data>
+  <data name="Plugin_Installed" xml:space="preserve"><value>Beispiele installiert und deaktiviert ({0}).</value></data>
+  <data name="Plugin_NoNewSamples" xml:space="preserve"><value>Es gibt keine neuen Beispiele zur Installation.</value></data>
+  <data name="Plugin_FolderLink" xml:space="preserve"><value>Ordner und Dateien von Plug-in-Beispielen müssen lokal liegen und dürfen keine Verknüpfungen sein.</value></data>
+  <data name="Plugin_BadButtonId" xml:space="preserve"><value>Die benutzerdefinierte Schaltfläche „{0}“ hat eine ungültige Plug-in-ID und wurde übersprungen.</value></data>
+  <data name="Plugin_IdHint" xml:space="preserve"><value>ID des Plug-in-Ordners</value></data>
+  <data name="Guide_Plugins_Body" xml:space="preserve"><value>Unter Einstellungen › Plug-ins siehst du die installierten Plug-ins und ihre Befehle. „Beispiele installieren“ kopiert Beispiel-Plug-ins und lässt sie deaktiviert. Aktiviere nur Programme, denen du vertraust, da sie mit deinen Windows-Berechtigungen laufen.
+Öffne die Nutzungslimits, um Messwerte aktivierter Plug-ins zu sehen. Das Beispiel „Service status“ prüft beim Öffnen des Hinweises Claude, OpenAI und GitHub.
+Um Text aus einem aktivierten Plug-in anzuhängen, wähle im Anhangsmenü „Aus einem Plug-in“ oder verwende eine benutzerdefinierte Schaltfläche mit seiner ID. Vor dem Senden kannst du den Anhang entfernen.</value></data>
+  <data name="Plugin_MeterFraction" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="Guide_Plugins_Title" xml:space="preserve"><value>Plug-ins</value></data>
 </root>
