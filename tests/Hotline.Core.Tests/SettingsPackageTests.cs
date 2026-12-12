@@ -685,6 +685,17 @@ public sealed class SettingsPackageTests : TempDirTest
     }
 
     [Fact]
+    public void Settings_that_turn_on_a_plugin_ask_before_importing()
+    {
+        Put(Data, "settings.json", """{ "version": 1, "plugins": { "enabled": ["usage-meter"] } }""");
+        Put(Target, "plugins/usage-meter/plugin.json", """{ "version": 1, "name": "Usage", "command": "powershell.exe", "args": ["-File", "u.ps1"] }""");
+        using var zip = Export(Data, [SettingsCategory.Settings], out _);
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Settings], _secrets);
+        Assert.True(plan.RequiresExecutionConfirmation);
+        Assert.Contains("usage-meter: powershell.exe -File u.ps1", plan.ExecutionReview, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void An_import_never_deletes()
     {
         Put(Target, "sounds/mine.wav", Wav());

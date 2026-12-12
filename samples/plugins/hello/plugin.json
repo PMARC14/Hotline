@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Hello",
+  "command": "powershell.exe",
+  "args": ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "hello.ps1"],
+  "provides": ["meters", "text"],
+  "refreshSeconds": 60
+}
