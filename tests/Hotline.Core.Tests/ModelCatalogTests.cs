@@ -15,7 +15,8 @@ public class ModelCatalogTests
         var http = new RecordingHandler(respond);
         var secrets = new InMemorySecretStore();
         var clock = new ManualTimeProvider();
-        return (new ModelCatalog(new HttpClient(http), secrets, (_, _) => Task.FromResult("m1\tModel One\n"), clock), http, secrets, clock);
+        var client = new HttpClient(http);
+        return (new ModelCatalog(client, secrets, (_, _) => Task.FromResult("m1\tModel One\n"), clock) { LoopbackHttp = client }, http, secrets, clock);
     }
 
     [Fact]

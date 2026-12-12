@@ -137,8 +137,10 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       **Developer › Start server** for LM Studio and `llama-server -m model.gguf -c 16384` for llama.cpp. Restart and retry the chat.
 - [ ] **I local discovery**. Clear `chat.defaultConnection` and reopen the panel with both servers stopped, then with one and
       both running. The chooser offers only responding local servers and picking one reuses a Local connection with the same
-      URL. Put an additional running server URL in `chat.localServers` and verify it is offered. Put a non-loopback URL and
-      `http://localhost:11434/v1` in the same list. Verify the log reports both ignored entries. Restore settings and connections.
+      API base. Verify a saved bare-origin connection is distinct from a discovered `/v1` connection. Put an additional
+      running server URL in `chat.localServers` along with a non-loopback URL and `http://localhost:11434/v1`. Verify the
+      running server is offered and the log reports two ignored entries in one message. Close and reopen the panel during
+      discovery and verify the card shows the current scan's results. Restore settings and connections.
 - [ ] **D2 accessibility pass** (Narrator on, Ctrl+Win+Enter): a notice is read when it appears (a warning interrupts);
       "Answer ready" is read when an answer finishes, never the streaming text, and not when the panel is behind another app
       (the toast says it); a tool-approval bar is read; the support bundle's Saved or failed banner is read; every bar button, ✎, Regenerate, More,

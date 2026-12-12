@@ -1,3 +1,7 @@
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends.ClaudeCode;
+using Hotline.Core.Backends.Codex;
+using Hotline.Core.Platform;
 using Hotline.Core.Settings;
 
 namespace Hotline.Core.Backends;
@@ -15,4 +19,26 @@ public static class ConnectionChoices
 
     public static IReadOnlyList<(BackendType Type, bool Installed)> Plan(IReadOnlyCollection<BackendType> installed) =>
         [.. Clis.Select(t => (t, installed.Contains(t)))];
+
+    public static List<BackendType> DetectInstalled(Func<string, bool> exists, string userProfile, string? localAppData,
+        string? path, string arch, Func<string, DriveType>? driveType = null)
+    {
+        bool ExistsOnLocalDrive(string candidate)
+        {
+            if (!SafeDirectory.IsLocal(candidate)) return false;
+            var drive = candidate[..1];
+            var type = driveType?.Invoke(drive) ?? new DriveInfo(drive).DriveType;
+            return type is DriveType.Fixed or DriveType.Removable or DriveType.CDRom or DriveType.Ram && exists(candidate);
+        }
+
+        var found = new List<BackendType>();
+        try
+        {
+            if (ClaudeLocator.Find(null, ExistsOnLocalDrive, userProfile, path) is not null) found.Add(BackendType.ClaudeCode);
+            if (AgyLocator.Find(null, ExistsOnLocalDrive, localAppData, path) is not null) found.Add(BackendType.Antigravity);
+            if (CodexLocator.Find(null, ExistsOnLocalDrive, path, arch) is not null) found.Add(BackendType.Codex);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
+        return found;
+    }
 }

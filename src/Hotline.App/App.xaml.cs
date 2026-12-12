@@ -142,7 +142,7 @@ public partial class App : Application
         chat.Event += e => { if (e is ConversationResumed) _providerBar.Refresh(); }; // a CLI chat brings its connection back
         try { _providerBar.Initialize(); } catch (Exception ex) { _log!.Error("provider bar failed to initialize", ex); }
         var chooser = new Chat.ConnectionChooser(_popup!, _presenter!.Notices, _settingsService!, _providerBar.Select,
-            id => { _popup!.HidePopup(); _settingsHost?.Show("Connections", id); }, localServers, _log!);
+            id => { _popup!.HidePopup(); _settingsHost?.Show("Connections", id); }, localServers, _secrets!, _log!);
         chooser.Initialize();
         _presenter.ConnectionMissing = chooser.Show;
     }

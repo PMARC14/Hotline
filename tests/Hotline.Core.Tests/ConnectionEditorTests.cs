@@ -46,6 +46,50 @@ public class ConnectionEditorTests
         Assert.Equal(3, chat.Connections.Count);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Adding_a_preset_skips_an_orphaned_or_unreadable_credential(bool unreadable)
+    {
+        var secrets = new PresetSecrets(unreadable);
+        var profile = ConnectionEditor.Add(Chat(), LocalServers.Presets[0], secrets);
+        Assert.Equal("lm-studio-2", profile.Id);
+        Assert.Null(secrets.Get(SecretKeys.ApiKey(profile.Id)));
+    }
+
+    [Fact]
+    public void Adding_a_preset_fails_closed_when_no_credential_can_be_checked()
+    {
+        var chat = new ChatSettings();
+        Assert.Throws<IOException>(() => ConnectionEditor.Add(chat, LocalServers.Presets[0], new PresetSecrets(true, all: true)));
+        Assert.Empty(chat.Connections);
+    }
+
+    private sealed class PresetSecrets(bool unreadable, bool all = false) : ISecretStore
+    {
+        public string? Get(string key) => TryGet(key, out var value) ? value : null;
+        public bool TryGet(string key, out string? value)
+        {
+            var orphaned = all || key == SecretKeys.ApiKey("LM-Studio");
+            value = orphaned && !unreadable ? "orphaned-key" : null;
+            return !orphaned || !unreadable;
+        }
+        public void Set(string key, string? value) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public void Finding_a_discovered_server_distinguishes_bare_and_versioned_api_bases()
+    {
+        var server = LocalServers.Presets[0];
+        var bare = new ConnectionProfile { Id = "bare", Type = BackendType.Local, Endpoint = server.Endpoint.GetLeftPart(UriPartial.Authority) };
+        var chat = new ChatSettings { Connections = [bare] };
+        Assert.Null(ConnectionEditor.FindLocal(chat, server));
+
+        var versioned = ConnectionEditor.Add(chat, server);
+        versioned.Endpoint += "/";
+        Assert.Same(versioned, ConnectionEditor.FindLocal(chat, server));
+    }
+
     [Fact]
     public void Add_agy_sets_agent_and_avoids_existing_name()
     {

@@ -33,8 +33,9 @@ public sealed class LocalServersTests
         Assert.Equal([
             "http://127.0.0.1:1234/v1", "http://127.0.0.1:8080/v1", "https://localhost:9001/v1", "http://[::1]:9002/custom/v1",
         ], plan.Select(s => s.Endpoint.AbsoluteUri));
-        Assert.Equal(9, problems.Count);
-        Assert.All(problems, message => Assert.DoesNotContain("secret", message));
+        var problem = Assert.Single(problems);
+        Assert.Contains("ignored 9 entries", problem);
+        Assert.DoesNotContain("secret", problem);
     }
 
     [Fact]
@@ -70,6 +71,40 @@ public sealed class LocalServersTests
         Assert.All(handler.Seen, uri => Assert.Equal("/v1/models", uri.AbsolutePath));
     }
 
+    [Fact]
+    public async Task Discovery_bounds_concurrency_and_starts_no_new_probes_after_the_deadline()
+    {
+        using var handler = new FakeHttp(async (_, ct) =>
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+            return Json("""{"data":[]}""");
+        });
+        using var http = new HttpClient(handler);
+        var addresses = Enumerable.Range(29000, 12).Select(port => $"http://localhost:{port}/v1");
+
+        Assert.Empty(await new LocalServers(http).DiscoverAsync(addresses, ct: TestContext.Current.CancellationToken)
+            .WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken));
+        Assert.InRange(handler.Seen.Count, 2, 4);
+    }
+
+    [Fact]
+    public async Task Context_metadata_keeps_the_configured_prefix_when_sending_a_key()
+    {
+        var paths = new List<string>();
+        using var http = new HttpClient(new RecordingHandler(request =>
+        {
+            Assert.Equal("Bearer test-key", request.Headers.Authorization?.ToString());
+            paths.Add(request.RequestUri!.AbsolutePath);
+            return new HttpResponseMessage(HttpStatusCode.NotFound);
+        }));
+        var profile = Local("http://localhost:9000/private/v1");
+        var secrets = new InMemorySecretStore();
+        secrets.Set(SecretKeys.ApiKey(profile.Id), "test-key");
+
+        Assert.Null(await new LocalServers(http, secrets).ContextWindowAsync(profile));
+        Assert.Equal(["/private/props", "/private/api/v0/models"], paths);
+    }
+
     [Theory]
     [InlineData("""{"default_generation_settings":{"n_ctx":16384},"n_ctx":1024}""", 16384)]
     [InlineData("""{"default_generation_settings":{"n_ctx":"bad"},"n_ctx":8192}""", 8192)]
@@ -90,6 +125,13 @@ public sealed class LocalServersTests
                 {"id":"first","state":"loaded","max_context_length":32768,"loaded_context_length":8192}]}
             """;
         Assert.Equal(expected, LocalServers.ParseStudioContext(json, model));
+    }
+
+    [Fact]
+    public void Studio_metadata_with_a_malformed_model_id_is_ignored()
+    {
+        const string json = """{"data":[{"id":"\ud800","max_context_length":32768}]}""";
+        Assert.Null(LocalServers.ParseStudioContext(json, "a"));
     }
 
     [Fact]

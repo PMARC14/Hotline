@@ -19,8 +19,10 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
     private const int StudioPort = 1234;
     private const int LlamaPort = 8080;
     private const int OllamaPort = 11434;
+    private const int MaxConcurrentProbes = 4;
 
     public static readonly TimeSpan RequestTimeout = TimeSpan.FromMilliseconds(500);
+    internal static readonly Lazy<HttpClient> SharedHttp = new(CreateHttpClient);
     public static IReadOnlyList<LocalServer> Presets { get; } = Array.AsReadOnly<LocalServer>([
         new(Studio, new($"http://127.0.0.1:{StudioPort}/v1")),
         new(Llama, new($"http://127.0.0.1:{LlamaPort}/v1")),
@@ -34,12 +36,16 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
         AllowAutoRedirect = false,
         UseProxy = false,
         UseCookies = false,
+        ConnectTimeout = TimeSpan.FromSeconds(30),
         ConnectCallback = ConnectLoopbackAsync,
         SslOptions = new()
         {
             CertificateChainPolicy = new() { DisableCertificateDownloads = true, RevocationMode = X509RevocationMode.NoCheck },
         },
-    });
+    }) { Timeout = Timeout.InfiniteTimeSpan };
+
+    internal static bool IsLoopbackProfile(ConnectionProfile profile) =>
+        profile.Type == BackendType.Local && LoopbackEndpoint(ApiCommon.Endpoint(profile)) is not null;
 
     // Resolve localhost to loopback addresses here so discovery never uses DNS or a hosts-file override.
     private static async ValueTask<Stream> ConnectLoopbackAsync(SocketsHttpConnectionContext context, CancellationToken ct)
@@ -66,18 +72,17 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
         }
     }
 
-    public static IReadOnlyList<LocalServer> Plan(IEnumerable<string> extraAddresses, Action<string>? log = null)
+    public static IReadOnlyList<LocalServer> Plan(IEnumerable<string> extraAddresses, Action<string>? log = null, CancellationToken ct = default)
     {
         var planned = Presets.ToList();
         var endpoints = planned.Select(p => p.Endpoint.AbsoluteUri).ToHashSet(StringComparer.Ordinal);
-        var index = 0;
+        var rejected = 0;
         foreach (var address in extraAddresses)
         {
-            index++;
-            if (LoopbackEndpoint(address) is not { } endpoint)
+            if (ct.IsCancellationRequested) break;
+            if (LoopbackEndpoint(address, defaultToV1: true) is not { } endpoint)
             {
-                // Do not log the raw URL. It may contain credentials or query parameters.
-                log?.Invoke($"chat.localServers entry {index} ignored: expected a loopback HTTP(S) URL outside port {OllamaPort}.");
+                rejected++;
                 continue;
             }
             if (!endpoints.Add(endpoint.AbsoluteUri)) continue;
@@ -85,10 +90,13 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
             var product = Product(endpoint, null);
             planned.Add(new(product is null ? addressLabel : $"{product} ({addressLabel})", endpoint));
         }
+        // Raw URLs may contain credentials or query parameters.
+        if (rejected > 0)
+            log?.Invoke($"chat.localServers: ignored {rejected} entries; expected loopback HTTP(S) URLs outside port {OllamaPort}.");
         return planned;
     }
 
-    internal static Uri? LoopbackEndpoint(string address)
+    internal static Uri? LoopbackEndpoint(string address, bool defaultToV1 = false)
     {
         address = address.Trim();
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") ||
@@ -103,16 +111,28 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
         var host = hostEnd < 0 ? authority : authority[..hostEnd];
         if (host.ToLowerInvariant() is not ("127.0.0.1" or "localhost" or "[::1]")) return null;
         var path = uri.AbsolutePath.TrimEnd('/');
-        return new Uri(uri.GetLeftPart(UriPartial.Authority) + (path.Length == 0 ? "/v1" : path));
+        return new Uri(uri.GetLeftPart(UriPartial.Authority) + (path.Length == 0 && defaultToV1 ? "/v1" : path));
     }
 
     public async Task<IReadOnlyList<LocalServer>> DiscoverAsync(IEnumerable<string> extraAddresses, Action<string>? log = null, CancellationToken ct = default)
     {
-        var results = await Task.WhenAll(Plan(extraAddresses, log).Select(async server =>
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        deadline.CancelAfter(RequestTimeout);
+        var planned = Plan(extraAddresses, log, deadline.Token);
+        var results = new LocalServer?[planned.Count];
+        try
         {
-            var body = await ReadAsync(new Uri(server.Endpoint.AbsoluteUri + "/models"), null, ct).ConfigureAwait(false);
-            return body is not null && Parse(body, root => Property(root, "data").ValueKind == JsonValueKind.Array) ? server : null;
-        })).ConfigureAwait(false);
+            await Parallel.ForEachAsync(Enumerable.Range(0, planned.Count),
+                new ParallelOptions { MaxDegreeOfParallelism = MaxConcurrentProbes, CancellationToken = deadline.Token },
+                async (index, token) =>
+                {
+                    var server = planned[index];
+                    var body = await ReadAsync(new Uri(server.Endpoint.AbsoluteUri + "/models"), null, token).ConfigureAwait(false);
+                    if (body is not null && Parse(body, root => Property(root, "data").ValueKind == JsonValueKind.Array))
+                        results[index] = server;
+                }).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested) { }
         return results.OfType<LocalServer>().ToArray();
     }
 
@@ -135,9 +155,17 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
     private async Task<int?> ReadContextAsync(Uri endpoint, string? model, string? product, string id)
     {
         var key = secrets?.Get(SecretKeys.ApiKey(id));
-        async Task<int?> ReadStudioAsync() => await ReadAsync(new Uri(endpoint, "/api/v0/models"), key).ConfigureAwait(false) is { } body
+        var path = endpoint.AbsolutePath.TrimEnd('/');
+        var prefix = path.EndsWith("/v1", StringComparison.Ordinal) ? path[..^3] : path;
+        var serviceBase = endpoint.GetLeftPart(UriPartial.Authority) + prefix;
+        async Task<string?> ReadMetadataAsync(string route)
+        {
+            using var limit = new CancellationTokenSource(RequestTimeout);
+            return await ReadAsync(new Uri(serviceBase + route), key, limit.Token).ConfigureAwait(false);
+        }
+        async Task<int?> ReadStudioAsync() => await ReadMetadataAsync("/api/v0/models").ConfigureAwait(false) is { } body
             ? ParseStudioContext(body, model) : null;
-        async Task<int?> ReadLlamaAsync() => await ReadAsync(new Uri(endpoint, "/props"), key).ConfigureAwait(false) is { } body
+        async Task<int?> ReadLlamaAsync() => await ReadMetadataAsync("/props").ConfigureAwait(false) is { } body
             ? ParseLlamaContext(body) : null;
 
         return product == Studio
@@ -145,17 +173,15 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
             : await ReadLlamaAsync().ConfigureAwait(false) ?? await ReadStudioAsync().ConfigureAwait(false);
     }
 
-    private async Task<string?> ReadAsync(Uri uri, string? key, CancellationToken ct = default)
+    private async Task<string?> ReadAsync(Uri uri, string? key, CancellationToken ct)
     {
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        limit.CancelAfter(RequestTimeout);
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
         try
         {
             if (!string.IsNullOrEmpty(key)) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", key);
-            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) return null;
-            var (body, truncated) = await ApiCommon.ReadCappedAsync(response.Content, ApiCommon.MaxModelListBytes, limit.Token).ConfigureAwait(false);
+            var (body, truncated) = await ApiCommon.ReadCappedAsync(response.Content, ApiCommon.MaxModelListBytes, ct).ConfigureAwait(false);
             return truncated ? null : body;
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or OperationCanceledException or FormatException) { return null; }
@@ -180,7 +206,7 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
     private static T? Parse<T>(string json, Func<JsonElement, T> read)
     {
         try { using var doc = JsonDocument.Parse(json); return read(doc.RootElement); }
-        catch (JsonException) { return default; }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException) { return default; }
     }
 
     private static JsonElement Property(JsonElement item, string name) =>

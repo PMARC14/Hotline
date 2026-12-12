@@ -1,6 +1,4 @@
 using Hotline.Core.Backends;
-using Hotline.Core.Backends.Agy;
-using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 using Microsoft.UI.Xaml;
@@ -15,10 +13,10 @@ namespace Hotline.App.Chat;
 /// until then; choosing in the toolbar or in Settings works too.
 /// </summary>
 internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, SettingsService settings, Action<string> select,
-    Action<string> openConnectionSettings, LocalServers localServers, FileLog log)
+    Action<string> openConnectionSettings, LocalServers localServers, ISecretStore secrets, FileLog log)
 {
     private const string Tag = "choose-connection";
-    private int _showVersion;
+    private CancellationTokenSource? _discovery;
 
     public static bool Chosen(HotlineSettings s) => !string.IsNullOrEmpty(s.Chat.DefaultBackend);
 
@@ -26,23 +24,39 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
     {
         notices.Sticky.Add(Tag);
         popup.Shown += () => { if (!Chosen(settings.Current)) Show(); };
-        popup.Hidden += () => _showVersion++;
+        popup.Hidden += () => _discovery?.Cancel();
         if (popup.IsShown && !Chosen(settings.Current)) Show(); // already open when this was set up
-        settings.Changed += () => popup.DispatcherQueue.TryEnqueue(() => { if (Chosen(settings.Current)) notices.Remove(Tag); });
+        settings.Changed += () => popup.DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!Chosen(settings.Current)) return;
+            _discovery?.Cancel();
+            notices.Remove(Tag);
+        });
     }
 
-    /// <summary>Shows (or refreshes) the card. The installed-CLI lookup (file checks over PATH) runs off the UI thread.</summary>
+    /// <summary>Shows or refreshes the card. Both local server discovery and the installed CLI lookup run off the UI thread.</summary>
     public void Show() => _ = ShowAsync();
 
     private async Task ShowAsync()
     {
-        var version = ++_showVersion;
-        var servers = localServers.DiscoverAsync(settings.Current.Chat.LocalServers, log.Info);
+        _discovery?.Cancel();
+        using var discovery = new CancellationTokenSource();
+        _discovery = discovery;
+        var addresses = settings.Current.Chat.LocalServers.ToArray();
+        var servers = Task.Run(() => localServers.DiscoverAsync(addresses, log.Info, discovery.Token));
         List<BackendType> installed;
-        try { installed = await Task.Run(Installed); }
-        catch (Exception ex) { log.Error("looking for installed CLIs failed", ex); installed = []; }
-        var local = await servers;
-        if (version != _showVersion || Chosen(settings.Current)) return;
+        IReadOnlyList<LocalServer> local;
+        try
+        {
+            try { installed = await Task.Run(Installed); }
+            catch (Exception ex) { log.Error("looking for installed CLIs failed", ex); installed = []; }
+            local = await servers;
+        }
+        finally
+        {
+            if (ReferenceEquals(_discovery, discovery)) _discovery = null;
+        }
+        if (discovery.IsCancellationRequested || Chosen(settings.Current)) return;
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var missing = new List<string>();
         foreach (var (type, isInstalled) in ConnectionChoices.Plan(installed))
@@ -73,7 +87,7 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
         foreach (var type in ConnectionChoices.ApiKeys)
         {
             var item = new MenuFlyoutItem { Text = ConnectionTypes.Of(type).DisplayName };
-            item.Click += (_, _) => { apiMenu.Hide(); hold.Release(); openConnectionSettings(Pick(type)); };
+            item.Click += (_, _) => { apiMenu.Hide(); hold.Release(); if (Pick(type) is { } id) openConnectionSettings(id); };
             apiMenu.Items.Add(item);
         }
         var apiButton = new DropDownButton { Content = Strings.Choose_ApiKey, Flyout = apiMenu };
@@ -95,28 +109,26 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
             InfoBarSeverity.Informational, panel);
     }
 
-    private static List<BackendType> Installed()
-    {
-        var found = new List<BackendType>();
-        var path = Environment.GetEnvironmentVariable("PATH");
-        try
-        {
-            if (ClaudeLocator.Find(null, File.Exists, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), path) is not null)
-                found.Add(BackendType.ClaudeCode);
-            if (AgyLocator.Find(null, File.Exists, Environment.GetEnvironmentVariable("LOCALAPPDATA"), path) is not null)
-                found.Add(BackendType.Antigravity);
-            if (Hotline.Core.Backends.Codex.CodexLocator.Find(null, File.Exists, path, System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64") is not null)
-                found.Add(BackendType.Codex);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
-        return found;
-    }
+    private static List<BackendType> Installed() => ConnectionChoices.DetectInstalled(File.Exists,
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), Environment.GetEnvironmentVariable("LOCALAPPDATA"),
+        Environment.GetEnvironmentVariable("PATH"),
+        System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64");
 
-    private string Pick(BackendType type, LocalServer? server = null)
+    private string? Pick(BackendType type, LocalServer? server = null)
     {
         var chat = settings.Current.Chat;
         var id = server is null ? chat.Connections.FirstOrDefault(b => b.Type == type)?.Id : ConnectionEditor.FindLocal(chat, server)?.Id;
-        if (id is null) settings.Update(s => id = (server is null ? ConnectionEditor.Add(s.Chat, type) : ConnectionEditor.Add(s.Chat, server)).Id);
+        try
+        {
+            if (id is null)
+                settings.Update(s => id = (server is null ? ConnectionEditor.Add(s.Chat, type, secrets) : ConnectionEditor.Add(s.Chat, server, secrets)).Id);
+        }
+        catch (IOException ex)
+        {
+            log.Error("adding the first connection failed", ex);
+            notices.Show(L.F(Strings.Settings_ActionFailed, ex.Message), InfoBarSeverity.Error);
+            return null;
+        }
         log.Info($"first connection chosen: {type}");
         notices.Remove(Tag);
         select(id!);

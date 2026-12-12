@@ -6,9 +6,9 @@ namespace Hotline.App.Settings;
 
 internal sealed class ConnectionCommands(SettingsPageContext context, Func<string, ValueTask> invalidate)
 {
-    internal void Add(BackendType type, Action<string?> select) => Add(chat => ConnectionEditor.Add(chat, type), select);
+    internal void Add(BackendType type, Action<string?> select) => Add(chat => ConnectionEditor.Add(chat, type, context.Secrets), select);
 
-    internal void Add(LocalServer server, Action<string?> select) => Add(chat => ConnectionEditor.Add(chat, server), select);
+    internal void Add(LocalServer server, Action<string?> select) => Add(chat => ConnectionEditor.Add(chat, server, context.Secrets), select);
 
     private void Add(Func<ChatSettings, ConnectionProfile> create, Action<string?> select)
     {
