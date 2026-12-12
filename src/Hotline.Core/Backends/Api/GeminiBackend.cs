@@ -29,26 +29,29 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
         if (string.IsNullOrWhiteSpace(profile.Model))
             throw new BackendException(BackendErrorKind.NotConfigured, L.F(Strings.Api_PickModel, ApiCommon.Name(profile)));
         var key = ApiCommon.Key(profile, secrets);
-        ApiCommon.RequireSafeTransport(profile, endpoint, key);
+        ApiRequestPolicy.RequireSafeTransport(profile, endpoint, key);
         var model = profile.Model.Trim();
         if (model.StartsWith("models/", StringComparison.Ordinal)) model = model[7..];
 
         var offered = await ToolLoop.ToolsFor(profile, tools, ct);
         var contents = Contents(conversation);
         int? used = null; // the last request's context use (usageMetadata.totalTokenCount: the prompt and the answer)
-        for (var round = 0; ; round++)
+        await foreach (var delta in ToolRoundRunner.RunAsync(tools, offered, StreamRoundAsync, () => used, ct))
+            yield return delta;
+
+        async IAsyncEnumerable<ChatDelta> StreamRoundAsync(ToolRoundRunner round, [EnumeratorCancellation] CancellationToken roundCt)
         {
             var modelParts = new JsonArray();
             var calls = new List<(string Name, string? Id, JsonElement Args)>();
             string? finishReason = null;
             HttpResponseMessage? sent = null;
-            await foreach (var step in ApiCommon.SendWithRetriesAsync(http, () => Request(endpoint, model, key, contents, offered), profile, ct))
+            await foreach (var step in ApiCommon.SendWithRetriesAsync(http, () => Request(endpoint, model, key, contents, offered), profile, roundCt))
                 if (step.Status is { } note) yield return ChatDelta.StatusNote(note);
                 else sent = step.Response;
             using (var response = sent!)
             {
-                await using var stream = await response.Content.ReadAsStreamAsync(ct);
-                await foreach (var data in ApiCommon.SseData(stream, ct, name: ApiCommon.Name(profile)))
+                await using var stream = await response.Content.ReadAsStreamAsync(roundCt);
+                await foreach (var data in ApiCommon.SseData(stream, roundCt, name: ApiCommon.Name(profile)))
                 {
                     JsonDocument doc;
                     try { doc = JsonDocument.Parse(data); }
@@ -57,10 +60,10 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
                     var root = doc.RootElement;
                     if (root.ValueKind != JsonValueKind.Object) continue; // a proxy's odd chunk
                     if (root.TryGetProperty("error", out _))
-                        throw new BackendException(BackendErrorKind.Failed, $"{ApiCommon.Name(profile)}: {ApiCommon.RedactApiKey(ApiCommon.ErrorMessage(data), key)}");
+                        throw ApiRequestPolicy.StreamError(profile, data, key);
                     if (root.TryGetProperty("promptFeedback", out var feedback) && feedback.ValueKind == JsonValueKind.Object
                         && Str(feedback, "blockReason") is { } reason)
-                        throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_Blocked, ApiCommon.Name(profile), ApiCommon.RedactApiKey(reason, key)));
+                        throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_Blocked, ApiCommon.Name(profile), ApiRequestPolicy.RedactApiKey(reason, key)));
                     if (root.TryGetProperty("usageMetadata", out var meta) && meta.ValueKind == JsonValueKind.Object
                         && meta.TryGetProperty("totalTokenCount", out var total) && total.ValueKind == JsonValueKind.Number && total.TryGetInt32(out var count) && count >= 0)
                         used = count;
@@ -98,37 +101,27 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
                     yield return ChatDelta.StatusNote(Strings.Api_AnswerCutOff);
                 if (finishReason == "MAX_TOKENS")
                     yield return ChatDelta.StatusNote(L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finishReason));
-                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
                 yield break;
             }
             if (finishReason != "STOP")
                 throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finishReason ?? "EOF"));
             if (offered.Count == 0)
-            {
-                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
                 yield break;
-            }
             contents.Add(new JsonObject { ["role"] = "model", ["parts"] = modelParts });
             var responses = new JsonArray();
-            foreach (var (name, id, args) in calls)
+            await foreach (var delta in round.RunCallsAsync(calls, call => call.Name, call => call.Args.GetRawText(), AppendResult, roundCt))
+                yield return delta;
+            contents.Add(new JsonObject { ["role"] = "user", ["parts"] = responses });
+
+            void AppendResult((string Name, string? Id, JsonElement Args) call, ToolResult result)
             {
-                yield return new ChatDelta(ToolLoop.Note(offered, name));
-                var result = await ToolLoop.CallAsync(tools!, offered, name, args.GetRawText(), ct);
-                if (result.IsError) yield return new ChatDelta(ToolLoop.Failed(result));
                 var fr = new JsonObject
                 {
-                    ["name"] = name,
+                    ["name"] = call.Name,
                     ["response"] = result.IsError ? new JsonObject { ["error"] = ToolLoop.ResultText(result) } : new JsonObject { ["content"] = ToolLoop.ResultText(result) },
                 };
-                if (id is not null) fr["id"] = id;
+                if (call.Id is not null) fr["id"] = call.Id;
                 responses.Add(new JsonObject { ["functionResponse"] = fr });
-            }
-            contents.Add(new JsonObject { ["role"] = "user", ["parts"] = responses });
-            if (round + 1 >= ToolLoop.MaxRounds)
-            {
-                yield return new ChatDelta(ToolLoop.RoundLimitNote);
-                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
-                yield break;
             }
         }
     }
@@ -188,12 +181,11 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
     private static JsonArray Contents(IReadOnlyList<ChatMessage> conversation)
     {
         var contents = new JsonArray();
-        foreach (var m in ApiCommon.Alternating(conversation))
+        foreach (var m in ApiRequestPolicy.PrepareConversation(conversation))
         {
-            var parts = new JsonArray { new JsonObject { ["text"] = ApiCommon.WithTextFiles(m) is { Length: > 0 } t ? t : "(no text)" } };
-            if (m.Role == ChatRole.User)
-                foreach (var image in m.Attachments.Where(a => a.Kind == AttachmentKind.Image))
-                    parts.Add(new JsonObject { ["inlineData"] = new JsonObject { ["mimeType"] = image.MimeType, ["data"] = Convert.ToBase64String(image.Data) } });
+            var parts = new JsonArray { new JsonObject { ["text"] = m.Text.Length > 0 ? m.Text : "(no text)" } };
+            foreach (var image in m.Images)
+                parts.Add(new JsonObject { ["inlineData"] = new JsonObject { ["mimeType"] = image.MimeType, ["data"] = image.Base64 } });
             contents.Add(new JsonObject { ["role"] = m.Role == ChatRole.User ? "user" : "model", ["parts"] = parts });
         }
         return contents;

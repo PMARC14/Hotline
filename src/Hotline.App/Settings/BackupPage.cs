@@ -1,24 +1,22 @@
 using Hotline.App.Chat;
+using Hotline.Core.Chat;
 using Hotline.Core.Settings;
-using Microsoft.UI.Xaml;
+using Hotline.Core.State;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml;
 using Windows.Storage.Pickers;
 
 namespace Hotline.App.Settings;
 
-/// <summary>
-/// Settings › Backup: export the ticked parts of the data folder to one .zip, or import such a file
-/// (<see cref="SettingsPackage"/> does the checking, backing up and writing). Files are read and written on a background
-/// task; the page only shows the outcome.
-/// </summary>
-public sealed partial class SettingsWindow
+/// <summary>Exports and imports settings packages.</summary>
+internal sealed class BackupPage(SettingsPageContext context, StateStore? state)
 {
     private string? _importPath;
 
-    private void BuildBackupPage()
+    internal void Build(StackPanel pageHost)
     {
-        PageHost.Children.Add(new TextBlock { Text = Strings.Backup_Intro, TextWrapping = TextWrapping.Wrap, Opacity = 0.8, Margin = new Thickness(0, 0, 0, 8) });
+        pageHost.Children.Add(new TextBlock { Text = Strings.Backup_Intro, TextWrapping = TextWrapping.Wrap, Opacity = 0.8, Margin = new Thickness(0, 0, 0, 8) });
         var status = new StackPanel { Spacing = 8 }; // the result InfoBars go here, under both cards
 
         // ---- export ----
@@ -52,10 +50,10 @@ public sealed partial class SettingsWindow
             {
                 var picker = new FileSavePicker { SuggestedStartLocation = PickerLocationId.DocumentsLibrary, SuggestedFileName = Path.GetFileNameWithoutExtension(SettingsPackage.FileName(DateTimeOffset.Now)) };
                 picker.FileTypeChoices.Add(Strings.Backup_ExportPickerType, [".zip"]);
-                WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
+                WinRT.Interop.InitializeWithWindow.Initialize(picker, context.WindowHandle);
                 if (await picker.PickSaveFileAsync() is not { } file) return;
                 export.IsEnabled = false;
-                var data = DataDirectory;
+                var data = context.DataDirectory;
                 var result = await Task.Run(() =>
                 {
                     // Written beside the target and moved over it when complete: a failure half way never destroys an earlier backup.
@@ -75,8 +73,8 @@ public sealed partial class SettingsWindow
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                     }
                 });
-                _log.Info($"settings exported: {result.FileCount} files, {result.Skipped.Count} left out");
-                foreach (var s in result.Skipped.Take(20)) _log.Info($"export left out {SettingsPackage.LogName(s.Path)}: {s.Reason}");
+                context.Log.Info($"settings exported: {result.FileCount} files, {result.Skipped.Count} left out");
+                foreach (var s in result.Skipped.Take(20)) context.Log.Info($"export left out {SettingsPackage.LogName(s.Path)}: {s.Reason}");
                 var exported = result.Skipped.Count == 0
                     ? L.F(Strings.Backup_Exported, file.Path, result.FileCount)
                     : L.F(Strings.Backup_ExportedSkipped, file.Path, result.FileCount, result.Skipped.Count);
@@ -89,14 +87,14 @@ public sealed partial class SettingsWindow
             catch (Exception ex)
             {
                 // A handler of its own: nothing may escape an async event handler.
-                _log.Error("settings export failed", ex);
+                context.Log.Error("settings export failed", ex);
                 ShowStatus(status, InfoBarSeverity.Error, L.F(Strings.Backup_ExportFailed, ex.Message));
             }
             finally { Refresh(); }
         };
-        PageHost.Children.Add(new Border
+        pageHost.Children.Add(new Border
         {
-            Style = (Style)Root.Resources["CardStyle"],
+            Style = context.CardStyle,
             Child = new StackPanel
             {
                 Spacing = 8,
@@ -125,7 +123,7 @@ public sealed partial class SettingsWindow
             {
                 var picker = new FileOpenPicker { ViewMode = PickerViewMode.List, SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
                 picker.FileTypeFilter.Add(".zip");
-                WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
+                WinRT.Interop.InitializeWithWindow.Initialize(picker, context.WindowHandle);
                 if (await picker.PickSingleFileAsync() is not { } file) return;
                 // The previous package goes first: if reading this one fails, the old one must not stay importable.
                 contents.Children.Clear();
@@ -168,7 +166,7 @@ public sealed partial class SettingsWindow
             }
             catch (Exception ex)
             {
-                _log.Error("reading a settings package failed", ex);
+                context.Log.Error("reading a settings package failed", ex);
                 ShowStatus(status, InfoBarSeverity.Error, L.F(Strings.Backup_PackageInvalid, ex.Message));
             }
         };
@@ -179,22 +177,22 @@ public sealed partial class SettingsWindow
             run.IsEnabled = false;
             try
             {
-                var data = DataDirectory;
+                var data = context.DataDirectory;
                 var plan = await Task.Run(() =>
                 {
                     using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-                    return SettingsPackage.PrepareImport(data, stream, chosen, _secrets);
+                    return SettingsPackage.PrepareImport(data, stream, chosen, context.Secrets);
                 });
                 if (plan.RequiresExecutionConfirmation && !await ConfirmExecutionImportAsync(plan.ExecutionReview)) return;
                 var (result, needKeys, needSecrets) = await Task.Run(() =>
                 {
                     var r = SettingsPackage.Import(plan, Path.Combine(data, SettingsReset.BackupsFolder),
-                        executionConfirmed: plan.RequiresExecutionConfirmation, state: _state);
-                    return (r, r.Error is null ? SettingsPackage.ConnectionsNeedingKey(data, r, _secrets) : [],
-                        r.Written.Contains("mcp.json") ? SettingsPackage.ServersNeedingSecrets(plan, _secrets) : []);
+                        executionConfirmed: plan.RequiresExecutionConfirmation, state: state);
+                    return (r, r.Error is null ? SettingsPackage.ConnectionsNeedingKey(data, r, context.Secrets) : [],
+                        r.Written.Contains("mcp.json") ? SettingsPackage.ServersNeedingSecrets(plan, context.Secrets) : []);
                 });
-                _log.Info($"settings imported: {result.Written.Count} files, {result.Skipped.Count} skipped" + (result.Error is null ? "" : ", refused"));
-                foreach (var s in result.Skipped.Take(20)) _log.Info($"import skipped: {s.Reason}");
+                context.Log.Info($"settings imported: {result.Written.Count} files, {result.Skipped.Count} skipped" + (result.Error is null ? "" : ", refused"));
+                foreach (var s in result.Skipped.Take(20)) context.Log.Info($"import skipped: {s.Reason}");
                 if (result.Error is { } error)
                 {
                     ShowStatus(status, InfoBarSeverity.Error, L.F(Strings.Backup_ImportFailed, error));
@@ -216,14 +214,14 @@ public sealed partial class SettingsWindow
             }
             catch (Exception ex)
             {
-                _log.Error("settings import failed", ex);
+                context.Log.Error("settings import failed", ex);
                 ShowStatus(status, InfoBarSeverity.Error, L.F(Strings.Backup_ImportFailed, ex.Message));
             }
             finally { RefreshImport(); }
         };
-        PageHost.Children.Add(new Border
+        pageHost.Children.Add(new Border
         {
-            Style = (Style)Root.Resources["CardStyle"],
+            Style = context.CardStyle,
             Child = new StackPanel
             {
                 Spacing = 8,
@@ -236,7 +234,7 @@ public sealed partial class SettingsWindow
                 },
             },
         });
-        PageHost.Children.Add(status);
+        pageHost.Children.Add(status);
         Refresh();
     }
 
@@ -267,7 +265,7 @@ public sealed partial class SettingsWindow
                     },
                 },
             };
-        return await ConfirmAsync(Strings.Backup_ExecutionTitle, content, Strings.Backup_ImportButton);
+        return await context.ConfirmAsync(Strings.Backup_ExecutionTitle, content, Strings.Backup_ImportButton);
     }
 
     /// <summary>Replaces the status area's content with one InfoBar.</summary>

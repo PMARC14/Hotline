@@ -1,17 +1,11 @@
-using System.Buffers.Binary;
-using System.Runtime.InteropServices.WindowsRuntime;
 using Hotline.App.Chat;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
-using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
-using Windows.Storage.Streams;
-using Hotline.Core.Theming;
 
 namespace Hotline.App;
 
@@ -23,7 +17,7 @@ namespace Hotline.App;
 /// </summary>
 internal sealed partial class ToolbarRenderer
 {
-    private sealed class Row(Grid grid, Button more)
+    internal sealed class Row(Grid grid, Button more)
     {
         public Grid Grid { get; } = grid;
         public Button More { get; } = more;
@@ -45,8 +39,8 @@ internal sealed partial class ToolbarRenderer
     private readonly Dictionary<string, ButtonBase> _builtIn;
     private readonly Dictionary<string, (Button Button, CustomButton Definition)> _customButtons = new(StringComparer.OrdinalIgnoreCase);
     private readonly Row _top, _bottom;
-    /// <summary>The placed "more" item (toolbar.json): the menu button of the row that holds it, in place of that row's automatic "⋯".</summary>
-    private readonly Button _moreItem = MoreButton();
+    private readonly ToolbarCommands _commands;
+    private readonly ToolbarOverflowMenu _overflow;
 
     /// <summary>The model the rows show; set only once a whole apply has succeeded.</summary>
     public ToolbarModel Model { get; private set; } = ToolbarModel.Defaults;
@@ -62,12 +56,14 @@ internal sealed partial class ToolbarRenderer
     public ToolbarRenderer(PopupWindow popup, Action<CustomButton> custom, FileLog log)
     {
         (_popup, _custom, _log) = (popup, custom, log);
+        // The placed more item takes the place of its row's automatic "⋯".
+        var moreItem = MoreButton();
         _builtIn = new Dictionary<string, ButtonBase>
         {
             ["pin"] = popup.PinButton, ["captureWindow"] = popup.CaptureWindowButton, ["captureScreen"] = popup.CaptureScreenButton,
             ["captureRegion"] = popup.CaptureRegionButton, ["prompt"] = popup.PromptButton, ["recent"] = popup.RecentButton,
             ["continueIn"] = popup.ContinueInButton, ["newChat"] = popup.NewChatButton, ["settings"] = popup.SettingsButton,
-            [ToolbarModel.MoreId] = _moreItem,
+            [ToolbarModel.MoreId] = moreItem,
             ["copyLastAnswer"] = popup.CopyLastAnswerButton,
             ["context"] = popup.ContextButton,
             ["readAnswer"] = popup.ReadAnswerButton,
@@ -89,9 +85,10 @@ internal sealed partial class ToolbarRenderer
         popup.Root.ActualThemeChanged += (_, _) => { if (Model is { } m) Restyle(m); };
         _top = new Row(popup.TopToolbar, MoreButton());
         _bottom = new Row(popup.Toolbar, MoreButton());
-        _top.More.Flyout = OverflowMenu(() => _top);
-        _bottom.More.Flyout = OverflowMenu(() => _bottom);
-        _moreItem.Flyout = OverflowMenu(() => new[] { _top, _bottom }.FirstOrDefault(r => r.Plan.HasMore));
+        Row[] rows = [_top, _bottom];
+        _overflow = new ToolbarOverflowMenu(popup, custom, log, _builtIn, _customButtons, rows, moreItem);
+        _commands = new ToolbarCommands(log, _builtIn, _customButtons, _pickers, rows, _overflow);
+        _overflow.Attach(_commands.ShortcutHelp);
     }
 
     private static Button MoreButton()
@@ -102,76 +99,11 @@ internal sealed partial class ToolbarRenderer
         return more;
     }
 
-    private Hotline.Core.Settings.ChatSettings _chatSettings = new();
-    private IReadOnlyList<string> _shortcutWarnings = [];
-    private IReadOnlyDictionary<string, string> _shortcuts = Hotline.Core.Windowing.PanelShortcuts.Defaults;
-    public IReadOnlyDictionary<string, string> Shortcuts => _shortcuts;
-
-    public string ShortcutTip(string id, string text) => _shortcuts.TryGetValue(id, out var combo) && combo.Length > 0
-        ? text + "\n" + L.F(Strings.Shortcuts_Tooltip, combo) : text;
-
-    public void SetShortcuts(Hotline.Core.Settings.ChatSettings settings)
-    {
-        _chatSettings = settings;
-        var resolved = Model.ResolveShortcuts();
-        var warnings = resolved.Warnings.Except(Model.Warnings).ToList();
-        if (!warnings.SequenceEqual(_shortcutWarnings))
-        {
-            _shortcutWarnings = warnings;
-            foreach (var warning in warnings) _log.Info("toolbar.json: " + warning);
-        }
-        var shortcuts = Model.EffectiveShortcuts();
-        foreach (var b in resolved.Buttons)
-            if (b.Shortcut is { } combo) shortcuts[b.Id] = combo;
-        _shortcuts = shortcuts;
-        foreach (var (id, button) in _builtIn)
-            ShortcutHelp(button, id, AutomationProperties.GetName(button));
-        foreach (var (id, picker) in _pickers)
-        {
-            var text = AutomationProperties.GetName(picker);
-            if (id != "effort" && picker.SelectedItem is string name && name.Trim().Length > 0) text += ": " + name.Trim();
-            ShortcutHelp(picker, id, text);
-        }
-        foreach (var row in new[] { _top, _bottom })
-            ShortcutHelp(row.More, "more", Strings.Transcript_More);
-        foreach (var (id, custom) in _customButtons)
-            ShortcutHelp(custom.Button, id, custom.Definition.Label);
-    }
-
-    private void ShortcutHelp(DependencyObject element, string id, string text)
-    {
-        ToolTipService.SetToolTip(element, ShortcutTip(id, text));
-        AutomationProperties.SetAcceleratorKey(element, _shortcuts.GetValueOrDefault(id, ""));
-    }
-
-    /// <summary>Uses the same Click/toggle/flyout path as the bar and overflow. Pickers cycle through their items.</summary>
-    public void InvokeShortcut(string id)
-    {
-        if (_customButtons.TryGetValue(id, out var custom))
-        {
-            if (custom.Button.IsEnabled) Invoke(custom.Button, Anchor(custom.Button));
-            return;
-        }
-        if (_pickers.TryGetValue(id, out var picker))
-        {
-            // Only a picker on the bar with room to show (the last fit gave it a width): cycling a hidden one would change and save
-            // the model or default connection without the user seeing it.
-            if (_pickerWidths.GetValueOrDefault(id) <= 0) return;
-            if (picker.IsEnabled && picker.Items.Count > 0)
-                picker.SelectedIndex = (picker.SelectedIndex + 1) % picker.Items.Count;
-            return;
-        }
-        if (id == "more")
-        {
-            var rows = new[] { _top, _bottom };
-            var row = rows.FirstOrDefault(r => r.Plan.HasMore) ?? rows.FirstOrDefault(r => r.Dropped.Count > 0);
-            if (row is not null) Invoke(MenuButton(row), MenuButton(row));
-            return;
-        }
-        if (!_builtIn.TryGetValue(id, out var button) || !button.IsEnabled) return;
-        if (button is ToggleButton toggle) toggle.IsChecked = toggle.IsChecked != true;
-        else Invoke((Button)button, Anchor(button));
-    }
+    public IReadOnlyDictionary<string, string> Shortcuts => _commands.Shortcuts;
+    public string ShortcutTip(string id, string text) => _commands.ShortcutTip(id, text);
+    public void SetShortcuts(ChatSettings settings) => _commands.SetShortcuts(Model);
+    public void InvokeShortcut(string id) => _commands.InvokeShortcut(id, _pickerWidths);
+    public FrameworkElement Anchor(FrameworkElement button) => _overflow.Anchor(button);
 
     /// <summary>Rebuilds both rows from the model and fits them to the last known width (the queued layout follows).</summary>
     public void Apply(ToolbarModel model)
@@ -213,7 +145,7 @@ internal sealed partial class ToolbarRenderer
         // Sizes come from the same Metrics as Fit's widths (every button one cell high), so what is drawn is what was fitted.
         Restyle(model);
         Model = model;
-        SetShortcuts(_chatSettings);
+        _commands.SetShortcuts(Model);
         // Not inside a layout pass (App's file timer, the self-test): only moves buttons between a row and its menu.
         if (_lastFit is { } last) Fit(last.Room, last.Available);
     }
@@ -224,7 +156,7 @@ internal sealed partial class ToolbarRenderer
     }
 
     /// <summary>A validated icon code (E000-F8FF, see ToolbarModel) as its Segoe Fluent Icons character.</summary>
-    private static string Glyph(string hex) =>
+    internal static string Glyph(string hex) =>
         char.ConvertFromUtf32(int.TryParse(hex, System.Globalization.NumberStyles.HexNumber, null, out var code) ? code : Convert.ToInt32(ToolbarModel.DefaultIcon, 16));
 
     private FrameworkElement Element(string id) =>
@@ -306,7 +238,7 @@ internal sealed partial class ToolbarRenderer
     {
         foreach (var (id, cell) in row.Widths)
         {
-            var element = id == ToolbarModel.MoreId ? MenuButton(row) : Element(id);
+            var element = id == ToolbarModel.MoreId ? _overflow.MenuButton(row) : Element(id);
             var width = ToolbarPlan.Inner(cell);
             if (element.Width != width) element.Width = width;
         }
@@ -319,97 +251,8 @@ internal sealed partial class ToolbarRenderer
         var problems = new List<string>();
         foreach (var (row, label) in new[] { (_top, "top"), (_bottom, "bottom") })
         foreach (var (id, cell) in row.Widths)
-                if ((id == ToolbarModel.MoreId ? MenuButton(row) : Element(id)) is { ActualWidth: > 0 } e && Math.Abs(e.ActualWidth - ToolbarPlan.Inner(cell)) > 0.5)
+                if ((id == ToolbarModel.MoreId ? _overflow.MenuButton(row) : Element(id)) is { ActualWidth: > 0 } e && Math.Abs(e.ActualWidth - ToolbarPlan.Inner(cell)) > 0.5)
                     problems.Add($"{label} {id} is {e.ActualWidth} wide, fitted {ToolbarPlan.Inner(cell)}");
         return (problems, _top.ShrunkLastRight || _bottom.ShrunkLastRight);
-    }
-
-    /// <summary>The row's menu button: its placed more item, else its automatic "⋯".</summary>
-    private Button MenuButton(Row row) => row.Plan.HasMore ? _moreItem : row.More;
-
-    /// <summary>Where a menu that belongs to a bar button opens: the button, or the row's menu button while it is in that menu (dropped
-    /// from the row, or listed in the more menu).</summary>
-    public FrameworkElement Anchor(FrameworkElement button)
-    {
-        foreach (var row in new[] { _top, _bottom })
-            if (row.Dropped.Concat(row.UserMenu).Any(id => ReferenceEquals(_builtIn.GetValueOrDefault(id), button))) return MenuButton(row);
-        return button.Parent is not null && button.ActualWidth > 0 ? button : _popup.Input;
-    }
-
-    // ---- the "⋯" menu ----
-
-    /// <summary>The menu of a row's menu button: the user's more-menu entries, a separator, then what the row dropped. Empty (the placed more
-    /// item with nothing in it): one disabled "Nothing here" entry.</summary>
-    private MenuFlyout OverflowMenu(Func<Row?> rowOf)
-    {
-        var menu = new MenuFlyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.TopEdgeAlignedLeft };
-        menu.Opening += (_, _) =>
-        {
-            menu.Items.Clear();
-            if (rowOf() is not { } row) return;
-            foreach (var id in row.UserMenu) menu.Items.Add(Item(id, row));
-            if (row.UserMenu.Count > 0 && row.Dropped.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
-            foreach (var id in row.Dropped) menu.Items.Add(Item(id, row));
-            if (menu.Items.Count == 0) menu.Items.Add(new MenuFlyoutItem { Text = Strings.Bar_NothingHere, IsEnabled = false });
-        };
-        _ = HoldFor(menu);
-        return menu;
-    }
-
-    /// <summary>A menu entry doing what the button does (through the button's own handlers).</summary>
-    private MenuFlyoutItemBase Item(string id, Row row)
-    {
-        if (_customButtons.TryGetValue(id, out var custom))
-        {
-            var item = new MenuFlyoutItem { Text = custom.Definition.Label, Icon = new FontIcon { Glyph = Glyph(custom.Definition.Icon) } };
-            ShortcutHelp(item, id, custom.Definition.Label);
-            if (CustomButtonPicture.Read(custom.Definition, _log.Info) is { } picture)
-            {
-                var image = new ImageIcon();
-                item.Icon = image;
-                CustomButtonPicture.Load(picture, 16, bitmap => image.Source = bitmap,
-                    () => item.Icon = new FontIcon { Glyph = Glyph(custom.Definition.Icon) });
-            }
-            item.Click += (_, _) => _custom(custom.Definition);
-            return item;
-        }
-        var button = _builtIn[id];
-        var text = L.Get("Bar_" + id);
-        var icon = new FontIcon { Glyph = button.Content as string ?? button.Tag as string ?? "" }; // Tag: a button that shows more than a glyph
-        if (button is ToggleButton toggle)
-        {
-            var item = new ToggleMenuFlyoutItem { Text = text, Icon = icon, IsChecked = toggle.IsChecked == true };
-            ShortcutHelp(item, id, text);
-            item.Click += (_, _) => toggle.IsChecked = toggle.IsChecked != true; // its Checked/Unchecked handlers do the rest
-            return item;
-        }
-        var entry = new MenuFlyoutItem { Text = text, Icon = icon, IsEnabled = button.IsEnabled }; // e.g. usage for a connection without limits
-        ShortcutHelp(entry, id, text);
-        // After this menu has closed, so a menu the button opens isn't closed with it.
-        entry.Click += (_, _) => _popup.DispatcherQueue.TryEnqueue(() =>
-        {
-            // An exception escaping a DispatcherQueue callback ends the process.
-            try { Invoke((Button)button, MenuButton(row)); }
-            catch (Exception ex) { _log.Error($"bar item {id} from the overflow menu failed", ex); }
-        });
-        return entry;
-    }
-
-    private void Invoke(Button button, FrameworkElement anchor)
-    {
-        if (button.Flyout is { } flyout)
-        {
-            // Its own menu (the prompt list), opened at the row's menu button: the button itself isn't on screen.
-            HoldFor(flyout).ShowAt(anchor);
-            return;
-        }
-        new ButtonAutomationPeer(button).Invoke(); // raises its Click: the same handlers as the button
-    }
-
-    private readonly Dictionary<Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase, FlyoutHold> _flyoutHolds = [];
-    private FlyoutHold HoldFor(Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase flyout)
-    {
-        if (!_flyoutHolds.TryGetValue(flyout, out var hold)) _flyoutHolds[flyout] = hold = new FlyoutHold(_popup, flyout);
-        return hold;
     }
 }

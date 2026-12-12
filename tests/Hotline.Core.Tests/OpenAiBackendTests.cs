@@ -83,6 +83,21 @@ public sealed class OpenAiBackendTests : TempDirTest
     }
 
     [Fact]
+    public void Preparing_a_message_defers_image_encoding_until_the_provider_uses_it()
+    {
+        var bytes = new byte[256 * 1024];
+        ChatMessage[] conversation = [U("1", "what is this", new Attachment("a", "x.png", AttachmentKind.Image, "image/png", bytes))];
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        var message = ApiRequestPolicy.PrepareConversation(conversation).Single();
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+
+        Assert.Single(message.Images);
+        // The message metadata fits comfortably below the size of the image's Base64 string.
+        Assert.InRange(allocated, 0, bytes.Length);
+    }
+
+    [Fact]
     public async Task Local_server_needs_no_key_or_model()
     {
         var (b, handler, _) = New(new ConnectionProfile { Id = "l", Type = BackendType.Local }, (_, _) => Sse(Chunk("ok"), "[DONE]"));

@@ -136,6 +136,22 @@ public sealed class AgyBackendTests : TempDirTest
     }
 
     [Fact]
+    public async Task Agy_propagates_a_broken_stdin_pipe()
+    {
+        var failure = new IOException("The pipe is being closed.");
+        _factory.Create = () =>
+        {
+            var process = new FakeLineProcess { WriteFailure = failure, StandardErrorTail = "UNAUTHENTICATED" };
+            process.Exit();
+            return process;
+        };
+        await using var backend = New();
+        var ex = await Assert.ThrowsAsync<IOException>(() =>
+            Collect(backend.StreamAsync([U("1", "hi")], TestContext.Current.CancellationToken)));
+        Assert.Same(failure, ex);
+    }
+
+    [Fact]
     public async Task Images_are_saved_in_workspace_and_text_files_inlined()
     {
         _factory.Create = () => new FakeLineProcess { Respond = _ => Answer("7391") };

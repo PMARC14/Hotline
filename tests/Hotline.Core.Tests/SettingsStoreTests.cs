@@ -73,6 +73,50 @@ public sealed class SettingsStoreTests : TempDirTest
     }
 
     [Theory]
+    [InlineData("bad/id", "bad/id")]
+    [InlineData("VALID", "valid.json")]
+    [InlineData("broken", nameof(InvalidDataException))]
+    public void Save_validates_connection_paths_before_serializing_profiles(string rejectedId, string diagnostic)
+    {
+        var store = New();
+        Directory.CreateDirectory(store.ConnectionsDirectory);
+        var broken = Conn("broken");
+        File.WriteAllText(broken, "{ malformed");
+        var settings = store.Load();
+        settings.Chat.Connections.Add(new ConnectionProfile { Id = "valid", Name = "Valid", Type = BackendType.Local });
+        settings.Chat.Connections.Add(new ConnectionProfile { Id = rejectedId, Temperature = double.NaN });
+        settings.Chat.Connections.Add(new ConnectionProfile { Id = "later", Name = "Later", Type = BackendType.Local });
+
+        store.Save(settings);
+
+        Assert.Contains(diagnostic, Assert.Single(store.WriteProblems));
+        Assert.Equal(["later", "valid"], store.Load().Chat.Connections.Select(p => p.Id));
+        Assert.Equal("{ malformed", File.ReadAllText(broken));
+    }
+
+    [Theory]
+    [InlineData("{ malformed")]
+    [InlineData("""{"version":1,"type":"invalid","extra":"retained text"}""")]
+    public void Load_keeps_rejected_connection_diagnostics_without_a_file_snapshot(string rejected)
+    {
+        var store = New();
+        Directory.CreateDirectory(store.ConnectionsDirectory);
+        var broken = Conn("broken");
+        var valid = Conn("valid");
+        File.WriteAllText(broken, rejected);
+        File.WriteAllText(valid, """{"version":1,"type":"local"}""");
+
+        var loaded = store.Load();
+
+        Assert.Equal("valid", Assert.Single(loaded.Chat.Connections).Id);
+        Assert.Equal(broken, Assert.Single(store.BrokenConnectionFiles));
+        Assert.NotEmpty(store.SettingsProblems);
+        var snapshots = store.BaselineFor(loaded).Snapshot.Files;
+        Assert.Contains(valid, snapshots.Keys);
+        Assert.DoesNotContain(broken, snapshots.Keys);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void Save_merges_an_edit_made_after_reading_the_file(bool startsMissing)
@@ -96,6 +140,32 @@ public sealed class SettingsStoreTests : TempDirTest
         var saved = store.Load();
         Assert.Equal(800, saved.Window.MinWidth);
         Assert.Equal("Ctrl+Alt+H", saved.Activation.FallbackHotkey);
+    }
+
+    [Fact]
+    public void A_later_read_keeps_the_merge_base_of_an_earlier_edit()
+    {
+        var store = New();
+        WriteSettings("""{"version":1,"window":{"minWidth":400}}""");
+        Directory.CreateDirectory(store.ConnectionsDirectory);
+        File.WriteAllText(Conn("local"), """{"version":1,"type":"local","name":"Local"}""");
+        var settings = store.Load();
+
+        WriteSettings("""{"version":1,"window":{"minWidth":800}}""");
+        File.WriteAllText(Conn("local"), """{"version":1,"type":"local","name":"Hand edited"}""");
+        Assert.Equal(800, store.TryRead()!.Window.MinWidth);
+        settings.Window.FontSize = 22;
+        settings.Chat.Connections[0].Model = "new model";
+
+        store.Save(settings);
+
+        Assert.Empty(store.WriteProblems);
+        var saved = store.Load();
+        Assert.Equal(800, saved.Window.MinWidth);
+        Assert.Equal(22, saved.Window.FontSize);
+        var connection = Assert.Single(saved.Chat.Connections);
+        Assert.Equal("Hand edited", connection.Name);
+        Assert.Equal("new model", connection.Model);
     }
 
     [Theory]
