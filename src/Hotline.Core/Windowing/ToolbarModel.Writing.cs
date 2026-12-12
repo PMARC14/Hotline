@@ -30,7 +30,8 @@ public sealed partial record ToolbarModel
     private static string ButtonText(CustomButton b) =>
         $"{{ \"label\": {Str(b.Label)}, \"icon\": {Str(b.Icon)}, " + (b.IconFile is { } file ? $"\"iconFile\": {Str(file)}, " : "")
         + ((b.RequestedShortcut ?? b.Shortcut) is { Length: > 0 } shortcut ? $"\"shortcut\": {Str(shortcut)}, " : "")
-        + (b.QuickAction is { } qa ? $"\"quickAction\": {Str(qa)} }}" : $"\"text\": {Str(b.Text!)}, \"send\": {(b.Send ? "true" : "false")} }}");
+        + (b.Plugin is { } plugin ? $"\"plugin\": {Str(plugin)} }}" : b.QuickAction is { } qa ? $"\"quickAction\": {Str(qa)} }}"
+            : $"\"text\": {Str(b.Text!)}, \"send\": {(b.Send ? "true" : "false")} }}");
 
     private static string Entries<T>(IEnumerable<(string Key, T Value)> entries, Func<T, string> text) =>
         entries.Any() ? "{\n" + string.Join(",\n", entries.Select(e => $"    {Str(e.Key)}: {text(e.Value)}")) + "\n  }" : "{}";

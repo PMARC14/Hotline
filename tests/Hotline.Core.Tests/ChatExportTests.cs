@@ -1,4 +1,5 @@
 using Hotline.Core.Chat;
+using Markdig;
 
 namespace Hotline.Core.Tests;
 
@@ -13,11 +14,27 @@ public sealed class ChatExportTests
         new("2", ChatRole.Assistant, "Sure:\n\n- day 1\n", [], At.AddMinutes(1), "claude"),
     ];
 
+    [Theory]
+    [InlineData(false, "[click](https://example.com)")]
+    [InlineData(true, "[click](https://example.com)")]
+    [InlineData(true, "file\n\n![image](https://example.com)")]
+    public void Attachment_names_are_literal_in_export_and_handoff(bool restored, string name)
+    {
+        var message = restored
+            ? new HistoryStore.Entry("1", ChatRole.User, "plan", At, null, [new(name, AttachmentKind.Text, "text/plain")]).ToMessage()
+            : Chat[0] with { Attachments = [new Attachment("a", name, AttachmentKind.Text, "text/plain", [1])] };
+        var html = Markdig.Markdown.ToHtml(ChatExport.Markdown("Trip", [message]), new Markdig.MarkdownPipelineBuilder()
+            .UseAutoLinks().Build());
+
+        Assert.DoesNotContain("<a ", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("<img ", html, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_handoff_names_roles_plainly()
     {
         var md = ChatExport.Markdown("Trip", Chat);
-        Assert.Equal("# Trip\n\n## User\n\nplan my trip\n[attached: map.png]\n\n## Assistant\n\nSure:\n\n- day 1\n\n", md.ReplaceLineEndings("\n"));
+        Assert.Equal("# Trip\n\n## User\n\nplan my trip\n`[attached: map.png]`\n\n## Assistant\n\nSure:\n\n- day 1\n\n", md.ReplaceLineEndings("\n"));
     }
 
     [Fact]

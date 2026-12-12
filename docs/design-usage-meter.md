@@ -1,6 +1,6 @@
 # Design: the usage meter
 
-Status: agreed with the owner 2026-12-09, not built. Built in, not a plugin (owner, 2026-12-09): plugins can't see answers, and opening that just for this meter would add trust surface. Not in the 0.7 Store update; it ships with or after 1.0.
+Status: built for 1.0 (agreed with the owner 2026-12-09). Built in, not a plugin (owner, 2026-12-09): plugins can't see answers, and opening that just for this meter would add trust surface.
 
 **Contents:** [Intent](#intent) | [Goals](#goals) | [Approaches](#approaches) | [Sources](#sources) | [In Hotline](#in-hotline) |
 [Plugins](#plugins) | [Rules](#rules) | [Tests and checks](#tests-and-checks) | [Left to the builder](#left-to-the-builder)
@@ -89,7 +89,7 @@ Settled after the builder check (Claude's calls; the owner can overrule any):
    deferred). The counter is per connection, in memory.
 5. **Past its reset time** a window shows 0 % with "reset since"; an out-of-date ring keeps its colour, dimmed.
 6. **`chat.usageMeter: false`** stops every automatic check; the notice's Refresh link still runs one, since the person
-   asked. A connection with nothing from answers (agy) then shows the item only after such a refresh.
+   asked. The item itself stays visible for the CLI connections, agy included.
 7. **Codex logs:** found under `CODEX_HOME` (default `~/.codex`), only the file named by the turn's thread id, read from its
    last 256 KB with sharing allowed. A missing or locked file is skipped silently; opening the notice then uses the
    `app-server` check.

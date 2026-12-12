@@ -176,7 +176,8 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
   - Claude Code and Codex: after one answer the ring fills, and Ctrl+Shift+L lists 5 hours and Weekly with reset times.
   - agy: opening it shows "No reading yet", then fills within a few seconds (one `agy -p /usage`, no model turn).
   - Claude API key: per-minute Requests and Tokens appear after an answer.
-  - Local model or Gemini API: the item disappears from the bar; in the ⋯ menu it is greyed out.
+  - Local model or Gemini API: the item disappears from the bar; in the ⋯ menu it is greyed out, and hovering it (or
+    Narrator) gives "This connection reports no usage limits."
   - Rename the `claude` CLI path in its connection: Refresh shows "wasn't found", and the last ring stays, dimmed.
   - No console window or agy updater window opens; with the panel hidden, Task Manager shows no `claude`, `codex` or
     `agy` started by Hotline.
@@ -184,6 +185,27 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
   - Open the notice on Claude Code, then pick another connection: the notice closes, and the ring shows the new one.
   - Take **Usage limits** off the bar: Ctrl+Shift+L does nothing, and after a Codex answer `hotline.log` shows no usage
     check; put it back and the ring fills after the next answer.
+- [ ] **Plugins (1.1, X)**
+  - In Settings › Plugins, choose **Install samples**. Hello and Service status appear with their ID, capabilities and
+    command line. Both switches are off. Install again and verify that existing sample files and switches are preserved.
+    Check **Open folder** and the protocol README link.
+  - Turn on Hello and cancel the command confirmation. It stays off. Turn it on again, check that the confirmation
+    shows an absolute executable path and its arguments, and verify that confirming saves `hello` in `plugins.enabled`.
+  - Export settings with Hello enabled. Remove the Hello folder and begin an import. Verify that the review says
+    Hello stays disabled. Restore the folder before confirming and verify that the import still leaves Hello off.
+  - Open **Usage limits** with Hello enabled. The Hello section shows its 50% reading below the backend limits without
+    filling or recoloring the toolbar ring. Switch to a local connection and verify that Usage limits still opens with
+    an empty toolbar ring. Open it twice within a minute and verify that Hello runs once.
+  - Enable Service status and open Usage limits. Check the Claude, OpenAI and GitHub rows. Healthy rows have no ring.
+    Reopen the notice within five minutes and verify that the sample uses its cached reading. During separate slow
+    reads, dismiss the notice, switch connections and hide the panel. Verify that each action ends the read.
+  - Choose **From a plugin › Hello** in the attach menu and check that a removable text attachment named **Hello**
+    appears without sending. Set a custom button action to `"plugin": "hello"` and repeat. Verify that a meter-only
+    plugin is absent from the attach menu and disabling Hello makes the custom button show a notice.
+  - With a slow local text plugin, request an attachment and then hide the panel. Repeat and open another conversation
+    from Recent chats. Verify that each action ends the process and that the result never enters the draft.
+  - Temporarily replace Hello's script with one that returns invalid JSON. After the refresh interval, reopen Usage limits.
+    Check for one failure line with the reason, the backend's existing readings and the last error in Settings › Plugins.
 
 When done, leave Hotline running in the tray with the panel closed.
 

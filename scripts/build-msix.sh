@@ -74,7 +74,7 @@ trap 'exit 143' TERM
 
 # Copy the working files, including uncommitted/untracked source edits. Never stage certificates,
 # previous build products, or the shared obj/bin trees. Keep root-level MSBuild/NuGet/SDK settings.
-stage_files=(src schemas)
+stage_files=(src schemas samples)
 for file in "$ROOT"/*.props "$ROOT"/*.targets "$ROOT"/*.json "$ROOT"/*.config; do
     [ ! -f "$file" ] || stage_files+=("$(basename "$file")")
 done
@@ -165,6 +165,17 @@ sign_package() {
         -Package "$(winpath "$1")" "${timestamp_args[@]}" >&2
 }
 
+# The plugin samples must be inside the package (Settings > Plugins > Install samples copies them from there).
+check_samples() {
+    local entries want
+    entries=$(MSYS_NO_PATHCONV=1 powershell.exe -NoProfile -NonInteractive -Command \
+        "Add-Type -AssemblyName System.IO.Compression.FileSystem; \$z=[IO.Compression.ZipFile]::OpenRead('$(winpath "$1")'); try { \$z.Entries | ForEach-Object { \$_.FullName } } finally { \$z.Dispose() }" | tr -d '\r') ||
+        die "could not list the entries of $1"
+    for want in samples/plugins/hello/plugin.json samples/plugins/service-status/plugin.json; do
+        printf '%s\n' "$entries" | grep -qixF "$want" || die "$(basename "$1") lacks $want (is samples/ staged?)"
+    done
+}
+
 # Builds one processor's .msix and prints its path.
 build_one() {
     local rid=$1 platform=$2 msix
@@ -174,6 +185,7 @@ build_one() {
     # Debug packages are named …_<rid>_Debug.msix; Release ones …_<rid>.msix.
     msix=$(find "$out" \( -name "*_${version}_${rid}.msix" -o -name "*_${version}_${rid}_Debug.msix" \) | tail -1)
     [ -n "$msix" ] || die "no $rid .msix for version $version was produced"
+    check_samples "$msix" || return $?
     sign_package "$msix" || return $?
     printf '%s\n' "$msix"
 }

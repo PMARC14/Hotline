@@ -13,7 +13,7 @@ public sealed record EditorUnit(
 }
 
 /// <summary>Why a custom button can't be added or saved as it is (Settings shows a notice for each).</summary>
-public enum CustomProblem { None, NoLabel, NoAction, BadQuickAction, TooManyButtons, GroupFull }
+public enum CustomProblem { None, NoLabel, NoAction, BadQuickAction, TooManyButtons, GroupFull, BadPlugin }
 
 /// <summary>The whole bar's width as Settings' compact / normal / wide / custom display: the preset whose width every button has
 /// (half, one or two cells), or Custom when it is another width or the items don't all share it.</summary>
@@ -148,7 +148,9 @@ public static class ToolbarEditorView
     public static CustomProblem Check(ToolbarModel m, CustomButton b, bool adding)
     {
         if (string.IsNullOrWhiteSpace(b.Label)) return CustomProblem.NoLabel;
-        if (b.QuickAction is { Length: > 0 } action) { if (!ToolbarModel.IsActionName(action)) return CustomProblem.BadQuickAction; }
+        if (!b.HasOneAction) return CustomProblem.NoAction;
+        if (b.Plugin is { } plugin) { if (!Plugins.PluginCatalog.IsId(plugin)) return CustomProblem.BadPlugin; }
+        else if (b.QuickAction is { Length: > 0 } action) { if (!ToolbarModel.IsActionName(action)) return CustomProblem.BadQuickAction; }
         else if (string.IsNullOrWhiteSpace(b.Text)) return CustomProblem.NoAction;
         if (adding && m.Buttons.Count >= ToolbarModel.MaxButtons) return CustomProblem.TooManyButtons;
         if (adding && m.Items(Quadrant.BottomLeft).Count >= ToolbarModel.MaxItems) return CustomProblem.GroupFull;
