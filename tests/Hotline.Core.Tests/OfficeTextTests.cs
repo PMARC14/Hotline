@@ -169,6 +169,60 @@ public class OfficeTextTests
         }
     }
 
+    [Fact]
+    public void A_ZIP64_directory_is_bounded_by_the_count_ZipArchive_reads()
+    {
+        using var file = Zip(Enumerable.Range(0, 100_000).Select(i => ($"unused/{i}", "")).ToArray());
+        var bytes = file.GetBuffer().AsSpan(0, (int)file.Length);
+        var zip64End = (int)BinaryPrimitives.ReadUInt64LittleEndian(bytes[(bytes.Length - 34)..]);
+        // ZipArchive reads entries-on-this-disk (+24) and ignores total-entries (+32).
+        BinaryPrimitives.WriteUInt64LittleEndian(bytes[(zip64End + 32)..], 1);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes[(bytes.Length - 12)..], 1);
+
+        var start = GC.GetAllocatedBytesForCurrentThread();
+        var result = OfficeText.Extract(file, ".docx", TestContext.Current.CancellationToken);
+
+        Assert.Equal(OfficeTextFailure.LimitExceeded, result.Failure);
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - start, 0, 256 * 1024);
+    }
+
+    [Fact]
+    public void A_ZIP32_directory_is_bounded_by_the_entries_on_this_disk_count()
+    {
+        using var file = Zip(Enumerable.Range(0, 65_000).Select(i => ($"unused/{i}", "")).ToArray());
+        var bytes = file.GetBuffer().AsSpan(0, (int)file.Length);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes[(bytes.Length - 12)..], 1); // total entries; ZipArchive reads +8.
+
+        var start = GC.GetAllocatedBytesForCurrentThread();
+        var result = OfficeText.Extract(file, ".docx", TestContext.Current.CancellationToken);
+
+        Assert.Equal(OfficeTextFailure.LimitExceeded, result.Failure);
+        Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - start, 0, 256 * 1024);
+    }
+
+    [Fact]
+    public void Disagreeing_ZIP_entry_counts_are_rejected()
+    {
+        using var file = Zip(("word/document.xml", Doc("")));
+        var bytes = file.GetBuffer().AsSpan(0, (int)file.Length);
+        BinaryPrimitives.WriteUInt16LittleEndian(bytes[(bytes.Length - 12)..], 2);
+        Assert.Equal(OfficeTextFailure.InvalidDocument, OfficeText.Extract(file, ".docx", TestContext.Current.CancellationToken).Failure);
+    }
+
+    [Fact]
+    public void The_budget_limit_inside_a_text_value_is_not_reported_as_an_invalid_document()
+    {
+        const int valueLength = 100_000;
+        var value = new string('x', valueLength);
+        string Sheet1(string comment) => $"<worksheet xmlns=\"{Sheet}\"><!--{comment}--><sheetData/></worksheet>";
+        var last = $"<worksheet xmlns=\"{Sheet}\"><sheetData><row><c><v>{value}</v></c></row></sheetData></worksheet>";
+        var a = Sheet1(new string('x', 32 * 1024 * 1024 - 2_000));
+        var b = Sheet1(new string('x', 32 * 1024 * 1024 - 48_000));
+        using var file = Workbook(a, b, last);
+
+        Assert.Equal(OfficeTextFailure.LimitExceeded, OfficeText.Extract(file, ".xlsx", TestContext.Current.CancellationToken).Failure);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

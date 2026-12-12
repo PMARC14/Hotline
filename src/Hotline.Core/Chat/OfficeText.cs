@@ -104,8 +104,15 @@ public static class OfficeText
         if (offset < 0) throw new InvalidDataException("Missing ZIP end record.");
 
         var end = tail.AsSpan(offset, endRecordSize);
-        ulong count = BinaryPrimitives.ReadUInt16LittleEndian(end[10..]);
-        if (count == ushort.MaxValue || BinaryPrimitives.ReadUInt16LittleEndian(end[4..]) == ushort.MaxValue
+        // ZipArchive sizes the directory from entries-on-this-disk (offset 8, ZIP64 24) and ignores total-entries,
+        // but check both: a disagreement is never a valid archive.
+        ulong onDisk = BinaryPrimitives.ReadUInt16LittleEndian(end[8..]);
+        ulong total = BinaryPrimitives.ReadUInt16LittleEndian(end[10..]);
+        // The same fields ZipArchive tests before it looks for a ZIP64 record.
+        if (BinaryPrimitives.ReadUInt16LittleEndian(end[4..]) == ushort.MaxValue
+            || BinaryPrimitives.ReadUInt16LittleEndian(end[6..]) == ushort.MaxValue
+            || onDisk == ushort.MaxValue || total == ushort.MaxValue
+            || BinaryPrimitives.ReadUInt32LittleEndian(end[12..]) == uint.MaxValue
             || BinaryPrimitives.ReadUInt32LittleEndian(end[16..]) == uint.MaxValue)
         {
             var endPosition = length - tail.Length + offset;
@@ -122,12 +129,13 @@ public static class OfficeText
                 stream.Position = (long)recordOffset;
                 stream.ReadExactly(record);
                 if (!record[..4].SequenceEqual("PK\u0006\u0006"u8)) throw new InvalidDataException("Invalid ZIP64 end record.");
-                count = BinaryPrimitives.ReadUInt64LittleEndian(record[32..]);
+                onDisk = BinaryPrimitives.ReadUInt64LittleEndian(record[24..]);
+                total = BinaryPrimitives.ReadUInt64LittleEndian(record[32..]);
             }
         }
         cancellationToken.ThrowIfCancellationRequested();
-        // ZipArchive also rejects a directory that contains more entries than this advertised count.
-        if (count > MaxEntries) throw new OfficeLimitException();
+        if (Math.Max(onDisk, total) > MaxEntries) throw new OfficeLimitException();
+        if (onDisk != total) throw new InvalidDataException("The ZIP entry counts disagree.");
     }
 
     private sealed class Package(ZipArchive archive, TextOutput output, CancellationToken cancellationToken)
@@ -628,7 +636,16 @@ public static class OfficeText
         public override ReadState ReadState => source.ReadState;
         public override string Value => source.Value;
         public override bool CanReadValueChunk => source.CanReadValueChunk;
-        public override int ReadValueChunk(char[] buffer, int index, int count) => source.ReadValueChunk(buffer, index, count);
+        public override int ReadValueChunk(char[] buffer, int index, int count)
+        {
+            ThrowIfReadFailed();
+            try { return source.ReadValueChunk(buffer, index, count); }
+            catch (Exception ex)
+            {
+                _readFailure = ExceptionDispatchInfo.Capture(ex);
+                throw;
+            }
+        }
         public override string? GetAttribute(string name) => source.GetAttribute(name);
         public override string? GetAttribute(string name, string? namespaceURI) => source.GetAttribute(name, namespaceURI);
         public override string GetAttribute(int i) => source.GetAttribute(i);

@@ -74,6 +74,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
 
     private async Task CaptureAsync(bool window)
     {
+        var intakeToken = tray.IntakeToken;
         var target = popup.RevalidateCaptureTarget();
         var usedWindow = false;
         var png = await popup.WithHiddenAsync(async () =>
@@ -90,7 +91,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         if (window && !usedWindow)
             notices.Show(Strings.Attach_WindowGone, InfoBarSeverity.Informational);
         var name = usedWindow ? $"window-{DateTime.Now:HHmmss}.png" : $"screen-{DateTime.Now:HHmmss}.png";
-        Add(AttachmentFactory.FromBytes(name, "image/png", png, Limits));
+        Add(AttachmentFactory.FromBytes(name, "image/png", png, Limits), intakeToken);
     }
 
     /// <summary>Region capture: freeze the monitor under the mouse, let the user drag a rectangle, attach it.</summary>
@@ -98,6 +99,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     {
         if (_regionCaptureOpen) return; // one picker at a time (e.g. the key pressed again while it's up)
         _regionCaptureOpen = true;
+        var intakeToken = tray.IntakeToken;
         try
         {
             var png = await popup.WithHiddenAsync(async () =>
@@ -110,7 +112,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
                 var crop = Hotline.Core.Windowing.RegionMath.CropBgra(bgra, monitor.Width, monitor.Height, r);
                 return await ImageProcessor.EncodeBgraPngAsync(crop, r.Width, r.Height, settings.Chat.MaxImagePixels);
             });
-            if (png is not null) Add(AttachmentFactory.FromBytes($"region-{DateTime.Now:HHmmss}.png", "image/png", png, Limits));
+            if (png is not null) Add(AttachmentFactory.FromBytes($"region-{DateTime.Now:HHmmss}.png", "image/png", png, Limits), intakeToken);
         }
         finally { _regionCaptureOpen = false; }
     }
@@ -133,8 +135,9 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         else if (content.Contains(StandardDataFormats.Bitmap))
         {
             e.Handled = true;
+            var intakeToken = tray.IntakeToken;
             tasks.Run("paste image", async () =>
-                await AddBytesAsync($"pasted-{DateTime.Now:HHmmss}.png", "image/png", await BitmapBytesAsync(content)));
+                await AddBytesAsync($"pasted-{DateTime.Now:HHmmss}.png", "image/png", await BitmapBytesAsync(content), intakeToken));
         }
     }
 
@@ -156,7 +159,10 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
                 await AddStorageItemsAsync(await e.DataView.GetStorageItemsAsync(), intakeToken);
             }
             else if (e.DataView.Contains(StandardDataFormats.Bitmap)) // an image dragged from a browser or viewer, no file
-                await AddBytesAsync($"dropped-{DateTime.Now:HHmmss}.png", "image/png", await BitmapBytesAsync(e.DataView));
+            {
+                var intakeToken = tray.IntakeToken;
+                await AddBytesAsync($"dropped-{DateTime.Now:HHmmss}.png", "image/png", await BitmapBytesAsync(e.DataView), intakeToken);
+            }
         }
         catch (Exception ex) { log.Error("drop failed", ex); notices.Show(L.F(Strings.Attach_DropFailed, ex.Message), InfoBarSeverity.Error); }
         finally { deferral.Complete(); }

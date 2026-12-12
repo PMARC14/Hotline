@@ -63,6 +63,30 @@ public class AttachmentTrayTests : TempDirTest
     }
 
     [Fact]
+    public async Task Resuming_a_chat_cancels_pending_intake_without_taking_the_tray()
+    {
+        var history = new HistoryStore(Path.Combine(_dir, "history"), new ManualTimeProvider());
+        var tray = new AttachmentTray(new AttachmentLimits());
+        var backend = new FakeBackend(new ChatDelta("ok"));
+        var chat = new ChatController(_ => backend, history, new ManualTimeProvider(), new FileLog(Path.Combine(_dir, "chat.log")))
+            { BackendId = backend.Id };
+        chat.Event += e =>
+        {
+            if (e is ConversationReset) tray.CancelPendingIntake();
+        };
+        await chat.SendAsync("hi", []);
+        var saved = chat.ConversationId;
+        chat.NewChat();
+        var intakeToken = tray.IntakeToken;
+
+        Assert.True(await chat.ResumeAsync(saved));
+
+        Assert.True(intakeToken.IsCancellationRequested);
+        Assert.False(tray.TryAdd(Img("late.png"), intakeToken));
+        Assert.Empty(tray.Items);
+    }
+
+    [Fact]
     public void Add_remove_and_take_all()
     {
         var tray = new AttachmentTray(new AttachmentLimits());
