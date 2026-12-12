@@ -47,14 +47,20 @@ public static class BackendFactory
 
     /// <summary>Creates an API or local backend without dependencies for process-based connections.</summary>
     public static IChatBackend? Create(ConnectionProfile p, HttpClient http, ISecretStore secrets,
-        Func<ConnectionProfile, string> systemPrompt, FileLog log, Tools.IToolHost? toolHost = null) => p.Type switch
+        Func<ConnectionProfile, string> systemPrompt, FileLog log, Tools.IToolHost? toolHost = null)
     {
-        BackendType.OpenAiCompatible or BackendType.Local => new Api.OpenAiBackend(p,
-            LocalServers.IsLoopbackProfile(p) ? LocalServers.SharedHttp.Value : http, secrets, systemPrompt, log, toolHost),
-        BackendType.Anthropic => new Api.AnthropicBackend(p, http, secrets, systemPrompt, log, toolHost),
-        BackendType.Gemini => new Api.GeminiBackend(p, http, secrets, systemPrompt, log, toolHost),
-        _ => null,
-    };
+        if (ConnectionTypes.Of(p.Type).Has(ConnectionField.Endpoint)
+            && Uri.TryCreate(Api.ApiCommon.Endpoint(p), UriKind.Absolute, out var endpoint))
+            http = LocalServers.HttpForEndpoint(endpoint, http);
+
+        return p.Type switch
+        {
+            BackendType.OpenAiCompatible or BackendType.Local => new Api.OpenAiBackend(p, http, secrets, systemPrompt, log, toolHost),
+            BackendType.Anthropic => new Api.AnthropicBackend(p, http, secrets, systemPrompt, log, toolHost),
+            BackendType.Gemini => new Api.GeminiBackend(p, http, secrets, systemPrompt, log, toolHost),
+            _ => null,
+        };
+    }
 }
 
 /// <summary>One live backend instance per profile id (backends like agy hold a running process).</summary>

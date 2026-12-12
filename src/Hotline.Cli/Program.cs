@@ -56,7 +56,7 @@ try
         return BackendFactory.Create(profile, http, new PasswordVaultSecretStore(log),
             p => prompts.ReadForChat(p.Prompt, chat.DefaultPrompt, memory), log);
     });
-    var stdin = Console.IsInputRedirected ? new RedirectedInput() : null;
+    var stdin = AskConsoleInput.IsRedirected() ? new RedirectedInput() : null;
     return await runner.RunAsync(arguments, chat, stdin, Console.Out, Console.Error, cancellation.Token);
 }
 catch (OperationCanceledException) when (cancellation.IsCancellationRequested)

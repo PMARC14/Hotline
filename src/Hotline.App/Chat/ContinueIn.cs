@@ -94,8 +94,9 @@ internal sealed class ContinueIn(ChatController chat, HotlineSettings settings, 
                 if (string.IsNullOrWhiteSpace(key)) throw new InvalidOperationException(Strings.Continue_NoKey);
                 if (target.CopyChat) CopyChat(title);
                 var body = OpenWebUiChat.Body(title, target.Model ?? model, chat.Messages, Guid.NewGuid);
+                using var limit = new CancellationTokenSource(http.Timeout);
                 Uri page;
-                try { page = await OpenWebUiChat.CreateAsync(http, baseUrl, key, body, CancellationToken.None); }
+                try { page = await OpenWebUiChat.CreateAsync(LocalServers.HttpForEndpoint(baseUrl, http), baseUrl, key, body, limit.Token); }
                 catch (OpenWebUiException ex)
                 {
                     throw new InvalidOperationException(ex.Error switch

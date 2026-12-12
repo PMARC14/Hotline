@@ -13,6 +13,62 @@ namespace Hotline.Core.Tests;
 public sealed class LocalTransportTests : TempDirTest
 {
     [Theory]
+    [InlineData(BackendType.Local, false)]
+    [InlineData(BackendType.Local, true)]
+    [InlineData(BackendType.OpenAiCompatible, false)]
+    [InlineData(BackendType.OpenAiCompatible, true)]
+    [InlineData(BackendType.Anthropic, false)]
+    [InlineData(BackendType.Anthropic, true)]
+    [InlineData(BackendType.Gemini, false)]
+    [InlineData(BackendType.Gemini, true)]
+    public async Task Keyed_loopback_api_requests_bypass_the_configured_proxy(BackendType type, bool chat)
+    {
+        var (modelList, answer, keyHeader) = type switch
+        {
+            BackendType.Anthropic => ("""{"data":[{"id":"direct","display_name":"Direct"}]}""",
+                "event: content_block_delta\ndata: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"direct\"}}\n\n",
+                "x-api-key: fake-test-key"),
+            BackendType.Gemini => ("""{"models":[{"name":"models/direct","supportedGenerationMethods":["generateContent"]}]}""",
+                "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"direct\"}]},\"finishReason\":\"STOP\"}]}\n\n",
+                "x-goog-api-key: fake-test-key"),
+            _ => ("""{"data":[{"id":"direct"}]}""",
+                "data: {\"choices\":[{\"delta\":{\"content\":\"direct\"}}]}\n\ndata: [DONE]\n\n",
+                "Authorization: Bearer fake-test-key"),
+        };
+        var contentType = chat ? "text/event-stream" : "application/json";
+        var reply = chat ? answer : modelList;
+        await using var server = new LoopbackServer(reply, contentType);
+        await using var proxy = new LoopbackServer(reply, contentType);
+        using var http = new HttpClient(new SocketsHttpHandler { Proxy = new WebProxy(proxy.Origin), AllowAutoRedirect = false });
+        var profile = new ConnectionProfile
+        {
+            Id = "test", Name = "Test", Type = type, Model = "model",
+            Endpoint = new UriBuilder(server.Origin) { Host = "localhost", Path = "/v1" }.Uri.AbsoluteUri,
+        };
+        var secrets = new InMemorySecretStore();
+        secrets.Set(SecretKeys.ApiKey(profile.Id), "fake-test-key");
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        limit.CancelAfter(TimeSpan.FromSeconds(5));
+        if (chat)
+        {
+            await using var backend = BackendFactory.Create(profile, http, secrets, _ => "", new FileLog(null))!;
+            var text = new StringBuilder();
+            await foreach (var delta in backend.StreamAsync([new ChatMessage("1", ChatRole.User, "hello", [], DateTimeOffset.UnixEpoch)], limit.Token))
+                text.Append(delta.Text);
+            Assert.Equal("direct", text.ToString());
+        }
+        else
+        {
+            var catalog = new ModelCatalog(http, secrets, (_, _) => throw new NotSupportedException(), TimeProvider.System);
+            Assert.Equal("direct", Assert.Single(await catalog.GetAsync(profile, refresh: true, limit.Token)).Id);
+        }
+
+        Assert.Empty(proxy.Requests);
+        Assert.Single(server.Requests);
+        Assert.Contains(server.Headers, header => header.Equals(keyHeader, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task Selected_loopback_server_lists_models_and_chats_without_the_configured_proxy(bool chat)
@@ -74,6 +130,7 @@ public sealed class LocalTransportTests : TempDirTest
 
         public Uri Origin { get; }
         public ConcurrentQueue<string> Requests { get; } = new();
+        public ConcurrentQueue<string> Headers { get; } = new();
 
         public LoopbackServer(string body, string contentType, Uri? redirect = null)
         {
@@ -97,8 +154,11 @@ public sealed class LocalTransportTests : TempDirTest
                 Requests.Enqueue(request);
                 var contentLength = 0;
                 while (await reader.ReadLineAsync(ct) is { Length: > 0 } header)
+                {
+                    Headers.Enqueue(header);
                     if (header.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
                         contentLength = int.Parse(header["Content-Length:".Length..]);
+                }
                 if (contentLength > 0) await reader.ReadBlockAsync(new char[contentLength], ct);
                 await stream.WriteAsync(response, ct);
             }

@@ -42,6 +42,8 @@ public sealed class AskRunner(Func<ConnectionProfile, IChatBackend?> createBacke
                 return await FailAsync(stderr, Error, "Ask requires an API or local connection.");
             if (!BackendFactory.IsAvailable(selected.Type))
                 return await FailAsync(stderr, Error, "This connection type is unavailable.");
+            if (selected.EndpointHasWrongType)
+                return await FailAsync(stderr, Error, $"The endpoint for '{ApiCommon.Name(selected)}' must be a string or null.");
             if (!Uri.TryCreate(ApiCommon.Endpoint(selected), UriKind.Absolute, out var endpoint)
                 || !(endpoint.Scheme == Uri.UriSchemeHttps || (endpoint.Scheme == Uri.UriSchemeHttp && endpoint.IsLoopback)))
                 return await FailAsync(stderr, Error, "The connection endpoint must use HTTPS or loopback HTTP.");
@@ -62,19 +64,21 @@ public sealed class AskRunner(Func<ConnectionProfile, IChatBackend?> createBacke
                 if (arguments.Json)
                 {
                     var json = JsonSerializer.Serialize(new { connection = ApiCommon.Name(profile), model = profile.Model, answer });
-                    await stdout.WriteLineAsync(json.AsMemory(), cancellationToken);
+                    await WriteOutputAsync(stdout, json, newline: true, cancellationToken);
                 }
                 else
                 {
-                    await stdout.WriteAsync(answer.AsMemory(), cancellationToken);
+                    await WriteOutputAsync(stdout, answer, newline: false, cancellationToken);
                 }
-                await stdout.FlushAsync(cancellationToken);
             }
             return Success;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            await stderr.WriteLineAsync("Cancelled.");
+            // Stderr can feed the same full pipe as stdout. Give the diagnostic a short deadline.
+            using var limit = new CancellationTokenSource(TimeSpan.FromMilliseconds(250));
+            try { await WriteOutputAsync(stderr, "Cancelled.", newline: true, limit.Token); }
+            catch (Exception ex) when (ex is OperationCanceledException or IOException or ObjectDisposedException) { }
             return Cancelled;
         }
         catch (Exception ex) when (ex is BackendException or AttachmentRejectedException or IOException or UnauthorizedAccessException or ArgumentException)
@@ -97,33 +101,47 @@ public sealed class AskRunner(Func<ConnectionProfile, IChatBackend?> createBacke
         ChatMessage[] messages = [new(Ids.New(), ChatRole.User, arguments.Prompt, attachments, DateTimeOffset.UtcNow, profile.Id)];
         var answer = arguments.Json || arguments.NoStream ? new StringBuilder() : null;
         var streamed = false;
+        var answered = false;
         await foreach (var delta in backend.StreamAsync(messages, ct).WithCancellation(ct))
         {
             ct.ThrowIfCancellationRequested();
             if (!string.IsNullOrEmpty(delta.Status))
-                await stderr.WriteLineAsync(LogText.Clean(delta.Status).AsMemory(), ct);
+                await WriteOutputAsync(stderr, LogText.Clean(delta.Status), newline: true, ct);
             if (delta.ResetBefore)
             {
                 if (streamed)
                     throw new BackendException(BackendErrorKind.Failed, "The backend restarted its answer after output began. Retry with --no-stream.");
                 answer?.Clear();
+                answered = false;
             }
             if (string.IsNullOrEmpty(delta.Text)) continue;
             var text = PlainText(delta.Text);
             if (text.Length == 0) continue;
+            answered |= !string.IsNullOrWhiteSpace(text);
             if (answer is not null)
             {
                 answer.Append(text);
             }
             else
             {
-                await stdout.WriteAsync(text.AsMemory(), ct);
-                await stdout.FlushAsync(ct);
+                await WriteOutputAsync(stdout, text, newline: false, ct);
                 streamed = true;
             }
         }
+        ct.ThrowIfCancellationRequested();
+        if (!answered) throw new BackendException(BackendErrorKind.Failed, "The backend returned no answer.");
         return answer?.ToString();
     }
+
+    // Console.Out's async methods can block on a full pipe. The process can exit even if a write remains blocked.
+    private static Task WriteOutputAsync(TextWriter stdout, string text, bool newline, CancellationToken ct) =>
+        Task.Run(async () =>
+        {
+            if (newline) await stdout.WriteLineAsync(text.AsMemory(), ct);
+            else await stdout.WriteAsync(text.AsMemory(), ct);
+            ct.ThrowIfCancellationRequested();
+            await stdout.FlushAsync(ct);
+        }, ct).WaitAsync(ct);
 
     private static string PlainText(string text) => text.Any(c => char.IsControl(c) && c is not ('\n' or '\t'))
         ? string.Concat(text.Where(c => !char.IsControl(c) || c is '\n' or '\t'))

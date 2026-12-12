@@ -1,12 +1,18 @@
+using System.Diagnostics;
+using System.IO.Pipes;
+using System.Net;
 using System.Text;
 using System.Text.Json;
+using Hotline.Core.Backends;
 using Hotline.Core.Chat;
 using Hotline.Core.Cli;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Processes;
 using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests;
 
-public sealed class AskRunnerTests
+public sealed class AskRunnerTests : TempDirTest
 {
     private readonly StringWriter _output = new();
     private readonly StringWriter _error = new();
@@ -21,14 +27,17 @@ public sealed class AskRunnerTests
     {
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var backend = new FakeBackend(new("one"), ChatDelta.StatusNote("retrying"), new(" two")) { Gate = gate };
+        using var output = new SignallingWriter();
 
-        var run = RunAsync(backend, ["ask", "question"]);
-        Assert.Equal("one", _output.ToString());
+        var run = new AskRunner(_ => backend).RunAsync(Parse("ask", "question"), _settings, null, output, _error,
+            TestContext.Current.CancellationToken);
+        await output.Written.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        Assert.Equal("one", output.ToString());
         Assert.False(run.IsCompleted);
         gate.SetResult();
 
         Assert.Equal(0, await run);
-        Assert.Equal("one two", _output.ToString());
+        Assert.Equal("one two", output.ToString());
         Assert.Contains("retrying", _error.ToString());
         var message = Assert.Single(Assert.Single(backend.Calls));
         Assert.Equal(ChatRole.User, message.Role);
@@ -100,6 +109,51 @@ public sealed class AskRunnerTests
         Assert.Equal(1, await RunAsync(backend, ["ask", "--file", @"\\server\share\input.txt", "question"]));
         Assert.Empty(backend.Calls);
         Assert.Contains("local path", _error.ToString());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Rejects_file_links_and_directory_junctions_before_creating_a_backend(bool junction)
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows attachment path policy");
+        var target = Directory.CreateDirectory(Path.Combine(_dir, "target")).FullName;
+        var file = Path.Combine(target, "input.txt");
+        File.WriteAllText(file, "local test");
+        var link = Path.Combine(_dir, junction ? "linked-dir" : "linked.txt");
+        if (junction)
+        {
+            using var mklink = ProcessLaunches.Start(new ProcessStartInfo("cmd.exe", "/d /c mklink /J linked-dir target")
+            {
+                WorkingDirectory = _dir, UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true,
+            });
+            Assert.NotNull(mklink);
+            await mklink.WaitForExitAsync(TestContext.Current.CancellationToken);
+            Assert.Equal(0, mklink.ExitCode);
+        }
+        else
+        {
+            try { File.CreateSymbolicLink(link, file); }
+            catch (IOException ex) when ((ex.HResult & 0xffff) == 1314)
+            { Assert.Skip("Creating file symlinks requires Developer Mode or symlink privilege."); }
+        }
+        try
+        {
+            var backendCalls = 0;
+            var runner = new AskRunner(_ => { backendCalls++; return new FakeBackend(new ChatDelta("answer")); });
+            var input = junction ? Path.Combine(link, "input.txt") : link;
+            var exit = await runner.RunAsync(Parse("ask", "--file", input, "question"), _settings, null, _output, _error,
+                TestContext.Current.CancellationToken);
+            Assert.Equal(1, exit);
+            Assert.Equal(0, backendCalls);
+            Assert.Empty(_output.ToString());
+            Assert.Contains("local path", _error.ToString());
+        }
+        finally
+        {
+            if (junction) Directory.Delete(link);
+            else File.Delete(link);
+        }
     }
 
     [Theory]
@@ -231,6 +285,27 @@ public sealed class AskRunnerTests
     }
 
     [Fact]
+    public async Task Rejects_a_malformed_saved_endpoint_before_creating_a_backend()
+    {
+        var store = new SettingsStore(_dir);
+        Directory.CreateDirectory(store.ConnectionsDirectory);
+        File.WriteAllText(store.FilePath, """{"version":1,"chat":{"defaultConnection":"private"}}""");
+        File.WriteAllText(store.ConnectionPath("private"),
+            """{"version":1,"type":"openAiCompatible","name":"Private","model":"saved","endpoint":42}""");
+        var chat = store.Load().Chat;
+        Assert.Null(store.SettingsError);
+        Assert.Contains(store.SettingsProblems, problem => problem.Contains("endpoint", StringComparison.Ordinal));
+        var factoryCalls = 0;
+        var runner = new AskRunner(_ => { factoryCalls++; return new FakeBackend(new ChatDelta("answer")); });
+
+        Assert.Equal(1, await runner.RunAsync(Parse("ask", "question"), chat, null, _output, _error,
+            TestContext.Current.CancellationToken));
+        Assert.Equal(0, factoryCalls);
+        Assert.Empty(_output.ToString());
+        Assert.Contains("endpoint", _error.ToString());
+    }
+
+    [Fact]
     public async Task Turns_off_tool_inheritance_without_changing_the_snapshot()
     {
         _settings.Connections[0].Tools = ToolMode.Inherit;
@@ -268,6 +343,70 @@ public sealed class AskRunnerTests
         Assert.Contains("backend is down", _error.ToString());
     }
 
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("", true)]
+    [InlineData("--no-stream", false)]
+    [InlineData("--no-stream", true)]
+    [InlineData("--json", false)]
+    [InlineData("--json", true)]
+    public async Task Empty_or_tool_only_api_streams_fail_without_writing_an_answer(string option, bool toolOnly)
+    {
+        _settings.Connections[0].Type = BackendType.OpenAiCompatible;
+        string[] args = option.Length == 0 ? ["ask", "question"] : ["ask", option, "question"];
+        const string tool = """
+            data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call-1","function":{"name":"unoffered","arguments":"{}"}}]},"finish_reason":"tool_calls"}]}
+
+            data: [DONE]
+
+            """;
+        var secrets = new InMemorySecretStore();
+        secrets.Set(SecretKeys.ApiKey("local-id"), "fake-key");
+        using var http = new HttpClient(new SseReply(toolOnly ? tool : ""));
+        var runner = new AskRunner(p => BackendFactory.Create(p, http, secrets, _ => "", new FileLog(null)));
+        Assert.Equal(1, await runner.RunAsync(Parse(args), _settings, null, _output, _error, TestContext.Current.CancellationToken));
+        Assert.Empty(_output.ToString());
+        Assert.Contains("no answer", _error.ToString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("--no-stream", false)]
+    [InlineData("--json", false)]
+    [InlineData("", true)]
+    public async Task Cancellation_returns_three_when_a_synchronized_stdout_pipe_stops_draining(string option, bool merged)
+    {
+        using var ct = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var name = $"hotline-test-{Guid.NewGuid():N}";
+        using var server = new NamedPipeServerStream(name, PipeDirection.Out, 1, PipeTransmissionMode.Byte,
+            PipeOptions.Asynchronous, 4096, 4096);
+        using var client = new NamedPipeClientStream(".", name, PipeDirection.In);
+        await Task.WhenAll(server.WaitForConnectionAsync(ct.Token), client.ConnectAsync(ct.Token));
+        var writer = TextWriter.Synchronized(new StreamWriter(server, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true });
+        var error = merged
+            ? TextWriter.Synchronized(new StreamWriter(server, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true })
+            : _error;
+        var runner = new AskRunner(_ => new FakeBackend(new ChatDelta(new string('a', 1024 * 1024))));
+        string[] args = option.Length == 0 ? ["ask", "question"] : ["ask", option, "question"];
+        var run = Task.Run(() => runner.RunAsync(Parse(args), _settings, null, writer, error, ct.Token));
+        try
+        {
+            // Read only the first byte to confirm the write reached the pipe. Keep the reader open without draining it.
+            var token = TestContext.Current.CancellationToken;
+            var firstByte = new byte[1];
+            await client.ReadExactlyAsync(firstByte, token).AsTask().WaitAsync(TimeSpan.FromSeconds(5), token);
+            Assert.False(run.IsCompleted);
+            _ = ct.CancelAsync();
+            Assert.Equal(3, await run.WaitAsync(TimeSpan.FromSeconds(3), token));
+            if (!merged) Assert.Contains("Cancelled", _error.ToString());
+        }
+        finally
+        {
+            client.Dispose();
+            await Task.WhenAny(run, Task.Delay(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken));
+        }
+    }
+
     [Fact]
     public async Task Terminal_control_characters_are_not_written_to_stdout()
     {
@@ -280,4 +419,22 @@ public sealed class AskRunnerTests
         new AskRunner(_ => backend).RunAsync(Parse(args), _settings, stdin, _output, _error, TestContext.Current.CancellationToken);
 
     private static AskArguments Parse(params string[] args) => Assert.IsType<AskArguments>(AskArguments.Parse(args).Arguments);
+
+    private sealed class SseReply(string body) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
+            Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "text/event-stream") });
+    }
+
+    private sealed class SignallingWriter : StringWriter
+    {
+        public TaskCompletionSource Written { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override Task WriteAsync(ReadOnlyMemory<char> buffer, CancellationToken cancellationToken = default)
+        {
+            Write(buffer.Span);
+            Written.TrySetResult();
+            return Task.CompletedTask;
+        }
+    }
 }

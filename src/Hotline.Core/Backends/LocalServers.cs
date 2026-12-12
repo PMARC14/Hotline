@@ -44,21 +44,20 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
         },
     }) { Timeout = Timeout.InfiniteTimeSpan };
 
-    internal static bool IsLoopbackProfile(ConnectionProfile profile) =>
-        profile.Type == BackendType.Local && LoopbackEndpoint(ApiCommon.Endpoint(profile)) is not null;
+    /// <summary>Selects the shared proxy-free transport for a loopback HTTP(S) endpoint.</summary>
+    public static HttpClient HttpForEndpoint(Uri endpoint, HttpClient fallback) =>
+        endpoint is { IsLoopback: true, Scheme: "http" or "https" } ? SharedHttp.Value : fallback;
 
     // Resolve localhost to loopback addresses here so discovery never uses DNS or a hosts-file override.
     private static async ValueTask<Stream> ConnectLoopbackAsync(SocketsHttpConnectionContext context, CancellationToken ct)
     {
         var target = context.DnsEndPoint;
         if (target.Port == OllamaPort) throw new HttpRequestException("Unexpected local model server port.");
-        IPAddress[] addresses = target.Host.ToLowerInvariant() switch
-        {
-            "127.0.0.1" => [IPAddress.Loopback],
-            "::1" or "[::1]" => [IPAddress.IPv6Loopback],
-            "localhost" => [IPAddress.IPv6Loopback, IPAddress.Loopback],
-            _ => throw new HttpRequestException("Expected a loopback host."),
-        };
+        var addresses = target.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+            ? new[] { IPAddress.IPv6Loopback, IPAddress.Loopback }
+            : IPAddress.TryParse(target.Host, out var literal) && IPAddress.IsLoopback(literal)
+                ? [literal]
+                : throw new HttpRequestException("Expected a loopback host.");
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp);
         try
         {

@@ -27,8 +27,9 @@ internal static class AskAttachments
         if (SafeDirectory.IsShareOrDevice(path))
             throw new AttachmentRejectedException("Use a local path for --file.");
         var fullPath = Path.GetFullPath(path);
-        if (OperatingSystem.IsWindows() && !SafeDirectory.IsLocal(fullPath))
-            throw new AttachmentRejectedException("Use a local path for --file.");
+        ct.ThrowIfCancellationRequested();
+        if (OperatingSystem.IsWindows() && !SafeDirectory.IsUnlinkedLocalPath(fullPath, directory: false))
+            throw new AttachmentRejectedException("Use an existing, unlinked local path for --file.");
         var name = Path.GetFileName(fullPath);
         if (AttachmentFactory.IsImage(name, mimeType: null))
             throw new AttachmentRejectedException("Ask accepts UTF-8 text files. Image attachments require the Hotline app.");

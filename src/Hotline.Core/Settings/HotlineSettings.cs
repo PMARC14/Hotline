@@ -132,6 +132,7 @@ public sealed class ConnectionProfile
     /// <summary>Reasoning effort (agy: low | medium | high | max; null = backend default).</summary>
     public string? Effort { get; set; }
     public string? Endpoint { get; set; }
+    internal bool EndpointHasWrongType { get; set; }
     /// <summary>CLI executable path; null = auto-detect.</summary>
     public string? CliPath { get; set; }
     /// <summary>agy custom agent name (default "hotline").</summary>

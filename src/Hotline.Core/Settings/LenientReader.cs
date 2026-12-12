@@ -119,6 +119,8 @@ internal static class LenientReader
             }
             catch (Exception ex) when (ex is JsonException or NotSupportedException or InvalidOperationException or FormatException or OverflowException)
             {
+                if (target is ConnectionProfile profile && prop.Name == nameof(ConnectionProfile.Endpoint))
+                    profile.EndpointHasWrongType = true;
                 problems.Add(Describe(where, $"{type.Name}.{prop.Name}", prop.PropertyType, value));
             }
         }

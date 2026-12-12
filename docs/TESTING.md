@@ -89,9 +89,18 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
   Locker. From a folder with a UTF-8 `sample.txt`, run `hotline ask --file sample.txt --json "Repeat the attached text"`.
   Check that the relative path resolves from the shell's folder. Pipe UTF-8 text with accented and non-Latin characters into
   `hotline ask --json "Repeat the attached text"`, and verify the text survives both the input and the redirected output.
+- [ ] With ConPTY disabled in mintty, run `hotline ask "hello"` without redirection and verify it starts answering without
+  waiting for EOF. Repeat with `printf 'piped text' | hotline ask "Repeat the attached text"` and with
+  `hotline ask "Repeat the attached text" < sample.txt`. The piped and file input should arrive as `stdin.txt`.
+- [ ] With a controlled mapped network drive, pass one of its files to `hotline ask --file`. Expect exit 1 before a backend
+  request or a file open on the share.
 - [ ] Press Ctrl+C once during a slow answer, then repeat while a pipe producer keeps stdin open without sending data.
-  Verify cancellation returns exit 3 promptly in both cases. Snapshot `%USERPROFILE%\.hotline` settings and history before
-  and after the terminal checks and verify no files were created or changed there by the CLI.
+  Repeat with a fake backend streaming a large answer while a consumer holds stdout open without reading. Test that case
+  again with `2>&1` before the pipe. Verify cancellation returns exit 3 promptly each time. Snapshot `%USERPROFILE%\.hotline`
+  settings and history before and after the terminal checks and verify no files were created or changed there by the CLI.
+- [ ] In the panel, use a recording HTTP proxy and a fake loopback server with a dummy API key. For each API connection type,
+  run the model-list **Test** and send a chat. Also exercise the Open WebUI target's **Test** and **Continue this chat in**.
+  Verify the local server receives the requests and the proxy sees none of them.
 
 ### Not yet checked by hand (0.6.3, 0.7, multi-monitor and the 2026-11-29 fixes)
 - [ ] `Ctrl+Shift+F10` then Move or Resize with the arrow keys, Enter and Esc; tray icon by keyboard (Tab to the tray, Enter).
