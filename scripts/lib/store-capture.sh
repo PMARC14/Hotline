@@ -66,14 +66,21 @@ close_settings() {
     python "$helper" close "$STORE_SETTINGS_TITLE" || die "couldn't close the Hotline settings window"
 }
 
-# Runs on every exit, Ctrl+C and kill: stops the recorder, closes Settings, closes the backdrop browser (by its process id, with
-# its children), puts Hotline back in the tray and deletes the work folder.
+# Runs on every exit, Ctrl+C and kill: stops the recorder and deletes the work folder; after a live capture (store_live=1, set by
+# the script once it starts using the screen) also closes Settings, closes the backdrop browser (by its process id, with its
+# children) and puts Hotline back in the tray. A dry run never touches the desktop.
+store_live=0
 cleanup() {
     trap - EXIT INT TERM
     if [ -n "${recorder:-}" ]; then
         kill "$recorder" 2>/dev/null || true
         wait "$recorder" 2>/dev/null || true
     fi
+    if [ "$store_live" = 1 ]; then live_cleanup; fi
+    local try
+    for try in 1 2 3 4 5; do rm -rf "$work" 2>/dev/null && [ ! -d "$work" ] && break; sleep 1; done
+}
+live_cleanup() {
     python "$helper" close "$STORE_SETTINGS_TITLE" >/dev/null 2>&1 || true
     if [ -s "$work/edge.pid" ]; then
         MSYS_NO_PATHCONV=1 taskkill.exe /PID "$(cat "$work/edge.pid")" /T /F >/dev/null 2>&1 || true
@@ -81,8 +88,6 @@ cleanup() {
         powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | Where-Object { \$_.CommandLine -like '*$(basename "$work")*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }" >/dev/null 2>&1 || true
     fi
     open_link "hotline://tray" 2>/dev/null || true
-    local try
-    for try in 1 2 3 4 5; do rm -rf "$work" 2>/dev/null && [ ! -d "$work" ] && break; sleep 1; done
 }
 trap cleanup EXIT
 trap 'exit 130' INT

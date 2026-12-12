@@ -76,6 +76,7 @@ if [ "$dry" = 1 ]; then
     ffmpeg -loglevel error -y -f lavfi -i "color=c=0x1c1830:s=1920x1080:r=30:d=$len" \
         -vf "format=yuv420p$captions" -c:v libx264 -preset veryfast -crf 20 "$(winpath "$rec")" || die "caption pipeline failed"
 else
+    store_live=1
     echo "Recording the tour for about two minutes: please don't use the PC." >&2
     "$edge" --kiosk "$art?kind=bg" --edge-kiosk-type=fullscreen --user-data-dir="$profile" --no-first-run \
         --no-default-browser-check >/dev/null 2>&1 &

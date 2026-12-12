@@ -16,6 +16,7 @@ case "${1:-}" in --no-video) video=0 ;; --panels-only) video=0; panels_only=1 ;;
 
 source "$(dirname "$0")/lib/store-capture.sh"
 
+store_live=1
 echo "Showing the backdrop and the demo scenes for about a minute: please don't use the PC." >&2
 "$edge" --kiosk "$art?kind=bg" --edge-kiosk-type=fullscreen --user-data-dir="$profile" --no-first-run \
     --no-default-browser-check >/dev/null 2>&1 &
