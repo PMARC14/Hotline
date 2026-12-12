@@ -94,7 +94,14 @@ public static partial class PluginHost
         timeout = timeout < MinTimeout ? MinTimeout : timeout > MaxTimeout ? MaxTimeout : timeout;
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(ct);
         deadline.CancelAfter(timeout);
-        try { return await RunAsync(manifest, folder, request, deadline.Token); }
+        var started = Stopwatch.GetTimestamp();
+        try
+        {
+            var result = await RunAsync(manifest, folder, request, deadline.Token);
+            // The timer can fire late on a busy machine: an answer after the deadline still counts as late.
+            if (Stopwatch.GetElapsedTime(started) > timeout) throw new OperationCanceledException();
+            return result;
+        }
         catch (OperationCanceledException)
         {
             ct.ThrowIfCancellationRequested();
