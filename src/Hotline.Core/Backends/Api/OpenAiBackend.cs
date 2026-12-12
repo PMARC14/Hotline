@@ -37,27 +37,30 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
         var local = profile.Type == BackendType.Local;
         if (string.IsNullOrWhiteSpace(profile.Model) && !local)
             throw new BackendException(BackendErrorKind.NotConfigured, L.F(Strings.Api_PickModel, ApiCommon.Name(profile)));
-        ApiCommon.RequireSafeTransport(profile, endpoint, key);
+        ApiRequestPolicy.RequireSafeTransport(profile, endpoint, key);
 
         var offered = await ToolLoop.ToolsFor(profile, tools, ct);
         var messages = Messages(conversation);
         int? used = null; // the last request's context use (usage.total_tokens), when the server sends one
-        for (var round = 0; ; round++)
+        await foreach (var delta in ToolRoundRunner.RunAsync(tools, offered, StreamRoundAsync, () => used, ct))
+            yield return delta;
+
+        async IAsyncEnumerable<ChatDelta> StreamRoundAsync(ToolRoundRunner round, [EnumeratorCancellation] CancellationToken roundCt)
         {
             var calls = new SortedDictionary<int, PendingCall>();
             var text = new StringBuilder();
             var done = false;
             string? finish = null;
             HttpResponseMessage? sent = null;
-            await foreach (var step in ApiCommon.SendWithRetriesAsync(http, () => Request(endpoint, key, messages, offered), profile, ct))
+            await foreach (var step in ApiCommon.SendWithRetriesAsync(http, () => Request(endpoint, key, messages, offered), profile, roundCt))
                 if (step.Status is { } note) yield return ChatDelta.StatusNote(note);
                 else sent = step.Response;
             using (var response = sent!)
             {
                 if (Usage.HeaderLimits.OpenAi(Usage.HeaderLimits.Lookup(response.Headers), DateTimeOffset.UtcNow) is { } limits)
                     yield return new ChatDelta("", Limits: limits);
-                await using var stream = await response.Content.ReadAsStreamAsync(ct);
-                await foreach (var data in ApiCommon.SseData(stream, ct, name: ApiCommon.Name(profile)))
+                await using var stream = await response.Content.ReadAsStreamAsync(roundCt);
+                await foreach (var data in ApiCommon.SseData(stream, roundCt, name: ApiCommon.Name(profile)))
                 {
                     if (data == "[DONE]") { done = true; break; }
                     JsonDocument doc;
@@ -67,7 +70,7 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
                     var root = doc.RootElement;
                     if (root.ValueKind != JsonValueKind.Object) continue; // a proxy's odd chunk
                     if (root.TryGetProperty("error", out _))
-                        throw new BackendException(BackendErrorKind.Failed, $"{ApiCommon.Name(profile)}: {ApiCommon.RedactApiKey(ApiCommon.ErrorMessage(data), key)}");
+                        throw ApiRequestPolicy.StreamError(profile, data, key);
                     // The usage chunk (OpenAI with include_usage: empty choices; many servers send it unasked).
                     if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object
                         && usage.TryGetProperty("total_tokens", out var total) && total.ValueKind == JsonValueKind.Number && total.TryGetInt32(out var count) && count >= 0)
@@ -106,10 +109,7 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
             if ((calls.Count == 0 || offered.Count == 0) && finish is "length")
                 yield return ChatDelta.StatusNote(L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finish));
             if (calls.Count == 0 || offered.Count == 0)
-            {
-                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
                 yield break;
-            }
             // Never run tool calls from a cut-off stream: their arguments may be incomplete.
             if (finish is "length" or "content_filter")
                 throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_ToolStopped, ApiCommon.Name(profile), finish));
@@ -127,19 +127,11 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
                 });
             }
             messages.Add(new JsonObject { ["role"] = "assistant", ["content"] = text.Length > 0 ? text.ToString() : null, ["tool_calls"] = toolCallsJson });
-            foreach (var call in calls.Values)
-            {
-                yield return new ChatDelta(ToolLoop.Note(offered, call.Name));
-                var result = await ToolLoop.CallAsync(tools!, offered, call.Name, call.Arguments.ToString(), ct);
-                if (result.IsError) yield return new ChatDelta(ToolLoop.Failed(result));
+            await foreach (var delta in round.RunCallsAsync(calls.Values, call => call.Name, call => call.Arguments.ToString(), AppendResult, roundCt))
+                yield return delta;
+
+            void AppendResult(PendingCall call, ToolResult result) =>
                 messages.Add(new JsonObject { ["role"] = "tool", ["tool_call_id"] = call.Id, ["content"] = ToolLoop.ResultText(result) });
-            }
-            if (round + 1 >= ToolLoop.MaxRounds)
-            {
-                yield return new ChatDelta(ToolLoop.RoundLimitNote);
-                if (used is { } tokens) yield return new ChatDelta("", Usage: new TokenUsage(tokens, null));
-                yield break;
-            }
         }
     }
 
@@ -190,21 +182,20 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
         var messages = new JsonArray();
         var system = systemPrompt(profile);
         if (!string.IsNullOrWhiteSpace(system)) messages.Add(new JsonObject { ["role"] = "system", ["content"] = system.Trim() });
-        foreach (var m in ApiCommon.Alternating(conversation))
+        foreach (var m in ApiRequestPolicy.PrepareConversation(conversation))
         {
-            var text = ApiCommon.WithTextFiles(m);
-            var images = m.Attachments.Where(a => a.Kind == AttachmentKind.Image).ToList();
-            if (m.Role == ChatRole.Assistant || images.Count == 0)
+            var text = m.Text;
+            if (m.Images.Count == 0)
             {
                 messages.Add(new JsonObject { ["role"] = m.Role == ChatRole.User ? "user" : "assistant", ["content"] = text });
                 continue;
             }
             var parts = new JsonArray { new JsonObject { ["type"] = "text", ["text"] = text.Length > 0 ? text : "Please look at the attached image(s)." } };
-            foreach (var image in images)
+            foreach (var image in m.Images)
                 parts.Add(new JsonObject
                 {
                     ["type"] = "image_url",
-                    ["image_url"] = new JsonObject { ["url"] = $"data:{image.MimeType};base64,{Convert.ToBase64String(image.Data)}" },
+                    ["image_url"] = new JsonObject { ["url"] = $"data:{image.MimeType};base64,{image.Base64}" },
                 });
             messages.Add(new JsonObject { ["role"] = "user", ["content"] = parts });
         }

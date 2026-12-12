@@ -1,4 +1,6 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Hotline.Core.Chat;
 using Hotline.Core.Settings;
 using Hotline.Core.Tools;
 
@@ -67,4 +69,45 @@ public static class ToolLoop
         var line = text.Split('\n', 2)[0].Trim();
         return line.Length > 160 ? line[..160] + "…" : line;
     }
+}
+
+/// <summary>Runs the provider's rounds and streams tool notices and final usage.</summary>
+internal sealed class ToolRoundRunner(IToolHost? host, IReadOnlyList<ToolSpec> offered) : IDisposable
+{
+    private bool ranTools;
+    private IDisposable? response;
+
+    public static async IAsyncEnumerable<ChatDelta> RunAsync(IToolHost? host, IReadOnlyList<ToolSpec> offered,
+        Func<ToolRoundRunner, CancellationToken, IAsyncEnumerable<ChatDelta>> streamRound, Func<int?> usedTokens,
+        [EnumeratorCancellation] CancellationToken ct)
+    {
+        for (var round = 1; round <= ToolLoop.MaxRounds; round++)
+        {
+            using var runner = new ToolRoundRunner(host, offered);
+            await foreach (var delta in streamRound(runner, ct)) yield return delta;
+            if (runner.ranTools && round < ToolLoop.MaxRounds) continue;
+            if (runner.ranTools) yield return new ChatDelta(ToolLoop.RoundLimitNote);
+            if (usedTokens() is { } used) yield return new ChatDelta("", Usage: new TokenUsage(used, null));
+            yield break;
+        }
+    }
+
+    // The SDK response stays alive through the tool and usage deltas of its round.
+    public void KeepResponse(IDisposable raw) => response = raw;
+
+    public async IAsyncEnumerable<ChatDelta> RunCallsAsync<T>(IEnumerable<T> calls, Func<T, string> name,
+        Func<T, string> arguments, Action<T, ToolResult> appendResult, [EnumeratorCancellation] CancellationToken ct)
+    {
+        foreach (var call in calls)
+        {
+            ranTools = true;
+            var apiName = name(call);
+            yield return new ChatDelta(ToolLoop.Note(offered, apiName));
+            var result = await ToolLoop.CallAsync(host!, offered, apiName, arguments(call), ct);
+            if (result.IsError) yield return new ChatDelta(ToolLoop.Failed(result));
+            appendResult(call, result);
+        }
+    }
+
+    public void Dispose() => response?.Dispose();
 }

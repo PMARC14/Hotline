@@ -124,12 +124,8 @@ public static partial class ApiCommon
     }
 
     [return: NotNullIfNotNull(nameof(message))]
-    /// <summary>The request's own key taken out of a provider's message. Not for short placeholder keys a local server accepts
-    /// ("x", "none", "lm-studio"): replacing those would garble ordinary words.</summary>
     internal static string? RedactApiKey(string? message, string? key) =>
-        key is not { Length: >= MinRedactedKeyLength } ? message : message?.Replace(key, "[redacted]", StringComparison.Ordinal);
-
-    private const int MinRedactedKeyLength = 12;
+        ApiRequestPolicy.RedactApiKey(message, key);
 
     /// <summary>
     /// How long to wait before trying again, or null when this failure isn't retried: only 429/503/529, only before
