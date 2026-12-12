@@ -158,6 +158,18 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **agy model list**: Settings › AI connections › the agy connection › refresh the model list: no console window opens.
 - [ ] **Regenerate after switching**: ask with a screenshot on a connection that takes images, switch to a local text-only
       connection, Regenerate: a notice says it can't take the picture, and the old answer stays.
+- [ ] **Usage meter (1.0, U)**: add **Usage limits** in Settings › Window › Button rows. Then:
+  - Claude Code and Codex: after one answer the ring fills, and Ctrl+Shift+L lists 5 hours and Weekly with reset times.
+  - agy: opening it shows "No reading yet", then fills within a few seconds (one `agy -p /usage`, no model turn).
+  - Claude API key: per-minute Requests and Tokens appear after an answer.
+  - Local model or Gemini API: the item disappears from the bar; in the ⋯ menu it is greyed out.
+  - Rename the `claude` CLI path in its connection: Refresh shows "wasn't found", and the last ring stays, dimmed.
+  - No console window or agy updater window opens; with the panel hidden, Task Manager shows no `claude`, `codex` or
+    `agy` started by Hotline.
+  - With Settings › Chat and history › **Check usage limits** off, opening runs no check, and Refresh still does.
+  - Open the notice on Claude Code, then pick another connection: the notice closes, and the ring shows the new one.
+  - Take **Usage limits** off the bar: Ctrl+Shift+L does nothing, and after a Codex answer `hotline.log` shows no usage
+    check; put it back and the ring fills after the next answer.
 
 When done, leave Hotline running in the tray with the panel closed.
 

@@ -93,6 +93,8 @@ Settled after the builder check (Claude's calls; the owner can overrule any):
 7. **Codex logs:** found under `CODEX_HOME` (default `~/.codex`), only the file named by the turn's thread id, read from its
    last 256 KB with sharing allowed. A missing or locked file is skipped silently; opening the notice then uses the
    `app-server` check.
+8. **Off the bar, off entirely** (owner, 2026-12-10): while the `usage` item is on no row and not in the ⋯ menu, the meter
+   keeps no readings, reads no Codex log, runs no check, and its shortcut does nothing.
 
 ## Tests and checks
 

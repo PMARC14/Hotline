@@ -17,7 +17,8 @@
     "continueIn": "Ctrl+Shift+I",
     "more": "Ctrl+Shift+O",
     "context": "Ctrl+Shift+U",
-    "readAnswer": "Ctrl+Shift+A"
+    "readAnswer": "Ctrl+Shift+A",
+    "usage": "Ctrl+Shift+L"
   },
   "top": {
     "left": ["effort"],

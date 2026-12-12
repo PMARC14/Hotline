@@ -1,4 +1,5 @@
 using System.Text;
+using Hotline.Core.Usage;
 
 namespace Hotline.Core.Chat;
 
@@ -26,10 +27,11 @@ public sealed record ChatMessage(
 /// A streamed piece of an answer. <paramref name="ResetBefore"/>: discard what was shown so far (the backend restarted
 /// its answer). <paramref name="Status"/>: a passing note for the panel (e.g. "retrying in 4 s"), not part of the answer.
 /// <paramref name="Session"/>: the CLI conversation this chat now lives in (no text). <paramref name="Usage"/>: how much of
-/// the context the turn used, as the backend counts it (no text; the last one in a turn counts).
+/// the context the turn used, as the backend counts it (no text; the last one in a turn counts). <paramref name="Limits"/>:
+/// the plan's or key's limits as the answer reported them (no text; the last one in a turn counts).
 /// </summary>
 public readonly record struct ChatDelta(string Text, bool ResetBefore = false, string? Status = null, CliSession? Session = null,
-    TokenUsage? Usage = null)
+    TokenUsage? Usage = null, UsageReading? Limits = null)
 {
     public static ChatDelta StatusNote(string message) => new("", Status: message);
 }

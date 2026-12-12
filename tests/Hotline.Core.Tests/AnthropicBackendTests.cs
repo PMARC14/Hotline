@@ -189,4 +189,26 @@ public sealed class AnthropicBackendTests : TempDirTest
         var result = messages[^1].GetProperty("content")[0];
         Assert.Equal(("tool_result", "toolu_1"), (result.GetProperty("type").GetString(), result.GetProperty("tool_use_id").GetString()));
     }
+
+    [Fact]
+    public async Task Reports_the_rate_limit_headers_as_limits()
+    {
+        var (b, _) = New(Claude(), _ =>
+        {
+            var r = Stream(texts: ["Hi"]);
+            r.Headers.Add("anthropic-ratelimit-tokens-limit", "1000");
+            r.Headers.Add("anthropic-ratelimit-tokens-remaining", "900");
+            return r;
+        });
+        Usage.UsageReading? limits = null;
+        await foreach (var d in b.StreamAsync([U("1", "hi")], default)) limits = d.Limits ?? limits;
+        Assert.Equal(0.1, limits!.Windows.Single().Fraction!.Value, 6);
+    }
+
+    [Fact]
+    public async Task No_rate_limit_headers_report_no_limits()
+    {
+        var (b, _) = New(Claude(), _ => Stream(texts: ["Hi"]));
+        await foreach (var d in b.StreamAsync([U("1", "hi")], default)) Assert.Null(d.Limits);
+    }
 }

@@ -56,7 +56,14 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
             var blocks = new SortedDictionary<long, Block>();
             string? stopReason = null;
 
-            var stream = client.Beta.Messages.CreateStreaming(parameters, ct).GetAsyncEnumerator(ct);
+            // The raw response, for the rate-limit headers of the request this answer makes anyway.
+            Anthropic.Core.StreamingHttpResponse<BetaRawMessageStreamEvent> raw;
+            try { raw = await client.WithRawResponse.Beta.Messages.CreateStreaming(parameters, ct); }
+            catch (Exception ex) when (Map(ex, key, ct) is { } mapped) { throw mapped; }
+            using var _raw = raw;
+            if (global::Hotline.Core.Usage.HeaderLimits.Anthropic(name => raw.TryGetHeaderValues(name, out var v) ? v.FirstOrDefault() : null, DateTimeOffset.UtcNow) is { } limits)
+                yield return new ChatDelta("", Limits: limits);
+            var stream = raw.Enumerate(ct).GetAsyncEnumerator(ct);
             try
             {
                 while (true)

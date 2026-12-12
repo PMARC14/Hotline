@@ -21,7 +21,7 @@ public static class PanelShortcuts
     /// that the file doesn't bind gives its default key up to them: an update must not take a key the user already gave a
     /// button. Every other default reserves its key, and a bound command always wins.</param>
     /// <summary>Commands whose default shipped after toolbar v3 was frozen (0.7): files written before them may have given a custom button their key.</summary>
-    public static readonly IReadOnlySet<string> AddedAfterFreeze = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "context", "readAnswer" };
+    public static readonly IReadOnlySet<string> AddedAfterFreeze = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "context", "readAnswer", "usage" };
 
     public static Dictionary<string, string> Normalize(IEnumerable<KeyValuePair<string, string>>? entries, Action<string>? warn = null,
         IReadOnlySet<Hotkey>? custom = null)

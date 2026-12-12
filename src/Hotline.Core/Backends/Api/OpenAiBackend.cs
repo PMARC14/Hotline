@@ -54,6 +54,8 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
                 else sent = step.Response;
             using (var response = sent!)
             {
+                if (Usage.HeaderLimits.OpenAi(Usage.HeaderLimits.Lookup(response.Headers), DateTimeOffset.UtcNow) is { } limits)
+                    yield return new ChatDelta("", Limits: limits);
                 await using var stream = await response.Content.ReadAsStreamAsync(ct);
                 await foreach (var data in ApiCommon.SseData(stream, ct, name: ApiCommon.Name(profile)))
                 {

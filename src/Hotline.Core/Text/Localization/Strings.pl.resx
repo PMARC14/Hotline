@@ -1046,6 +1046,29 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 otwiera menu panelu. Wybierz opcję Przenieś lub Zmień rozmiar, użyj klawiszy strzałek, a następnie naciśnij Enter, aby zakończyć, lub Esc, aby anulować.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json został zapisany przez nowszą wersję Hotline (wersja {0}; ta wersja zapisuje {1}), więc Hotline go nie zastąpi. Zaktualizuj Hotline lub edytuj plik ręcznie.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json został zapisany przez nowszą wersję Hotline (wersja {0}), więc Hotline go nie zastąpi. Zaktualizuj Hotline lub edytuj plik ręcznie.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 godzin</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Tygodniowo</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Żądania</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Tokeny</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>Pozostało: {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>reset {0}</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>Nie znaleziono {0}, więc nie można sprawdzić wykorzystania.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} nie jest zalogowany.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} nie podał wykorzystania na czas.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline nie mógł odczytać raportu wykorzystania z {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Nie udało się sprawdzić wykorzystania.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Limity użycia</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Sprawdzaj limity użycia</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Wskaźnik użycia pokazuje, ile zostało z Twojego planu. Odpowiedzi podają to na bieżąco; w przypadku Claude Code, Codex i agy Hotline pyta też CLI (bez tury modelu), gdy otworzysz wskaźnik, a odczyt ma ponad dwie minuty. Wyłączone: tylko to, co podają odpowiedzi, oraz Odśwież.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>To połączenie nie podaje limitów użycia.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Odśwież</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Brak odczytu. Otwórz to ponownie po odpowiedzi lub naciśnij Odśwież.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: wykorzystano {1}</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>od tego czasu zresetowany</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Stan na {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Limity użycia</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Pierścień użycia pokazuje, ile zostało z planu bieżącej AI: 5-godzinne i tygodniowe limity Claude Code i Codex, grupy modeli agy oraz limity żądań i tokenów klucza API. Dodaj go w Ustawienia › Okno › Wiersze przycisków; Ctrl+Shift+L pokazuje liczby. Odpowiedzi podają je na bieżąco i bez kosztów. W przypadku Claude Code, Codex i agy otwarcie liczb pyta też CLI, gdy odczyt ma ponad dwie minuty; nie zużywa to tury modelu, a gdy panel jest ukryty, nic nie jest sprawdzane. Odśwież pyta ponownie.
+Modele lokalne, API Gemini i serwery, które nie podają limitów, nie pokazują pierścienia. Ustawienia › Czat i historia › Sprawdzaj limity użycia wyłącza automatyczne sprawdzanie. Gdy pierścienia nie ma na pasku, Hotline niczego dla niego nie odczytuje ani nie sprawdza.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>Czat zmienił się, zanim można go było przenieść. Otwórz go ponownie i wybierz Kontynuuj w.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Kopia nie ma jeszcze klucza API: dodaj go w ustawieniach kopii.</value></data>
 </root>

@@ -192,6 +192,7 @@ public static class SettingsSchema
 
         new ToggleItem(SettingsPage.Chat, nameof(Strings.Set_NotifyDone), nameof(Strings.Set_NotifyDone_Desc), s => s.Chat.NotifyWhenDone, (s, v) => s.Chat.NotifyWhenDone = v),
         new ToggleItem(SettingsPage.Chat, nameof(Strings.Set_ReadAnswers), nameof(Strings.Set_ReadAnswers_Desc), s => s.Chat.ReadAnswers, (s, v) => s.Chat.ReadAnswers = v),
+        new ToggleItem(SettingsPage.Chat, nameof(Strings.Set_UsageMeter), nameof(Strings.Set_UsageMeter_Desc), s => s.Chat.UsageMeter, (s, v) => s.Chat.UsageMeter = v),
         new ToggleItem(SettingsPage.Chat, nameof(Strings.Set_NotifyShowsText), nameof(Strings.Set_NotifyShowsText_Desc), s => s.Chat.NotifyShowsText, (s, v) => s.Chat.NotifyShowsText = v),
         new ToggleItem(SettingsPage.Chat, nameof(Strings.Set_Thinking), nameof(Strings.Set_Thinking_Desc),
             s => s.Chat.ThinkingIndicator, (s, v) => s.Chat.ThinkingIndicator = v),

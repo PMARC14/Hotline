@@ -1046,6 +1046,29 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 abre o menu do painel. Escolha Mover ou Redimensionar, use as teclas de seta, depois Enter para concluir ou Esc para cancelar.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json foi gravado por uma versão mais recente do Hotline (versão {0}; esta grava {1}), por isso o Hotline não o sobrescreverá. Atualize o Hotline ou edite o arquivo manualmente.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json foi gravado por uma versão mais recente do Hotline (versão {0}), por isso o Hotline não o sobrescreverá. Atualize o Hotline ou edite o arquivo manualmente.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 horas</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Semanal</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Solicitações</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Tokens</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>Restam {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>reinicia {0}</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} não foi encontrado, então não é possível verificar o uso.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} não está conectado.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} não informou o uso a tempo.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>O Hotline não conseguiu ler o relatório de uso de {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Não foi possível verificar o uso.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Limites de uso</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Verificar limites de uso</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>O medidor de uso mostra quanto resta do seu plano. As respostas informam isso conforme chegam; para Claude Code, Codex e agy, o Hotline também pergunta à CLI (sem turno do modelo) quando você abre o medidor e a leitura tem mais de dois minutos. Desativado: só o que as respostas informam, e Atualizar.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Esta conexão não informa limites de uso.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Atualizar</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Ainda sem leitura. Abra de novo após uma resposta ou pressione Atualizar.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} usado</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>reiniciado desde então</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Às {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Limites de uso</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>O anel de uso mostra quanto resta do plano da IA atual: os limites de 5 horas e semanais do Claude Code e do Codex, os grupos de modelos do agy e os limites de solicitações e tokens de uma chave de API. Adicione-o em Configurações › Janela › Linhas de botões; Ctrl+Shift+L mostra os números. As respostas os informam conforme chegam, sem custo. Para Claude Code, Codex e agy, abrir os números também pergunta à CLI quando a leitura tem mais de dois minutos; isso não usa turno do modelo, e nada é verificado enquanto o painel está oculto. Atualizar pergunta de novo.
+Modelos locais, a API do Gemini e servidores que não informam limites não mostram o anel. Configurações › Chat e histórico › Verificar limites de uso desativa as verificações automáticas. Fora da barra, o Hotline não lê nem verifica nada para ele.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>O chat mudou antes de poder ser movido. Abra-o de novo e escolha Continuar em.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>A cópia ainda não tem chave de API: adicione-a nas configurações da cópia.</value></data>
 </root>

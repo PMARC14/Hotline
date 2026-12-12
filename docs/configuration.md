@@ -102,6 +102,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `chat.continueIn` | `null` | Shared "Continue this chat in" targets (`null` = first Local connection's `llama.cpp` web UI, or none) |
 | `chat.saveHistory` / `historyRetentionDays` | `true` / `30` | Save history on/off and retention days (`1–3650`) |
 | `chat.notifyWhenDone` | `true` | Windows toast when an answer finishes in background; clicking opens it |
+| `chat.usageMeter` | `true` | The usage meter may check a CLI's limits by itself (Claude Code and agy `/usage`, Codex app-server; no model turn) when opened and its reading is over two minutes old, and after every fifth agy answer; never while the panel is hidden. `false`: only what answers report, and **Refresh**. While the `usage` item is off the bar the meter does nothing at all |
 | `chat.readAnswers` | `true` | A screen reader hears the finished answer as plain text (cut after about 2,000 characters); `false`: only "Answer ready". **Read last answer** (`readAnswer`, Ctrl+Shift+A) reads it again |
 | `chat.notifyShowsText` | `false` | Include answer text in toast (`false` shows `"Answer ready"` and title) |
 | `chat.historyListSize` | `300` | Saved chats read for history list (`10–5000`; file-only) |
@@ -248,7 +249,7 @@ Format `"version": 3`. Edited by Settings › Window › Button rows and Setting
 | `overrides` | Per-item `width`, `outline`, `filled`, `outlineColor`; pickers use `span` instead of `width` |
 | `buttons` | Custom buttons keyed by id (`1–32` chars `[A-Za-z0-9-]`, case-insensitive, up to 24 definitions, 40 items/group) |
 
-Built-in layout ids: `pin`, `captureWindow`, `captureScreen`, `captureRegion`, `effort`, `model`, `provider`, `prompt`, `recent`, `continueIn`, `newChat`, `settings`, `more`, `copyLastAnswer`, `context` (the context meter) and `readAnswer` (reads the last answer to a screen reader); the last two are not on the default bar (`stop` and `spacer` are reserved).
+Built-in layout ids: `pin`, `captureWindow`, `captureScreen`, `captureRegion`, `effort`, `model`, `provider`, `prompt`, `recent`, `continueIn`, `newChat`, `settings`, `more`, `copyLastAnswer`, `context` (the context meter), `readAnswer` (reads the last answer to a screen reader) and `usage` (the usage meter: the active connection's plan limits, hidden for connections that report none); the last three are not on the default bar (`stop` and `spacer` are reserved).
 
 - **Width and fill:** a cell is `40 × 36` scaled pixels; buttons are 1 cell high with `width` in `0.5, 1, 2, 3, 4` (shipped default `1`). With `style.fill` (`true` by default), spare row room is shared by button `width` and picker `span` shares; buttons stay at least their cell minimum (half a cell for `0.5`) and overflow into `...` instead. With `fill: false`, items use exact `width`/`span`.
 - **Pickers:** `effort`, `model`, `provider` have default spans `3, 4, 5` (min widths `56, 84, 72` DIPs), shrink then hide in `effort → provider → model` order, and never enter overflow.
@@ -281,6 +282,7 @@ Apply only while the panel has focus. Built-in commands use `toolbar.json` `shor
 | `more` | `Ctrl+Shift+O` | Open placed More menu, else first automatic overflow |
 | `context` | `Ctrl+Shift+U` | Show the context meter's numbers (exact when the backend reports usage: Claude Code, Claude API, Gemini, OpenAI, Codex turns without tools; else an estimate) |
 | `readAnswer` | `Ctrl+Shift+A` | Read the last completed answer to a screen reader (plain text, about 2,000 characters) |
+| `usage` | `Ctrl+Shift+L` | Show the usage meter's limits (from answers: Claude Code, Codex, Claude API and OpenAI-style headers; checked when old: Claude Code, Codex, agy) |
 
 Conflict priority: `stop` > built-ins in table order > custom buttons in file order; losers disable with a warning while keeping the requested string. Only `stop` accepts bare typing keys; other commands require `Ctrl`, `Alt`, or `Win` (or `F1–F24`). `Enter` and editing combos (`Ctrl+A/C/V/X/Y/Z`, `Ctrl+Tab`, `Ctrl+Backspace`, `Ctrl+Shift+Z/Tab`) are reserved. `""` disables; `null`/omitted uses default. Repeats (except `stop`), AltGr, and IME composition are ignored.
 

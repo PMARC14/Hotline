@@ -1046,6 +1046,29 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 でパネル メニューを開きます。[移動] または [サイズ変更] を選択し、方向キーを使用して、Enter で完了するか Esc でキャンセルします。</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json は新しいバージョンの Hotline (バージョン {0}、このバージョンは {1}) で作成されたため、Hotline は上書きしません。Hotline を更新するか、ファイルを手動で編集してください。</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json は新しいバージョンの Hotline (バージョン {0}) で作成されたため、Hotline は上書きしません。Hotline を更新するか、ファイルを手動で編集してください。</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 時間</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>週間</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>リクエスト</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>トークン</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>残り {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>{0} にリセット</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} が見つからないため、使用状況を確認できません。</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} にサインインしていません。</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} から使用状況が時間内に返されませんでした。</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline は {0} の使用状況レポートを読み取れませんでした。</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>使用状況を確認できませんでした。</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>使用量の上限</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>使用量の上限を確認</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>使用量メーターは、プランの残りを表示します。回答のたびに更新されます。Claude Code、Codex、agy では、メーターを開いたときに値が 2 分より古ければ、Hotline が CLI にも問い合わせます (モデルのターンは使いません)。オフ: 回答からの値と [更新] のみ。</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>この接続は使用量の上限を報告しません。</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>更新</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>まだ値がありません。回答の後にもう一度開くか、[更新] を押してください。</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} 使用</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>その後リセット済み</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>{0} 時点</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>使用量の上限</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>使用量リングは、現在の AI のプランの残りを表示します: Claude Code と Codex の 5 時間と週間の上限、agy のモデル グループ、API キーのリクエストとトークンの上限です。設定 › ウィンドウ › ボタン行 で追加し、Ctrl+Shift+L で数値を表示します。回答のたびに無料で更新されます。Claude Code、Codex、agy では、数値を開いたときに値が 2 分より古ければ CLI にも問い合わせます。モデルのターンは使わず、パネルが非表示の間は何も確認しません。[更新] でもう一度問い合わせます。
+ローカル モデル、Gemini API、上限を報告しないサーバーではリングは表示されません。設定 › チャットと履歴 › 使用量の上限を確認 で自動確認をオフにできます。バーにない間は、Hotline はそのための読み取りや確認を一切行いません。</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>移動する前にチャットが変わりました。もう一度開いて [次で続行] を選んでください。</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>コピーにはまだ API キーがありません。コピーの設定で追加してください。</value></data>
 </root>

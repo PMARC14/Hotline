@@ -1046,6 +1046,29 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 membuka menu panel. Pilih Pindahkan atau Ubah ukuran, gunakan tombol panah, lalu Enter untuk selesai atau Esc untuk membatalkan.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json ditulis oleh versi Hotline yang lebih baru (versi {0}; versi ini menulis {1}), sehingga Hotline tidak akan menimpanya. Perbarui Hotline, atau edit file secara manual.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json ditulis oleh versi Hotline yang lebih baru (versi {0}), sehingga Hotline tidak akan menimpanya. Perbarui Hotline, atau edit file secara manual.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 jam</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Mingguan</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Permintaan</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Token</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>Sisa {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>direset {0}</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} tidak ditemukan, jadi penggunaannya tidak dapat diperiksa.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} belum masuk.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} tidak melaporkan penggunaannya tepat waktu.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline tidak dapat membaca laporan penggunaan dari {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Pemeriksaan penggunaan gagal.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Batas penggunaan</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Periksa batas penggunaan</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Pengukur penggunaan menunjukkan sisa paket Anda. Jawaban melaporkannya saat datang; untuk Claude Code, Codex, dan agy, Hotline juga bertanya ke CLI (tanpa giliran model) saat Anda membuka pengukur dan datanya lebih dari dua menit. Nonaktif: hanya yang dilaporkan jawaban, dan Segarkan.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Koneksi ini tidak melaporkan batas penggunaan.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Segarkan</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Belum ada data. Buka lagi setelah ada jawaban, atau tekan Segarkan.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} terpakai</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>sudah direset</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Per {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Batas penggunaan</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Cincin penggunaan menunjukkan sisa paket AI saat ini: batas 5 jam dan mingguan Claude Code dan Codex, grup model agy, serta batas permintaan dan token sebuah kunci API. Tambahkan di Pengaturan › Jendela › Baris tombol; Ctrl+Shift+L menampilkan angkanya. Jawaban melaporkannya saat datang, tanpa biaya. Untuk Claude Code, Codex, dan agy, membuka angka juga bertanya ke CLI bila datanya lebih dari dua menit; itu tidak memakai giliran model, dan tidak ada yang diperiksa selama panel tersembunyi. Segarkan bertanya lagi.
+Model lokal, API Gemini, dan server yang tidak melaporkan batas tidak menampilkan cincin ini. Pengaturan › Obrolan dan riwayat › Periksa batas penggunaan mematikan pemeriksaan otomatis. Jika tidak ada di bilah, Hotline tidak membaca atau memeriksa apa pun untuknya.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>Obrolan berubah sebelum bisa dipindahkan. Buka lagi dan pilih Lanjutkan di.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Salinan belum punya kunci API: tambahkan di pengaturan salinan.</value></data>
 </root>

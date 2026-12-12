@@ -278,6 +278,11 @@
           "default": true,
           "description": "A screen reader hears the finished answer as plain text (about 2,000 characters), not only 'Answer ready' (unit: boolean)."
         },
+        "usageMeter": {
+          "type": ["boolean", "null"],
+          "default": true,
+          "description": "The usage meter checks a CLI's plan limits by itself (no model turn) when its reading is older than two minutes; false: only what answers report, and Refresh (unit: boolean)."
+        },
         "notifyShowsText": {
           "type": ["boolean", "null"],
           "default": false,

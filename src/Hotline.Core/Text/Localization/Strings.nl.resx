@@ -1046,6 +1046,29 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 opent het paneelmenu. Kies Verplaatsen of Grootte wijzigen, gebruik de pijltoetsen en druk op Enter om te voltooien of Esc om te annuleren.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json is geschreven door een nieuwere versie van Hotline (versie {0}; deze versie schrijft {1}), dus Hotline zal het niet overschrijven. Werk Hotline bij of bewerk het bestand handmatig.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json is geschreven door een nieuwere versie van Hotline (versie {0}), dus Hotline zal het niet overschrijven. Werk Hotline bij of bewerk het bestand handmatig.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 uur</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Wekelijks</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Verzoeken</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Tokens</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>Nog {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>wordt {0} gereset</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} is niet gevonden, dus het gebruik kan niet worden gecontroleerd.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} is niet aangemeld.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} heeft het gebruik niet op tijd gemeld.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline kon het gebruiksrapport van {0} niet lezen.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>De gebruikscontrole is mislukt.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Gebruikslimieten</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Gebruikslimieten controleren</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>De gebruiksmeter toont hoeveel er van je abonnement over is. Antwoorden melden het steeds; voor Claude Code, Codex en agy vraagt Hotline het ook aan de CLI (zonder modelbeurt) als je de meter opent en de waarde ouder is dan twee minuten. Uit: alleen wat antwoorden melden, en Vernieuwen.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Deze verbinding meldt geen gebruikslimieten.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Vernieuwen</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Nog geen waarde. Open dit opnieuw na een antwoord, of kies Vernieuwen.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} gebruikt</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>inmiddels gereset</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Per {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Gebruikslimieten</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>De gebruiksring toont hoeveel er over is van het abonnement van de huidige AI: de limieten per 5 uur en per week van Claude Code en Codex, de modelgroepen van agy en de verzoek- en tokenlimieten van een API-sleutel. Voeg hem toe in Instellingen › Venster › Knoppenrijen; Ctrl+Shift+L toont de cijfers. Antwoorden melden ze steeds, kosteloos. Voor Claude Code, Codex en agy vraagt het openen van de cijfers het ook aan de CLI als de waarde ouder is dan twee minuten; dat kost geen modelbeurt, en zolang het paneel verborgen is wordt niets gecontroleerd. Vernieuwen vraagt het opnieuw.
+Lokale modellen, de Gemini-API en servers die geen limieten melden tonen de ring niet. Instellingen › Chat en geschiedenis › Gebruikslimieten controleren zet de automatische controles uit. Staat de ring niet in de balk, dan leest en controleert Hotline er niets voor.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>De chat is veranderd voordat hij kon worden verplaatst. Open hem opnieuw en kies Doorgaan in.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>De kopie heeft nog geen API-sleutel: voeg die toe in de instellingen van de kopie.</value></data>
 </root>
