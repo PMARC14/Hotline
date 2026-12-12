@@ -1,4 +1,5 @@
 using Hotline.Core.Backends;
+using Hotline.Core.Plugins;
 using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Settings;
@@ -73,12 +74,14 @@ public sealed class PreparedImport
     internal string RootDirectory { get; }
     internal ISecretStore Secrets { get; }
     internal IReadOnlyDictionary<string, string> EndpointReview { get; }
+    internal IReadOnlyDictionary<string, PluginExecution?> PluginReview { get; }
     public string ExecutionReview { get; }
     public bool RequiresExecutionConfirmation => ExecutionReview.Length > 0;
 
     internal PreparedImport(ISecretStore secrets, IReadOnlyList<(string Path, string Full, byte[] Data)> files,
         IReadOnlyList<SkippedFile> skipped, string executionReview, string? error = null, string rootDirectory = "",
-        IReadOnlyDictionary<string, string>? endpointReview = null)
+        IReadOnlyDictionary<string, string>? endpointReview = null,
+        IReadOnlyDictionary<string, PluginExecution?>? pluginReview = null)
     {
         Secrets = secrets;
         Files = files;
@@ -87,5 +90,6 @@ public sealed class PreparedImport
         Error = error;
         RootDirectory = rootDirectory;
         EndpointReview = endpointReview ?? new Dictionary<string, string>();
+        PluginReview = pluginReview ?? new Dictionary<string, PluginExecution?>();
     }
 }

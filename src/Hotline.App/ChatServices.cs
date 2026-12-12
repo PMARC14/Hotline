@@ -20,9 +20,10 @@ internal sealed class ChatServices
     public PluginSession Plugins { get; }
     public string ScratchDirectory { get; }
 
-    public ChatServices(string dataDir, string privateDir, string home, PopupWindow popup, HotlineSettings settings,
+    public ChatServices(string dataDir, string privateDir, string home, PopupWindow popup, SettingsService settingsService,
         PromptLibrary prompts, ISecretStore secrets, KillOnCloseJob job, FileLog log, Func<MemoryStore, HotlineToolHost> createTools)
     {
+        var settings = settingsService.Current;
         // Chat-only CLI chats run in folders named "Hotline": Claude Code and Codex list sessions by folder, agy names its
         // project after it (Plan 9). The older folders held only the agent file and temporary attachments.
         foreach (var old in new[] { "agy-workspace", "claude-workspace" })
@@ -34,7 +35,8 @@ internal sealed class ChatServices
         var scratchDir = Path.Combine(dataDir, "scratch");
         ScratchDirectory = scratchDir;
         var pluginsDir = Path.Combine(dataDir, "plugins");
-        Plugins = new PluginSession(() => PluginCatalog.Find(pluginsDir, settings.Plugins.Enabled));
+        Plugins = new PluginSession(pluginsDir, settingsService.EnabledPlugins);
+        settingsService.EnabledPluginsChanged += () => Plugins.SetEnabled(settingsService.EnabledPlugins);
         var agyWorkspace = new AgyWorkspace(Path.Combine(scratchDir, "agy", "Hotline"), TimeProvider.System);
         try { agyWorkspace.PruneAttachments(TimeSpan.FromDays(1)); } catch (IOException ex) { log.Error("attachment prune failed", ex); }
         var memory = new MemoryStore(Path.Combine(dataDir, "memory.md"));

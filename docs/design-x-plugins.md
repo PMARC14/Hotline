@@ -60,35 +60,43 @@ A folder `%USERPROFILE%\.hotline\plugins\<id>\` (id: letters, digits, `-`, `_`) 
   "args": ["-NoProfile", "-File", "status.ps1"], "provides": ["meters"], "refreshSeconds": 300 }
 ```
 
-- **Start:** Hotline checks the plugin folder first, then PATH, for `command`. It requires local drives and rejects
-  reparse points in the executable and working directory paths. Commands cannot contain quotes, line breaks or NUL.
+- **Start:** Hotline checks the plugin folder first, then PATH, for `command`. Discovery and launch require local drives
+  and reject reparse points in the plugins root, its ancestors, and the executable and working directory paths.
+  Commands cannot contain quotes, line breaks or NUL.
   `.cmd`/`.bat` arguments can't contain `& | < > ^ % !`. The plugin starts in its folder, in a kill-on-close job of its own,
   with only its own pipes.
 - **Meters answer:** `{"meters":[{"label","fraction","detail","resetsAt"}]}`: `label` required (40 characters),
   `fraction` 0–1, `detail` 160 characters, `resetsAt` ISO 8601; at most 16.
 - **Text answer:** `{"title":"…","text":"…"}`: `title` up to 60 characters (the attachment's name), `text` up to 48 KB.
-- **Untrusted output:** control characters, escape codes and direction marks removed (line breaks kept in `text`); nothing
-  is opened as a link; standard error is read and thrown away.
-- **Trust:** a plugin runs with the person's rights, like an MCP server. Only ids in `plugins.enabled` (settings.json)
-  run; turning one on (Settings or a backup import) shows its command line and capabilities first.
+- **Untrusted output:** Hotline strips control characters, escape codes and direction marks, keeping line breaks in
+  `text`. Exports and handoff files write attachment names as literal Markdown text. Hotline discards standard error.
+- **Trust:** a plugin runs with the person's rights, like an MCP server. Only saved ids in `plugins.enabled`
+  (settings.json) run. Settings and backup import show and recheck the resolved executable path, arguments and
+  capabilities before enabling. Backup import leaves missing or invalid plugins disabled. Disabling an id revokes its
+  permission immediately, even if the save fails.
 
 ## In Hotline
 
-- **Meters:** sections in the `usage` notice, read when it opens, at most once per `refreshSeconds` (at least 60); display
-  only, never the ring's colour. A failing, silent or nonsense plugin gets one "couldn't read" line with the reason.
+- **Meters:** sections in the `usage` notice, read when it opens, at most once per `refreshSeconds` of elapsed time
+  (at least 60). Closing the notice, switching connections or hiding the panel cancels the reads. A failing, silent or
+  nonsense plugin gets one "couldn't read" line with the reason. Replacing a manifest clears its cached readings and
+  errors while retaining the id's refresh interval.
 - **Text:** a custom button action `"plugin": "<id>"` (toolbar.json, additive) and a "From a plugin" entry in the attach
   menu listing enabled `text` plugins. The answer becomes a text attachment named after `title`; a failure shows a notice.
+  Hiding the panel or changing conversations cancels pending attachments. Revoking or replacing a plugin cancels its
+  pending requests and discards their results.
 - **Settings › Plugins:** the installed plugins (name, id, capabilities, command line), an on/off switch per plugin, the
-  last error, **Open folder**, and a link to the protocol README. Turning one on confirms with the command line.
+  last error, **Open folder**, and a link to the protocol README.
 - **Package:** `samples/plugins/` ships inside the app; Settings › Plugins offers **Install samples**, which copies them to
   the plugins folder (off).
 - **Guide:** a Plugins section in all 17 languages; `docs/configuration.md` gains `plugins.enabled` and the button action.
 
 ## Demo plugin: service status
 
-`samples/plugins/service-status/`: PowerShell, about 40 lines, the template for anyone writing a plugin. It reads the public
+`samples/plugins/service-status/`: a PowerShell template for writing a plugin. It reads the public
 Statuspage `api/v2/status.json` of the sites in its own `sites.json` (Claude, OpenAI, GitHub) and answers one meter per site
-("Claude: all systems operational", or the incident's name; a fraction only when degraded). Its README walks through the
+("Claude: all systems operational", or the incident's name; a fraction only when degraded). Each download is limited to
+256 KiB and each detail to 160 characters. An unavailable site leaves the other readings intact. Its README walks through the
 manifest, the protocol and testing by hand. Off until turned on, since it reaches the network. `samples/plugins/hello`
 stays as the smallest example, with a `text` answer added so both capabilities have a sample.
 

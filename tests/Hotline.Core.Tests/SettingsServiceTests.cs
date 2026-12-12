@@ -8,6 +8,32 @@ public sealed class SettingsServiceTests : TempDirTest
     private readonly SettingsFileSystem _files = new();
 
     [Fact]
+    public void A_failed_plugin_save_does_not_enable_a_plugin_but_disabling_takes_effect()
+    {
+        var service = New(out var store);
+        Assert.Empty(service.Update(s => s.Plugins.Enabled.Add("saved")));
+        Assert.Equal(["saved"], service.EnabledPlugins);
+        File.AppendAllText(store.FilePath, " ");
+        _files.BeforeCopy = path =>
+        {
+            if (path != store.FilePath) return;
+            Assert.Empty(service.EnabledPlugins);
+            throw new IOException("blocked");
+        };
+
+        Assert.NotEmpty(service.Update(s => { s.Plugins.Enabled.Clear(); s.Plugins.Enabled.Add("unsaved"); }));
+        Assert.Empty(service.Current.Plugins.Enabled);
+        Assert.Empty(service.EnabledPlugins);
+        Assert.Equal(["saved"], store.Load().Plugins.Enabled);
+        _files.BeforeCopy = null;
+        Assert.Empty(service.Update(s => s.Window.FontSize = 20));
+        Assert.Empty(store.Load().Plugins.Enabled);
+        Assert.Empty(service.Update(s => s.Plugins.Enabled.Add("confirmed")));
+        Assert.Equal(["confirmed"], service.EnabledPlugins);
+        Assert.Equal(["confirmed"], store.Load().Plugins.Enabled);
+    }
+
+    [Fact]
     public void Reload_applies_and_removes_plugin_enablement_in_place()
     {
         var service = New(out var store);

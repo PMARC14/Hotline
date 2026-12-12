@@ -38,6 +38,35 @@ public sealed class PluginTests : TempDirTest
         return Path.Combine([dir, .. parts]);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_linked_plugins_root_or_ancestor_is_rejected_before_discovery(bool linkedAncestor)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        Plugin("example", """{"version":1,"command":"tool.exe","provides":["text"]}""");
+        var link = Path.Combine(_dir, "redirected");
+        var target = linkedAncestor ? _dir : Plugins;
+        var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"))
+        {
+            CreateNoWindow = true, RedirectStandardOutput = true,
+        };
+        foreach (var arg in new[] { "/d", "/c", "mklink", "/j", link, target }) psi.ArgumentList.Add(arg);
+        using var mklink = ProcessLaunches.Start(psi)!;
+        var output = await mklink.StandardOutput.ReadToEndAsync(Ct);
+        await mklink.WaitForExitAsync(Ct);
+        Assert.True(mklink.ExitCode == 0, output);
+        try
+        {
+            var root = linkedAncestor ? Path.Combine(link, "plugins") : link;
+            var installed = PluginCatalog.Installed(root);
+            var found = PluginCatalog.Find(root, ["example"]);
+            Assert.Empty(installed);
+            Assert.Empty(found);
+        }
+        finally { Directory.Delete(link); }
+    }
+
     [Fact]
     public void A_manifest_is_read_leniently_and_says_what_is_wrong()
     {
@@ -136,27 +165,48 @@ public sealed class PluginTests : TempDirTest
         Assert.Equal("Hello from a Hotline plugin.\nThis is the second line.", result.Text);
     }
 
-    [Fact]
-    public async Task Service_status_sample_uses_the_rollup_and_incident_name_without_network()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Service_status_sample_uses_the_rollup_and_incident_name_without_network(bool malformed)
     {
         if (!OperatingSystem.IsWindows()) return;
         var samples = RepoFile("samples", "plugins");
         PluginSamples.Install(samples, Plugins, "service-status");
         var folder = Path.Combine(Plugins, "service-status");
-        File.WriteAllText(Path.Combine(folder, "mock.ps1"), """
-            function Invoke-RestMethod($Uri, $TimeoutSec, $MaximumRedirection) {
-                switch -Exact ($Uri) {
-                    'https://status.claude.com/api/v2/status.json' {
-                        @{ status = @{ indicator = 'none'; description = 'All Systems Operational' } }
-                    }
-                    'https://status.openai.com/api/v2/status.json' {
-                        @{ status = @{ indicator = 'major'; description = 'Service degraded' } }
-                    }
-                    'https://status.openai.com/api/v2/incidents/unresolved.json' {
-                        @{ incidents = @(@{ name = 'Elevated error rates' }) }
-                    }
-                    default { throw 'unavailable' }
+        var description = malformed ? "new string('X', 66000)" : "\"All Systems Operational\"";
+        var incident = malformed ? """{"link":"not a name"}""" : "\"Elevated error rates\"";
+        var github = malformed ? """return Reply("{\"status\":{\"description\":\"" + new string('X', 270000) + "\"}}");""" : "break;";
+        File.WriteAllText(Path.Combine(folder, "mock.ps1"), $$$"""
+            $ErrorActionPreference = 'Stop'
+            Add-Type -ReferencedAssemblies 'System.Net.Http' -WarningAction SilentlyContinue -TypeDefinition @'
+            using System.Net;
+            using System.Net.Http;
+            using System.Threading;
+            using System.Threading.Tasks;
+            public sealed class StatusHandler : HttpMessageHandler {
+                private static Task<HttpResponseMessage> Reply(string json) {
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json) });
                 }
+                protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) {
+                    switch (request.RequestUri.AbsoluteUri) {
+                        case "https://status.claude.com/api/v2/status.json":
+                            return Reply("{\"status\":{\"indicator\":\"none\",\"description\":\"" + {{{description}}} + "\"}}");
+                        case "https://status.openai.com/api/v2/status.json":
+                            return Reply(@"{""status"":{""indicator"":""major"",""description"":""Service degraded""}}");
+                        case "https://status.openai.com/api/v2/incidents/unresolved.json":
+                            return Reply("{\"incidents\":[{\"name\":" + "{{{incident.Replace("\"", "\\\"")}}}" + "}]}");
+                        case "https://www.githubstatus.com/api/v2/status.json":
+                            {{{github}}}
+                    }
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+                }
+            }
+            '@
+            function New-Object($TypeName, $ArgumentList) {
+                if ($TypeName -ne 'System.Net.Http.HttpClient') { throw "unexpected request" }
+                $ArgumentList.Dispose()
+                return [Net.Http.HttpClient]::new([StatusHandler]::new())
             }
             & (Join-Path $PSScriptRoot 'status.ps1')
             """);
@@ -166,8 +216,8 @@ public sealed class PluginTests : TempDirTest
 
         Assert.Null(answer.Problem);
         Assert.Collection(answer.Meters,
-            meter => Assert.Equal(new("Claude", null, "All Systems Operational", null), meter),
-            meter => Assert.Equal(new("OpenAI", 0.67, "Elevated error rates", null), meter),
+            meter => Assert.Equal(new("Claude", null, malformed ? new string('X', 160) : "All Systems Operational", null), meter),
+            meter => Assert.Equal(new("OpenAI", 0.67, malformed ? "Service degraded" : "Elevated error rates", null), meter),
             meter => Assert.Equal(new("GitHub", null, "Status unavailable", null), meter));
         Assert.True(File.Exists(Path.Combine(folder, "README.md")));
         Assert.DoesNotContain("service-status", PluginSamples.Plan(samples, Plugins));

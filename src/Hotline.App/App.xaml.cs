@@ -90,7 +90,7 @@ public partial class App : Application
         var activation = new DesktopActivation(_popup, _settingsService, log);
         _popup.IsOurProcess = job.Owns;
 
-        var services = new ChatServices(dataDir, privateDir, home, _popup, settings, _prompts!, _secrets!, job, log,
+        var services = new ChatServices(dataDir, privateDir, home, _popup, _settingsService, _prompts!, _secrets!, job, log,
             memory => CreateChatToolHost(dataDir, job, state, memory, settings));
         var backends = new BackendLifetime(services.Backends, () => _presenter?.IsBusy == true, log);
         InitializeChatPanel(dataDir, store, state, settings, services, backends);
@@ -120,6 +120,7 @@ public partial class App : Application
         {
             UpdateSettings = change => _settingsService!.Update(change, UpdateSource.Automatic),
         };
+        _settingsService!.EnabledPluginsChanged += _presenter.RefreshPlugins;
         _popup!.BeforeShow = foreground =>
         {
             if (Interop.SelectionReader.Read(foreground, _settingsService!.Current.Chat.AttachSelection, _log!) is { } selection)

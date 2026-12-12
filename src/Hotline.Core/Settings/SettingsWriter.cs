@@ -184,7 +184,7 @@ internal sealed class SettingsWriter(string directory, string filePath, string c
         _ => JsonNode.Parse(element.GetRawText()),
     };
 
-    private static JsonObject ObjectTree(JsonElement element)
+    internal static JsonObject ObjectTree(JsonElement element)
     {
         var tree = new JsonObject();
         foreach (var member in element.EnumerateObject()) tree[member.Name] = RetainedTree(member.Value);

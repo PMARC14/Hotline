@@ -28,19 +28,23 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
     {
         popup.UsageButton.Content = _ring;
         popup.UsageButton.Click += (_, _) => Open();
-        popup.ToolbarChanged += () => { if (Meter?.Active != true) Close(); Refresh(); };
-        popup.Shown += Refresh;
+        popup.ToolbarChanged += () => { Refresh(); RefreshPlugins(); };
+        popup.Shown += () =>
+        {
+            Refresh();
+            RefreshPlugins();
+        };
+        popup.Hiding += Close;
         popup.AppWindow.Changed += (window, change) =>
         {
             if (change.DidVisibilityChange && !window.IsVisible) Close();
         };
-        // After the provider bar has switched the chat (its handler runs after this one): the open notice was the old
-        // connection's, so it goes; the ring follows.
-        popup.ProviderBox.SelectionChanged += (_, _) => popup.DispatcherQueue.TryEnqueue(() =>
+        // Close the old connection's notice immediately. Refresh the ring after the provider bar switches the chat.
+        popup.ProviderBox.SelectionChanged += (_, _) =>
         {
-            try { notices.Remove(Tag); Refresh(); }
-            catch (Exception) { /* never break the panel over the meter */ }
-        });
+            tasks.Guard("closing the usage notice", Close);
+            popup.DispatcherQueue.TryEnqueue(() => tasks.Guard("refreshing the usage meter", Refresh));
+        };
         if (Meter is { } meter)
             meter.Changed += id => popup.DispatcherQueue.TryEnqueue(() =>
             {
@@ -64,7 +68,7 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
         popup.UsageButton.IsEnabled = shows;
         if (!shows)
         {
-            notices.Remove(Tag);
+            Close();
             _text = Strings.Usage_NoLimits;
             ToolTipService.SetToolTip(popup.UsageButton, _text);
             AutomationProperties.SetName(popup.UsageButton, Strings.Bar_usage);
@@ -83,25 +87,38 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
         if (notices.IsShowing(Tag)) ShowNotice();
     }
 
+    public void RefreshPlugins() => tasks.Run("discover meter plugins", async () =>
+    {
+        if (!popup.IsOnScreen || Meter?.Active != true) return;
+        await plugins.DiscoverAsync(CancellationToken.None);
+        if (popup.IsOnScreen) Refresh();
+    });
+
     private void Open()
     {
         if (Meter is not { Active: true } || !popup.IsOnScreen || !popup.UsageButton.IsEnabled) return;
         ShowNotice();
         Read(force: false);
+        if (!autoChecks()) RefreshPlugins();
     }
 
-    private void Close()
+    public void Close()
+    {
+        CancelPluginRead();
+        notices.Remove(Tag);
+    }
+
+    private void CancelPluginRead()
     {
         _pluginRead?.Cancel();
         _pluginRead = null;
-        notices.Remove(Tag);
     }
 
     private void Read(bool force)
     {
         if (!popup.IsOnScreen || Meter is not { Active: true } meter) return;
         _ = meter.RefreshAsync(chat.BackendId, force, CancellationToken.None);
-        if (_pluginRead is not null || (!force && !autoChecks()) || !plugins.HasMeters) return;
+        if (_pluginRead is not null || (!force && !autoChecks())) return;
         var request = new CancellationTokenSource();
         _pluginRead = request;
         tasks.Run("plugin meters", async () =>
@@ -109,8 +126,9 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
             try
             {
                 await plugins.RefreshMetersAsync(request.Token);
-                if (!request.IsCancellationRequested && notices.IsShowing(Tag)) ShowNotice();
+                if (!request.IsCancellationRequested && popup.IsOnScreen && notices.IsShowing(Tag)) Refresh();
             }
+            catch (OperationCanceledException) when (request.IsCancellationRequested) { }
             finally
             {
                 if (_pluginRead == request) _pluginRead = null;
@@ -125,7 +143,7 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
         var sections = PluginSections();
         notices.ShowTagged(Tag, Strings.Bar_usage, _text, InfoBarSeverity.Informational, closable: true,
             action: Meter?.Shows(id) == true || sections is not null ? (Strings.Usage_Refresh, () => Read(force: true)) : null,
-            content: sections);
+            content: sections, dismissed: CancelPluginRead);
     }
 
     private ScrollViewer? PluginSections()

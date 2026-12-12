@@ -174,17 +174,21 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
   - In Settings › Plugins, choose **Install samples**. Hello and Service status appear with their ID, capabilities and
     command line. Both switches are off. Install again and verify that existing sample files and switches are preserved.
     Check **Open folder** and the protocol README link.
-  - Turn on Hello and cancel the command confirmation. It stays off. Turn it on again, confirm, and verify that
-    `settings.json` includes `hello` in `plugins.enabled`.
+  - Turn on Hello and cancel the command confirmation. It stays off. Turn it on again, check that the confirmation
+    shows an absolute executable path and its arguments, and verify that confirming saves `hello` in `plugins.enabled`.
+  - Export settings with Hello enabled. Remove the Hello folder and begin an import. Verify that the review says
+    Hello stays disabled. Restore the folder before confirming and verify that the import still leaves Hello off.
   - Open **Usage limits** with Hello enabled. The Hello section shows its 50% reading below the backend limits without
     filling or recoloring the toolbar ring. Switch to a local connection and verify that Usage limits still opens with
     an empty toolbar ring. Open it twice within a minute and verify that Hello runs once.
   - Enable Service status and open Usage limits. Check the Claude, OpenAI and GitHub rows. Healthy rows have no ring.
-    Reopen the notice within five minutes and verify that the sample uses its cached reading. Hide the panel during a slow
-    plugin read and verify that the process ends and does not restart while hidden.
+    Reopen the notice within five minutes and verify that the sample uses its cached reading. During separate slow
+    reads, dismiss the notice, switch connections and hide the panel. Verify that each action ends the read.
   - Choose **From a plugin › Hello** in the attach menu and check that a removable text attachment named **Hello**
     appears without sending. Set a custom button action to `"plugin": "hello"` and repeat. Verify that a meter-only
     plugin is absent from the attach menu and disabling Hello makes the custom button show a notice.
+  - With a slow local text plugin, request an attachment and then hide the panel. Repeat and open another conversation
+    from Recent chats. Verify that each action ends the process and that the result never enters the draft.
   - Temporarily replace Hello's script with one that returns invalid JSON. After the refresh interval, reopen Usage limits.
     Check for one failure line with the reason, the backend's existing readings and the last error in Settings › Plugins.
 

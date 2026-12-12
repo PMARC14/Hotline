@@ -27,6 +27,16 @@ public abstract record TextAnswer
 
 public sealed record PluginError(PluginErrorKind Kind, string Message);
 
+/// <summary>The executable, arguments and capabilities shown when enabling a plugin.</summary>
+public sealed record PluginExecution(PluginManifest Manifest, string Program)
+{
+    public string CommandLine => Manifest.DisplayCommandLine(Program);
+
+    public bool Matches(PluginExecution? current) => current is not null &&
+        string.Equals(Program, current.Program, StringComparison.Ordinal) &&
+        Manifest.SameCommandAndCapabilities(current.Manifest);
+}
+
 public enum PluginErrorKind
 {
     UnsupportedCapability,
@@ -50,6 +60,17 @@ public static partial class PluginHost
     public const int MaxMeters = 16, MaxLabel = 40, MaxDetail = 160, MaxAnswerBytes = 64 * 1024;
     public const int MaxTitle = 60, MaxTextBytes = 48 * 1024;
     public static readonly TimeSpan MinTimeout = TimeSpan.FromSeconds(1), MaxTimeout = TimeSpan.FromSeconds(15);
+
+    public static PluginExecution? ReviewExecution(PluginEntry? plugin) => ReviewExecution(plugin, out _);
+
+    public static PluginExecution? ReviewExecution(PluginEntry? plugin, out string? problem)
+    {
+        problem = plugin?.Problem;
+        if (plugin?.Manifest is not { } manifest) return null;
+        var (program, error) = ResolveProgram(manifest, plugin.Folder, CancellationToken.None);
+        problem = error?.Message;
+        return program is null ? null : new(manifest, program);
+    }
 
     public static async Task<MeterAnswer> MetersAsync(PluginManifest manifest, string folder, TimeSpan timeout, CancellationToken ct)
     {
@@ -81,8 +102,8 @@ public static partial class PluginHost
         }
     }
 
-    private static async Task<(string? Text, PluginError? Error)> RunAsync(
-        PluginManifest manifest, string folder, string request, CancellationToken ct)
+    private static (string? Program, PluginError? Error) ResolveProgram(
+        PluginManifest manifest, string folder, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
         var safeFolder = SafeDirectory.IsUnlinkedLocalPath(folder, directory: true);
@@ -101,6 +122,14 @@ public static partial class PluginHost
         // A batch file runs through cmd.exe, which would read & | < > ^ % ! " in its arguments as commands.
         if (Path.GetExtension(program).ToLowerInvariant() is ".cmd" or ".bat" && manifest.Args.Any(CmdUnsafe().IsMatch))
             return (null, new(PluginErrorKind.LaunchFailed, $"{manifest.Name}: a batch file's arguments can't contain & | < > ^ % ! or quotes"));
+        return (program, null);
+    }
+
+    private static async Task<(string? Text, PluginError? Error)> RunAsync(
+        PluginManifest manifest, string folder, string request, CancellationToken ct)
+    {
+        var (program, error) = ResolveProgram(manifest, folder, ct);
+        if (program is null) return (null, error);
         var psi = new ProcessStartInfo(program)
         {
             WorkingDirectory = Path.GetFullPath(folder),

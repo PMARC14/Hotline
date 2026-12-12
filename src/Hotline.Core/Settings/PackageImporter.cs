@@ -17,8 +17,8 @@ internal static class PackageImporter
 
         var skipped = plan.Skipped.ToList();
         var files = fileSystem ?? new RealFileSystem();
-        // A key or connection may have changed while the review was open.
-        if (ImportReview.EndpointReviewChanged(plan, files))
+        // Executable settings or a connection's saved key may have changed while the review was open.
+        if (ImportReview.EndpointReviewChanged(plan, files) || ImportReview.PluginReviewChanged(plan))
             return Failed(Strings.Backup_ExecutionConfirmationRequired);
         var root = plan.RootDirectory;
         var backup = new BackupSet(root, BackupReason.Import, files, () => (now ?? DateTimeOffset.Now).LocalDateTime);
@@ -39,6 +39,7 @@ internal static class PackageImporter
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return Failed(Strings.Backup_Err_BackupFailed); }
 
+        if (ImportReview.PluginReviewChanged(plan)) return Failed(Strings.Backup_ExecutionConfirmationRequired);
         var written = new List<string>();
         var skipIcons = false;
         var checkedIcons = false;
@@ -55,11 +56,12 @@ internal static class PackageImporter
                 if (skipIcons) { skipped.Add(new(path, newerVersion)); continue; }
             }
             var version = path == "toolbar.json" ? ToolbarModel.CurrentVersion : 1;
-            var result = writer.Replace(full, data, backup, version);
+            var reviewedData = path == SettingsStore.FileName ? ImportReview.ReviewedPluginSettings(plan, data) : data;
+            var result = writer.Replace(full, reviewedData, backup, version);
             if (result is SafeFileResult.Written or SafeFileResult.Unchanged)
             {
                 written.Add(path);
-                if (result == SafeFileResult.Written) state?.SetLastWritten(path, SafeFile.Hash(data));
+                if (result == SafeFileResult.Written) state?.SetLastWritten(path, SafeFile.Hash(reviewedData));
             }
             else
             {

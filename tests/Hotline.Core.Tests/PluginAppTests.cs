@@ -15,31 +15,33 @@ public sealed class PluginAppTests
     [Fact]
     public async Task Meter_attempts_are_global_throttled_per_plugin_and_keep_failures()
     {
-        var clock = DateTimeOffset.UnixEpoch;
+        var clock = new PluginClock();
         var calls = new List<string>();
         var entries = new[] { Entry("fast", 5, "meters"), Entry("slow", 300, "meters"), Entry("text", 60, "text") };
-        var session = new PluginSession(() => entries, () => clock, (p, _) =>
+        var session = new PluginSession(() => entries, clock, (p, _) =>
         {
             calls.Add(p.Id);
             return Task.FromResult<MeterAnswer>(p.Id == "fast"
                 ? new([], "bad output") : new([new("Good", 0.5, "", null)], null));
         });
 
+        await session.DiscoverAsync(Ct);
         Assert.True(session.HasMeters);
         Assert.Empty(calls);
         await session.RefreshMetersAsync(Ct);
-        clock += TimeSpan.FromSeconds(59);
+        clock.Elapsed += TimeSpan.FromSeconds(59);
         await session.RefreshMetersAsync(Ct);
         Assert.Equal(["fast", "slow"], calls);
-        Assert.Equal("bad output", session.LastError("FAST"));
+        Assert.Equal("bad output", session.LastError(entries[0]));
         Assert.Equal("bad output", session.Meters()[0].Answer?.Problem);
-        clock += TimeSpan.FromSeconds(1);
+        clock.Elapsed += TimeSpan.FromSeconds(1);
         await session.RefreshMetersAsync(Ct);
         Assert.Equal(["fast", "slow", "fast"], calls);
-        clock += TimeSpan.FromSeconds(240);
+        clock.Elapsed += TimeSpan.FromSeconds(240);
         await session.RefreshMetersAsync(Ct);
         Assert.Equal(["fast", "slow", "fast", "fast", "slow"], calls);
         entries = [];
+        await session.DiscoverAsync(Ct);
         Assert.False(session.HasMeters);
         Assert.Empty(session.Meters());
     }
@@ -47,24 +49,27 @@ public sealed class PluginAppTests
     [Fact]
     public async Task Inflight_and_cancelled_meter_attempts_count_toward_the_refresh_interval()
     {
-        var clock = DateTimeOffset.UnixEpoch;
+        var clock = new PluginClock();
         using var hidden = CancellationTokenSource.CreateLinkedTokenSource(Ct);
         var waiting = new TaskCompletionSource<MeterAnswer>();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var calls = 0;
-        var session = new PluginSession(() => [Entry("meter", 60, "meters")], () => clock, (_, ct) =>
+        var session = new PluginSession(() => [Entry("meter", 60, "meters")], clock, (_, ct) =>
         {
             calls++;
+            started.TrySetResult();
             return waiting.Task.WaitAsync(ct);
         });
 
         var first = session.RefreshMetersAsync(hidden.Token);
-        clock += TimeSpan.FromSeconds(60);
+        await started.Task.WaitAsync(Ct);
+        clock.Elapsed += TimeSpan.FromSeconds(60);
         await session.RefreshMetersAsync(Ct);
         Assert.Equal(1, calls);
         await hidden.CancelAsync();
         await first;
         Assert.Null(session.Meters()[0].Answer);
-        Assert.Null(session.LastError("meter"));
+        Assert.Null(session.LastError(session.Meters()[0].Plugin));
         waiting.SetResult(new([], null));
         await session.RefreshMetersAsync(Ct);
         Assert.Equal(2, calls);
@@ -82,20 +87,156 @@ public sealed class PluginAppTests
                 : new TextAnswer.Failure(new(PluginErrorKind.ReportedError, "offline")));
         });
 
+        await session.DiscoverAsync(Ct);
         Assert.Equal(["Alpha", "Zulu"], session.TextChoices().Select(p => p.Id));
         Assert.Empty(calls);
-        var attachment = Assert.IsType<TextAnswer.Success>(await session.RequestTextAsync("alpha", Ct)).ToAttachment();
+        var attachment = Assert.IsType<TextAnswer.Success>((await session.RequestTextAsync("alpha", Ct))?.Answer).ToAttachment();
         Assert.Equal("Plugin title.png", attachment.Name);
         Assert.Equal(AttachmentKind.Text, attachment.Kind);
         Assert.Equal("text/plain", attachment.MimeType);
         Assert.Equal("A\nB", Encoding.UTF8.GetString(attachment.Data));
         Assert.Equal(L.F(Strings.Plugin_ReadFailed, "Zulu", "offline"),
-            PluginSession.TextNotice("Zulu", await session.RequestTextAsync("Zulu", Ct)));
-        Assert.Equal("offline", session.LastError("zulu"));
+            PluginSession.TextNotice("Zulu", (await session.RequestTextAsync("Zulu", Ct))?.Answer));
+        Assert.Equal("offline", session.LastError(entries[0]));
         entries = [];
         Assert.Equal(L.F(Strings.Plugin_TextUnavailable, "Alpha"),
-            PluginSession.TextNotice("Alpha", await session.RequestTextAsync("Alpha", Ct)));
+            PluginSession.TextNotice("Alpha", (await session.RequestTextAsync("Alpha", Ct))?.Answer));
         Assert.Equal(["Alpha", "Zulu"], calls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_revoked_text_request_cancels_and_discards_its_result(bool disable)
+    {
+        var entries = new[] { Entry("text", 60, "text") };
+        var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var cancelled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reply = new TaskCompletionSource<TextAnswer>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var session = new PluginSession(() => entries, readText: (_, ct) =>
+        {
+            started.SetResult(ct);
+            return reply.Task;
+        });
+
+        var pending = session.RequestTextAsync("text", Ct);
+        var token = await started.Task.WaitAsync(Ct);
+        using var registration = token.Register(() => cancelled.TrySetResult());
+        if (disable)
+        {
+            session.SetEnabled([]);
+            Assert.True(token.IsCancellationRequested);
+        }
+        else entries = [];
+        await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(5), Ct);
+        reply.SetResult(new TextAnswer.Success("Too late", "text"));
+        Assert.Null(await pending);
+        Assert.True(token.IsCancellationRequested);
+        Assert.Null((await session.RequestTextAsync("text", Ct))?.Answer);
+    }
+
+    [Fact]
+    public async Task A_removed_meter_cannot_cache_an_inflight_result()
+    {
+        var entries = new[] { Entry("meter", 60, "meters") };
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reply = new TaskCompletionSource<MeterAnswer>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var session = new PluginSession(() => entries, readMeters: (_, _) =>
+        {
+            started.SetResult();
+            return reply.Task;
+        });
+
+        var pending = session.RefreshMetersAsync(Ct);
+        await started.Task.WaitAsync(Ct);
+        var removed = entries;
+        entries = [];
+        reply.SetResult(new([], "late error"));
+        await pending;
+        entries = removed;
+        await session.DiscoverAsync(Ct);
+        Assert.Null(session.Meters()[0].Answer);
+        Assert.Null(session.LastError(removed[0]));
+    }
+
+    [Fact]
+    public async Task Meter_throttle_ignores_wall_clock_jumps()
+    {
+        var clock = new PluginClock();
+        var calls = 0;
+        var session = new PluginSession(() => [Entry("meter", 60, "meters")], clock, (_, _) =>
+        {
+            calls++;
+            return Task.FromResult<MeterAnswer>(new([], null));
+        });
+
+        await session.RefreshMetersAsync(Ct);
+        clock.Utc += TimeSpan.FromHours(4);
+        clock.Elapsed += TimeSpan.FromSeconds(59);
+        await session.RefreshMetersAsync(Ct);
+        Assert.Equal(1, calls);
+        clock.Utc -= TimeSpan.FromHours(8);
+        clock.Elapsed += TimeSpan.FromSeconds(1);
+        await session.RefreshMetersAsync(Ct);
+        Assert.Equal(2, calls);
+    }
+
+    [Fact]
+    public async Task A_replacement_loses_cached_readings_and_errors_but_keeps_the_throttle()
+    {
+        var entries = new[] { Entry("meter", 60, "meters") };
+        var clock = new PluginClock();
+        var calls = 0;
+        var session = new PluginSession(() => entries, clock, (_, _) =>
+        {
+            calls++;
+            return Task.FromResult<MeterAnswer>(new([], "from the old plugin"));
+        });
+
+        await session.RefreshMetersAsync(Ct);
+        Assert.NotNull(session.Meters()[0].Answer);
+        Assert.NotNull(session.LastError(entries[0]));
+        entries = [entries[0] with { Manifest = entries[0].Manifest! with { Name = "New plugin", Args = ["new"] } }];
+
+        await session.DiscoverAsync(Ct);
+        Assert.Null(session.Meters()[0].Answer);
+        Assert.Null(session.LastError(entries[0]));
+        await session.RefreshMetersAsync(Ct);
+        Assert.Equal(1, calls);
+    }
+
+    [Fact]
+    public async Task A_text_request_discovers_and_starts_off_the_calling_thread()
+    {
+        var caller = 0;
+        var discoveryThread = 0;
+        var launchThread = 0;
+        var session = new PluginSession(() =>
+        {
+            discoveryThread = Environment.CurrentManagedThreadId;
+            return [Entry("text", 60, "text")];
+        }, readText: (_, _) =>
+        {
+            launchThread = Environment.CurrentManagedThreadId;
+            return Task.FromResult<TextAnswer>(new TextAnswer.Success("Title", "text"));
+        });
+
+        await Task.Factory.StartNew(() =>
+        {
+            caller = Environment.CurrentManagedThreadId;
+            session.RequestTextAsync("text", Ct).GetAwaiter().GetResult();
+        }, Ct, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        Assert.NotEqual(caller, discoveryThread);
+        Assert.NotEqual(caller, launchThread);
+    }
+
+    private sealed class PluginClock : TimeProvider
+    {
+        public DateTimeOffset Utc { get; set; } = DateTimeOffset.UnixEpoch;
+        public TimeSpan Elapsed { get; set; }
+        public override DateTimeOffset GetUtcNow() => Utc;
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+        public override long GetTimestamp() => Elapsed.Ticks;
     }
 
     [Fact]

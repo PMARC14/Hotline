@@ -91,7 +91,7 @@ internal sealed class ChatPresenter
         _notices = new NoticeArea(popup, log);
         _tasks = new UiTasks(log, _notices);
         var visuals = new AttachmentVisuals(_theme, _notices, log);
-        _attachments = new AttachmentPanel(popup, tray, settings, _notices, visuals, _theme, _tasks, log, plugins);
+        _attachments = new AttachmentPanel(popup, tray, settings, _notices, visuals, _theme, _tasks, log, plugins, () => chat.DestinationVersion);
         _transcript = new TranscriptView(popup, _theme, visuals, _notices, id => _tasks.Run("retry", () => RetryAsync(id)),
             () => (_settings.Chat.ThinkingIndicator, _settings.Chat.ThinkingDelayMs));
         var actions = new QuickActions(Path.Combine(dataDirectory, "actions"));
@@ -198,6 +198,8 @@ internal sealed class ChatPresenter
         _meter?.Refresh(); // a connection's contextWindow may have changed
         _usage?.Refresh(); // or its type
     }
+
+    public void RefreshPlugins() => _usage.RefreshPlugins();
 
     public void NewChat()
     {
@@ -601,6 +603,8 @@ internal sealed class ChatPresenter
                 if (_chat.Messages.Count == 0) _chatTitle = null; // the first message changes: so does the title
                 break;
             case ConversationReset:
+                _attachments.EndPluginRequests();
+                _usage.Close();
                 _draft.EditTarget = null;
                 _notices.Remove(EditTag);
                 _transcriptVersion++;

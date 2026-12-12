@@ -19,7 +19,13 @@ public sealed record PluginManifest(string Name, string Command, IReadOnlyList<s
     internal const string MetersCapability = "meters", TextCapability = "text";
 
     public bool Provides(string what) => ProvidesList.Contains(what, StringComparer.OrdinalIgnoreCase);
-    public string CommandLine => CommandLineForDisplay(WindowsCommandLine.Build(Command, Args));
+    public string CommandLine => DisplayCommandLine(Command);
+
+    internal string DisplayCommandLine(string program) => CommandLineForDisplay(WindowsCommandLine.Build(program, Args));
+
+    internal bool SameCommandAndCapabilities(PluginManifest other) =>
+        Command == other.Command && Args.SequenceEqual(other.Args, StringComparer.Ordinal) &&
+        ProvidesList.Count == other.ProvidesList.Count && ProvidesList.All(other.Provides);
 
     private static string CommandLineForDisplay(string line) => string.Concat(line.Select(c =>
         char.IsControl(c) || char.GetUnicodeCategory(c) is UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
@@ -84,7 +90,7 @@ public static partial class PluginCatalog
 
     public static IReadOnlyList<PluginEntry> Installed(string pluginsDir)
     {
-        if (!Directory.Exists(pluginsDir)) return [];
+        if (!SafeDirectory.IsUnlinkedLocalPath(pluginsDir, directory: true)) return [];
         return Find(pluginsDir, Directory.EnumerateDirectories(pluginsDir).Select(Path.GetFileName).OfType<string>()
             .Order(StringComparer.OrdinalIgnoreCase));
     }
@@ -97,6 +103,7 @@ public static partial class PluginCatalog
     public static IReadOnlyList<PluginEntry> Find(string pluginsDir, IEnumerable<string>? enabled)
     {
         var found = new List<PluginEntry>();
+        if (!SafeDirectory.IsUnlinkedLocalPath(pluginsDir, directory: true)) return found;
         var root = Path.GetFullPath(pluginsDir).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
         foreach (var id in (enabled ?? []).Where(IsId).Distinct(StringComparer.OrdinalIgnoreCase))
         {
