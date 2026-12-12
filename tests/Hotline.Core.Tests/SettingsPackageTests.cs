@@ -254,7 +254,10 @@ public sealed class SettingsPackageTests : TempDirTest
         {
             var entry = zip.CreateEntry(SettingsPackage.ManifestName, CompressionLevel.NoCompression);
             using var content = entry.Open();
-            var json = Encoding.UTF8.GetBytes("""{"format":1,"files":[]}""".PadRight(actualSize));
+            // The padding sits inside a string, so the first 32 bytes alone are not a valid manifest.
+            const string head = "{\"format\":1,\"files\":[],\"pad\":\"";
+            var json = Encoding.UTF8.GetBytes(head + new string('x', actualSize - head.Length - 2) + "\"}");
+            Assert.Equal(actualSize, json.Length);
             content.Write(json);
         }
         var bytes = buffer.ToArray();
@@ -272,7 +275,9 @@ public sealed class SettingsPackageTests : TempDirTest
             using var actual = entry.Open();
             using var read = new MemoryStream();
             actual.CopyTo(read);
-            Assert.Equal(actualSize, read.Length); // prove the real stream exceeds the declaration
+            // .NET 10.0.15 and older hand over the real content (Hotline must catch the lie); 10.0.16 and newer stop at
+            // the declared size (Hotline then sees a cut-off manifest). Either way the package is refused below.
+            Assert.True(read.Length == actualSize || read.Length == 32, $"read {read.Length} bytes");
         }
         forged.Position = 0;
 
@@ -529,6 +534,30 @@ public sealed class SettingsPackageTests : TempDirTest
         var result = Import(zip);
         Assert.Equal(["toolbar.json"], result.Written);
         Assert.Equal(odd, File.ReadAllText(Path.Combine(Target, "toolbar.json")));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Import_skips_pictures_when_the_installed_toolbar_is_newer(bool packageHasToolbar)
+    {
+        const string newer = """{ "version": 4 }""";
+        const string icon = "icons/my-btn.png";
+        var entries = new List<(string, byte[])> { (icon, Png16), E("actions/fix.md", "Fix it.") };
+        if (packageHasToolbar) entries.Add(E("toolbar.json", """{ "version": 3 }"""));
+        using var zip = Zip(entries);
+        var plan = SettingsPackage.PrepareImport(Target, zip, SettingsPackage.All, _secrets);
+        Put(Target, "toolbar.json", newer);
+        Put(Target, icon, "original picture bytes");
+
+        var result = SettingsPackage.Import(plan, Backups, now: Now);
+
+        Assert.Null(result.Error);
+        Assert.Equal(["actions/fix.md"], result.Written);
+        Assert.Equal(packageHasToolbar ? [icon, "toolbar.json"] : [icon], result.Skipped.Select(f => f.Path));
+        Assert.All(result.Skipped, f => Assert.Equal("newer version left untouched", f.Reason));
+        Assert.Equal(newer, File.ReadAllText(Path.Combine(Target, "toolbar.json")));
+        Assert.Equal("original picture bytes", File.ReadAllText(Path.Combine(Target, icon)));
     }
 
     [Theory]

@@ -11,7 +11,8 @@ namespace Hotline.Core.Diagnostics;
 /// A zip to attach to a bug report: <c>report.txt</c> (versions, Windows, settings problems, connection types, the bar's
 /// size, settings from a fixed list of harmless ones) and the end of <c>hotline.log</c>. It reads no other file: never chats,
 /// memory, prompts, actions, MCP servers, connection files or pictures. Everything in it is scrubbed: secret-shaped text,
-/// emails, the profile folder (as %USERPROFILE%), the user and machine names.
+/// emails, the profile folder (as %USERPROFILE%), the user and machine names; the log also loses MCP servers' output, agy's
+/// command line and the names of attached files.
 /// </summary>
 public static partial class SupportBundle
 {
@@ -37,7 +38,7 @@ public static partial class SupportBundle
     {
         using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
         Add(zip, "report.txt", Scrub(report, identity));
-        Add(zip, "hotline.log", Scrub(LogTail(logPath), identity));
+        Add(zip, "hotline.log", Scrub(LogForBundle(LogTail(logPath)), identity));
     }
 
     private static void Add(ZipArchive zip, string name, string text)
@@ -139,6 +140,41 @@ public static partial class SupportBundle
 
     private static string Bool(bool b) => b ? "true" : "false";
     private static string Int(int i) => i.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Log records with user data keep only their shape, including older entries that logged Continue in arguments.
+    /// </summary>
+    public static string LogForBundle(string log)
+    {
+        log = OrphanedContinuation().Replace(log, "");
+        log = McpRecord().Replace(log, "${head}mcp [server output]");
+        log = ContinuedIn().Replace(log, "${head}continued in [target]");
+        log = AgyStarted().Replace(log, "${head}agy started: [command line]");
+        log = OcrDone().Replace(log, "${head}OCR: ${n} chars from [file] (${how} the image)");
+        return OcrFailed().Replace(log, "${head}OCR of [file] failed");
+    }
+
+    // FileLog indents continuation lines. A size cut can leave them at the start of the tail.
+    private const string RecordContinuations = @"(?:\r?\n[ \t][^\r\n]*)*";
+
+    [GeneratedRegex(@"\A(?:[ \t][^\r\n]*(?:\r?\n|\z))+")]
+    private static partial Regex OrphanedContinuation();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )(?:mcp |tool (?=[^\r\n]*" + RecordContinuations + @" failed:))[^\r\n]*" + RecordContinuations,
+        RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex McpRecord();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )continued in [^\r\n]*" + RecordContinuations, RegexOptions.Multiline)]
+    private static partial Regex ContinuedIn();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )agy started: [^\r\n]*", RegexOptions.Multiline)]
+    private static partial Regex AgyStarted();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )OCR: (?<n>\d+) chars from [^\r\n]*? \((?<how>with|instead of) the image\)", RegexOptions.Multiline)]
+    private static partial Regex OcrDone();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )OCR of [^\r\n]* failed", RegexOptions.Multiline)]
+    private static partial Regex OcrFailed();
 
     /// <summary>The last <see cref="MaxLogBytes"/> of the rotated log then the current one, from a whole line on.</summary>
     private static string LogTail(string logPath)

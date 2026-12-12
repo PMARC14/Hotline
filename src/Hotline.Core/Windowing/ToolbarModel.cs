@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hotline.Core.Activation;
 using Hotline.Core.Text.Localization;
 using Hotline.Core.Settings;
 
@@ -62,7 +63,7 @@ public sealed partial record ToolbarModel(
     private static string W(string format, params object[] args) => L.F(format, args);
 
     public static readonly IReadOnlyList<string> BuiltIn =
-        ["pin", "captureWindow", "captureScreen", "captureRegion", "effort", "model", "provider", "prompt", "recent", "continueIn", "newChat", "settings", "more", "copyLastAnswer", "context", "readAnswer"];
+        ["pin", "captureWindow", "captureScreen", "captureRegion", "effort", "model", "provider", "prompt", "recent", "continueIn", "newChat", "settings", "more", "copyLastAnswer", "context", "readAnswer", "usage"];
 
     /// <summary>The optional menu button the user places and fills (toolbar.json "menu"); the row's automatic overflow merges into it.</summary>
     public const string MoreId = "more";
@@ -93,7 +94,12 @@ public sealed partial record ToolbarModel(
 
     public Dictionary<string, string> EffectiveShortcuts(Action<string>? warn = null) =>
         PanelShortcuts.Normalize(Shortcuts?.Select(p => new KeyValuePair<string, string>(p.Key,
-            p.Value is null ? null! : p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : "\0")), warn);
+            p.Value is null ? null! : p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : "\0")), warn, CustomKeys());
+
+    /// <summary>The keys the custom buttons ask for (see <see cref="PanelShortcuts.Normalize"/>).</summary>
+    private HashSet<Hotkey> CustomKeys() => Buttons
+        .Select(b => Hotkey.TryParseToolbarShortcut(b.RequestedShortcut ?? b.Shortcut, out var key) ? key : (Hotkey?)null)
+        .OfType<Hotkey>().ToHashSet();
 
     internal static JsonObject DefaultTree()
         => (JsonObject)EmbeddedDefaults.Tree.DeepClone();

@@ -1046,4 +1046,34 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 可打开面板菜单。选择“移动”或“调整大小”，使用方向键，然后按 Enter 完成或按 Esc 取消。</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json 是由较新版本的 Hotline (版本 {0}；此版本写入 {1}) 编写的，因此 Hotline 不会覆盖它。请更新 Hotline，或手动编辑该文件。</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json 是由较新版本的 Hotline (版本 {0}) 编写的，因此 Hotline 不会覆盖它。请更新 Hotline，或手动编辑该文件。</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 小时</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>每周</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>请求</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>令牌</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>剩余 {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>{0} 重置</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>找不到 {0}，因此无法检查其用量。</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} 未登录。</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} 未能及时报告用量。</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline 无法读取 {0} 的用量报告。</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>用量检查失败。</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>用量限制</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>检查用量限制</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>用量表显示你的套餐还剩多少。每次回答都会报告；对于 Claude Code、Codex 和 agy，当你打开用量表且读数超过两分钟时，Hotline 还会询问 CLI（不消耗模型轮次）。关闭：只显示回答报告的内容，以及“刷新”。</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>此连接不报告用量限制。</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>刷新</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>还没有读数。请在回答后再次打开，或按“刷新”。</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}：已用 {1}</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>此后已重置</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>截至 {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>用量限制</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>用量环显示当前 AI 的套餐还剩多少：Claude Code 和 Codex 的 5 小时与每周限制、agy 的模型组，以及 API 密钥的请求和令牌限制。在“设置 › 窗口 › 按钮行”中添加；Ctrl+Shift+L 显示数字。每次回答都会免费报告这些数字。对于 Claude Code、Codex 和 agy，打开数字时若读数超过两分钟，还会询问 CLI；这不消耗模型轮次，面板隐藏时不会检查任何内容。“刷新”会再次询问。
+本地模型、Gemini API 以及不报告限制的服务器不显示用量环。“设置 › 聊天和记录 › 检查用量限制”可关闭自动检查。不在栏中时，Hotline 不会为它读取或检查任何内容。</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>聊天在转移前已更改。请重新打开并选择“继续在”。</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>副本还没有 API 密钥：请在副本的设置中添加。</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>用量环显示</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>栏上的用量环显示哪个限制。通知始终列出所有限制。</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>用得最多的限制</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>短期限制（5 小时或每分钟）</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>每周限制</value></data>
 </root>

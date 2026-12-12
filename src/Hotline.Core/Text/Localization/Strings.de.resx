@@ -1046,4 +1046,34 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 öffnet das Panel-Menü. Wählen Sie Verschieben oder Größe ändern, verwenden Sie die Pfeiltasten, dann Enter zum Abschließen oder Esc zum Abbrechen.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json wurde von einer neueren Version von Hotline erstellt (Version {0}; diese Version schreibt {1}), daher wird Hotline die Datei nicht überschreiben. Aktualisieren Sie Hotline oder bearbeiten Sie die Datei manuell.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json wurde von einer neueren Version von Hotline erstellt (Version {0}), daher wird Hotline die Datei nicht überschreiben. Aktualisieren Sie Hotline oder bearbeiten Sie die Datei manuell.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 Stunden</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Wöchentlich</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Anfragen</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Tokens</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>{0} übrig</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>wird {0} zurückgesetzt</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} wurde nicht gefunden, daher kann die Nutzung nicht geprüft werden.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} ist nicht angemeldet.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} hat die Nutzung nicht rechtzeitig gemeldet.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline konnte den Nutzungsbericht von {0} nicht lesen.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Die Nutzungsprüfung ist fehlgeschlagen.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Nutzungslimits</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Nutzungslimits prüfen</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Die Nutzungsanzeige zeigt, wie viel von Ihrem Tarif übrig ist. Antworten melden es laufend; bei Claude Code, Codex und agy fragt Hotline außerdem die CLI (ohne Modellaufruf), wenn Sie die Anzeige öffnen und der Wert älter als zwei Minuten ist. Aus: nur was Antworten melden, und Aktualisieren.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Diese Verbindung meldet keine Nutzungslimits.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Aktualisieren</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Noch kein Wert. Öffnen Sie dies nach einer Antwort erneut oder wählen Sie Aktualisieren.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} genutzt</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>inzwischen zurückgesetzt</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Stand {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Nutzungslimits</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Der Nutzungsring zeigt, wie viel vom Tarif der aktuellen KI übrig ist: die 5-Stunden- und Wochenlimits von Claude Code und Codex, die Modellgruppen von agy und die Anfrage- und Token-Limits eines API-Schlüssels. Fügen Sie ihn unter Einstellungen › Fenster › Schaltflächenzeilen hinzu; Ctrl+Shift+L zeigt die Zahlen. Antworten melden sie laufend und kostenlos. Bei Claude Code, Codex und agy fragt das Öffnen der Zahlen außerdem die CLI, wenn der Wert älter als zwei Minuten ist; das braucht keinen Modellaufruf, und solange das Fenster ausgeblendet ist, wird nichts geprüft. Aktualisieren fragt erneut.
+Lokale Modelle, die Gemini-API und Server, die keine Limits melden, zeigen den Ring nicht. Einstellungen › Chat und Verlauf › Nutzungslimits prüfen schaltet die automatischen Prüfungen aus. Ohne den Ring in der Leiste liest und prüft Hotline nichts dafür.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>Der Chat hat sich geändert, bevor er übergeben werden konnte. Öffnen Sie ihn erneut und wählen Sie „Fortsetzen in“.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Die Kopie hat noch keinen API-Schlüssel: Fügen Sie ihn in den Einstellungen der Kopie hinzu.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>Nutzungsring zeigt</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Welches Limit den Nutzungsring in der Leiste füllt. Die Meldung listet immer alle auf.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Das vollste Limit</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>Das kurze Limit (5 Stunden oder pro Minute)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Das Wochenlimit</value></data>
 </root>

@@ -9,7 +9,9 @@ internal static class CliRunner
 {
     /// <summary>Runs a command-line tool and returns its standard output (killed after <paramref name="timeout"/>).</summary>
     /// <param name="job">Hotline's kill-on-close job: the program is created in it, so it can't outlive the app.</param>
-    public static async Task<string> RunAsync(string exe, IReadOnlyList<string> args, TimeSpan timeout, CancellationToken ct, KillOnCloseJob? job = null)
+    /// <param name="environment">Variables added for this run (for agy: <c>AgyProtocol.Environment</c>, which keeps its updater off).</param>
+    public static async Task<string> RunAsync(string exe, IReadOnlyList<string> args, TimeSpan timeout, CancellationToken ct, KillOnCloseJob? job = null,
+        IReadOnlyDictionary<string, string>? environment = null)
     {
         var psi = new ProcessStartInfo(exe)
         {
@@ -17,6 +19,7 @@ internal static class CliRunner
             StandardOutputEncoding = Encoding.UTF8,
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
+        foreach (var (name, value) in environment ?? new Dictionary<string, string>()) psi.Environment[name] = value;
         using var process = ChildProcess.Start(psi, job);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(timeout);

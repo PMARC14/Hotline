@@ -17,7 +17,8 @@
     "continueIn": "Ctrl+Shift+I",
     "more": "Ctrl+Shift+O",
     "context": "Ctrl+Shift+U",
-    "readAnswer": "Ctrl+Shift+A"
+    "readAnswer": "Ctrl+Shift+A",
+    "usage": "Ctrl+Shift+L"
   },
   "top": {
     "left": ["effort"],
@@ -25,7 +26,7 @@
     "right": ["provider"]
   },
   "bottom": {
-    "left": ["pin", "captureWindow", "captureScreen", "captureRegion", "copyLastAnswer"],
+    "left": ["pin", "copyLastAnswer", "captureWindow", "captureScreen", "captureRegion"],
     "center": ["prompt", "continueIn"],
     "right": ["recent", "newChat", "settings"]
   },

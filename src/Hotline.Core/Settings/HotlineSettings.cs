@@ -1,4 +1,5 @@
 using Hotline.Core.Activation;
+using Hotline.Core.Usage;
 using Hotline.Core.Windowing;
 using System.Text.Json.Serialization;
 
@@ -158,7 +159,7 @@ public sealed class ConnectionProfile
     public bool KeepCliSessions { get; set; } = true;
     /// <summary>CLI connections with keepCliSessions: also keep the messages in Hotline's own history (default: only a record).</summary>
     public bool KeepInHotline { get; set; }
-    /// <summary>agy only: let agy update itself in the background (off: Hotline sets AGY_CLI_DISABLE_AUTO_UPDATE=1).</summary>
+    /// <summary>agy only: let agy update itself in the background (off: Hotline sets AGY_CLI_DISABLE_AUTO_UPDATE=true).</summary>
     public bool AutoUpdate { get; set; }
     /// <summary>Anthropic API: if a safety check declines a request, let the API re-serve it with a suitable model.</summary>
     public bool RefusalFallback { get; set; } = true;
@@ -208,6 +209,10 @@ public sealed class ChatSettings
     public bool NotifyWhenDone { get; set; } = SettingsDefaults.Get<bool>("chat", "notifyWhenDone");
     /// <summary>A screen reader hears the finished answer (true) or only "Answer ready".</summary>
     public bool ReadAnswers { get; set; } = SettingsDefaults.Get<bool>("chat", "readAnswers");
+    /// <summary>The usage meter may check a CLI's limits by itself (no model turn); off: only what answers report, and Refresh.</summary>
+    public bool UsageMeter { get; set; } = SettingsDefaults.Get<bool>("chat", "usageMeter");
+    /// <summary>Which window the usage ring shows: the fullest, only the short one, or only the weekly one.</summary>
+    public UsageRing UsageRing { get; set; } = SettingsDefaults.Get<UsageRing>("chat", "usageRing");
     /// <summary>Include answer text in completion notifications.</summary>
     public bool NotifyShowsText { get; set; } = SettingsDefaults.Get<bool>("chat", "notifyShowsText");
     /// <summary>How many saved chats the history list reads (each is opened for its title). settings.json only.</summary>

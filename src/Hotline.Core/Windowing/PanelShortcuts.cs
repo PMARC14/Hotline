@@ -17,7 +17,14 @@ public static class PanelShortcuts
         ? Hotkey.TryParseShortcut(text, out key) && !Hotkey.IsEditingKey(key) : Hotkey.TryParseToolbarShortcut(text, out key);
 
     /// <summary>Missing/null entries default. Invalid entries warn and default. A conflicting binding is disabled.</summary>
-    public static Dictionary<string, string> Normalize(IEnumerable<KeyValuePair<string, string>>? entries, Action<string>? warn = null)
+    /// <param name="custom">Keys the custom buttons ask for. A command added after the format freeze (<see cref="AddedAfterFreeze"/>)
+    /// that the file doesn't bind gives its default key up to them: an update must not take a key the user already gave a
+    /// button. Every other default reserves its key, and a bound command always wins.</param>
+    /// <summary>Commands whose default shipped after toolbar v3 was frozen (0.7): files written before them may have given a custom button their key.</summary>
+    public static readonly IReadOnlySet<string> AddedAfterFreeze = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "context", "readAnswer", "usage" };
+
+    public static Dictionary<string, string> Normalize(IEnumerable<KeyValuePair<string, string>>? entries, Action<string>? warn = null,
+        IReadOnlySet<Hotkey>? custom = null)
     {
         var requested = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, value) in entries ?? [])
@@ -31,13 +38,15 @@ public static class PanelShortcuts
         var used = new HashSet<Hotkey>();
         foreach (var id in new[] { "stop" }.Concat(Defaults.Keys.Where(k => k != "stop")))
         {
-            var text = requested.GetValueOrDefault(id) ?? Defaults[id];
+            var bound = requested.GetValueOrDefault(id);
+            var text = bound ?? Defaults[id];
             if (text == "") { result[id] = ""; continue; }
             if (!TryParse(id, text, out var key))
             {
                 warn?.Invoke(L.F(Strings.Shortcuts_Invalid, id));
                 TryParse(id, Defaults[id], out key);
             }
+            if (bound is null && AddedAfterFreeze.Contains(id) && custom?.Contains(key) == true) { result[id] = ""; continue; }
             result[id] = Claim(used, key, id, warn) ? key.ToString() : "";
         }
         return result;

@@ -249,4 +249,26 @@ public sealed class ApiPolishTests : TempDirTest
         Assert.DoesNotContain(events, e => e is AssistantDelta { Text: "" });
         Assert.Equal("Hi", c.Messages[1].Text);
     }
+
+    [Fact]
+    public async Task OpenAi_reports_the_rate_limit_headers_as_limits()
+    {
+        var b = OpenAi(new Handler(_ =>
+        {
+            var r = Sse(OpenAiChunk("hi"), "[DONE]");
+            r.Headers.Add("x-ratelimit-limit-requests", "100");
+            r.Headers.Add("x-ratelimit-remaining-requests", "75");
+            return r;
+        }));
+        Usage.UsageReading? limits = null;
+        await foreach (var d in b.StreamAsync([new ChatMessage("1", ChatRole.User, "hi", [], Now)], default)) limits = d.Limits ?? limits;
+        Assert.Equal(0.25, limits!.Windows[0].Fraction!.Value, 6);
+    }
+
+    [Fact]
+    public async Task OpenAi_without_rate_limit_headers_reports_no_limits()
+    {
+        var b = OpenAi(new Handler(_ => Sse(OpenAiChunk("hi"), "[DONE]")));
+        await foreach (var d in b.StreamAsync([new ChatMessage("1", ChatRole.User, "hi", [], Now)], default)) Assert.Null(d.Limits);
+    }
 }

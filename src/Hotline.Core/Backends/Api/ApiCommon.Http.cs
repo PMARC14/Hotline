@@ -1,5 +1,6 @@
 using Hotline.Core.Text.Localization;
 using System.Net;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -79,20 +80,23 @@ public static partial class ApiCommon
     private static async Task<(HttpResponseMessage? Response, TimeSpan Wait, string Reason)> TrySendAsync(HttpClient http, HttpRequestMessage request, ConnectionProfile p, int attempt, CancellationToken ct)
     {
         using var _ = request; // the response doesn't need it once the headers are in
+        var key = request.Headers.Authorization?.Parameter
+            ?? (request.Headers.TryGetValues("x-goog-api-key", out var keys) ? keys.FirstOrDefault() : null);
         HttpResponseMessage response;
         try { response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct); }
         catch (HttpRequestException ex)
         {
-            throw new BackendException(BackendErrorKind.ServerDown, L.F(Strings.Api_Unreachable, request.RequestUri?.GetLeftPart(UriPartial.Authority), ex.Message), ex);
+            throw new BackendException(BackendErrorKind.ServerDown,
+                L.F(Strings.Api_Unreachable, request.RequestUri?.GetLeftPart(UriPartial.Authority), RedactApiKey(ex.Message, key)), key is null ? ex : null);
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {
-            throw new BackendException(BackendErrorKind.ServerDown, L.F(Strings.Api_Timeout, Name(p)), ex);
+            throw new BackendException(BackendErrorKind.ServerDown, L.F(Strings.Api_Timeout, Name(p)), key is null ? ex : null);
         }
         if (RedirectTarget(response, request.RequestUri) is { } target)
         {
             response.Dispose();
-            throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_Redirected, Name(p), target));
+            throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_Redirected, Name(p), RedactApiKey(target, key)));
         }
         if (response.IsSuccessStatusCode) return (response, default, "");
         var status = response.StatusCode;
@@ -107,16 +111,25 @@ public static partial class ApiCommon
         }
         if (wait is { } w) return (null, w, status == HttpStatusCode.TooManyRequests ? RateLimited : "busy");
         var message = ErrorMessage(body) ?? $"{(int)status} {reasonPhrase}";
+        var detail = RedactApiKey(message, key);
         throw status switch
         {
-            HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => new BackendException(BackendErrorKind.Unauthorized, L.F(Strings.Api_KeyRejected, Name(p), message)),
+            HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => new BackendException(BackendErrorKind.Unauthorized, L.F(Strings.Api_KeyRejected, Name(p), detail)),
             // Google answers 400 for a bad key
-            HttpStatusCode.BadRequest when message.Contains("API key", StringComparison.OrdinalIgnoreCase) => new BackendException(BackendErrorKind.Unauthorized, $"{Name(p)}: {message}"),
-            HttpStatusCode.TooManyRequests => new BackendException(BackendErrorKind.RateLimited, L.F(Strings.Api_RateLimited, Name(p), message)),
-            >= HttpStatusCode.InternalServerError => new BackendException(BackendErrorKind.ServerDown, L.F(Strings.Api_ServerError, Name(p), message)),
-            _ => new BackendException(BackendErrorKind.Failed, $"{Name(p)}: {message}"),
+            HttpStatusCode.BadRequest when message.Contains("API key", StringComparison.OrdinalIgnoreCase) => new BackendException(BackendErrorKind.Unauthorized, $"{Name(p)}: {detail}"),
+            HttpStatusCode.TooManyRequests => new BackendException(BackendErrorKind.RateLimited, L.F(Strings.Api_RateLimited, Name(p), detail)),
+            >= HttpStatusCode.InternalServerError => new BackendException(BackendErrorKind.ServerDown, L.F(Strings.Api_ServerError, Name(p), detail)),
+            _ => new BackendException(BackendErrorKind.Failed, $"{Name(p)}: {detail}"),
         };
     }
+
+    [return: NotNullIfNotNull(nameof(message))]
+    /// <summary>The request's own key taken out of a provider's message. Not for short placeholder keys a local server accepts
+    /// ("x", "none", "lm-studio"): replacing those would garble ordinary words.</summary>
+    internal static string? RedactApiKey(string? message, string? key) =>
+        key is not { Length: >= MinRedactedKeyLength } ? message : message?.Replace(key, "[redacted]", StringComparison.Ordinal);
+
+    private const int MinRedactedKeyLength = 12;
 
     /// <summary>
     /// How long to wait before trying again, or null when this failure isn't retried: only 429/503/529, only before

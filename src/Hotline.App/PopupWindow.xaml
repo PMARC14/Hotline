@@ -244,6 +244,9 @@
             <!-- The context meter (Chat/ContextMeterView sets its ring); Tag: its glyph in the overflow menu. -->
             <Button x:Name="ContextButton" x:FieldModifier="internal" Style="{StaticResource ToolbarButton}" Tag="&#xE9D2;"
                     ToolTipService.ToolTip="{local:Loc Key=Bar_context}" AutomationProperties.Name="{local:Loc Key=Bar_context}" />
+            <!-- The usage meter (Chat/UsageMeterView sets its ring and hides it for connections without limits); Tag: its glyph in the overflow menu. -->
+            <Button x:Name="UsageButton" x:FieldModifier="internal" Style="{StaticResource ToolbarButton}" Tag="&#xEC4A;"
+                    ToolTipService.ToolTip="{local:Loc Key=Bar_usage}" AutomationProperties.Name="{local:Loc Key=Bar_usage}" />
         </Grid>
         <!-- Alt grips (Chat/PanelGrips): drawn over everything, out to the window's edges; never part of the layout. -->
         <Grid x:Name="GripLayer" x:FieldModifier="internal" Grid.RowSpan="4" Visibility="Collapsed" />

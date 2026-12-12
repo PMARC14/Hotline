@@ -126,6 +126,19 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
         stream.Write(System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(entry, Json) + "\n"));
     }
 
+    /// <summary>
+    /// Opens a chat file for reading the way every reader here does: Recent chats and history search read in the
+    /// background, so a reader must never stop the panel appending to the same chat or a rewind replacing it.
+    /// </summary>
+    internal static FileStream OpenRead(string path) =>
+        new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+    private static IEnumerable<string> ReadLines(string path)
+    {
+        using var reader = new StreamReader(OpenRead(path), System.Text.Encoding.UTF8);
+        while (reader.ReadLine() is { } line) yield return line;
+    }
+
     public IReadOnlyList<Entry> Load(string conversationId, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
@@ -134,7 +147,7 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
         if (!File.Exists(path)) return [];
         // One damaged line (a crash mid-append, a hand edit) skips only that line, never the whole chat.
         var entries = new List<Entry>();
-        foreach (var line in File.ReadLines(path))
+        foreach (var line in ReadLines(path))
         {
             ct.ThrowIfCancellationRequested();
             if (!string.IsNullOrWhiteSpace(line) && TryEntry(line) is { } entry) entries.Add(entry);
@@ -160,25 +173,49 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
     /// <summary>
     /// Edit and resend, regenerate: drops the message <paramref name="messageId"/> and every line after it, rewriting the
     /// file in one replace. Lines before it stay as they were (a damaged one too). False when the chat has no transcript
-    /// or the message isn't in it.
+    /// or the message isn't in it. With <paramref name="keptIds"/> the cut is also made at the first saved message not in that
+    /// set: turns on a connection whose messages Hotline doesn't keep were never saved, so the message itself may be missing.
     /// </summary>
-    public bool TruncateFrom(string conversationId, string messageId)
+    public Task<bool> TruncateFromAsync(string conversationId, string messageId, IReadOnlySet<string>? keptIds = null) => Task.Run(async () =>
     {
         if (!HistoryIds.IsSafe(conversationId)) return false;
         var path = PathFor(conversationId);
-        if (!File.Exists(path)) return false;
         var kept = new System.Text.StringBuilder();
-        foreach (var line in File.ReadAllLines(path)) // read whole: the replace below needs the file closed
+        var found = false;
+        try
         {
-            if (!string.IsNullOrWhiteSpace(line) && TryEntry(line) is { } entry && entry.Id == messageId)
+            foreach (var line in ReadLines(path))
             {
-                DurableFile.WriteText(path, kept.ToString());
-                return true;
+                if (!string.IsNullOrWhiteSpace(line) && TryEntry(line) is { } entry && (entry.Id == messageId || keptIds?.Contains(entry.Id) == false))
+                {
+                    found = true;
+                    break;
+                }
+                kept.Append(line).Append('\n');
             }
-            kept.Append(line).Append('\n');
         }
-        return false;
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { return false; }
+
+        if (!found) return false;
+        await ReplaceWithRetryAsync(path, kept.ToString()).ConfigureAwait(false);
+        return true;
+    });
+
+    /// <summary>A background read (Recent chats, search) holds a chat file for a moment, and Windows can't replace an open
+    /// file: try again briefly before giving up.</summary>
+    private static async Task ReplaceWithRetryAsync(string path, string text)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try { DurableFile.WriteText(path, text); return; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < ReplaceAttempts)
+            {
+                await Task.Delay(50).ConfigureAwait(false);
+            }
+        }
     }
+
+    private const int ReplaceAttempts = 10;
 
     public void SaveMeta(string conversationId, Meta meta)
     {

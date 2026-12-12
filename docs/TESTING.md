@@ -16,6 +16,20 @@ bash scripts/ci-local.sh --repeat 3                                       # the 
 
 `smoke.ps1` launches the installed package, tests protocol/fast-path/hotkey/live-reload/corrupt-settings/quit behavior, and waits for `selftest complete: <n> checks, <m> failed` (failing on any `FAILED` line). Do not type while it runs; it leaves Hotline running in the tray.
 
+### Real-input checks (`tests/input/focus.ps1`)
+
+Sends the real Copilot key (LWin+LShift+F23) and mouse clicks to the installed Hotline, with a File Explorer window of its
+own as the app you were in. It takes over the keyboard and mouse for a minute or two: run it only with the PC owner's OK.
+
+```powershell
+powershell -File tests\input\focus.ps1                      # click: stays open after the key, closes on a click away; quick: key twice closes, focus back, next press opens
+powershell -File tests\input\focus.ps1 -Checks child        # kills Hotline during a CLI turn: the whole CLI tree must end (spends one turn)
+```
+
+It relaunches itself hidden (Windows gives focus back to the console that sent the input, so a run from a terminal would
+see the terminal take focus), prints one line per check, leaves the panel closed and exits with the number of failures.
+Windows counts a minimized window as visible: the checks use visible and not minimized.
+
 Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `settings.json`; results logged as `selftest`):
 
 | Link (`Win+R`) | Checks |
@@ -48,7 +62,7 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **Default entry by place**: in a translated interface, a model or effort named like the Default label can be picked as itself; typing the label (or English "Default") in Settings › AI connections still means default.
 - [ ] **Settings notices**: a failed action, a save problem, Reset settings and an outside toolbar.json edit all show their notice under the page title (not above it), with the same spacing; every confirmation (remove a connection, delete an action, approve all tools, agy read-only rules, reset, Reset all shortcuts, import with programs) has Cancel as the default button.
 - [ ] **MCP read-only trust**: with an API connection on "Use Hotline's tools", a read-only MCP tool asks in the panel (Allow once / Always / Deny); after Always it runs unasked; with `"trustReadOnlyHints": true` on its server in `mcp.json` it runs unasked from the start, and removing the key asks again at the next call.
-- [ ] **Default bar**: with no `toolbar.json` (or after **Reset the bar**) bottom-left ends with Copy last answer; an existing file keeps its layout.
+- [ ] **Default bar**: with no `toolbar.json` (or after **Reset the bar**) bottom-left reads Pin, Copy last answer, then the three captures; an existing file keeps its layout.
 
 ### Files, upgrade, reset, and backup
 - [ ] **Safe edits**: add unknown keys to `settings.json`, `connections\*.json`, and `toolbar.json`; save a Settings edit and verify unknown keys survive, `version` stays `1`/`3`, originals go to one `backups\<stamp>-save\` folder, and no `.bak`/`.bad` files are created.
@@ -99,7 +113,7 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **F1 CLI chat**: in a Claude Code chat (default `keepInHotline` off) of two turns, edit the second message: the answer
       comes from a new CLI conversation that still knows turn one. Close the panel, reopen the chat from Recent chats: all
       kept turns show (turn one too). Do the same with Codex and agy.
-- [ ] **F1 history**: in Recent chats type a word that's only inside a message: after a moment the chat shows with a
+- [x] **F1 history** (owner, 2026-12-09): in Recent chats type a word that's only inside a message: after a moment the chat shows with a
       snippet. Right-click a chat (or Shift+F10 / the Menu key) › **Pin**: it moves to the top with a pin; Unpin puts it back.
       The list stays open throughout.
 - [ ] **F1 export**: row menu › **Export…** and **Export this chat** open a save dialog with a safe name (try a chat titled
@@ -123,9 +137,9 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       no missing names. A contrast theme (Win+U › Contrast themes): panel, pickers, notices and Settings use the theme's
       colours. 200 % scaling and keyboard only (Tab, arrows, Esc, Shift+F10) reach everything in the panel and Settings.
 
-- [ ] **Quick close**: click into File Explorer, press the key (the panel opens on that monitor), press it again within a second
+- [x] **Quick close** (automated by `tests/input/focus.ps1`, passed 2026-12-09): click into File Explorer, press the key (the panel opens on that monitor), press it again within a second
       (it closes), then once more: it opens again, and typing after the close goes to Explorer, never to a hidden panel.
-- [ ] **Child processes**: start an agy or Claude Code chat and, while it answers, open Task Manager › Details. End task on
+- [x] **Child processes** (automated by `tests/input/focus.ps1 -Checks child`, passed 2026-12-09): start an agy or Claude Code chat and, while it answers, open Task Manager › Details. End task on
       `Hotline.App.exe`: the CLI (`agy`, `claude`, `node`, `codex`) and anything under it are gone within a few seconds.
       Restart Hotline, chat with a CLI, an MCP tool and the model list (Settings › Test): all work as before.
 - [ ] **Context meter after a model switch**: on a Claude Code chat, answer once (the ring shows Claude's window), then
@@ -134,9 +148,28 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **Opens under the mouse**: with `window.anchor.monitor` set to `mouse` (the new default; an existing settings.json keeps
       `active` until changed in Settings › Window › Monitor), point at the other monitor and press the key: it opens there,
       whichever app had focus. Move the mouse back while it is open: it stays.
-- [ ] **Narrator reads answers** (Narrator on): a finished answer is read as plain text (no asterisks or link addresses), a
+- [x] **Narrator reads answers** (owner, 2026-12-09) (Narrator on): a finished answer is read as plain text (no asterisks or link addresses), a
       long one stops with "(continues in the chat)". Ctrl+Shift+A reads the last answer again; with no answer it says so.
       Settings › Chat › **Read answers to screen readers** off: only "Answer ready".
+
+- [ ] **Retry, then rewind** (2026-12-09 fix): make a turn fail (stop the local server or unplug the network), press
+      **Retry** once it's back, then **Regenerate** under the answer: the old question and answer are replaced, not shown twice.
+      ✎ on that question edits it (no "gone" notice).
+- [ ] **agy model list**: Settings › AI connections › the agy connection › refresh the model list: no console window opens.
+- [ ] **Regenerate after switching**: ask with a screenshot on a connection that takes images, switch to a local text-only
+      connection, Regenerate: a notice says it can't take the picture, and the old answer stays.
+- [ ] **Usage meter (1.0, U)**: add **Usage limits** in Settings › Window › Button rows. Then:
+  - Claude Code and Codex: after one answer the ring fills, and Ctrl+Shift+L lists 5 hours and Weekly with reset times.
+  - agy: opening it shows "No reading yet", then fills within a few seconds (one `agy -p /usage`, no model turn).
+  - Claude API key: per-minute Requests and Tokens appear after an answer.
+  - Local model or Gemini API: the item disappears from the bar; in the ⋯ menu it is greyed out.
+  - Rename the `claude` CLI path in its connection: Refresh shows "wasn't found", and the last ring stays, dimmed.
+  - No console window or agy updater window opens; with the panel hidden, Task Manager shows no `claude`, `codex` or
+    `agy` started by Hotline.
+  - With Settings › Chat and history › **Check usage limits** off, opening runs no check, and Refresh still does.
+  - Open the notice on Claude Code, then pick another connection: the notice closes, and the ring shows the new one.
+  - Take **Usage limits** off the bar: Ctrl+Shift+L does nothing, and after a Codex answer `hotline.log` shows no usage
+    check; put it back and the ring fills after the next answer.
 
 When done, leave Hotline running in the tray with the panel closed.
 

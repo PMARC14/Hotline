@@ -2,79 +2,122 @@
 
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
-**State:** 0.7 plus the 1.0 groundwork is merged to `main` (#67–#81): refactor steps 1–3 and Road item 2 (security, panel
-memory, notices, multi-monitor) and F1 chat basics. Prereleases v0.7.4–v0.7.8 built 2026-11-29; none promoted yet.
-Next work: Road to 1.0 item 3, I (local-model presets). D2 is in its PR.
+**State (2026-12-09):** `main` has everything to #102 (1.0 road items 1–3 except I, review fixes, Copilot key focus fixes,
+real-input checks); stable v0.6.4; prerelease **v0.7.23** is the 0.7 Store build. Next: the 0.7 Store update (listing ready in all 17 languages), then 1.0 (items I and U) and 1.1 plugins first ([Roadmap](#roadmap)). Open PR:
+#93 (1.1 plugins). The laptop is the development PC again.
 
-Then read `CLAUDE.md` (working rules) and, if present, `docs/local/HANDOFF-PRIVATE.md` (machine notes). Docs:
-[README](../README.md) (users, Copilot key, translations), [configuration.md](configuration.md) (every file and setting, file
-rules), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](RELEASING.md) (versions, signing, Store).
+Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copilot key, translations),
+[configuration.md](configuration.md) (every file and setting, file rules), [TESTING.md](TESTING.md) (tests and hand checks),
+[RELEASING.md](RELEASING.md) (versions, signing, Store), [design-x-plugins.md](design-x-plugins.md) (1.1 plugins), [design-usage-meter.md](design-usage-meter.md) (1.0 usage meter),
+[store/listing.md](../store/listing.md) (Store listing and submission guide).
 
-**Contents:** [State](#state) | [Release](#release) | [Road to 1.0](#road-to-10) | [Refactor plan](#refactor-plan) |
-[Architecture](#architecture) | [Rules](#rules) | [Hard-won facts](#hard-won-facts) | [Deferred](#deferred) | [Glossary](#glossary)
+**Contents:** [State](#state) | [Owner to do](#owner-to-do) | [Roadmap](#roadmap) | [New PC](#new-pc) | [Release](#release) |
+[Refactor plan](#refactor-plan) | [Architecture](#architecture) | [Rules](#rules) |
+[Working with agents](#working-with-agents) | [Useful commands](#useful-commands) | [Hard-won facts](#hard-won-facts) |
+[Deferred](#deferred) | [Glossary](#glossary)
 
 ## State
 
 | Item | Value |
 |---|---|
-| Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases; **Actions › Promote** makes one stable |
-| Branch | `main` (`version.txt` 0.7, 3,486 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main`, never merged into it |
-| Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next upload shortly before 1.0 (no Store bundles before then) |
+| Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases (v0.7.23 is the 0.7 Store build); **Actions › Promote** makes one stable |
+| Branch | `main` (`version.txt` 0.7, 3,529 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
+| Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next: the 0.7.N.0 update ([Release › Store update](#store-update)), then 1.0 |
+| Test PCs | Desktop: Windows 11 26H2 (build 26300), no NPU (no Click to Do), two monitors (3840x2160 at 150 % main, 1440x2560 at 100 % portrait); v0.7.15 installed, its settings.json still has `window.anchor.monitor: "active"`. Laptop (development PC since 2026-12-08, build 26300.9974): Copilot key, Click to Do shows no app actions at all (not even Paint's or Photos') while Settings › Apps › Actions lists Hotline's six, a Windows-side problem to recheck after Windows updates; local dev-signed builds (the release `Hotline.cer` isn't trusted there yet), agy 1.5.25, "Start with Windows" on (leave it) |
+
+| Open PR | What | Status |
+|---|---|---|
+| #105 `feat/usage-meter` | 1.0 item U: usage meter (design-usage-meter.md), Opus review fixed | Local CI 3×; owner hand check (TESTING.md › Usage meter) before merging |
+| #93 `feat/plugins-core` | Plugins slice 1 (1.1, X): `plugins.enabled`, one-shot host in a per-request job, `samples/plugins/hello` | Neon security review fixed; checks green on 2026-12-02 (rerun before merging); merge after the 0.7 Store update so the bundle carries no 1.1 code |
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a
 one-time upgrade. Reviews: 2026-11-22 Sol, Argon, Astra and Neon; 2026-11-29 Astra (whole codebase, twice), Sonnet and agy
-Neon. Every confirmed finding is fixed with a test.
+Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91 (7 findings, fixed in #97). Every confirmed finding is fixed with a test.
+
+## Owner to do
+
+1. **Actions › Promote** v0.7.23 (hand-checked 2026-12-09; optional leftovers in [TESTING.md](TESTING.md) › Not yet checked by hand).
+2. The 0.7 Store update: [Release › Store update](#store-update).
+3. Back up `certs/release/` off the laptop: it is the only readable copy of the release certificate (the GitHub secrets
+   can't be read back).
+4. Set up LM Studio or llama.cpp ([Roadmap › Item I plan](#item-i-plan)) so item I can be built and tested.
+5. Merge #93 after the Store update.
+
+## Roadmap
+
+| Milestone | Contents | Gate |
+|---|---|---|
+| **0.7 Store update** (now, v0.7.23) | Everything to #102: S1 file formats, E1 security, P1 memory, F1 chat basics, D2 support and accessibility, multi-monitor, mouse default, spoken answers | Owner hand check and promote; Store bundle; certification |
+| **1.0** | **I** local-model presets; **U** usage meter, built in ([design-usage-meter.md](design-usage-meter.md): the active connection's limits from each answer, on-demand checks, `usage` bar item); What's new gains a sentence for each (retranslate the changed sentences); `version.txt` 1.0 | Owner hand check, promote, Store update |
+| **1.1** (additive, free under the format rules) | **X** plugins, first in 1.1 ([design-x-plugins.md](design-x-plugins.md): `meters` and `text` capabilities, Settings › Plugins, the service-status demo; slice 1 is #93); **N** profiles, sync, themes; **K** read-aloud; **L** `hotline ask` CLI; **J** web search and MCP gallery; **H** PDF and Office text; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview if untested) | Per feature |
+| **Maintenance** | Refactor step 5 ([Refactor plan](#refactor-plan)); older hand checks (mixed scaling, Click to Do on a Copilot+ PC) | — |
+
+Formats are settled since S1: a compatible change is free, a breaking one needs a version bump and a conversion.
+
+### Item I plan
+
+The "Local model" type defaults to `http://127.0.0.1:8080/v1`, lists models from `/v1/models` and has no first-run help.
+1. Presets in Settings › Add: "LM Studio" (`127.0.0.1:1234/v1`) and "llama.cpp" (`127.0.0.1:8080/v1`), filling name and
+   endpoint of the one Local type.
+2. The first-run card probes those loopback addresses (short timeout, never the network; extra ones in a file setting
+   `chat.localServers`) and offers each server that answers. Open question: probe on every first-run card (recommended:
+   loopback only, cheap) or only on a button.
+3. When `contextWindow` is unset, read it from llama.cpp `/props` (`n_ctx`) or LM Studio `/api/v0/models`.
+4. A refused connection says how to start that server.
+5. A Guide section in all languages and TESTING.md checks. Core tests use fake servers.
+
+Setup: `winget install ElementLabs.LMStudio` (Developer › Start server) or `winget install ggml.llamacpp`
+(`llama-server -m model.gguf -ngl 99 -c 16384`); both run on AMD GPUs through Vulkan. Never Ollama.
+
+## New PC
+
+Everything except secrets and per-PC data comes from git. On the new PC:
+
+1. Install the .NET 10 SDK (10.0.404 or later), Git for Windows (bash, openssl), `gh` (signed in), Python 3 (for
+   `scripts/insert-translations.py`), and the CLIs Hotline drives: Claude Code, Codex, agy (each signed in).
+2. `git clone https://github.com/PMARC14/Hotline` into `%USERPROFILE%\Git\hotline` (capital `G`; agent worktrees go in
+   `Git\hotline.worktrees\`), then `bash scripts/ci-local.sh` once.
+3. `bash scripts/dev-cert.sh` makes this PC's dev certificate in `certs/` (one UAC prompt) for local installs.
+4. Install the newest prerelease: trust its `Hotline.cer` once (Local Machine › Trusted People), then
+   `Add-AppxPackage <bundle> -ForceApplicationShutdown`. Pick Hotline in Windows' Copilot key settings.
+5. Optional: move Hotline's own data with Settings › Backup (export here, import there; API keys are never exported: enter
+   them again in Settings › AI connections).
+
+**Secrets** (never in git; listed so you know where to get them):
+
+| Secret | Where | New PC |
+|---|---|---|
+| Release signing certificate (`CN=pmarc14 Hotline Dev`, to 2036-10-12, `.pfx` + password) | GitHub repo secrets `HOTLINE_SIGNING_PFX_BASE64` / `_PASSWORD` (CI signs with them; write-only); the only readable copy is `certs/release/` on the laptop: keep a backup off that PC | Not needed to build or release (CI signs). Copy it by hand only to sign locally with the release identity |
+| Dev certificate (`certs/hotline-dev.pfx`, `.password`, `.cer`) | Each PC's own `certs/` | Make a new one with `scripts/dev-cert.sh`; never copy |
+| API keys for Anthropic, Gemini, OpenAI-style connections | Windows Credential Locker of each PC | Enter again in Settings |
+| CLI sign-ins (Claude Code, Codex, agy) | Each CLI's own store | Sign in again |
+| Partner Center (Store) and GitHub accounts | Owner's accounts | Sign in |
+
+Per-PC data that stays behind unless moved: `%USERPROFILE%\.hotline` (settings, connections, history: use Settings › Backup),
+the Claude Code memory for this project (everything durable from it is in this file and `CLAUDE.md`).
 
 ## Release
 
-A push to `main` builds a prerelease. Install the newest (or `scripts/install.sh`), run
-[TESTING.md](TESTING.md) › "Not yet checked by hand", then **Actions › Promote** with its tag. Store: one certified update in
-all 17 languages shortly before 1.0 ([RELEASING.md](RELEASING.md)).
+A push to `main` that changes code builds a prerelease (docs, Store text and the Store-media scripts don't, and CI skips its Windows jobs for them). Install the newest (or `scripts/install.sh`), run
+[TESTING.md](TESTING.md) › "Not yet checked by hand", then **Actions › Promote** with its tag.
 
 **Signing, checked 2026-11-30:** CI signs with the release `.pfx` (repo secrets; no Artifact Signing variables are set). In
 v0.7.9 the bundle and both inner packages carry that certificate (`CN=pmarc14 Hotline Dev`, to 2036) with a timestamp, and the
 thumbprint matches the release's `Hotline.cer`. A local `scripts/install.sh` build uses the dev certificate instead (same
 subject, other thumbprint), so a PC that has only run local builds must trust `Hotline.cer` before a release installs.
 
-**1.0 checklist** (owner steps marked *you*):
-1. Merge the open PRs, then item I. Each push to `main` makes a prerelease.
-2. *You:* trust the release `Hotline.cer` once (Local Machine › Trusted People), install the newest prerelease bundle, run the
-   F1, D2 and I hand checks in TESTING.md, then **Actions › Promote** with that tag.
-3. Store copy: `store/listing.md` has the 1.0 English draft (What's new, two Description lines, feature 13). After I, add its
-   sentence, then translate the changed parts into `store/listings/<language>.md` (Hydrogen, validated like the resx jobs).
-4. Bump `version.txt` to 1.0, merge (prerelease v1.0.0), *you:* hand check, promote, then **Actions › Store** with `1.0.0`
-   and submit in Partner Center by [store/listing.md](../store/listing.md); pictures per language with
-   `scripts/make-store-panels.sh` and `scripts/make-store-localized.sh` (they open the panel: ask first).
+### Store update
 
-## Road to 1.0
+The 0.7 update (owner steps; the listing text is ready):
+1. `python scripts/check-store-listings.py` prints `ok` for all 17 files.
+2. **Actions › Store › Run workflow** with the newest prerelease's version (for example `0.7.22`), *Submit* off; download
+   the artifact `hotline-store-<version>.0`.
+3. Partner Center: [store/listing.md](../store/listing.md) › Submission guide (text for every language; the uploaded
+   pictures and trailer stay). New pictures per language, if wanted: `scripts/make-store-panels.sh` then
+   `scripts/make-store-localized.sh` (they open the panel: ask first).
 
-1.0 = the items below done and one certified Store update in all 17 languages. Formats are settled from 1.0: a compatible change
-is free, a breaking one needs a version bump and a conversion. Agreed order (2026-11-22):
-
-1. **Done 2026-11-28:** refactor steps 1–3.
-2. **Done 2026-11-29:** **E1** security (key links, Markdown parse guard, MCP read-only trust, key ownership on import, MCP
-   secrets, credential-bound grants), multi-monitor and mixed-DPI capture and bar (owner hand-checked), **P1** notices in one
-   style and panel memory (SVG drawings rasterized at their shown size: 200 turns 6.8 GB -> 523 MB).
-3. **F1 done 2026-11-29:** edit and resend, regenerate, history search, pin, export, context meter (hand checks in
-   TESTING.md). **D2 done 2026-11-30:** support bundle, first-run "Use an API key", accessibility pass (hand checks in
-   TESTING.md). **Next:** **I** local-model presets (LM Studio, llama.cpp; the first-run card lists reachable servers).
-4. Release: signing check, prerelease and promote, Store update in all languages, then 1.0.
-
-**Item I plan (2026-11-30; owner sets up LM Studio and llama.cpp in a separate chat first).** Today the "Local model" type
-defaults to `http://127.0.0.1:8080/v1`, lists models from `/v1/models` and has no first-run help. Planned: (1) presets in
-Settings › Add, "LM Studio" (`127.0.0.1:1234/v1`) and "llama.cpp" (`127.0.0.1:8080/v1`), filling name and endpoint of the
-one Local type; (2) the first-run card probes those loopback addresses (short timeout, never the network; extra ones in a
-file setting `chat.localServers`) and offers each server that answers; (3) when `contextWindow` is unset, read it from
-llama.cpp `/props` (`n_ctx`) or LM Studio `/api/v0/models`; (4) a refused connection says how to start that server; (5) a
-Guide section in all languages and TESTING.md checks. Core tests use fake servers. Open question: probe on every first-run
-card (recommended: loopback only, cheap) or only on a button. Setup: `winget install ElementLabs.LMStudio` (Developer ›
-Start server) or `winget install ggml.llamacpp` (`llama-server -m model.gguf -ngl 99 -c 16384`); both run on AMD GPUs
-through Vulkan. Never Ollama.
-
-Moved to 1.1 (additive, free under the format rules): **N** customization (profiles, sync, themes), **K** read-aloud,
-**L** `hotline ask` CLI, **J** web search and MCP gallery, **H** PDF and Office text, **X** plugin support (owner idea
-2026-11-29; first plugin and example: a usage meter, off by default, flyout first; design in [design-x-plugins.md](design-x-plugins.md)). Windows agent connectors (`odr.exe mcp list`,
-needs build 26220.7262+ with Experimental agentic features on) ship as preview if they can't be tested.
+**For 1.0:** item I, What's new gains its sentence (translate the changed sentences), `version.txt` 1.0, merge (prerelease
+v1.0.0), owner hand check and promote, then the steps above with `1.0.0`.
 
 ## Refactor plan
 
@@ -109,13 +152,44 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 - File formats, backups and the compatibility promise: [configuration.md › File rules](configuration.md). Every config write goes
   through `SafeFile.Replace` with a `BackupSet`; loading never writes; unknown keys survive; a newer file is never written.
 - Owner preferences: anything configurable is a file setting even without UI; acrylic, compact, native UI; no Ollama; no
-  native-speaker translation review, no RTL; paid signing only if Hotline gets popular.
-- Process: branch from `origin/main`, TDD in Core, build, smoke where the UI changed, adversarial review by another vendor,
-  **verify every finding against the code** (about a third are wrong), fix with a test. UI changes are checked by eye
-  (`hotline://selftest` PNGs in `~/.hotline/logs/selftest/`, or a DPI-aware capture), never by window rectangles alone.
-- After testing on this PC: restore changed config files byte for byte, close every panel and window, restart Hotline
-  (`taskkill /IM Hotline.exe /F`, then `hotline://tray`).
-- New features get a Settings › Guide section (`Settings/Guide.cs` + `Guide_*` strings, translated).
+  native-speaker translation review, no RTL; GitHub releases go out as prereleases and the owner promotes; paid signing only
+  if Hotline gets popular; Store bundles only when the owner asks (asked 2026-12-09 for the 0.7 update); Store uploads are by hand, never automated.
+- Process: branch from `origin/main`, TDD in Core, build, adversarial review by another vendor for big or risky changes (one
+  pass per PR series; none for small changes), **verify every finding against the code** (about a third are wrong), fix with
+  a test, `bash scripts/ci-local.sh --repeat 3`, PR. Merges need green GitHub checks (ruleset, no bypass): ask the owner
+  before lifting the required check. The owner merges unless they say otherwise.
+- The owner's PC: no smoke tests; automated input only through `tests/input/focus.ps1` with the owner's OK for that run
+  ([TESTING.md](TESTING.md) › Real-input checks). After an install or test, leave Hotline in the tray
+  with the panel closed (`hotline://tray`); never open visible windows, type or use the clipboard without asking. UI changes
+  are checked by eye by the owner (or `hotline://selftest` PNGs in `~/.hotline/logs/selftest/`), never by window rectangles
+  alone. Restore changed config files byte for byte; backups go to a dated folder in `Downloads` and are deleted once
+  proven good. Clean up worktrees, branches, artifacts and Downloads after work.
+- New features get a Settings › Guide section (`Settings/Guide.cs` + `Guide_*` strings) and every new string is translated
+  into all 16 languages before merge (`LocalizationTests` fails otherwise).
+
+## Working with agents
+
+- Reviews: Sonnet or agy Neon; Opus for deep ones (Win32 interop, security); Codex Astra only when the owner asks.
+  Translations: agy Hydrogen (medium), checked for placeholders and for UI names quoted the way each language's own
+  string has them; insert with `scripts/insert-translations.py <src/Hotline.Core/Text/Localization> <file.json…>`
+  (`{lang: {key: text}}`; escapes `& < >`, checks `{0}`, keeps the English order, replaces existing keys).
+- agy read mode can't run git or shell commands: give it a diff file (put briefs and diffs in the git-ignored `docs/local/`)
+  and file paths, not pasted code (command lines cap near 32k; pasted keyboard-hook code tripped Defender). For pure text
+  jobs say "do not use any tools".
+- Agents never run tests inside their sandbox (crash dialogs). Agent worktrees need the repo path spelled with a capital
+  `Git`; signed packages in a worktree need a `certs` junction (remove it with `cmd /c rmdir`).
+- Write C#, resx and scripts that contain backslashes with the file-edit tools or a script file: a shell heredoc or an
+  inline Python string collapses `\\` and turns `\n` into a line break. From Git Bash pass Windows paths to Python
+  (`cygpath -m`); a `/c/...` path is read as `C:\c\...`.
+
+## Useful commands
+
+- Logs: `%USERPROFILE%\.hotline\logs\hotline.log`; crash dumps in `%LOCALAPPDATA%\CrashDumps`
+  (`dotnet-dump analyze <dmp> -c clrstack`); `bash scripts/enable-crash-dumps.sh` turns them on.
+- Self-test needs `diagnostics.testLinks`: back up `settings.json`, run `hotline://selftest`, wait for `selftest complete`,
+  restore the file byte for byte. Screenshots land in `%USERPROFILE%\.hotline\logs\selftest\`.
+- Restart Hotline: `taskkill /IM Hotline.exe /F`, then `hotline://tray`.
+- Install a release bundle: `Add-AppxPackage <bundle> -ForceApplicationShutdown`; a local build: `bash scripts/install.sh`.
 
 ## Hard-won facts
 

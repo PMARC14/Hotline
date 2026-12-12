@@ -71,6 +71,7 @@ internal sealed partial class ToolbarRenderer
             ["copyLastAnswer"] = popup.CopyLastAnswerButton,
             ["context"] = popup.ContextButton,
             ["readAnswer"] = popup.ReadAnswerButton,
+            ["usage"] = popup.UsageButton,
         };
         // Clicking a bar button leaves keyboard focus in the message box: with 26H2 the Copilot key's keystrokes reached a
         // focused pin button and turned pinning off.
@@ -382,7 +383,7 @@ internal sealed partial class ToolbarRenderer
             item.Click += (_, _) => toggle.IsChecked = toggle.IsChecked != true; // its Checked/Unchecked handlers do the rest
             return item;
         }
-        var entry = new MenuFlyoutItem { Text = text, Icon = icon };
+        var entry = new MenuFlyoutItem { Text = text, Icon = icon, IsEnabled = button.IsEnabled }; // e.g. usage for a connection without limits
         ShortcutHelp(entry, id, text);
         // After this menu has closed, so a menu the button opens isn't closed with it.
         entry.Click += (_, _) => _popup.DispatcherQueue.TryEnqueue(() =>

@@ -162,4 +162,34 @@ public sealed class AppActionTests
             Assert.NotNull(AppActionRequest.Parse(uri, inputs, Windows)); // every declared action parses
         }
     }
+
+    /// <summary>The properties Windows' action entities really have (Windows.AI.Actions, checked on build 26300): a reference
+    /// to anything else makes Windows drop the definition, and Click to Do then offers nothing from Hotline.</summary>
+    private static readonly Dictionary<string, string[]> EntityProperties = new()
+    {
+        ["Text"] = ["Text", "TextFormat"],
+        ["Photo"] = ["FullPath"],
+        ["File"] = ["FullPath"],
+        ["Document"] = ["FullPath"],
+    };
+
+    [Fact]
+    public void Every_input_reference_in_the_action_definitions_names_a_property_the_entity_has()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "Hotline.App", "Public", "actions.json");
+        var text = File.ReadAllText(path);
+        using var doc = JsonDocument.Parse(text);
+        foreach (var action in doc.RootElement.GetProperty("actions").EnumerateArray())
+        {
+            var kinds = action.GetProperty("inputs").EnumerateArray()
+                .ToDictionary(i => i.GetProperty("name").GetString()!, i => i.GetProperty("kind").GetString()!);
+            var id = action.GetProperty("id").GetString();
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(action.GetRawText(), @"\$\{(\w+)\.(\w+)\}"))
+            {
+                var (input, property) = (m.Groups[1].Value, m.Groups[2].Value);
+                Assert.True(kinds.TryGetValue(input, out var kind), $"{id}: ${{{input}}} is not one of its inputs");
+                Assert.Contains(property, EntityProperties[kind]); // e.g. a Photo has FullPath, not Path
+            }
+        }
+    }
 }

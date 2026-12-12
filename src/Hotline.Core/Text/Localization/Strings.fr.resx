@@ -1046,4 +1046,34 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 ouvre le menu du panneau. Choisissez Déplacer ou Redimensionner, utilisez les touches de direction, puis Enter pour terminer ou Esc pour annuler.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json a été écrit par une version plus récente de Hotline (version {0} ; celle-ci écrit {1}), Hotline ne l'écrasera donc pas. Mettez Hotline à jour ou modifiez le fichier manuellement.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json a été écrit par une version plus récente de Hotline (version {0}), Hotline ne l'écrasera donc pas. Mettez Hotline à jour ou modifiez le fichier manuellement.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 heures</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Hebdomadaire</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Requêtes</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Jetons</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>{0} restants</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>réinitialisation {0}</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} est introuvable : impossible de vérifier son utilisation.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} n'est pas connecté.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} n'a pas indiqué son utilisation à temps.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline n'a pas pu lire le rapport d'utilisation de {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>La vérification de l'utilisation a échoué.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Limites d'utilisation</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Vérifier les limites d'utilisation</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>La jauge d'utilisation indique ce qu'il reste de votre forfait. Les réponses l'indiquent au fil de l'eau ; pour Claude Code, Codex et agy, Hotline interroge aussi la CLI (sans tour du modèle) quand vous ouvrez la jauge et que sa valeur date de plus de deux minutes. Désactivé : seulement ce qu'indiquent les réponses, et Actualiser.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Cette connexion n'indique aucune limite d'utilisation.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Aucune valeur pour l'instant. Rouvrez ceci après une réponse ou choisissez Actualiser.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0} : {1} utilisé</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>réinitialisé depuis</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>À {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Limites d'utilisation</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>L'anneau d'utilisation indique ce qu'il reste du forfait de l'IA actuelle : les limites sur 5 heures et hebdomadaires de Claude Code et de Codex, les groupes de modèles d'agy, et les limites de requêtes et de jetons d'une clé d'API. Ajoutez-le dans Paramètres › Fenêtre › Lignes de boutons ; Ctrl+Shift+L affiche les chiffres. Les réponses les indiquent au fil de l'eau, sans frais. Pour Claude Code, Codex et agy, ouvrir les chiffres interroge aussi la CLI quand la valeur date de plus de deux minutes ; cela n'utilise aucun tour du modèle, et rien n'est vérifié tant que le panneau est masqué. Actualiser interroge à nouveau.
+Les modèles locaux, l'API Gemini et les serveurs qui n'indiquent aucune limite n'affichent pas l'anneau. Paramètres › Conversation et historique › Vérifier les limites d'utilisation désactive les vérifications automatiques. Tant qu'il n'est pas dans la barre, Hotline ne lit et ne vérifie rien pour lui.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>La discussion a changé avant de pouvoir être déplacée. Rouvrez-la et choisissez Continuer dans.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>La copie n'a pas encore de clé d'API : ajoutez-la dans les paramètres de la copie.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>L'anneau d'utilisation affiche</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>La limite qui remplit l'anneau d'utilisation de la barre. La notification les liste toujours toutes.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>La limite la plus remplie</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>La limite courte (5 heures, ou par minute)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>La limite hebdomadaire</value></data>
 </root>

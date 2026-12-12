@@ -3,8 +3,13 @@ namespace Hotline.Core.Windowing;
 /// <summary>What a focus loss does to the open panel (see <see cref="PopupBlurPolicy.Consider"/>).</summary>
 public enum BlurAction
 {
-    /// <summary>Nothing: focus came back, or the panel stays (pinned, a dialog, hide-on-blur off, already hidden).</summary>
     Keep,
+    /// <summary>Close before the Copilot key's toggle arrives.</summary>
+    HideForKeyPress,
+    /// <summary>Check whether a pinned panel should forget its moved spot.</summary>
+    WatchClickAway,
+    /// <summary>Take back the focus Windows handed away right after showing.</summary>
+    ReclaimAfterShow,
     /// <summary>No window has focus yet (mid-switch): look again after <see cref="PopupBlurPolicy.RetryMs"/>.</summary>
     Retry,
     /// <summary>A console of a program Hotline started took it: take focus back and keep the panel.</summary>
@@ -12,9 +17,13 @@ public enum BlurAction
     Hide,
 }
 
+public enum BlurSource { Deactivated, ForegroundHook, Retry }
+
+public readonly record struct PopupBlurState(bool Open, bool Visible, bool HideOnBlur, int Modal, bool Pinned,
+    bool HasSessionSpot, long SinceShownMs, int Reclaimed, int Shows);
+
 /// <summary>
-/// The panel's focus-loss decisions, moved out of PopupWindow unchanged. Delays are returned as constants; the App runs the
-/// timers. Arguments that cost a window lookup are functions, asked only when the decision needs them.
+/// The panel's focus-loss decisions. The App runs the timers and carries out the selected action.
 /// </summary>
 public static class PopupBlurPolicy
 {
@@ -26,37 +35,36 @@ public static class PopupBlurPolicy
     /// <summary>Focus lost this soon after opening is Windows handing it back (a cold start), not the user.</summary>
     public const int ReclaimWindowMs = 1500;
 
-    /// <summary>
-    /// 26H2: a Copilot key press first gives focus to Explorer's focus frame, then sends the toggle ~0.1 s later. A panel still
-    /// showing when the toggle hides it made Explorer play its warning sound, so any open panel closes at once, unless
-    /// <paramref name="keep"/> (dictation runs, or the tap does something other than toggling).
-    /// </summary>
-    public static bool ClosesOnKeyPress(bool visible, int modal, string takerClass, Func<bool> keep) =>
-        visible && modal == 0 && ShellSurfaces.IsKeyFocusFrame(takerClass) && !keep();
+    /// <summary>Decide once for the window taking focus, handling the Copilot key before ordinary blur.</summary>
+    public static BlurAction Consider(BlurSource source, PopupBlurState state, nint foreground, nint panel,
+        string foregroundClass, Func<bool> keepOnKeyPress, Func<bool> ourConsole)
+    {
+        if (!state.Open || !state.Visible || state.Modal != 0 || foreground == panel) return BlurAction.Keep;
 
-    /// <summary>A pinned panel with a moved spot forgets it when the user clicks into another app: watch this focus loss.</summary>
-    public static bool WatchesClickAway(bool pinned, int modal, bool hasSessionSpot) => pinned && modal == 0 && hasSessionSpot;
+        // 26H2 sends the toggle after the focus frame. Closing early avoids Explorer's warning sound.
+        if (ShellSurfaces.IsKeyFocusFrame(foregroundClass))
+            return keepOnKeyPress() ? BlurAction.Keep : BlurAction.HideForKeyPress;
+
+        if (source == BlurSource.Deactivated && state.Pinned && state.HasSessionSpot) return BlurAction.WatchClickAway;
+        if (!state.HideOnBlur || state.Pinned) return BlurAction.Keep;
+
+        // Early focus losses are handled by Deactivated, with up to three take-backs on the first show.
+        if (state.SinceShownMs < ReclaimWindowMs)
+        {
+            if (source == BlurSource.ForegroundHook) return BlurAction.Keep;
+            if (source == BlurSource.Deactivated && state.Reclaimed < (state.Shows <= 1 ? 3 : 1))
+                return BlurAction.ReclaimAfterShow;
+        }
+
+        if (foreground == 0 && source != BlurSource.Retry) return BlurAction.Retry;
+        if (foreground != 0 && ourConsole()) return BlurAction.Reclaim;
+        return BlurAction.Hide;
+    }
 
     /// <summary>After <see cref="ClickAwayCheckMs"/>: the window with focus is another app's (not the panel, the shell, or a
     /// process that is Hotline's or one it started, which <paramref name="ours"/> says).</summary>
     public static bool IsClickAway(bool visible, bool pinned, nint foreground, nint panel, string foregroundClass, Func<bool> ours) =>
         visible && pinned && foreground != 0 && foreground != panel && !ShellSurfaces.IsShell(foregroundClass) && !ours();
-
-    /// <summary>Take focus back instead of hiding: right after opening, once per show (three times on the first show after
-    /// launch), and only while the panel is still open (a quick close by the key is no lost focus).</summary>
-    public static bool ReclaimsFocus(bool open, long sinceShownMs, int reclaimed, int shows) =>
-        open && sinceShownMs < ReclaimWindowMs && reclaimed < (shows <= 1 ? 3 : 1);
-
-    /// <summary>Focus went elsewhere: hide, unless it came back, isn't there yet, or went to a console Hotline started.</summary>
-    public static BlurAction Consider(bool visible, bool hideOnBlur, int modal, bool pinned, nint foreground, nint panel, bool retried,
-        Func<bool> ourConsole)
-    {
-        if (!visible || !hideOnBlur || modal != 0 || pinned) return BlurAction.Keep; // may have changed during the retry
-        if (foreground == panel) return BlurAction.Keep; // it came back
-        if (foreground == 0 && !retried) return BlurAction.Retry;
-        if (foreground != 0 && ourConsole()) return BlurAction.Reclaim;
-        return BlurAction.Hide;
-    }
 
     /// <summary>
     /// Only console/terminal windows count (never a browser a CLI opens to sign in), at most once per program launch: a plain

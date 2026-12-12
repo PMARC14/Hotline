@@ -164,7 +164,8 @@ public sealed class AgyBackend(ConnectionProfile profile, Func<string?> locateEx
         _process = processes.Start(exe, args, cwd, AgyProtocol.Environment(profile));
         _cwd = cwd;
         _sessionId = null;
-        log.Info($"agy started: {exe} {string.Join(' ', args)}");
+        // Like the other CLIs: never the arguments themselves (extraArgs may hold a key).
+        log.Info($"agy started: {exe} ({(inherit ? "own tools" : "chat only")}, model {profile.Model ?? "default"}{(resume is null ? "" : ", resuming")})");
     }
 
     public ValueTask DisposeAsync() => new(StopAsync());
