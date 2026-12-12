@@ -421,6 +421,9 @@ Từ chối:
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} đã từ chối khóa API.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} phản hồi {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>Không thể kết nối tới {0}: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>Kết nối đến LM Studio tại {0} bị từ chối. Trong LM Studio, chọn Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>Kết nối đến llama.cpp tại {0} bị từ chối. Khởi động máy chủ bằng lệnh llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>Kết nối tại {0} bị từ chối. Hãy khởi động máy chủ mô hình cục bộ và kiểm tra xem máy chủ có lắng nghe tại địa chỉ này không.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} không trả lời kịp thời.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Hãy thêm khóa API cho {0} trong Cài đặt › Kết nối AI.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>Điểm cuối của {0} không phải địa chỉ http(s) hợp lệ: {1}</value></data>
@@ -616,8 +619,8 @@ Từ chối:
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex không thể hoàn tất câu trả lời này.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex đang kết nối lại…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Chọn cách Hotline kết nối</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Chọn AI mà Hotline sẽ dùng. Không có gì được gửi hay chạy cho đến khi bạn chọn.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>PC này chưa cài Claude Code, Codex hoặc Antigravity. Hãy cài một trong ba và đăng nhập, hoặc dùng khóa API.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Chọn AI mà Hotline sẽ sử dụng.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Cài đặt Claude Code, Codex hoặc Antigravity rồi đăng nhập, khởi động máy chủ mô hình cục bộ hoặc dùng khóa API.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Chưa cài trên PC này: {0}. Hãy cài và đăng nhập để dùng tại đây.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>Dùng {0}</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>Dùng khóa API…</value></data>
@@ -829,6 +832,10 @@ Bảng điều khiển sẽ mở trên màn hình bạn đang làm việc, sẵn
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Chọn AI</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Chọn mức độ nỗ lực, mô hình và nhà cung cấp trên hàng nút.
 Cài đặt › Kết nối AI để thêm: Claude Code, Codex hoặc Antigravity đã cài đặt trên PC này (dùng tài khoản đăng nhập riêng), khóa API (Anthropic, Gemini, tương thích với OpenAI) hoặc máy chủ mô hình cục bộ. Nút Kiểm tra giúp xác minh khóa và mô hình.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Chạy mô hình cục bộ</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>Trong LM Studio, tải xuống một mô hình và chọn Developer › Start server. Với llama.cpp, chạy lệnh llama-server -m model.gguf -c 16384 với tệp mô hình GGUF của bạn.
+Chọn máy chủ đang chạy trên thẻ lần đầu sử dụng hoặc chọn LM Studio hay llama.cpp trong Cài đặt › Kết nối AI › Thêm kết nối. Chọn một mô hình trên thanh nút.
+Chỉ báo ngữ cảnh có thể đọc kích thước cửa sổ ngữ cảnh từ máy chủ cục bộ. Để tự đặt kích thước, hãy chỉnh contextWindow trong tệp kết nối.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Màn hình, tệp và văn bản đã chọn</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Nút + dùng để đính kèm tệp, cửa sổ bạn vừa làm việc, toàn bộ màn hình hoặc một vùng kéo chọn. Bạn cũng có thể dán hoặc thả hình ảnh và tệp vào.
 Văn bản bạn đã chọn trong ứng dụng trước đó sẽ tự động được đưa vào. Các mô hình không hỗ trợ hình ảnh sẽ nhận văn bản trích xuất từ ảnh chụp màn hình.</value></data>

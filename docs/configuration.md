@@ -25,7 +25,7 @@ Hotline reports a save conflict when a file changes during a save. See [Backups]
 | File | Purpose |
 |---|---|
 | `settings.json` | General options (window, appearance, chat, key actions, tool approvals), `chat.order`, and `chat.defaultConnection` |
-| `connections\<id>.json` | One file per AI connection (drop in to add, delete to remove). Empty on first install; panel offers detected CLIs |
+| `connections\<id>.json` | One file per AI connection (drop in to add, delete to remove). Empty on first install. The panel offers detected CLIs and local model servers |
 | `prompts\<name>.md` | System prompts (`default.md` created on first run) |
 | `memory.md` | Notes added to every chat's prompt (`/remember` or Settings › Chat and history › Edit memory) |
 | `actions\<name>.md` | Quick actions (`/bullets`, `/explain`, `/fix`, `/formal`, `/reply`, `/shorter`, `/summarize`, `/translate` on first run) |
@@ -97,6 +97,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `window.fontSize` / `fontFamily` | Windows / Segoe UI Variable | Text size (`10–32`; `null` = Windows default) and font family |
 | `window.scrollbar` | `auto` | `auto` (on scroll/hover), `visible`, `hidden` |
 | `chat.defaultConnection` | `""` | Default connection `id` (empty prompts first-run chooser and runs no CLI) |
+| `chat.localServers` | `[]` | Additional loopback HTTP(S) model API base URLs for the first-run chooser (file-only) |
 | `chat.order` | `[]` | Provider dropdown order (connection ids; unlisted connections follow by name) |
 | `chat.defaultPrompt` | `default` | System prompt for connections without an override |
 | `chat.continueIn` | `null` | Shared "Continue this chat in" targets (`null` = first Local connection's `llama.cpp` web UI, or none) |
@@ -164,11 +165,20 @@ Format `"version": 1`. The file stem is the connection id (case-insensitive, 1�
 | `agent` | `agy` | Custom agent in `chatOnly` mode (default `hotline`) |
 | `images` | APIs | Model reads images (`false` default for `local`, `true` otherwise; `false` sends OCR text) |
 | `maxTokens` | APIs | Max output tokens (empty = model default; Anthropic: `64000`) |
-| `contextWindow` | any | Context window in tokens for the context meter (`1000–100000000`; empty = what the backend reports, else a guess from the model name; file-only) |
+| `contextWindow` | any | Context window in tokens for the context meter (`1000–100000000`, file-only). When omitted, the meter uses a backend-reported window, local server metadata if available, or an estimate from the model name |
 | `temperature` | Gemini, OpenAI, `local` | `0–2` (omitted on OpenAI APIs when `effort` is set; always sent to `local`) |
 | `refusalFallback` | Anthropic | Re-serve safety-declined requests with a suitable model (default `true`) |
 
 API connections retry HTTP `429`/`503`/`529` up to twice (honoring `Retry-After` / `retryDelay` or `2 s` then `4 s`; waits over 60 s or exhausted quotas fail immediately). **Test connection** checks the key and lists models.
+
+### Local models
+
+Settings › AI connections › **Add connection** offers **LM Studio** (`http://127.0.0.1:1234/v1`) and **llama.cpp** (`http://127.0.0.1:8080/v1`). Each adds a `local` connection with its name and URL filled in.
+
+- In LM Studio, download a model and choose **Developer › Start server**. For llama.cpp, run `llama-server -m model.gguf -c 16384` with your GGUF model file.
+- The first-run chooser checks the preset URLs and any `chat.localServers` URLs with up to four simultaneous probes and one 500 ms deadline. Refreshing or closing the chooser cancels the previous scan. For example, use `"localServers": ["http://localhost:9000/v1", "http://[::1]:9001/v1"]`. A bare origin in this list gets `/v1` appended. The chooser reuses a connection only when its API base matches, including the path.
+- Discovery accepts `127.0.0.1`, `localhost`, and `[::1]`. Hotline logs a count of skipped URLs, including other hosts, invalid URLs, and port `11434`. For these loopback connections, discovery, model listing, and chat connect directly to loopback with proxies and redirects disabled.
+- When `contextWindow` is omitted, the context meter can read the window from llama.cpp `/props` or LM Studio `/api/v0/models` on loopback. The request keeps any configured service prefix. An API base of `/private/v1` uses `/private/props` or `/private/api/v0/models`. Hotline prefers the loaded model's context in LM Studio, caches successful readings per connection, and checks again when the model or endpoint changes. A failed lookup leaves chat available.
 
 ## Chats with a CLI (agy, Claude Code, Codex)
 

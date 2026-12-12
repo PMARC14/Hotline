@@ -186,6 +186,8 @@ public sealed class ChatSettings
     /// <summary>The connection the panel uses. Empty = not chosen yet: a new install asks on first open (and runs no CLI before).</summary>
     [JsonPropertyName("defaultConnection")]
     public string DefaultBackend { get; set; } = SettingsDefaults.Get<string>("chat", "defaultConnection");
+    /// <summary>Extra loopback API bases to check for local models on the first-run card.</summary>
+    public List<string> LocalServers { get; set; } = SettingsDefaults.Get<List<string>>("chat", "localServers");
     /// <summary>System prompt used by connections that don't pick their own.</summary>
     public string DefaultPrompt { get; set; } = SettingsDefaults.Get<string>("chat", "defaultPrompt");
     /// <summary>The shared "Continue this chat in" targets; null = the default (the llama.cpp web UI of a Local connection).</summary>

@@ -87,7 +87,8 @@ public static partial class ApiCommon
         catch (HttpRequestException ex)
         {
             throw new BackendException(BackendErrorKind.ServerDown,
-                L.F(Strings.Api_Unreachable, request.RequestUri?.GetLeftPart(UriPartial.Authority), RedactApiKey(ex.Message, key)), key is null ? ex : null);
+                LocalServers.RefusedMessage(p, ex) ?? L.F(Strings.Api_Unreachable,
+                    request.RequestUri?.GetLeftPart(UriPartial.Authority), RedactApiKey(ex.Message, key)), key is null ? ex : null);
         }
         catch (TaskCanceledException ex) when (!ct.IsCancellationRequested)
         {

@@ -26,6 +26,12 @@ internal sealed class ConnectionsPage(SettingsPageContext context, ConnectionCom
             item.Click += (_, _) => commands.Add(type.Type, SelectConnection);
             addMenu.Items.Add(item);
         }
+        foreach (var server in LocalServers.Presets)
+        {
+            var item = new MenuFlyoutItem { Text = server.Name };
+            item.Click += (_, _) => commands.Add(server, SelectConnection);
+            addMenu.Items.Add(item);
+        }
         add.Flyout = addMenu;
         var duplicate = new Button { Content = Strings.Conn_Duplicate, IsEnabled = any };
         duplicate.Click += (_, _) => commands.Duplicate(_selectedConnection!, SelectConnection);

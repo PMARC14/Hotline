@@ -421,6 +421,9 @@ Verweigern:
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} hat den API-Schlüssel abgelehnt.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} meldete {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>{0} ist nicht erreichbar: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>Die Verbindung zu LM Studio unter {0} wurde abgelehnt. Wähle in LM Studio Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>Die Verbindung zu llama.cpp unter {0} wurde abgelehnt. Starte den Server mit llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>Die Verbindung unter {0} wurde abgelehnt. Starte den lokalen Modellserver und prüfe, ob er unter dieser Adresse erreichbar ist.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} hat nicht rechtzeitig geantwortet.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Füge unter Einstellungen › KI-Verbindungen einen API-Schlüssel für {0} hinzu.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>Der Endpunkt für {0} ist keine gültige http(s)-Adresse: {1}</value></data>
@@ -616,8 +619,8 @@ Verweigern:
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex konnte diese Antwort nicht fertigstellen.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex verbindet sich erneut…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Wähle, wie Hotline sich verbindet</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Wähle die KI, die Hotline verwenden soll. Bis dahin wird nichts gesendet und nichts ausgeführt.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>Claude Code, Codex oder Antigravity ist auf diesem PC nicht installiert. Installiere eines davon und melde dich an, oder verwende einen API-Schlüssel.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Wähle die KI, die Hotline verwenden soll.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Installiere Claude Code, Codex oder Antigravity und melde dich an, starte einen lokalen Modellserver oder verwende einen API-Schlüssel.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Auf diesem PC nicht installiert: {0}. Installiere es und melde dich an, um es hier zu verwenden.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>{0} verwenden</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>API-Schlüssel verwenden…</value></data>
@@ -829,6 +832,10 @@ Das Panel öffnet sich auf dem Bildschirm, auf dem Sie gerade arbeiten, direkt b
   <data name="Guide_Connections_Title" xml:space="preserve"><value>KI auswählen</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Wählen Sie Aufwand, Modell und Anbieter in der Schaltflächenleiste.
 Unter Einstellungen › KI-Verbindungen fügen Sie sie hinzu: auf diesem PC installiertes Claude Code, Codex oder Antigravity (diese nutzen ihre eigene Anmeldung), einen API-Schlüssel (Anthropic, Gemini, OpenAI-kompatibel) oder einen lokalen Modellserver. „Testen“ prüft Schlüssel und Modell.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Ein lokales Modell ausführen</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>Lade in LM Studio ein Modell herunter und wähle Developer › Start server. Führe für llama.cpp den Befehl llama-server -m model.gguf -c 16384 mit deiner GGUF-Modelldatei aus.
+Wähle den laufenden Server auf der Startkarte. Du kannst auch unter Einstellungen › KI-Verbindungen › Verbindung hinzufügen LM Studio oder llama.cpp wählen. Wähle ein Modell in der Schaltflächenleiste.
+Die Kontextanzeige kann die Fenstergröße vom lokalen Server abfragen. Trage contextWindow in die Verbindungsdatei ein, um die Größe selbst festzulegen.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Bildschirme, Dateien und markierter Text</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Über die +-Schaltfläche können Sie Dateien, das aktive Fenster, den gesamten Bildschirm oder einen ausgewählten Bereich anfügen. Sie können Bilder und Dateien auch einfügen oder hineinziehen.
 Text, den Sie in der vorherigen App markiert hatten, wird automatisch übernommen. Modelle, die keine Bilder verarbeiten können, erhalten stattdessen den Text aus dem Screenshot.</value></data>

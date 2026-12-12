@@ -7,15 +7,28 @@ namespace Hotline.Core.Backends;
 /// <summary>Add / duplicate / remove / set-default operations on the configured connections.</summary>
 public static class ConnectionEditor
 {
-    public static ConnectionProfile Add(ChatSettings chat, BackendType type)
+    public static ConnectionProfile Add(ChatSettings chat, BackendType type, ISecretStore? secrets = null)
     {
         var info = ConnectionTypes.Of(type);
+        return Add(chat, type, info.DefaultName, info.DefaultEndpoint, secrets);
+    }
+
+    public static ConnectionProfile Add(ChatSettings chat, LocalServer server, ISecretStore? secrets = null) =>
+        Add(chat, BackendType.Local, server.Name, server.Endpoint.AbsoluteUri, secrets);
+
+    public static ConnectionProfile? FindLocal(ChatSettings chat, LocalServer server) =>
+        chat.Connections.FirstOrDefault(p => p.Type == BackendType.Local &&
+            LocalServers.LoopbackEndpoint(Api.ApiCommon.Endpoint(p))?.AbsoluteUri == server.Endpoint.AbsoluteUri);
+
+    private static ConnectionProfile Add(ChatSettings chat, BackendType type, string name, string? endpoint, ISecretStore? secrets)
+    {
+        var slug = Slug(name);
         var profile = new ConnectionProfile
         {
-            Id = UniqueId(chat, Slug(info.DefaultName)),
+            Id = UniqueId(chat, slug[..Math.Min(slug.Length, 58)], secrets: secrets), // Leaves room for a numeric suffix.
             Type = type,
-            Name = UniqueName(chat, info.DefaultName),
-            Endpoint = info.DefaultEndpoint,
+            Name = UniqueName(chat, name),
+            Endpoint = endpoint,
             Agent = type == BackendType.Antigravity ? AgyProtocol.DefaultAgent : null,
         };
         chat.Connections.Add(profile);
@@ -76,12 +89,25 @@ public static class ConnectionEditor
         return slug.Length == 0 ? "connection" : slug;
     }
 
-    private static string UniqueId(ChatSettings chat, string baseId, IEnumerable<string>? reservedIds = null)
+    private static string UniqueId(ChatSettings chat, string baseId, IEnumerable<string>? reservedIds = null, ISecretStore? secrets = null)
     {
         var used = chat.Connections.Select(b => b.Id).Concat(reservedIds ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var id = baseId;
-        for (var i = 2; used.Contains(id); i++) id = $"{baseId}-{i}";
-        return id;
+        const int maxFailedLookups = 8;
+        var failedLookups = 0;
+        for (var i = 1; ; i++)
+        {
+            var id = i == 1 ? baseId : $"{baseId}-{i}";
+            if (used.Contains(id)) continue;
+            if (secrets is null) return id;
+            if (secrets.TryGet(SecretKeys.ApiKey(id), out var key))
+            {
+                if (string.IsNullOrEmpty(key)) return id;
+                continue;
+            }
+            // An unreadable entry could contain a key. Stop if the Locker keeps returning failures.
+            if (++failedLookups == maxFailedLookups)
+                throw new IOException("Could not verify a free connection ID in Credential Locker.");
+        }
     }
 
     private static string UniqueName(ChatSettings chat, string baseName)

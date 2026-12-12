@@ -421,6 +421,9 @@ Nega:
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} ha rifiutato la chiave API.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} ha risposto {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>Impossibile raggiungere {0}: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>Connessione a LM Studio rifiutata all’indirizzo {0}. In LM Studio, vai a Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>Connessione a llama.cpp rifiutata all’indirizzo {0}. Avvialo con llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>Connessione rifiutata all’indirizzo {0}. Avvia il server dei modelli locali e verifica che sia in ascolto a questo indirizzo.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} non ha risposto in tempo.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Aggiungi una chiave API per {0} in Impostazioni › Connessioni IA.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>L'endpoint di {0} non è un indirizzo http(s) valido: {1}</value></data>
@@ -616,8 +619,8 @@ Nega:
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex non è riuscito a completare questa risposta.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex si sta riconnettendo…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Scegli come si connette Hotline</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Scegli l'IA che Hotline deve usare. Finché non lo fai, non viene inviato né eseguito nulla.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>Claude Code, Codex o Antigravity non è installato su questo PC. Installane uno ed esegui l'accesso, oppure usa una chiave API.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Scegli l’IA da usare con Hotline.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Installa Claude Code, Codex o Antigravity e accedi, avvia un server di modelli locale oppure usa una chiave API.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Non installato su questo PC: {0}. Installalo ed esegui l'accesso per usarlo qui.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>Usa {0}</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>Usa una chiave API…</value></data>
@@ -829,6 +832,10 @@ Il pannello si apre sullo schermo su cui stai lavorando, pronto per digitare. Es
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Scegliere un'IA</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Scegli il livello di impegno, il modello e il provider nella riga dei pulsanti.
 Impostazioni › Connessioni IA li aggiunge: Claude Code, Codex o Antigravity installati su questo PC (usano il proprio account di accesso), una chiave API (Anthropic, Gemini, compatibile con OpenAI) o un server di modelli locale. Testa verifica la chiave e il modello.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Eseguire un modello locale</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>In LM Studio, scarica un modello e scegli Developer › Start server. Per llama.cpp, esegui llama-server -m model.gguf -c 16384 con il file GGUF del tuo modello.
+Scegli il server in esecuzione nella scheda iniziale oppure seleziona LM Studio o llama.cpp in Impostazioni › Connessioni IA › Aggiungi connessione. Scegli un modello nella barra dei pulsanti.
+L’indicatore di contesto può leggere la dimensione della finestra dal server locale. Per impostare la dimensione manualmente, usa contextWindow nel file di connessione.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Schermate, file e testo selezionato</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Il pulsante + allega file, la finestra attiva, l'intero schermo o un'area ritagliata. Puoi anche incollare o trascinare immagini e file.
 Il testo selezionato nell'app da cui provieni viene incluso automaticamente. I modelli che non supportano le immagini ricevono invece il testo nello screenshot.</value></data>
