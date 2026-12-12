@@ -224,6 +224,19 @@ public sealed class CliResumeTests : TempDirTest
     }
 
     [Fact]
+    public async Task Agy_reports_its_conversation_even_when_kept_sessions_are_off()
+    {
+        _factory.Create = () => new FakeLineProcess { Respond = _ => AgyAnswer(SessionA, "ok") };
+        await using var backend = Agy(keep: false);
+        backend.Resume = new CliSession(SessionA, "");
+
+        var (_, sessions) = await Collect(backend.StreamAsync([U("1", "hi")], TestContext.Current.CancellationToken));
+
+        Assert.Equal(SessionA, Assert.Single(sessions).Id);
+        Assert.DoesNotContain("--conversation", Assert.Single(_factory.Started).Args);
+    }
+
+    [Fact]
     public async Task Agy_that_starts_a_different_conversation_is_a_failed_resume()
     {
         var calls = 0;
@@ -266,6 +279,23 @@ public sealed class CliResumeTests : TempDirTest
         await Collect(backend.StreamAsync([U("1", "hi"), A("2", "ok"), U("3", "my name?")], default));
         Assert.Equal(2, _factory.Started.Count);
         Assert.Contains("Pat", _factory.Started[1].Process.Written.Single());
+    }
+
+    [Fact]
+    public async Task Agy_tracks_the_workspace_prompt_even_if_start_fails()
+    {
+        var prompt = "Original instructions";
+        await using var backend = Agy(tools: ToolMode.Inherit, prompt: () => prompt);
+        backend.Resume = new CliSession(SessionA, "");
+        var ct = TestContext.Current.CancellationToken;
+        _factory.Create = () => throw new IOException("Could not start agy.");
+        await Assert.ThrowsAsync<IOException>(() => Collect(backend.StreamAsync([U("1", "hi")], ct)));
+
+        prompt = "Updated instructions";
+        _factory.Create = () => new FakeLineProcess { Respond = _ => AgyAnswer(SessionA, "ok") };
+        await Collect(backend.StreamAsync([U("1", "hi")], ct));
+
+        Assert.Contains(prompt, Assert.Single(Assert.Single(_factory.Started).Process.Written));
     }
 
     [Fact]
