@@ -1083,6 +1083,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>最も使っている上限</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>短い上限 (5 時間、または 1 分あたり)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>週間の上限</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} は Office 添付ファイルの制限を超えています。</value></data>
   <data name="Nav_Plugins" xml:space="preserve"><value>プラグイン</value></data>
   <data name="Plugin_AttachMenu" xml:space="preserve"><value>プラグインから</value></data>
   <data name="Plugin_ReadFailed" xml:space="preserve"><value>{0} を読み取れませんでした（{1}）</value></data>

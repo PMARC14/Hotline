@@ -1083,6 +1083,7 @@ Model lokal, API Gemini, dan server yang tidak melaporkan batas tidak menampilka
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Batas yang paling penuh</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Batas pendek (5 jam, atau per menit)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Batas mingguan</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} melampaui batas lampiran Office.</value></data>
   <data name="Nav_Plugins" xml:space="preserve"><value>Plugin</value></data>
   <data name="Plugin_AttachMenu" xml:space="preserve"><value>Dari plugin</value></data>
   <data name="Plugin_ReadFailed" xml:space="preserve"><value>Tidak dapat membaca {0} ({1})</value></data>

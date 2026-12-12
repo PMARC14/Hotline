@@ -30,6 +30,8 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
 
     public IReadOnlyList<Attachment> Items => tray.Items;
 
+    public void CancelPendingFiles() => tray.CancelPendingIntake();
+
     public void Initialize()
     {
         popup.Input.Paste += Input_Paste;
@@ -99,8 +101,9 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
 
     private async Task PickFilesAsync()
     {
+        var intakeToken = tray.IntakeToken;
         var picker = new FileOpenPicker { ViewMode = PickerViewMode.List, SuggestedStartLocation = PickerLocationId.DocumentsLibrary };
-        picker.FileTypeFilter.Add("*");
+        picker.FileTypeFilter.Add("*"); // Includes Office documents and files identified by content type alone.
         WinRT.Interop.InitializeWithWindow.Initialize(picker, popup.Hwnd);
         IReadOnlyList<StorageFile> files = [];
         using (popup.Modal())
@@ -108,12 +111,13 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
             popup.HideForDialog(); // the normal Windows dialog, not one boxed in by the small always-on-top panel
             try { files = await picker.PickMultipleFilesAsync(); }
             finally { popup.ShowPopup(readSelection: false); } // back from the dialog: never copy from whatever had focus
-            await AddFilesAsync(files);
+            await AddFilesAsync(files, intakeToken);
         }
     }
 
     private async Task CaptureAsync(bool window)
     {
+        var intakeToken = tray.IntakeToken;
         var target = popup.RevalidateCaptureTarget();
         var usedWindow = false;
         var png = await popup.WithHiddenAsync(async () =>
@@ -130,7 +134,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         if (window && !usedWindow)
             notices.Show(Strings.Attach_WindowGone, InfoBarSeverity.Informational);
         var name = usedWindow ? $"window-{DateTime.Now:HHmmss}.png" : $"screen-{DateTime.Now:HHmmss}.png";
-        Add(AttachmentFactory.FromBytes(name, "image/png", png, Limits));
+        Add(AttachmentFactory.FromBytes(name, "image/png", png, Limits), intakeToken);
     }
 
     /// <summary>Region capture: freeze the monitor under the mouse, let the user drag a rectangle, attach it.</summary>
@@ -138,6 +142,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     {
         if (_regionCaptureOpen) return; // one picker at a time (e.g. the key pressed again while it's up)
         _regionCaptureOpen = true;
+        var intakeToken = tray.IntakeToken;
         try
         {
             var png = await popup.WithHiddenAsync(async () =>
@@ -150,7 +155,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
                 var crop = Hotline.Core.Windowing.RegionMath.CropBgra(bgra, monitor.Width, monitor.Height, r);
                 return await ImageProcessor.EncodeBgraPngAsync(crop, r.Width, r.Height, settings.Chat.MaxImagePixels);
             });
-            if (png is not null) Add(AttachmentFactory.FromBytes($"region-{DateTime.Now:HHmmss}.png", "image/png", png, Limits));
+            if (png is not null) Add(AttachmentFactory.FromBytes($"region-{DateTime.Now:HHmmss}.png", "image/png", png, Limits), intakeToken);
         }
         finally { _regionCaptureOpen = false; }
     }
@@ -163,7 +168,8 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         if (content.Contains(StandardDataFormats.StorageItems))
         {
             e.Handled = true;
-            tasks.Run("paste files", async () => await AddStorageItemsAsync(await content.GetStorageItemsAsync()));
+            var intakeToken = tray.IntakeToken;
+            tasks.Run("paste files", async () => await AddStorageItemsAsync(await content.GetStorageItemsAsync(), intakeToken));
         }
         else if (content.Contains(StandardDataFormats.Text))
         {
@@ -172,8 +178,9 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         else if (content.Contains(StandardDataFormats.Bitmap))
         {
             e.Handled = true;
+            var intakeToken = tray.IntakeToken;
             tasks.Run("paste image", async () =>
-                await AddBytesAsync($"pasted-{DateTime.Now:HHmmss}.png", "image/png", await BitmapBytesAsync(content)));
+                await AddBytesAsync($"pasted-{DateTime.Now:HHmmss}.png", "image/png", await BitmapBytesAsync(content), intakeToken));
         }
     }
 
@@ -189,9 +196,16 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         var deferral = e.GetDeferral();
         try
         {
-            if (e.DataView.Contains(StandardDataFormats.StorageItems)) await AddStorageItemsAsync(await e.DataView.GetStorageItemsAsync());
+            if (e.DataView.Contains(StandardDataFormats.StorageItems))
+            {
+                var intakeToken = tray.IntakeToken;
+                await AddStorageItemsAsync(await e.DataView.GetStorageItemsAsync(), intakeToken);
+            }
             else if (e.DataView.Contains(StandardDataFormats.Bitmap)) // an image dragged from a browser or viewer, no file
-                await AddBytesAsync($"dropped-{DateTime.Now:HHmmss}.png", "image/png", await BitmapBytesAsync(e.DataView));
+            {
+                var intakeToken = tray.IntakeToken;
+                await AddBytesAsync($"dropped-{DateTime.Now:HHmmss}.png", "image/png", await BitmapBytesAsync(e.DataView), intakeToken);
+            }
         }
         catch (Exception ex) { log.Error("drop failed", ex); notices.Show(L.F(Strings.Attach_DropFailed, ex.Message), InfoBarSeverity.Error); }
         finally { deferral.Complete(); }
@@ -209,20 +223,23 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         return bytes;
     }
 
-    private async Task AddStorageItemsAsync(IReadOnlyList<IStorageItem> items)
+    private async Task AddStorageItemsAsync(IReadOnlyList<IStorageItem> items, CancellationToken intakeToken)
     {
+        if (intakeToken.IsCancellationRequested) return;
         var folders = items.OfType<StorageFolder>().Select(f => f.Name).ToList();
         if (folders.Count > 0) notices.Show(L.F(Strings.Attach_NoFolders, string.Join(", ", folders)), InfoBarSeverity.Warning);
-        await AddFilesAsync(items.OfType<StorageFile>().ToList());
+        await AddFilesAsync(items.OfType<StorageFile>().ToList(), intakeToken);
     }
 
-    private async Task AddFilesAsync(IReadOnlyList<StorageFile> files)
+    private async Task AddFilesAsync(IReadOnlyList<StorageFile> files, CancellationToken intakeToken)
     {
         foreach (var file in files)
         {
+            if (intakeToken.IsCancellationRequested) return;
             try
             {
                 var size = (await file.GetBasicPropertiesAsync()).Size;
+                if (intakeToken.IsCancellationRequested) return;
                 var maxInput = AttachmentFactory.MaxInputBytes(file.Name, file.ContentType, Limits);
                 if (size > maxInput)
                 {
@@ -230,10 +247,12 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
                     continue;
                 }
                 var buffer = await FileIO.ReadBufferAsync(file);
-                await AddBytesAsync(file.Name, file.ContentType, buffer.ToArray());
+                if (intakeToken.IsCancellationRequested) return;
+                await AddBytesAsync(file.Name, file.ContentType, buffer.ToArray(), intakeToken);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException)
             {
+                if (intakeToken.IsCancellationRequested) return;
                 log.Error("could not read an attached file", ex);
                 notices.Show(L.F(Strings.Attach_Unreadable, file.Name), InfoBarSeverity.Warning);
             }
@@ -241,22 +260,28 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     }
 
     /// <summary>A file's bytes as an attachment (images are normalized to PNG within the size limit).</summary>
-    public async Task AddBytesAsync(string name, string? mime, byte[] data)
+    private async Task AddBytesAsync(string name, string? mime, byte[] data, CancellationToken intakeToken = default)
     {
-        if (await CreateFromBytesAsync(name, mime, data) is { } attachment) Add(attachment);
+        if (await CreateFromBytesAsync(name, mime, data, intakeToken) is { } attachment) Add(attachment, intakeToken);
     }
 
-    public async Task<Attachment?> CreateFromBytesAsync(string name, string? mime, byte[] data)
+    public async Task<Attachment?> CreateFromBytesAsync(string name, string? mime, byte[] data, CancellationToken intakeToken = default)
     {
         try
         {
+            if (OfficeText.Supports(Path.GetExtension(name)))
+                return await Task.Run(() => AttachmentFactory.FromBytes(name, mime, data, Limits, intakeToken), intakeToken);
             return AttachmentFactory.IsImage(name, mime)
                 ? await AttachmentFactory.FromImageAsync(name, data, Limits,
                     bytes => ImageProcessor.NormalizeAsync(bytes, settings.Chat.MaxImagePixels))
                 : AttachmentFactory.FromBytes(name, string.IsNullOrEmpty(mime) ? null : mime, data, Limits);
         }
-        catch (AttachmentRejectedException ex) { notices.Show(ex.Message, InfoBarSeverity.Warning); }
-        catch (Exception ex) when (ex is ArgumentException or COMException) { notices.Show(L.F(Strings.Attach_NotImage, name), InfoBarSeverity.Warning); }
+        catch (OperationCanceledException) when (intakeToken.IsCancellationRequested) { }
+        catch (AttachmentRejectedException ex) { if (!intakeToken.IsCancellationRequested) notices.Show(ex.Message, InfoBarSeverity.Warning); }
+        catch (Exception ex) when (ex is ArgumentException or COMException)
+        {
+            if (!intakeToken.IsCancellationRequested) notices.Show(L.F(Strings.Attach_NotImage, name), InfoBarSeverity.Warning);
+        }
         return null;
     }
 
@@ -300,9 +325,9 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         old.Dispose();
     }
 
-    public bool Add(Attachment attachment)
+    public bool Add(Attachment attachment, CancellationToken intakeToken = default)
     {
-        try { tray.Add(attachment); }
+        try { if (!tray.TryAdd(attachment, intakeToken)) return false; }
         catch (AttachmentRejectedException ex) { notices.Show(ex.Message, InfoBarSeverity.Warning); return false; }
         Refresh();
         log.Info($"attachment added: {attachment.Kind} {attachment.Data.Length} bytes");

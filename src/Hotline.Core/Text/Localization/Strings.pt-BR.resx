@@ -1083,6 +1083,7 @@ Modelos locais, a API do Gemini e servidores que não informam limites não most
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>O limite mais cheio</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>O limite curto (5 horas, ou por minuto)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>O limite semanal</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} excede os limites para anexos do Office.</value></data>
   <data name="Nav_Plugins" xml:space="preserve"><value>Plug-ins</value></data>
   <data name="Plugin_AttachMenu" xml:space="preserve"><value>De um plug-in</value></data>
   <data name="Plugin_ReadFailed" xml:space="preserve"><value>Não foi possível ler {0} ({1})</value></data>

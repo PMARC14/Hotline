@@ -1083,6 +1083,7 @@ Mô hình cục bộ, API Gemini và máy chủ không báo giới hạn sẽ kh
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Giới hạn đầy nhất</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>Giới hạn ngắn (5 giờ, hoặc mỗi phút)</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Giới hạn hằng tuần</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} vượt quá giới hạn đối với tệp đính kèm Office.</value></data>
   <data name="Nav_Plugins" xml:space="preserve"><value>Plugin</value></data>
   <data name="Plugin_AttachMenu" xml:space="preserve"><value>Từ một plugin</value></data>
   <data name="Plugin_ReadFailed" xml:space="preserve"><value>Không đọc được {0} ({1})</value></data>

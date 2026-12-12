@@ -1083,6 +1083,7 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>用得最多的限制</value></data>
   <data name="Set_UsageRing_Short" xml:space="preserve"><value>短期限制（5 小時或每分鐘）</value></data>
   <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>每週限制</value></data>
+  <data name="Attach_OfficeLimits" xml:space="preserve"><value>{0} 超出 Office 附件的限制。</value></data>
   <data name="Nav_Plugins" xml:space="preserve"><value>外掛</value></data>
   <data name="Plugin_AttachMenu" xml:space="preserve"><value>從外掛加入</value></data>
   <data name="Plugin_ReadFailed" xml:space="preserve"><value>無法讀取 {0}（{1}）</value></data>
