@@ -106,6 +106,43 @@ public sealed class LocalTransportTests : TempDirTest
         Assert.Empty(proxy.Requests);
     }
 
+    [Theory]
+    [InlineData("localhost", 11434)]
+    [InlineData("loopback", 0)]
+    [InlineData("loopback", 11434)]
+    [InlineData("127.0.0.1", 11434)]
+    public async Task A_configured_loopback_connection_works_on_any_loopback_host_and_port_without_the_proxy(string host, int port)
+    {
+        LoopbackServer server;
+        try { server = new LoopbackServer("""{"data":[{"id":"direct"}]}""", "application/json", port: port); }
+        catch (SocketException) { Assert.Skip($"Port {port} is in use on this PC."); return; }
+        await using var _ = server;
+        await using var proxy = new LoopbackServer("""{"data":[{"id":"proxy"}]}""", "application/json");
+        using var http = new HttpClient(new SocketsHttpHandler { Proxy = new WebProxy(proxy.Origin), AllowAutoRedirect = false });
+        var profile = new ConnectionProfile
+        {
+            Id = "test", Name = "Test", Type = BackendType.OpenAiCompatible, Model = "model",
+            Endpoint = new UriBuilder(server.Origin) { Host = host, Path = "/v1" }.Uri.AbsoluteUri,
+        };
+        var secrets = new InMemorySecretStore();
+        secrets.Set(SecretKeys.ApiKey(profile.Id), "fake-test-key");
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        limit.CancelAfter(TimeSpan.FromSeconds(5));
+
+        var catalog = new ModelCatalog(http, secrets, (_, _) => throw new NotSupportedException(), TimeProvider.System);
+        Assert.Equal("direct", Assert.Single(await catalog.GetAsync(profile, refresh: true, limit.Token)).Id);
+        Assert.Single(server.Requests);
+        Assert.Empty(proxy.Requests);
+    }
+
+    [Fact]
+    public async Task Discovery_transport_still_refuses_the_ollama_port_and_non_loopback_names()
+    {
+        using var http = LocalServers.CreateHttpClient();
+        await Assert.ThrowsAsync<HttpRequestException>(() => http.GetAsync("http://127.0.0.1:11434/v1/models", TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<HttpRequestException>(() => http.GetAsync("http://loopback:8080/v1/models", TestContext.Current.CancellationToken));
+    }
+
     [Fact]
     public async Task Production_discovery_transport_does_not_follow_loopback_redirects()
     {
@@ -124,7 +161,7 @@ public sealed class LocalTransportTests : TempDirTest
 
     private sealed class LoopbackServer : IAsyncDisposable
     {
-        private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+        private readonly TcpListener _listener;
         private readonly CancellationTokenSource _stop = new();
         private readonly Task _serve;
 
@@ -132,8 +169,9 @@ public sealed class LocalTransportTests : TempDirTest
         public ConcurrentQueue<string> Requests { get; } = new();
         public ConcurrentQueue<string> Headers { get; } = new();
 
-        public LoopbackServer(string body, string contentType, Uri? redirect = null)
+        public LoopbackServer(string body, string contentType, Uri? redirect = null, int port = 0)
         {
+            _listener = new(IPAddress.Loopback, port);
             _listener.Start();
             Origin = new($"http://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}");
             var status = redirect is null ? "200 OK" : "302 Found";

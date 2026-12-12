@@ -29,11 +29,14 @@ public sealed record ChatMessage(
 /// <paramref name="Session"/>: the CLI conversation this chat now lives in (no text). <paramref name="Usage"/>: how much of
 /// the context the turn used, as the backend counts it (no text; the last one in a turn counts). <paramref name="Limits"/>:
 /// the plan's or key's limits as the answer reported them (no text; the last one in a turn counts).
+/// <paramref name="CutOff"/>: the answer so far is incomplete (the stream ended without a finish marker).
 /// </summary>
 public readonly record struct ChatDelta(string Text, bool ResetBefore = false, string? Status = null, CliSession? Session = null,
-    TokenUsage? Usage = null, UsageReading? Limits = null)
+    TokenUsage? Usage = null, UsageReading? Limits = null, bool CutOff = false)
 {
     public static ChatDelta StatusNote(string message) => new("", Status: message);
+    /// <summary>The stream ended without the server confirming the answer was complete; <see cref="Status"/> says so for the panel.</summary>
+    public static ChatDelta CutOffNote(string message) => new("", Status: message, CutOff: true);
 }
 
 public enum BackendErrorKind { NotConfigured, NotInstalled, NotLoggedIn, Unauthorized, RateLimited, ServerDown, Unsupported, Failed }

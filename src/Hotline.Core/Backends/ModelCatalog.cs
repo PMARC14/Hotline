@@ -77,6 +77,8 @@ public sealed class ModelCatalog(HttpClient http, ISecretStore secrets, Func<Con
 
     private async Task<string> GetAsync(ConnectionProfile p, string path, Action<HttpRequestMessage, string> addKey, CancellationToken ct)
     {
+        if (p.EndpointHasWrongType)
+            throw new ModelListException(L.F(Strings.Api_BadEndpoint, p.Name, "(not text)"));
         var info = ConnectionTypes.Of(p.Type);
         var key = secrets.Get(SecretKeys.ApiKey(p.Id));
         if (string.IsNullOrEmpty(key) && !info.ApiKeyOptional)

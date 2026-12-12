@@ -9,7 +9,7 @@ internal static class AskAttachments
     private static readonly AttachmentLimits Limits = new();
 
     public static async Task<IReadOnlyList<Attachment>> ReadAsync(IReadOnlyList<string> paths, TextReader? stdin,
-        TextWriter stderr, CancellationToken ct)
+        AskOutput output, CancellationToken ct)
     {
         if (paths.Count > Limits.MaxCount)
             throw new AttachmentRejectedException($"Ask allows up to {Limits.MaxCount} attachments.");
@@ -17,7 +17,7 @@ internal static class AskAttachments
         var tray = new AttachmentTray(Limits);
         foreach (var path in paths)
             tray.Add(await ReadFileAsync(path, ct));
-        if (stdin is not null && await ReadStdinAsync(stdin, stderr, ct) is { } piped)
+        if (stdin is not null && await ReadStdinAsync(stdin, output, ct) is { } piped)
             tray.Add(piped);
         return tray.Items;
     }
@@ -28,8 +28,14 @@ internal static class AskAttachments
             throw new AttachmentRejectedException("Use a local path for --file.");
         var fullPath = Path.GetFullPath(path);
         ct.ThrowIfCancellationRequested();
-        if (OperatingSystem.IsWindows() && !SafeDirectory.IsUnlinkedLocalPath(fullPath, directory: false))
-            throw new AttachmentRejectedException("Use an existing, unlinked local path for --file.");
+        if (OperatingSystem.IsWindows())
+        {
+            var check = SafeDirectory.CheckLocalPath(fullPath, directory: false);
+            if (check == SafeDirectory.PathCheck.NotFound)
+                throw new AttachmentRejectedException($"File not found: {path}");
+            if (check != SafeDirectory.PathCheck.Unlinked)
+                throw new AttachmentRejectedException("Use an existing, unlinked local path for --file.");
+        }
         var name = Path.GetFileName(fullPath);
         if (AttachmentFactory.IsImage(name, mimeType: null))
             throw new AttachmentRejectedException("Ask accepts UTF-8 text files. Image attachments require the Hotline app.");
@@ -42,7 +48,7 @@ internal static class AskAttachments
         return AttachmentFactory.FromBytes(name, "text/plain", data, Limits);
     }
 
-    private static async Task<Attachment?> ReadStdinAsync(TextReader stdin, TextWriter stderr, CancellationToken ct)
+    private static async Task<Attachment?> ReadStdinAsync(TextReader stdin, AskOutput output, CancellationToken ct)
     {
         var maxBytes = (int)Limits.MaxTextBytes;
         // UTF-8 needs at least as many bytes as UTF-16 code units. One extra unit detects truncation at the cap.
@@ -54,7 +60,7 @@ internal static class AskAttachments
         Encoding.UTF8.GetEncoder().Convert(chars.AsSpan(0, count), bytes, flush: true,
             out _, out var used, out var complete);
         if (!complete)
-            await stderr.WriteLineAsync($"Warning: stdin was truncated at the {maxBytes}-byte UTF-8 limit.".AsMemory(), ct);
+            await output.WriteErrorAsync($"Warning: stdin was truncated at the {maxBytes}-byte UTF-8 limit.", newline: true, ct);
         Array.Resize(ref bytes, used);
         return AttachmentFactory.FromBytes("stdin.txt", "text/plain", bytes, Limits);
     }

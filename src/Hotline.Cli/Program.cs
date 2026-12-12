@@ -17,8 +17,7 @@ if (parsed.ShowHelp)
 }
 if (parsed.Arguments is not { } arguments)
 {
-    Console.Error.WriteLine(parsed.Message);
-    Console.Error.WriteLine(AskArguments.Usage);
+    Say(parsed.Message + Environment.NewLine + AskArguments.Usage);
     return AskRunner.UsageError;
 }
 
@@ -42,7 +41,7 @@ try
     cancellation.Token.ThrowIfCancellationRequested();
     if (store.SettingsError is { } error)
     {
-        Console.Error.WriteLine($"Error: {LogText.Clean(error)}");
+        Say($"Error: {LogText.Clean(error)}");
         return AskRunner.Error;
     }
 
@@ -61,11 +60,20 @@ try
 }
 catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
 {
-    Console.Error.WriteLine("Cancelled.");
+    Say("Cancelled.", TimeSpan.FromMilliseconds(250));
     return AskRunner.Cancelled;
 }
 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
 {
-    Console.Error.WriteLine($"Error: {LogText.Clean(ex.Message)}");
+    Say($"Error: {LogText.Clean(ex.Message)}");
     return AskRunner.Error;
+}
+
+// Console.Error blocks on a full pipe (2>&1 into a reader that stopped), and Ctrl+C cannot interrupt that write. Give it a
+// deadline and move on; the process exits right after, which ends a write that is still stuck.
+static void Say(string? text, TimeSpan? limit = null)
+{
+    var write = Task.Run(() => Console.Error.WriteLine(text));
+    try { write.Wait(limit ?? TimeSpan.FromSeconds(2)); }
+    catch (AggregateException) { } // a closed stderr has nobody to tell
 }

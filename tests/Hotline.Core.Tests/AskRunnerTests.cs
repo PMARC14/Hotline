@@ -408,6 +408,112 @@ public sealed class AskRunnerTests : TempDirTest
     }
 
     [Fact]
+    public async Task A_missing_file_says_it_was_not_found()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows attachment path policy");
+        var backend = new FakeBackend(new ChatDelta("answer"));
+        var missing = Path.Combine(_dir, "missing.txt");
+        Assert.Equal(1, await RunAsync(backend, ["ask", "--file", missing, "question"]));
+        Assert.Empty(backend.Calls);
+        Assert.Contains("not found", _error.ToString(), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("unlinked", _error.ToString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("--json", false)]
+    [InlineData("--no-stream", false)]
+    [InlineData("", true)]
+    [InlineData("--json", true)]
+    [InlineData("--no-stream", true)]
+    public async Task An_answer_cut_off_mid_stream_exits_one_and_publishes_nothing_in_buffered_modes(string option, bool gemini)
+    {
+        _settings.Connections[0].Type = gemini ? BackendType.Gemini : BackendType.OpenAiCompatible;
+        string[] args = option.Length == 0 ? ["ask", "question"] : ["ask", option, "question"];
+        var body = gemini
+            ? "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"half\"}]}}]}\n\n"
+            : "data: {\"choices\":[{\"delta\":{\"content\":\"half\"}}]}\n\n";
+        var secrets = new InMemorySecretStore();
+        secrets.Set(SecretKeys.ApiKey("local-id"), "fake-key");
+        using var http = new HttpClient(new SseReply(body));
+        var runner = new AskRunner(p => BackendFactory.Create(p, http, secrets, _ => "", new FileLog(null)));
+
+        Assert.Equal(1, await runner.RunAsync(Parse(args), _settings, null, _output, _error, TestContext.Current.CancellationToken));
+        Assert.Equal(option.Length == 0 ? "half" : "", _output.ToString());
+        Assert.Contains("cut off", _error.ToString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task A_typed_cut_off_signal_fails_even_when_the_backend_words_it_differently()
+    {
+        var backend = new FakeBackend(new ChatDelta("half"), ChatDelta.CutOffNote("anything"));
+        Assert.Equal(1, await RunAsync(backend, ["ask", "--json", "question"]));
+        Assert.Empty(_output.ToString());
+    }
+
+    [Theory]
+    [InlineData("error")]
+    [InlineData("warning")]
+    [InlineData("status")]
+    public async Task Cancellation_returns_three_when_stderr_is_blocked(string kind)
+    {
+        using var ct = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        using var error = new BlockedWriter();
+        FakeBackend backend = kind switch
+        {
+            "error" => new FakeBackend(new ChatDelta("a")) { Throw = new BackendException(BackendErrorKind.Failed, "backend failed") },
+            "status" => new FakeBackend(ChatDelta.StatusNote("retrying"), new ChatDelta("a")),
+            _ => new FakeBackend(new ChatDelta("a")),
+        };
+        TextReader? stdin = kind == "warning" ? new StringReader(new string('a', (int)new AttachmentLimits().MaxTextBytes + 10)) : null;
+        try
+        {
+            var run = Task.Run(() => new AskRunner(_ => backend).RunAsync(Parse("ask", "question"), _settings, stdin, _output, error, ct.Token));
+            await error.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            Assert.False(run.IsCompleted);
+            _ = ct.CancelAsync();
+            Assert.Equal(3, await run.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
+        }
+        finally { error.Release(); }
+    }
+
+    [Fact]
+    public async Task Abandoned_writes_after_cancellation_leave_no_unobserved_exceptions()
+    {
+        var unobserved = new System.Collections.Concurrent.ConcurrentQueue<AggregateException>();
+        void OnUnobserved(object? _, UnobservedTaskExceptionEventArgs e) => unobserved.Enqueue(e.Exception);
+        TaskScheduler.UnobservedTaskException += OnUnobserved;
+        try
+        {
+            using var ct = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+            var name = $"hotline-test-{Guid.NewGuid():N}";
+            var server = new NamedPipeServerStream(name, PipeDirection.Out, 1, PipeTransmissionMode.Byte,
+                PipeOptions.Asynchronous, 4096, 4096);
+            var client = new NamedPipeClientStream(".", name, PipeDirection.In);
+            await Task.WhenAll(server.WaitForConnectionAsync(ct.Token), client.ConnectAsync(ct.Token));
+            var writer = TextWriter.Synchronized(new StreamWriter(server, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true });
+            var run = Task.Run(() => new AskRunner(_ => new FakeBackend(new ChatDelta(new string('a', 1024 * 1024))))
+                .RunAsync(Parse("ask", "question"), _settings, null, writer, writer, ct.Token));
+            var token = TestContext.Current.CancellationToken;
+            await client.ReadExactlyAsync(new byte[1], token).AsTask().WaitAsync(TimeSpan.FromSeconds(5), token);
+            _ = ct.CancelAsync();
+            Assert.Equal(3, await run.WaitAsync(TimeSpan.FromSeconds(3), token));
+
+            // The blocked writer now fails, as it does when the reader goes away.
+            client.Dispose();
+            server.Dispose();
+            await Task.Delay(500, token);
+            for (var i = 0; i < 3; i++)
+            {
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+            Assert.DoesNotContain(unobserved, e => e.Flatten().InnerExceptions.Any(i => i is IOException or ObjectDisposedException));
+        }
+        finally { TaskScheduler.UnobservedTaskException -= OnUnobserved; }
+    }
+
+    [Fact]
     public async Task Terminal_control_characters_are_not_written_to_stdout()
     {
         var backend = new FakeBackend(new ChatDelta("one\u001b"), new ChatDelta("[2J\u009b\r\ntwo\tend"));
@@ -424,6 +530,29 @@ public sealed class AskRunnerTests : TempDirTest
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "text/event-stream") });
+    }
+
+    private sealed class BlockedWriter : TextWriter
+    {
+        private readonly ManualResetEventSlim _release = new();
+        public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public override Encoding Encoding => Encoding.UTF8;
+        public void Release() => _release.Set();
+
+        // Like Console.Error on a full pipe: the call itself blocks the caller's thread.
+        private Task Block() { Entered.TrySetResult(); _release.Wait(); return Task.CompletedTask; }
+        public override void Write(char value) => Block();
+        public override Task WriteAsync(string? value) => Block();
+        public override Task WriteAsync(ReadOnlyMemory<char> buffer, CancellationToken cancellationToken = default) => Block();
+        public override Task WriteLineAsync(string? value) => Block();
+        public override Task WriteLineAsync(ReadOnlyMemory<char> buffer, CancellationToken cancellationToken = default) => Block();
+        public override Task FlushAsync() => Block();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) _release.Dispose();
+            base.Dispose(disposing);
+        }
     }
 
     private sealed class SignallingWriter : StringWriter

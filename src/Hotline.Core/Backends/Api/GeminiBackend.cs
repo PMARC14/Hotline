@@ -25,6 +25,7 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
 
     public async IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, [EnumeratorCancellation] CancellationToken ct)
     {
+        ApiRequestPolicy.RequireTextEndpoint(profile);
         var endpoint = ApiCommon.Endpoint(profile);
         if (string.IsNullOrWhiteSpace(profile.Model))
             throw new BackendException(BackendErrorKind.NotConfigured, L.F(Strings.Api_PickModel, ApiCommon.Name(profile)));
@@ -98,7 +99,7 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
             if (calls.Count == 0)
             {
                 if (finishReason is null)
-                    yield return ChatDelta.StatusNote(Strings.Api_AnswerCutOff);
+                    yield return ChatDelta.CutOffNote(Strings.Api_AnswerCutOff);
                 if (finishReason == "MAX_TOKENS")
                     yield return ChatDelta.StatusNote(L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finishReason));
                 yield break;
