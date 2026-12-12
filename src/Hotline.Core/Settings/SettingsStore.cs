@@ -15,7 +15,8 @@ public sealed class SettingsStore
     private readonly SettingsReader _reader;
     private readonly SettingsWriter _writer;
     private readonly object _gate = new();
-    private readonly ConditionalWeakTable<HotlineSettings, SettingsBaseline> _baselines = new();
+    private sealed record TrackedBaseline(SettingsBaseline Baseline, long WriteVersion = 0);
+    private readonly ConditionalWeakTable<HotlineSettings, TrackedBaseline> _baselines = new();
     private SettingsBaseline _latest = SettingsBaseline.Empty;
     // A source stays owned until a deletion succeeds, even when a reload cannot see it.
     private Dictionary<string, string> _sources = new(StringComparer.OrdinalIgnoreCase);
@@ -72,33 +73,52 @@ public sealed class SettingsStore
             _connectionProblems = read.ConnectionProblems;
             foreach (var (id, path) in baseline.Snapshot.Sources) _sources[id] = path;
             _latest = baseline with { Models = _latest.Models.SetItems(baseline.Models) };
-            _baselines.Add(settings, _latest);
+            _baselines.Add(settings, new(_latest));
             return settings;
         }
     }
 
     internal SettingsBaseline BaselineFor(HotlineSettings? settings)
     {
-        lock (_gate)
-            return settings is not null && _baselines.TryGetValue(settings, out var baseline) ? baseline : _latest;
+        lock (_gate) return TrackedBaselineFor(settings)?.Baseline ?? _latest;
     }
+
+    internal long WriteVersionFor(HotlineSettings settings)
+    {
+        lock (_gate) return TrackedBaselineFor(settings)?.WriteVersion ?? 0;
+    }
+
+    internal void AcceptBaseline(HotlineSettings settings, SettingsBaseline baseline)
+    {
+        lock (_gate) _baselines.AddOrUpdate(settings, new(baseline, TrackedBaselineFor(settings)?.WriteVersion ?? 0));
+    }
+
+    private TrackedBaseline? TrackedBaselineFor(HotlineSettings? settings) =>
+        settings is not null && _baselines.TryGetValue(settings, out var tracked) ? tracked : null;
 
     public void Save(HotlineSettings settings, IEnumerable<string>? removed = null)
     {
         lock (_gate) Save(settings, BaselineFor(settings), removed);
     }
 
-    internal IReadOnlyList<string> Save(HotlineSettings settings, SettingsBaseline baseline, IEnumerable<string>? removed)
+    internal IReadOnlyList<string> Save(HotlineSettings settings, SettingsBaseline baseline, IEnumerable<string>? removed,
+        long? expectedWriteVersion = null)
     {
         lock (_gate)
         {
+            var tracked = TrackedBaselineFor(settings);
+            // A nested save to this object advances its merge base. Reads keep the update's original base.
+            if (tracked is not null && expectedWriteVersion is { } expected && tracked.WriteVersion != expected)
+                baseline = tracked.Baseline;
             _writeProblems = [];
             var changes = SettingsChangeSet.Create(settings, baseline, removed ?? _sources.Keys);
             var result = _writer.Write(changes, baseline, _sources, _latest.Snapshot.BrokenConnections, Clock);
             _writeProblems = result.Problems;
             _sources = result.Sources;
             _latest = result.Advance(_latest);
-            _baselines.AddOrUpdate(settings, result.Advance(baseline));
+            var writeVersion = tracked?.WriteVersion ?? 0;
+            if (result.Models.Count > 0) writeVersion++;
+            _baselines.AddOrUpdate(settings, new(result.Advance(baseline), writeVersion));
             if (result.SettingsSaved) SettingsError = null;
             if (result.NewerVersion is { } version) NewerVersionFile = version;
             return result.Problems;

@@ -106,9 +106,8 @@ internal sealed class SettingsReader(string filePath, string connectionsDirector
                     var label = $"{ConnectionsFolder}/{Path.GetFileName(path)}";
                     try
                     {
-                        var snapshot = SettingsFileSnapshot.Capture(files.ReadAllBytes(path));
-                        snapshots[path] = snapshot;
-                        var profile = ParseConnection(snapshot.Text, label, Path.GetFileNameWithoutExtension(path), problems, out var failure);
+                        var bytes = files.ReadAllBytes(path);
+                        var profile = ParseConnection(SettingsFileSnapshot.Decode(bytes), label, Path.GetFileNameWithoutExtension(path), problems, out var failure);
                         if (profile is null || profiles.Any(p => p.Id.Equals(profile.Id, StringComparison.OrdinalIgnoreCase)))
                         {
                             if (failure is not null)
@@ -119,6 +118,7 @@ internal sealed class SettingsReader(string filePath, string connectionsDirector
                         }
                         profiles.Add(profile);
                         sources[profile.Id] = path;
+                        snapshots[path] = SettingsFileSnapshot.Capture(bytes);
                     }
                     catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                     { problems.Add(L.F(Strings.Settings_ProblemUnreadable, label, ex.GetType().Name)); broken.Add(path); }

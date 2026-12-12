@@ -32,7 +32,10 @@ internal static class ApiRequestPolicy
 
     private const int MinRedactedKeyLength = 12;
 
-    public readonly record struct Image(string MimeType, string Base64);
+    public readonly record struct Image(string MimeType, byte[] Data)
+    {
+        public string Base64 => Convert.ToBase64String(Data);
+    }
     public readonly record struct Message(ChatRole Role, string Text, IReadOnlyList<Image> Images);
 
     public static IEnumerable<Message> PrepareConversation(IReadOnlyList<ChatMessage> conversation)
@@ -42,7 +45,7 @@ internal static class ApiRequestPolicy
             var text = WithTextFiles(message);
             Image[] images = message.Role == ChatRole.User
                 ? message.Attachments.Where(a => a.Kind == AttachmentKind.Image)
-                    .Select(a => new Image(a.MimeType, Convert.ToBase64String(a.Data))).ToArray()
+                    .Select(a => new Image(a.MimeType, a.Data)).ToArray()
                 : [];
             yield return new Message(message.Role, text, images);
         }

@@ -273,6 +273,63 @@ public sealed class SettingsServiceTests : TempDirTest
         Assert.Equal("ja", saved.General.Language);
         Assert.Equal(22, saved.Window.FontSize);
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Update_persists_an_edit_that_restores_the_value_before_a_nested_save(bool saveDirectly)
+    {
+        var service = New(out var store);
+        Assert.Empty(service.Update(s => s.Window.FontSize = 18));
+
+        Assert.Empty(service.Update(s =>
+        {
+            if (saveDirectly)
+            {
+                s.Window.FontSize = 22;
+                store.Save(s);
+                Assert.Empty(store.WriteProblems);
+            }
+            else Assert.Empty(service.Update(x => x.Window.FontSize = 22));
+            Assert.Equal(22, store.Load().Window.FontSize);
+            s.Window.FontSize = 18;
+        }));
+
+        Assert.Equal(18, service.Current.Window.FontSize);
+        Assert.Equal(18, store.Load().Window.FontSize);
+    }
+
+    [Fact]
+    public void Save_of_live_settings_uses_the_baseline_accepted_on_reload()
+    {
+        var service = New(out var store);
+        Assert.Empty(service.Update(s => s.Window.FontSize = 18));
+        File.WriteAllText(store.FilePath, """{"version":1,"window":{"fontSize":22}}""");
+        Assert.True(service.Reload(store.TryRead()!));
+        Assert.Equal(22, service.Current.Window.FontSize);
+
+        service.Current.Window.FontSize = 18;
+        store.Save(service.Current);
+
+        Assert.Empty(store.WriteProblems);
+        Assert.Equal(18, store.Load().Window.FontSize);
+    }
+
+    [Fact]
+    public void Reload_replaces_the_live_file_snapshot_when_only_unmodeled_values_change()
+    {
+        var service = New(out var store);
+        var path = store.ConnectionPath("agy");
+        var original = store.BaselineFor(service.Current).Snapshot.Files[path];
+        File.WriteAllText(path, """{"version":1,"type":"antigravity","name":"Gemini (Antigravity)","agent":"hotline","extra":"hand edit"}""");
+        var fromDisk = store.TryRead()!;
+        var replacement = store.BaselineFor(fromDisk).Snapshot.Files[path];
+        Assert.NotEqual(original.Hash, replacement.Hash);
+
+        Assert.False(service.Reload(fromDisk));
+
+        Assert.Same(replacement, store.BaselineFor(service.Current).Snapshot.Files[path]);
+    }
 }
 
 internal static class TestExtensions

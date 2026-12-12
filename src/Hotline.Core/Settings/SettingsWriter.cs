@@ -52,8 +52,9 @@ internal sealed class SettingsWriter(string directory, string filePath, string c
             return result.Problem is null;
         }
 
-        foreach (var (id, model) in changes.Connections)
+        foreach (var profile in changes.Connections)
         {
+            var id = profile.Id;
             if (!ValidConnectionId(id))
             { problems.Add(L.F(Strings.Settings_InvalidConnectionId, LenientReader.Quote(id))); continue; }
             var path = sources.GetValueOrDefault(id) ?? Path.Combine(connectionsDirectory, id + ".json");
@@ -61,7 +62,7 @@ internal sealed class SettingsWriter(string directory, string filePath, string c
             { problems.Add(L.F(Strings.Settings_ProblemDuplicateId, Path.GetFileName(path), LenientReader.Quote(id))); continue; }
             if (Broken(path))
             { problems.Add(L.F(Strings.Settings_ProblemWriteFailed, Path.GetFileName(path), nameof(InvalidDataException))); continue; }
-            if (SaveFile(path, model, main: false)) sources[id] = path;
+            if (SaveFile(path, JsonSerializer.SerializeToElement(profile, ConnectionOptions), main: false)) sources[id] = path;
         }
 
         foreach (var id in changes.Removed)
@@ -76,7 +77,7 @@ internal sealed class SettingsWriter(string directory, string filePath, string c
             }
         }
 
-        var saved = problems.Count == 0 && SaveFile(filePath, changes.Settings, main: true);
+        var saved = problems.Count == 0 && SaveFile(filePath, JsonSerializer.SerializeToElement(changes.Settings, Options), main: true);
         return new(sources, models.ToImmutable(), problems.ToImmutable(), saved ? changes.Order : null, newerVersion);
     }
 

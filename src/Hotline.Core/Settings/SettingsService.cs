@@ -53,10 +53,11 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     /// </summary>
     public bool Reload(HotlineSettings fromDisk, bool force = false)
     {
+        var writeVersion = store.WriteVersionFor(Current);
         var baseline = store.BaselineFor(fromDisk);
         if (_unsaved && !force)
         {
-            if (_automatic.Count > 0) SaveCurrent(_automaticRemoved, baseline);
+            if (_automatic.Count > 0) SaveCurrent(_automaticRemoved, baseline, writeVersion);
             return false;
         }
         if (force) { _unsaved = false; _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear(); }
@@ -64,7 +65,11 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         string Snapshot(HotlineSettings s) => System.Text.Json.JsonSerializer.Serialize(new
             { Settings = s, Connections = s.Chat.Connections.Select(p => new { p.Id, Profile = p }) }, options);
         var previous = Snapshot(Current);
-        if (_automatic.Count == 0 && Snapshot(fromDisk) == previous) return false;
+        if (_automatic.Count == 0 && Snapshot(fromDisk) == previous)
+        {
+            store.AcceptBaseline(Current, baseline);
+            return false;
+        }
         var before = Current.Chat.Connections.ToDictionary(b => b.Id, b => System.Text.Json.JsonSerializer.Serialize(b, options), StringComparer.OrdinalIgnoreCase);
         CopyInto(fromDisk.Activation, Current.Activation);
         CopyInto(fromDisk.Diagnostics, Current.Diagnostics);
@@ -73,10 +78,11 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         CopyInto(fromDisk.Tools, Current.Tools);
         MergeChat(fromDisk.Chat, Current.Chat);
         Current.SchemaVersion = fromDisk.SchemaVersion;
+        store.AcceptBaseline(Current, baseline);
         if (_automatic.Count > 0)
         {
             foreach (var change in _automatic) ApplyAutomatic(change);
-            SaveCurrent(_automaticRemoved, baseline);
+            SaveCurrent(_automaticRemoved, baseline, writeVersion);
         }
         if (Snapshot(Current) == previous) return false;
         var changed = before.Where(kv => Current.Chat.Connections.FirstOrDefault(b => b.Id.Equals(kv.Key, StringComparison.OrdinalIgnoreCase)) is not { } now
@@ -155,25 +161,21 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
             SaveFailed?.Invoke(deferred);
             return deferred;
         }
+        var writeVersion = store.WriteVersionFor(Current);
         var baseline = store.BaselineFor(fromDisk);
-        if (fromDisk is not null && !_unsaved)
-        {
-            var replays = _automatic.Count > 0;
-            Reload(fromDisk);
-            if (replays) baseline = store.BaselineFor(null);
-        }
+        if (fromDisk is not null && !_unsaved) Reload(fromDisk);
         var before = Current.Chat.Connections.Select(b => b.Id).ToList();
         change(Current);
         SettingsStore.Normalize(Current);
         // Only a connection the change removed loses its file; one that merely isn't in memory yet is never deleted.
         var kept = Current.Chat.Connections.Select(b => b.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var removed = before.Where(id => !kept.Contains(id)).ToList();
-        var problems = SaveCurrent(removed.Concat(_automaticRemoved), baseline);
+        var problems = SaveCurrent(removed.Concat(_automaticRemoved), baseline, writeVersion);
         Changed?.Invoke();
         return problems;
     }
 
-    private IReadOnlyList<string> SaveCurrent(IEnumerable<string> removed, SettingsBaseline baseline)
+    private IReadOnlyList<string> SaveCurrent(IEnumerable<string> removed, SettingsBaseline baseline, long writeVersion)
     {
         IReadOnlyList<string> problems;
         // A removal that failed is retried with every later save until it succeeds; a connection added back stays.
@@ -183,7 +185,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         try
         {
             // A file that differs from its last-written hash is backed up before replacement.
-            problems = store.Save(Current, baseline, _pendingRemoved);
+            problems = store.Save(Current, baseline, _pendingRemoved, writeVersion);
             _unsaved = problems.Count > 0; // something was skipped: memory is ahead of the disk
             if (!_unsaved) { _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear(); }
             foreach (var problem in problems) log.Info($"settings: {problem}");
