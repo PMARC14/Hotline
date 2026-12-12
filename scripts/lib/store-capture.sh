@@ -66,14 +66,21 @@ close_settings() {
     python "$helper" close "$STORE_SETTINGS_TITLE" || die "couldn't close the Hotline settings window"
 }
 
-# Runs on every exit, Ctrl+C and kill: stops the recorder, closes Settings, closes the backdrop browser (by its process id, with
-# its children), puts Hotline back in the tray and deletes the work folder.
+# Runs on every exit, Ctrl+C and kill: stops the recorder and deletes the work folder; after a live capture (store_live=1, set by
+# the script once it starts using the screen) also closes Settings, closes the backdrop browser (by its process id, with its
+# children) and puts Hotline back in the tray. A dry run never touches the desktop.
+store_live=0
 cleanup() {
     trap - EXIT INT TERM
     if [ -n "${recorder:-}" ]; then
         kill "$recorder" 2>/dev/null || true
         wait "$recorder" 2>/dev/null || true
     fi
+    if [ "$store_live" = 1 ]; then live_cleanup; fi
+    local try
+    for try in 1 2 3 4 5; do rm -rf "$work" 2>/dev/null && [ ! -d "$work" ] && break; sleep 1; done
+}
+live_cleanup() {
     python "$helper" close "$STORE_SETTINGS_TITLE" >/dev/null 2>&1 || true
     if [ -s "$work/edge.pid" ]; then
         MSYS_NO_PATHCONV=1 taskkill.exe /PID "$(cat "$work/edge.pid")" /T /F >/dev/null 2>&1 || true
@@ -81,8 +88,6 @@ cleanup() {
         powershell.exe -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | Where-Object { \$_.CommandLine -like '*$(basename "$work")*' } | ForEach-Object { Stop-Process -Id \$_.ProcessId -Force }" >/dev/null 2>&1 || true
     fi
     open_link "hotline://tray" 2>/dev/null || true
-    local try
-    for try in 1 2 3 4 5; do rm -rf "$work" 2>/dev/null && [ ! -d "$work" ] && break; sleep 1; done
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -96,3 +101,12 @@ shot() {
     [ -s "$out/$1.png" ] || die "composing $1 failed"
     echo "$out/$1.png"
 }
+
+# The Microsoft Store's MP4 trailer spec (learn.microsoft.com › Store screenshots and images › Trailers): H.264 High profile,
+# 2 consecutive B-frames, a closed GOP of half the frame rate, 4:2:0, fast start, no edit lists, and AAC-LC stereo at
+# 48 kHz, 384 kbps. A file without an audio track stalled in Partner Center's upload, so the videos carry a silent one.
+# Use: ffmpeg <video inputs 0..2> "${store_silence[@]}" -filter_complex "...[v]" "${store_encode[@]}" OUT.mp4
+store_silence=(-f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=48000")
+store_encode=(-map "[v]" -map 3:a -shortest -c:v libx264 -profile:v high -preset slow -crf 18 -pix_fmt yuv420p -r 30
+    -bf 2 -g 15 -keyint_min 15 -sc_threshold 0 -flags +cgop -coder 1 -maxrate 50M -bufsize 50M
+    -c:a aac -profile:a aac_low -ar 48000 -ac 2 -b:a 384k -movflags +faststart -use_editlist 0)

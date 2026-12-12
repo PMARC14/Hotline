@@ -30,6 +30,9 @@ render() {
 
 render poster-1440x2160 1440 2160 "kind=poster"
 render boxart-2160x2160 2160 2160 "kind=box"
+# 16:9 Super hero art: without it the Store doesn't show the trailer at the top of the listing. The logo alone: the
+# listing's own title is drawn over it.
+render hero-3840x2160 3840 2160 "kind=card&title=%20&sub=%20"
 # Logos: headless browsers won't make windows this small, so render one large tile and scale it down (keeps alpha).
 command -v ffmpeg >/dev/null 2>&1 || die "ffmpeg is needed to scale the logos"
 big=$(render logo-1200 1200 1200 "kind=tile")

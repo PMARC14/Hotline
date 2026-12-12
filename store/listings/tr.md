@@ -1,13 +1,9 @@
-# Store sayfası — Hotline AI (Türkçe)
+# Store listing: Hotline AI, Turkish
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Türkçe. Product name stays "Hotline AI".
+Center › the submission › Store listings › Turkish. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Kısa açıklama
-
-Copilot tuşuna mecbursanız bari kullanın: Zaten sahip olduğunuz yapay zekâ (Claude, Codex, Gemini), kendi API anahtarınız ya da yerel bir model için hızlı, yerel bir sohbet paneli. Bizde hesap yok. Çubuğu düzenleyin ve sohbeti başka bir uygulamaya taşıyın.
-
-## Açıklama
+## Description
 
 Copilot tuşuna mecbursunuz, bari bir işe yarasın. Hotline AI, bu tuşu seçtiğiniz yapay zekâyla konuşan hızlı ve yerel bir yapay zekâ sohbet paneline dönüştürür.
 
@@ -53,13 +49,13 @@ Hotline AI'ın sunucusu yoktur ve hiçbir şey toplamaz: Hesap yok, analiz yok, 
 
 Copilot tuşunuz yok mu? İstediğiniz kısayolu belirleyin, örneğin Ctrl+Alt+H.
 
-Hotline AI bağımsız bir uygulamadır; Microsoft, Anthropic, Google veya OpenAI ile bir bağlantısı ya da bu şirketlerin onayı yoktur. Claude Code, Codex, Antigravity CLI veya bir yapay zekâ API'si kullanmak, ilgili serviste kendi hesabınızın olmasını gerektirir.
+Hotline AI bağımsız bir uygulamadır; Microsoft, Anthropic, Google veya OpenAI ile bir bağlantısı ya da bu şirketlerin onayı yoktur. Claude Code, Codex Antigravity CLI veya bir yapay zekâ API'si kullanmak, ilgili serviste kendi hesabınızın olmasını gerektirir.
 
-## Bu sürümdeki yenilikler
+## What's new in this version
 
 Bir iletiyi düzenleyip yeniden gönderin, yanıtı yeniden oluşturun; sohbetleri arayın, sabitleyin ve Markdown olarak dışa aktarın. Bir gösterge modelin bağlamının ne kadar dolduğunu söyler. İlk çalıştırma, zaten sahip olduğunuz bir yapay zekâyı seçmenize ya da API anahtarı eklemenize yardım eder. Panel, farenizin olduğu monitörde açılır; farklı ölçeklemeli monitörler arasında da taşıyın, boyutlandırın ve sabitleyin. Ayarlar'da düğme satırlarını düzenleyin, kendi düğmelerinizi ve bir Daha fazla menüsü ekleyin, her çubuk komutuna kısayol verin. Sohbeti terminal, Open WebUI, llama.cpp veya LM Studio'da sürdürün. Ayarlar > Yedekleme kurulumunuzu dışa ve içe aktarır, API anahtarlarını asla. Ayarlar > Gelişmiş, hata bildirimleri için adlar, yollar ve anahtarlar çıkarılmış bir destek paketi oluşturur. Ekran Okuyucu ve diğer ekran okuyucular artık bildirimleri ve tamamlanan her yanıtı okuyor (Ctrl+Shift+A yanıtı yeniden okutur). Daha güvenli: API anahtarları yalnızca https üzerinden ya da bu bilgisayara gider, MCP araçları için "Her zaman izin ver" geri alınabilir, sunucu sırları Windows Kimlik Bilgisi Yöneticisi'nde durabilir ve Hotline'ın değiştirdiği her dosya önce yedeklenir. Bu güncelleme ayarları ve düğme satırlarını bir kez, yeni ve kalıcı bir dosya biçimine taşır; bağlantılarınız korunur, eski dosyalar yedekler klasörüne kaydedilir.
 
-## Ürün özellikleri
+## Product features
 
 1. Copilot tuşuyla (veya herhangi bir kısayolla) farenizin olduğu monitörde, yazmaya hazır açılır
 2. Claude Code, ChatGPT (Codex CLI) veya Gemini (Antigravity CLI) oturumunuzla çalışır: API anahtarı gerekmez
@@ -82,13 +78,29 @@ Bir iletiyi düzenleyip yeniden gönderin, yanıtı yeniden oluşturun; sohbetle
 19. Ayarlar > Yedekleme; ayarları, çubuğu, MCP'yi, sesleri, bağlantıları, hızlı eylemleri ve istemleri dışa/içe aktarır; API anahtarlarını asla
 20. Çubuk düğmeleri ve kendi düğmeleriniz için panel içi kısayollar; paneli taşıyın, sabitleyin, piksel veya yüzde genişlikle boyutlandırın, sohbeti genişletin
 
-## Ekran görüntüsü açıklamaları
+## Screenshot captions
 
 1. Copilot tuşuna basın: istediğinizi sorun, yanıt akarak gelir.
 2. Seçili metin sorunuzla birlikte gider.
 3. / ile hızlı eylemler: çevir, özetle, düzelt, açıkla.
 4. Zaten sahip olduğunuz yapay zekâyı kullanın ve her şeyi kendinize göre ayarlayın.
 
-## Arama terimleri
+## Search terms
 
-Yapay zekâ asistanı, Copilot tuşu kısayolu, Claude Code entegrasyonu, Codex Gemini CLI, Anthropic OpenAI API, OpenRouter uyumlu, Yerel LLM llama.cpp
+Yapay zekâ asistanı, Copilot tuşu kısayolu, Claude Code entegrasyonu, Codex Antigravity CLI, Anthropic OpenAI API, OpenRouter uyumlu, Yerel LLM llama.cpp
+
+## Short description
+
+Copilot tuşuna mecbursanız bari kullanın: Zaten sahip olduğunuz yapay zekâ (Claude, Codex, Gemini), kendi API anahtarınız ya da yerel bir model için hızlı, yerel bir sohbet paneli. Bizde hesap yok. Çubuğu düzenleyin ve sohbeti başka bir uygulamaya taşıyın.
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

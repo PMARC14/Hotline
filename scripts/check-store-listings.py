@@ -1,8 +1,10 @@
 """Checks store/listing.md and store/listings/*.md against Partner Center's limits.
 
 Usage: python scripts/check-store-listings.py [store/listings/<lang>.md ...]   (default: English and every language)
-Each file needs six sections after its title, in the order Short description, Description, What's new, Product features,
-Screenshot captions, Search terms (headings in that file's language). Exit code 1 when any file breaks a limit.
+Each file needs six sections after its title, in Partner Center's order: Description, What's new, Product features,
+Screenshot captions, Search terms, Short description, then Copyright and trademark info, Additional license terms and Developed by, which are
+the same English text as store/listing.md in every file. The headings are English in every file (Partner Center's field names); only the text
+under them is translated. Exit code 1 when any file breaks a limit.
 """
 import re
 import sys
@@ -11,7 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 ENGLISH = {"short": "Short description", "desc": "Description (", "new": "What's new in this version",
            "features": "Product features", "captions": "Screenshot captions", "terms": "Search terms"}
-ORDER = ["short", "desc", "new", "features", "captions", "terms"]
+ORDER = ["desc", "new", "features", "captions", "terms", "short"] # Partner Center's order: Short description sits near the end
+HEADINGS = ["Description", "What's new in this version", "Product features", "Screenshot captions", "Search terms",
+            "Short description"]
+# Pasted as they are in every language (legal text and a name), after the six translated sections.
+SHARED = ["Copyright and trademark info", "Additional license terms", "Developed by"]
 
 
 def sections(text):
@@ -32,8 +38,12 @@ def check(path):
             match = [b for h, b in found if h.startswith(start)]
             by_key[key] = match[0] if match else None
     else:
-        if len(found) != 6:
-            return [f"{len(found)} sections, expected 6 ({', '.join(h for h, _ in found)})"]
+        if [h for h, _ in found] != HEADINGS + SHARED:
+            return [f"headings must be English, in order: {', '.join(HEADINGS + SHARED)} (found {', '.join(h for h, _ in found)})"]
+        english = dict(sections((ROOT / "store" / "listing.md").read_text(encoding="utf-8")))
+        for h, b in found[len(HEADINGS):]:
+            if b != english.get(h, "").strip():
+                return [f"section {h} differs from store/listing.md (it is pasted unchanged in every language)"]
         by_key = dict(zip(ORDER, (b for _, b in found)))
     problems = []
     for key in ORDER:

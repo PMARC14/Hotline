@@ -1,14 +1,10 @@
-# Store の掲載情報 — Hotline AI (日本語)
+# Store listing: Hotline AI, Japanese
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › 日本語. Product name stays "Hotline AI".
+Center › the submission › Store listings › Japanese. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
 
-## 簡単な説明
-
-ついてきてしまった Copilot キー、どうせなら使い道を与えましょう。手持ちの AI (Claude、Codex、Gemini)、自分の API キー、またはローカル モデルとやり取りできる、高速でネイティブな AI チャット パネルです。専用アカウントは不要。バーを並べ替え、チャットをほかのアプリへ引き継げます。
-
-## 説明
+## Description
 
 ついてきてしまった Copilot キー、どうせなら使い道を与えましょう。Hotline AI はこのキーを、選んだ AI と対話できる高速でネイティブな AI チャット パネルに変えます。
 
@@ -56,11 +52,11 @@ Copilot キーがなくても大丈夫です。Ctrl+Alt+H など、好きなシ�
 
 Hotline AI は独立したアプリであり、Microsoft、Anthropic、Google、OpenAI の提携や承認を受けたものではありません。Claude Code、Codex、Antigravity CLI、または各種 AI API の利用には、それぞれのサービスのアカウントが必要です。
 
-## このバージョンの新機能
+## What's new in this version
 
 メッセージの編集と再送信、回答の再生成、チャットの検索・ピン留め・Markdown でのエクスポートに対応。モデルのコンテキストの使用量はメーターで確認できます。初回起動時には、手持ちの AI の選択や API キーの追加をご案内。マウスのあるモニターで開き、拡大率の異なるモニター間でも移動、サイズ変更、ピン留めができます。設定でボタン行を並べ替え、独自のボタンや [その他] メニューを追加し、バーのすべてのコマンドにショートカットを割り当てられます。ターミナル、Open WebUI、llama.cpp、LM Studio でチャットを引き継げます。[設定] > [バックアップ] で API キー以外の環境をエクスポート・インポート。[設定] > [詳細] では、名前、パス、キーを除いたバグ報告用のサポート バンドルを作成できます。ナレーターなどのスクリーン リーダーが通知と完成した各回答を読み上げるようになりました (Ctrl+Shift+A でもう一度読み上げ)。安全性も向上：API キーは https またはこの PC 宛てにのみ送信され、MCP ツールの「常に許可」は取り消せ、サーバーのシークレットは 資格情報マネージャーに保存でき、Hotline が置換するファイルはすべて事前にバックアップされます。この更新では、設定とボタン行が新しい恒久的なファイル形式へ一度だけ移行されます。接続は保持され、古いファイルはバックアップ フォルダーに保存されます。
 
-## 製品の機能
+## Product features
 
 1. Copilot キー (または任意のショートカット) で、マウスのあるモニターにすぐ入力できる状態で開く
 2. Claude Code、ChatGPT (Codex CLI)、Gemini (Antigravity CLI) のサインインで利用でき、API キーは不要
@@ -83,13 +79,29 @@ Hotline AI は独立したアプリであり、Microsoft、Anthropic、Google、
 19. [設定] > [バックアップ] で設定、バー、MCP、効果音、接続、クイック アクション、プロンプトを移行。API キーは除外
 20. 独自ボタンを含むバーのボタンのショートカットをパネル内で利用可能。パネルの移動、ピン留め、サイズ変更、ピクセルまたは割合での幅指定、チャット幅の拡大に対応
 
-## スクリーンショットのキャプション
+## Screenshot captions
 
 1. Copilot キーを押して何でも質問。回答がすぐに流れてきます。
 2. 選択したテキストも質問と一緒に。
 3. / でクイック アクション: 翻訳、要約、修正、説明。
 4. いつもの AI を使って、すべてを自分好みに。
 
-## 検索語句
+## Search terms
 
-AI チャット アシスタント, Copilot キー ショートカット, Claude Code 連携, Codex Gemini CLI, Anthropic OpenAI API キー, OpenRouter 互換, ローカル LLM llama.cpp
+AI チャット アシスタント, Copilot キー ショートカット, Claude Code 連携, Codex Antigravity CLI, Anthropic OpenAI API キー, OpenRouter 互換, ローカル LLM llama.cpp
+
+## Short description
+
+ついてきてしまった Copilot キー、どうせなら使い道を与えましょう。手持ちの AI (Claude、Codex、Gemini)、自分の API キー、またはローカル モデルとやり取りできる、高速でネイティブな AI チャット パネルです。専用アカウントは不要。バーを並べ替え、チャットをほかのアプリへ引き継げます。
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

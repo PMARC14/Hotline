@@ -76,6 +76,7 @@ if [ "$dry" = 1 ]; then
     ffmpeg -loglevel error -y -f lavfi -i "color=c=0x1c1830:s=1920x1080:r=30:d=$len" \
         -vf "format=yuv420p$captions" -c:v libx264 -preset veryfast -crf 20 "$(winpath "$rec")" || die "caption pipeline failed"
 else
+    store_live=1
     echo "Recording the tour for about two minutes: please don't use the PC." >&2
     "$edge" --kiosk "$art?kind=bg" --edge-kiosk-type=fullscreen --user-data-dir="$profile" --no-first-run \
         --no-default-browser-check >/dev/null 2>&1 &
@@ -118,6 +119,7 @@ ffmpeg -loglevel error -y \
     -loop 1 -t 3 -framerate 30 -i "$(winpath "$work/title.png")" \
     -i "$(winpath "$rec")" \
     -loop 1 -t 3 -framerate 30 -i "$(winpath "$work/end.png")" \
-    -filter_complex "[0]scale=1920:1080,format=yuv420p,fade=out:st=2.5:d=0.5[a];[1]fade=in:d=0.5[b];[2]scale=1920:1080,format=yuv420p,fade=in:d=0.5[c];[a][b][c]concat=n=3:v=1:a=0" \
-    -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart "$(winpath "$out/tour.mp4")" || die "joining the tour failed"
+    "${store_silence[@]}" \
+    -filter_complex "[0]scale=1920:1080,format=yuv420p,fade=out:st=2.5:d=0.5[a];[1]fade=in:d=0.5[b];[2]scale=1920:1080,format=yuv420p,fade=in:d=0.5[c];[a][b][c]concat=n=3:v=1:a=0[v]" \
+    "${store_encode[@]}" "$(winpath "$out/tour.mp4")" || die "joining the tour failed"
 echo "$out/tour.mp4"

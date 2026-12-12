@@ -1,13 +1,9 @@
-# Store सूची — Hotline AI (हिन्दी)
+# Store listing: Hotline AI, Hindi
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › हिन्दी. Product name stays "Hotline AI".
+Center › the submission › Store listings › Hindi. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## संक्षिप्त विवरण
-
-Copilot कुंजी से पीछा तो छूटना नहीं, तो इसका काम लें: आपके पास पहले से मौजूद AI (Claude, Codex, Gemini), अपनी API कुंजी या स्थानीय मॉडल के लिए तेज़, नेटिव AI चैट पैनल। हमारे यहाँ कोई खाता नहीं। बार सजाएँ और चैट को दूसरे ऐप में ले जाएँ।
-
-## विवरण
+## Description
 
 Copilot कुंजी से पीछा तो छूटना नहीं, तो क्यों न इसका इस्तेमाल ही कर लिया जाए। Hotline AI इसे एक तेज़, नेटिव AI चैट पैनल में बदल देता है जो आपकी पसंद के AI से बात करता है।
 
@@ -53,13 +49,13 @@ Hotline AI का कोई सर्वर नहीं है और यह �
 
 Copilot कुंजी नहीं है? अपनी पसंद का कोई भी शॉर्टकट सेट करें, उदाहरण के लिए Ctrl+Alt+H।
 
-Hotline AI एक स्वतंत्र ऐप है और यह Microsoft, Anthropic, Google या OpenAI से संबद्ध या उनके द्वारा समर्थित नहीं है। Claude Code, Codex, Antigravity CLI या किसी AI API का उपयोग करने के लिए उस सेवा पर आपका अपना खाता होना आवश्यक है।
+Hotline AI एक स्वतंत्र ऐप है और यह Microsoft, Anthropic, Google या OpenAI से संबद्ध या उनके द्वारा समर्थित नहीं है। Claude Code, Codex Antigravity CLI या किसी AI API का उपयोग करने के लिए उस सेवा पर आपका अपना खाता होना आवश्यक है।
 
-## इस संस्करण में नया क्या है
+## What's new in this version
 
 किसी संदेश को संपादित करके दोबारा भेजें, उत्तर फिर से बनवाएँ, और चैट खोजें, पिन करें व Markdown में निर्यात करें। एक मीटर दिखाता है कि मॉडल का संदर्भ कितना भरा है। पहली बार चलाने पर पहले से मौजूद AI चुनने या API कुंजी जोड़ने में मदद मिलती है। यह माउस के नीचे वाले मॉनिटर पर खुलता है; अलग-अलग स्केलिंग वाले मॉनिटरों के बीच भी इसे हिलाएँ, आकार बदलें और पिन करें। सेटिंग्स में बटन पंक्तियाँ व्यवस्थित करें, अपने बटन और अधिक मेनू जोड़ें, और बार के हर कमांड को शॉर्टकट दें। टर्मिनल, Open WebUI, llama.cpp या LM Studio में चैट जारी रखें। सेटिंग्स > बैकअप आपका सेटअप निर्यात और आयात करता है, API कुंजियाँ कभी नहीं। सेटिंग्स > उन्नत बग रिपोर्ट के लिए सहायता बंडल बनाता है, जिसमें नाम, पथ और कुंजियाँ हटा दी जाती हैं। नैरेटर और अन्य स्क्रीन रीडर अब सूचनाएँ और हर पूरा उत्तर पढ़ते हैं (Ctrl+Shift+A उसे फिर पढ़ता है)। अधिक सुरक्षित: API कुंजियाँ केवल https पर या इसी PC पर जाती हैं, MCP टूल्स के लिए "हमेशा अनुमति दें" रद्द किया जा सकता है, सर्वर सीक्रेट्स क्रेडेंशियल मैनेजर में रह सकते हैं, और Hotline जो भी फ़ाइल बदलता है उसका पहले बैकअप लिया जाता है। यह अपडेट सेटिंग्स और बटन पंक्तियों को एक बार नए, स्थायी फ़ाइल फ़ॉर्मेट में ले जाता है; आपके कनेक्शन सुरक्षित रहते हैं और पुरानी फ़ाइलें बैकअप फ़ोल्डर में सहेजी जाती हैं।
 
-## उत्पाद सुविधाएँ
+## Product features
 
 1. Copilot कुंजी (या किसी भी शॉर्टकट) से माउस वाले मॉनिटर पर खुलता है, टाइप करने के लिए तैयार
 2. आपके Claude Code, ChatGPT (Codex CLI) या Gemini (Antigravity CLI) साइन-इन से चलता है: API कुंजी की ज़रूरत नहीं
@@ -82,13 +78,29 @@ Hotline AI एक स्वतंत्र ऐप है और यह Microsoft
 19. सेटिंग्स > बैकअप सेटिंग्स, बार, MCP, ध्वनियाँ, कनेक्शन, त्वरित क्रियाएँ और प्रॉम्प्ट आयात/निर्यात करता है; API कुंजियाँ कभी नहीं
 20. बार के बटनों (अपने बटनों सहित) के लिए इन-पैनल शॉर्टकट; पैनल मूव, पिन और रीसाइज़ करें, पिक्सल या प्रतिशत चौड़ाई व चौड़ी चैट का विकल्प
 
-## स्क्रीनशॉट कैप्शन
+## Screenshot captions
 
 1. Copilot कुंजी दबाएँ: कुछ भी पूछें, उत्तर तुरंत आता दिखेगा।
 2. चयनित टेक्स्ट आपके सवाल के साथ जाता है।
 3. / के साथ त्वरित क्रियाएँ: अनुवाद, सारांश, सुधार, व्याख्या।
 4. वही AI इस्तेमाल करें जो आपके पास पहले से है, और सब कुछ अपने हिसाब से सेट करें।
 
-## खोज शब्द
+## Search terms
 
-AI चैट सहायक, Copilot कुंजी शॉर्टकट, Claude Code एकीकरण, Codex Gemini CLI, Anthropic OpenAI API कुंजी, OpenRouter संगत, स्थानीय LLM llama.cpp
+AI चैट सहायक, Copilot कुंजी शॉर्टकट, Claude Code एकीकरण, Codex Antigravity CLI, Anthropic OpenAI API कुंजी, OpenRouter संगत, स्थानीय LLM llama.cpp
+
+## Short description
+
+Copilot कुंजी से पीछा तो छूटना नहीं, तो इसका काम लें: आपके पास पहले से मौजूद AI (Claude, Codex, Gemini), अपनी API कुंजी या स्थानीय मॉडल के लिए तेज़, नेटिव AI चैट पैनल। हमारे यहाँ कोई खाता नहीं। बार सजाएँ और चैट को दूसरे ऐप में ले जाएँ।
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

@@ -1,13 +1,9 @@
-# Strona w Store — Hotline AI (Polski)
+# Store listing: Hotline AI, Polish
 
 Model-drafted translation of `store/listing.md`; have a native speaker review it before publishing. Paste into Partner
-Center › the submission › Store listings › Polski. Product name stays "Hotline AI".
+Center › the submission › Store listings › Polish. Product name stays "Hotline AI". The last three sections stay in English (legal text and a name).
 
-## Krótki opis
-
-I tak masz klawisz Copilot, więc zrób z niego użytek: szybki, natywny panel czatu dla AI, którą już masz (Claude, Codex, Gemini), własnego klucza API lub modelu lokalnego. Bez konta u nas. Uporządkuj pasek i przenieś czat do innej aplikacji.
-
-## Opis
+## Description
 
 I tak masz klawisz Copilot, więc równie dobrze możesz zrobić z niego użytek. Hotline AI zamienia go w szybki, natywny panel czatu AI, który rozmawia z wybraną przez Ciebie AI.
 
@@ -53,13 +49,13 @@ Hotline AI nie ma serwera i niczego nie zbiera: żadnych kont, żadnej analityki
 
 Nie masz klawisza Copilot? Ustaw dowolny skrót, na przykład Ctrl+Alt+H.
 
-Hotline AI to niezależna aplikacja i nie jest powiązana z firmami Microsoft, Anthropic, Google ani OpenAI ani przez nie wspierana. Korzystanie z Claude Code, Codex, Antigravity CLI lub API modeli AI wymaga własnego konta w danej usłudze.
+Hotline AI to niezależna aplikacja i nie jest powiązana z firmami Microsoft, Anthropic, Google ani OpenAI ani przez nie wspierana. Korzystanie z Claude Code, Codex Antigravity CLI lub API modeli AI wymaga własnego konta w danej usłudze.
 
-## Nowości w tej wersji
+## What's new in this version
 
 Edytuj i wysyłaj ponownie wiadomość, generuj odpowiedź od nowa, a czaty przeszukuj, przypinaj i eksportuj jako Markdown. Wskaźnik pokazuje, jak bardzo zapełniony jest kontekst modelu. Pierwsze uruchomienie pomaga wybrać AI, którą już masz, albo dodać klucz API. Panel otwiera się na monitorze pod myszą; przesuwaj go, zmieniaj rozmiar i przypinaj, także między monitorami o różnym skalowaniu. Układaj rzędy przycisków w Ustawieniach, dodawaj własne przyciski i menu Więcej oraz przypisz skrót do każdego polecenia paska. Kontynuuj czat w terminalu, Open WebUI, llama.cpp lub LM Studio. Ustawienia > Kopia zapasowa eksportuje i importuje konfigurację, nigdy kluczy API. Ustawienia > Zaawansowane tworzy pakiet wsparcia do zgłoszeń błędów, z usuniętymi nazwami, ścieżkami i kluczami. Narrator i inne czytniki ekranu czytają teraz powiadomienia i każdą gotową odpowiedź (Ctrl+Shift+A czyta ją ponownie). Bezpieczniej: klucze API trafiają tylko przez https lub na ten komputer, „Zawsze zezwalaj” dla narzędzi MCP można cofnąć, sekrety serwerów mogą być w Menedżerze poświadczeń systemu Windows, a z każdego pliku zastępowanego przez Hotline najpierw powstaje kopia zapasowa. Ta aktualizacja jednorazowo przenosi ustawienia i rzędy przycisków do nowego, trwałego formatu plików; połączenia zostają, a stare pliki trafiają do folderu kopii zapasowych.
 
-## Funkcje produktu
+## Product features
 
 1. Otwiera się klawiszem Copilot (lub dowolnym skrótem) na monitorze pod myszą, gotowy do pisania
 2. Działa z logowaniem do Claude Code, ChatGPT (Codex CLI) lub Gemini (Antigravity CLI): bez klucza API
@@ -82,13 +78,29 @@ Edytuj i wysyłaj ponownie wiadomość, generuj odpowiedź od nowa, a czaty prze
 19. Ustawienia > Kopia zapasowa: eksport i import ustawień, paska, MCP, dźwięków, połączeń, szybkich akcji i promptów; nigdy kluczy API
 20. Skróty w panelu dla przycisków paska, także własnych; przesuwanie, przypinanie i zmiana rozmiaru panelu, szerokość w pikselach lub %, szerszy czat
 
-## Podpisy zrzutów ekranu
+## Screenshot captions
 
 1. Naciśnij klawisz Copilot: zapytaj o cokolwiek, odpowiedzi pojawiają się na bieżąco.
 2. Zaznaczony tekst trafia razem z Twoim pytaniem.
 3. Szybkie akcje z /: tłumacz, streszczaj, poprawiaj, wyjaśniaj.
 4. Używaj AI, którą już masz, i ustaw wszystko po swojemu.
 
-## Terminy wyszukiwania
+## Search terms
 
-Asystent czatu AI, Skrót klawisza Copilot, Integracja Claude Code, Codex Gemini CLI, API Anthropic OpenAI, Zgodność OpenRouter, Lokalny LLM llama.cpp
+Asystent czatu AI, Skrót klawisza Copilot, Integracja Claude Code, Codex Antigravity CLI, API Anthropic OpenAI, Zgodność OpenRouter, Lokalny LLM llama.cpp
+
+## Short description
+
+I tak masz klawisz Copilot, więc zrób z niego użytek: szybki, natywny panel czatu dla AI, którą już masz (Claude, Codex, Gemini), własnego klucza API lub modelu lokalnego. Bez konta u nas. Uporządkuj pasek i przenieś czat do innej aplikacji.
+
+## Copyright and trademark info
+
+© 2026 PMARC14. Hotline AI is licensed under the Apache License 2.0. Includes Microsoft Fluent Emoji artwork © Microsoft Corporation, used under the MIT License.
+
+## Additional license terms
+
+Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+
+## Developed by
+
+PMARC14

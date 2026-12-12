@@ -16,10 +16,14 @@ The English **Short description** and **Description** match Partner Center, with
 
 ## Submission guide: a listing update in Partner Center, entered from scratch (Store version 0.7.N.0)
 
-Do these in order. "Paste" means copy the text from the section of this file with the same name. Nothing here is submitted until
+Do these in order. "Paste" means copy the text from the section of this file with the same name. Easier: run
+`python scripts/make-store-text.py` and open `artifacts/store/listing.html`: pick the language, and every Partner Center box
+is its own text box in Partner Center's order (each product feature, caption and search term separately, without numbers;
+wrapped lines rejoined). Click a box (Ctrl+A stays inside it) or press its Copy button. Nothing here is submitted until
 you press **Submit to the Store** at the end. The Store version is the Hotline version with `.0` added (0.7.18 becomes 0.7.18.0);
-below, 0.7.N.0 stands for the bundle you built, and it must be higher than the last version uploaded (0.3.0.0). The text fields
-are filled anew from the sections below; the pictures, trailer and logos already uploaded stay unless you replace them.
+below, 0.7.N.0 stands for the bundle you built, and it must be higher than the last version in Partner Center (it shows it on the
+Packages page). The text fields are filled anew from the sections below. The 0.7 update is the first with a trailer and super hero
+art, and its screenshots are new: upload all of them from `artifacts/store/` as the rows below say.
 
 ### 1. Start the update
 
@@ -50,9 +54,9 @@ are filled anew from the sections below; the pictures, trailer and logos already
 | Product features | The 20 **Product features**, one per box, without the "1." to "20." numbers. |
 | Short description (under *Supplemental fields*) | **Short description**. |
 | Short title | **Short title**. |
-| Screenshots (Desktop) | Keep the uploaded ones; set each caption from **Screenshot captions**. New ones, if wanted: `scripts/make-store-media.sh`. |
-| Trailer | Keep it; its title is under **Trailer**. |
-| Store logos and images | Keep them (new ones: `scripts/make-store-art.sh`). |
+| Screenshots (Desktop) | Replace them with `artifacts/store/en/screenshot-1..4.png` in that order; set each caption from **Screenshot captions**. |
+| Trailer | Upload `artifacts/store/video/trailer.mp4` with the thumbnail `trailer-thumbnail.png`; title and details under **Trailer**. |
+| Store logos and images | Poster (2:3) `artifacts/store/en/poster-1440x2160.png`, box art (1:1) `boxart-2160x2160.png`, and **16:9 Super hero art** `hero-3840x2160.png` (the logo alone; without it the trailer isn't shown at the top of the listing). New ones: `scripts/make-store-art.sh`. |
 | Keywords | **Search terms**: one comma-separated term per box (7 terms, at most 40 characters each, 21 words in all). |
 | Copyright and trademark info | **Copyright and trademark info**. |
 | Additional license terms | **Additional license terms** (Apache 2.0; the Fluent Emoji artwork's MIT license is in the copyright line). |
@@ -66,11 +70,14 @@ The Store listing languages are the ones the package declares: English (United S
 `src/Hotline.App/Strings/<tag>/` folders ([Translations](../README.md#translations)). There is no separate "additional languages"
 section any more (that was for region-specific listings, and it was removed): every language in the package list gets its own
 listing, and Partner Center asks for all of them before you can submit. Open each language from the **Store listings** page and
-paste, from `store/listings/<file>`, the **Short description**, **Description**, **What's new**, **Product features**,
-**Screenshot captions** and **Search terms** (each file has them as sections in the same order; the headings are in that
-language), set the product name to `Hotline AI`, and upload that language's pictures from `artifacts/store/<lang>/`
-(`screenshot-1..4.png`, `poster-1440x2160.png`, `boxart-2160x2160.png`). The shared fields (license, copyright, developer,
-trailer, logos, short title) are entered once, not per language.
+paste, from `store/listings/<file>`, the **Description**, **What's new**, **Product features**, **Screenshot captions**,
+**Search terms** and **Short description** (each file has them, in the order Partner Center asks for them, as sections in the same order, with these English headings;
+only the text under them is translated), set the product name to `Hotline AI`, and upload that language's pictures from `artifacts/store/<lang>/`
+(`screenshot-1..4.png`, `poster-1440x2160.png`, `boxart-2160x2160.png`). Each language's listing also has
+**Copyright and trademark info**, **Additional license terms** and **Developed by**: paste them from the end of that language's
+file (the same English text in every language; a field left empty shows nothing in that language, it isn't filled from
+English). Logos and the short title are entered once. If a language's page asks for its own trailer or Super hero art, use
+the English files: the trailer has no speech or text besides the logo cards, and the hero art is the logo alone.
 
 | Partner Center language | File |
 |---|---|
@@ -114,10 +121,6 @@ Hotline
 ## Product name
 
 Hotline AI
-
-## Short description (shown near the top; keep it under ~270 characters)
-
-You're stuck with the Copilot key, so use it: a fast, native AI chat panel for the AI you already have (Claude, Codex, Gemini), your own API key or a local model. No account with us. Arrange the bar and take the chat to another app.
 
 ## Description (up to 10,000 characters)
 
@@ -220,11 +223,28 @@ Edit and resend a message, regenerate an answer, and search, pin and export chat
 
 ## Trailer
 
-`trailer.mp4` (1920x1080, 38 s, no audio) with `trailer-thumbnail.png`. Title: "Hotline AI in 30 seconds".
+Title (255 characters at most; the same in every language):
+
+Hotline AI: your AI on the Copilot key
+
+- **Files:** `artifacts/store/video/trailer.mp4` with the thumbnail `artifacts/store/video/trailer-thumbnail.png` (PNG,
+  1920x1080, the title card). Made by `scripts/make-store-media.sh`.
+- **What it shows (38 s, no speech, no captions needed):** the title card; a question answered with a formula, code and a
+  table; the `/` quick-actions menu; selected text summarized; Settings; the end card "Free and open source · Microsoft
+  Store".
+- **Encoding (Partner Center's MP4 rules):** H.264 High, 1920x1080, 30 fps, 2 B-frames, closed GOP of 15, fast start, no edit
+  lists, and a silent AAC-LC stereo track (48 kHz, 384 kbps). A file without an audio track stalled during upload.
+- **Shown at the top of the listing** only together with the 16:9 Super hero art (**Store logos and images** above).
+- **Longer tour (for 1.0, not uploaded now):** `artifacts/store/video/tour.mp4` (86 s, English captions burned in, from
+  `scripts/make-store-tour.sh`); title "Hotline AI tour: every feature in 90 seconds".
 
 ## Search terms (up to 7; 40 characters each, at most 21 words in all; 7 keywords of up to 3 words = 21 words. Adds Codex, assistant, LLM and shortcut to the earlier seven)
 
-AI chat assistant, Copilot key shortcut, Claude Code integration, Codex Gemini CLI, Anthropic OpenAI API key, OpenRouter compatible, Local LLM llama.cpp
+AI chat assistant, Copilot key shortcut, Claude Code integration, Codex Antigravity CLI, Anthropic OpenAI API key, OpenRouter compatible, Local LLM llama.cpp
+
+## Short description (shown near the top; keep it under ~270 characters)
+
+You're stuck with the Copilot key, so use it: a fast, native AI chat panel for the AI you already have (Claude, Codex, Gemini), your own API key or a local model. No account with us. Arrange the bar and take the chat to another app.
 
 ## Copyright and trademark info
 
