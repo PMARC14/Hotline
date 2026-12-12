@@ -1046,4 +1046,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 ouvre le menu du panneau. Choisissez Déplacer ou Redimensionner, utilisez les touches de direction, puis Enter pour terminer ou Esc pour annuler.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json a été écrit par une version plus récente de Hotline (version {0} ; celle-ci écrit {1}), Hotline ne l'écrasera donc pas. Mettez Hotline à jour ou modifiez le fichier manuellement.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json a été écrit par une version plus récente de Hotline (version {0}), Hotline ne l'écrasera donc pas. Mettez Hotline à jour ou modifiez le fichier manuellement.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>La discussion a changé avant de pouvoir être déplacée. Rouvrez-la et choisissez Continuer dans.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>La copie n'a pas encore de clé d'API : ajoutez-la dans les paramètres de la copie.</value></data>
 </root>

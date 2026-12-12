@@ -176,32 +176,42 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
     /// or the message isn't in it. With <paramref name="keptIds"/> the cut is also made at the first saved message not in that
     /// set: turns on a connection whose messages Hotline doesn't keep were never saved, so the message itself may be missing.
     /// </summary>
-    public bool TruncateFrom(string conversationId, string messageId, IReadOnlySet<string>? keptIds = null)
+    public Task<bool> TruncateFromAsync(string conversationId, string messageId, IReadOnlySet<string>? keptIds = null) => Task.Run(async () =>
     {
         if (!HistoryIds.IsSafe(conversationId)) return false;
         var path = PathFor(conversationId);
-        if (!File.Exists(path)) return false;
         var kept = new System.Text.StringBuilder();
-        foreach (var line in ReadLines(path).ToList()) // read whole: the replace below needs the file closed
+        var found = false;
+        try
         {
-            if (!string.IsNullOrWhiteSpace(line) && TryEntry(line) is { } entry && (entry.Id == messageId || keptIds?.Contains(entry.Id) == false))
+            foreach (var line in ReadLines(path))
             {
-                ReplaceWithRetry(path, kept.ToString());
-                return true;
+                if (!string.IsNullOrWhiteSpace(line) && TryEntry(line) is { } entry && (entry.Id == messageId || keptIds?.Contains(entry.Id) == false))
+                {
+                    found = true;
+                    break;
+                }
+                kept.Append(line).Append('\n');
             }
-            kept.Append(line).Append('\n');
         }
-        return false;
-    }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { return false; }
+
+        if (!found) return false;
+        await ReplaceWithRetryAsync(path, kept.ToString()).ConfigureAwait(false);
+        return true;
+    });
 
     /// <summary>A background read (Recent chats, search) holds a chat file for a moment, and Windows can't replace an open
     /// file: try again briefly before giving up.</summary>
-    private static void ReplaceWithRetry(string path, string text)
+    private static async Task ReplaceWithRetryAsync(string path, string text)
     {
         for (var attempt = 1; ; attempt++)
         {
             try { DurableFile.WriteText(path, text); return; }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < ReplaceAttempts) { Thread.Sleep(50); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < ReplaceAttempts)
+            {
+                await Task.Delay(50).ConfigureAwait(false);
+            }
         }
     }
 

@@ -1046,4 +1046,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 membuka menu panel. Pilih Pindahkan atau Ubah ukuran, gunakan tombol panah, lalu Enter untuk selesai atau Esc untuk membatalkan.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json ditulis oleh versi Hotline yang lebih baru (versi {0}; versi ini menulis {1}), sehingga Hotline tidak akan menimpanya. Perbarui Hotline, atau edit file secara manual.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json ditulis oleh versi Hotline yang lebih baru (versi {0}), sehingga Hotline tidak akan menimpanya. Perbarui Hotline, atau edit file secara manual.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>Obrolan berubah sebelum bisa dipindahkan. Buka lagi dan pilih Lanjutkan di.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Salinan belum punya kunci API: tambahkan di pengaturan salinan.</value></data>
 </root>

@@ -8,9 +8,9 @@ public class CliCommandLineTests
     [Fact]
     public void Command_line_at_or_below_limit_fits()
     {
-        // Total = exe (10) + space (1) + arg (32,755) + NUL (1) = 32,767
-        var exe = @"C:\app.exe"; // 10 chars
-        var arg = new string('a', 32767 - 10 - 1 - 1);
+        // Quoted exe (12) + space (1) + arg (32,753) + NUL (1) = 32,767
+        var exe = @"C:\app.exe";
+        var arg = new string('a', 32767 - 12 - 1 - 1);
         Assert.Equal(32767, CliCommandLine.ComputeCommandLineLength(exe, [arg]));
         CliCommandLine.RequireFits(exe, [arg], "TestProfile");
     }
@@ -20,7 +20,7 @@ public class CliCommandLineTests
     {
         // Total = 32,768
         var exe = @"C:\app.exe";
-        var arg = new string('a', 32768 - 10 - 1 - 1);
+        var arg = new string('a', 32768 - 12 - 1 - 1);
         Assert.Equal(32768, CliCommandLine.ComputeCommandLineLength(exe, [arg]));
         var ex = Assert.Throws<BackendException>(() => CliCommandLine.RequireFits(exe, [arg], "MyConnection"));
         Assert.Equal(BackendErrorKind.NotConfigured, ex.Kind);

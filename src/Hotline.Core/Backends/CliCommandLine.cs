@@ -1,5 +1,5 @@
-using System.Text;
 using Hotline.Core.Chat;
+using Hotline.Core.Processes;
 using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Backends;
@@ -15,16 +15,7 @@ public static class CliCommandLine
     /// <summary>
     /// Formats an executable and its arguments according to standard Windows (CommandLineToArgvW) quoting and escaping rules.
     /// </summary>
-    public static string FormatCommandLine(string exe, IEnumerable<string> args)
-    {
-        var sb = new StringBuilder();
-        AppendArgument(sb, exe);
-        foreach (var arg in args)
-        {
-            AppendArgument(sb, arg);
-        }
-        return sb.ToString();
-    }
+    public static string FormatCommandLine(string exe, IEnumerable<string> args) => WindowsCommandLine.Build(exe, args);
 
     /// <summary>
     /// Computes the serialized Windows command-line length, including executable, separators, argument escaping,
@@ -41,39 +32,5 @@ public static class CliCommandLine
     {
         if (ComputeCommandLineLength(exe, args) > MaxCommandLineLength)
             throw new BackendException(BackendErrorKind.NotConfigured, L.F(Strings.Cli_CommandTooLong, profileName));
-    }
-
-    private static void AppendArgument(StringBuilder sb, string argument)
-    {
-        if (sb.Length != 0) sb.Append(' ');
-        if (argument.Length != 0 && !argument.Any(char.IsWhiteSpace) && !argument.Contains('"'))
-        {
-            sb.Append(argument);
-            return;
-        }
-
-        sb.Append('"');
-        int backslashes = 0;
-        foreach (var c in argument)
-        {
-            if (c == '\\')
-            {
-                backslashes++;
-            }
-            else if (c == '"')
-            {
-                sb.Append('\\', 2 * backslashes + 1);
-                sb.Append('"');
-                backslashes = 0;
-            }
-            else
-            {
-                sb.Append('\\', backslashes);
-                sb.Append(c);
-                backslashes = 0;
-            }
-        }
-        sb.Append('\\', 2 * backslashes);
-        sb.Append('"');
     }
 }

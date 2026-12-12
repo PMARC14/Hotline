@@ -1046,4 +1046,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 でパネル メニューを開きます。[移動] または [サイズ変更] を選択し、方向キーを使用して、Enter で完了するか Esc でキャンセルします。</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json は新しいバージョンの Hotline (バージョン {0}、このバージョンは {1}) で作成されたため、Hotline は上書きしません。Hotline を更新するか、ファイルを手動で編集してください。</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json は新しいバージョンの Hotline (バージョン {0}) で作成されたため、Hotline は上書きしません。Hotline を更新するか、ファイルを手動で編集してください。</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>移動する前にチャットが変わりました。もう一度開いて [次で続行] を選んでください。</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>コピーにはまだ API キーがありません。コピーの設定で追加してください。</value></data>
 </root>

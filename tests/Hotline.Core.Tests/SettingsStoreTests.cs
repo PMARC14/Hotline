@@ -1,6 +1,7 @@
 using Hotline.Core.Activation;
 using Hotline.Core.Backends;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.Files;
 using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests;
@@ -69,6 +70,70 @@ public sealed class SettingsStoreTests : TempDirTest
         var loaded = New().Load();
         Assert.Equal(KeyAction.RegionSelect, loaded.Activation.Hold);
         Assert.Equal("Ctrl+Alt+H", loaded.Activation.FallbackHotkey);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Save_merges_an_edit_made_after_reading_the_file(bool startsMissing)
+    {
+        var files = new Files.FakeFileSystem();
+        var store = new SettingsStore(_dir, files);
+        if (!startsMissing) files.Files[store.FilePath] = """{ "version": 1, "window": { "minWidth": 400 } }"""u8.ToArray();
+        var settings = store.Load();
+        settings.Activation.FallbackHotkey = "Ctrl+Alt+H";
+        var existsChecks = 0;
+        files.Fail = call =>
+        {
+            if (call.Path == store.FilePath && call.Operation == nameof(IFileSystem.FileExists) && ++existsChecks == 2)
+                files.Files[store.FilePath] = """{ "version": 1, "window": { "minWidth": 800 } }"""u8.ToArray();
+            return false;
+        };
+
+        store.Save(settings);
+
+        Assert.Empty(store.WriteProblems);
+        var saved = store.Load();
+        Assert.Equal(800, saved.Window.MinWidth);
+        Assert.Equal("Ctrl+Alt+H", saved.Activation.FallbackHotkey);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void Save_retries_a_publish_conflict_once(int concurrentEdits)
+    {
+        var files = new Files.FakeFileSystem();
+        var store = new SettingsStore(_dir, files);
+        files.Files[store.FilePath] = """{ "version": 1, "diagnostics": { "testLinks": false } }"""u8.ToArray();
+        var settings = store.Load();
+        settings.Activation.FallbackHotkey = "Ctrl+Alt+H";
+        var publishAttempts = 0;
+        files.Fail = call =>
+        {
+            if (call.Path == _dir && call.Operation == nameof(IFileSystem.CreateDirectory) && ++publishAttempts <= concurrentEdits)
+                files.Files[store.FilePath] = publishAttempts == 1
+                    ? """{ "version": 1, "diagnostics": { "testLinks": true } }"""u8.ToArray()
+                    : """{ "version": 1, "diagnostics": { "testLinks": true, "verboseLogging": true } }"""u8.ToArray();
+            return false;
+        };
+
+        store.Save(settings);
+
+        Assert.Equal(2, publishAttempts);
+        var saved = store.Load();
+        Assert.True(saved.Diagnostics.TestLinks);
+        if (concurrentEdits == 1)
+        {
+            Assert.Empty(store.WriteProblems);
+            Assert.Equal("Ctrl+Alt+H", saved.Activation.FallbackHotkey);
+        }
+        else
+        {
+            Assert.Contains(nameof(SafeFileResult.ChangedOnDisk), Assert.Single(store.WriteProblems));
+            Assert.NotEqual("Ctrl+Alt+H", saved.Activation.FallbackHotkey);
+            Assert.True(saved.Diagnostics.VerboseLogging);
+        }
     }
 
     [Fact]

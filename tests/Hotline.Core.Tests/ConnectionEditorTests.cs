@@ -68,6 +68,31 @@ public class ConnectionEditorTests
         Assert.False(copy.ApproveAllTools);
     }
 
+    [Fact]
+    public void Duplicate_preserves_an_explicit_empty_continue_in_list()
+    {
+        var chat = Chat();
+        chat.Connections[0].ContinueIn = [];
+
+        Assert.Empty(ConnectionEditor.Duplicate(chat, "agy").ContinueIn!);
+    }
+
+    [Fact]
+    public void Duplicate_gives_continue_in_targets_independent_extension_data()
+    {
+        var chat = Chat();
+        var source = chat.Connections[0];
+        source.ContinueIn = [new(ContinueKind.Web, "Browser") { ExtensionData = [] }];
+
+        var copy = ConnectionEditor.Duplicate(chat, "agy");
+
+        Assert.NotSame(source.ContinueIn, copy.ContinueIn);
+        var target = Assert.Single(copy.ContinueIn!);
+        Assert.Equal("Browser", target.Name);
+        Assert.NotNull(target.ExtensionData);
+        Assert.NotSame(source.ContinueIn[0].ExtensionData, target.ExtensionData);
+    }
+
     [Theory]
     [InlineData(false)] // the last connection can be removed; the default becomes empty
     [InlineData(true)]  // removing the default hands it to a remaining connection

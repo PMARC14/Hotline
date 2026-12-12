@@ -19,7 +19,7 @@ namespace Hotline.App.Chat;
 /// updates remove and re-append paragraphs at the end. Also keeps the view scrolled to the newest text while the
 /// user is at the bottom. No TextHighlighters: drawing them crashes WinUI (access violation in Microsoft.UI.Xaml.dll).
 /// </summary>
-internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, AttachmentVisuals visuals, NoticeArea notices, Action onRetry,
+internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, AttachmentVisuals visuals, NoticeArea notices, Action<string> onRetry,
     Func<(bool Enabled, int DelayMs)> thinking)
 {
     private abstract class Entry;
@@ -46,6 +46,8 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         public string Text { get; set; } = "";
         public StringBuilder? Deltas { get; set; }
         public string? Error { get; set; }
+        public string? RetryQuestionId { get; set; }
+        public InfoBar? ErrorBar { get; set; }
         public bool Streaming { get; set; } = true;
         public bool Completed { get; set; }
         public bool Dirty { get; set; }
@@ -55,6 +57,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
 
     private readonly Dictionary<string, AssistantView> _assistants = [];
     private readonly List<Entry> _entries = [];
+    private AssistantView? _retryable;
     private RichTextBlock _block = null!;
     private RenderTimer? _timer;
     private RenderTimer? _thinkingTimer;
@@ -89,6 +92,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
 
     public void Clear()
     {
+        DisableRetry();
         _timer?.Stop();
         _thinkingTimer?.Stop();
         foreach (var view in _assistants.Values) RemoveCaret(view);
@@ -113,7 +117,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
                 a.CaretParagraph = null;
                 AppendHeader(a);
                 Render(a);
-                if (!a.Streaming) AppendFooter(a, withError: entry == _entries[^1]);
+                if (!a.Streaming) AppendFooter(a);
             }
         }
     }
@@ -127,6 +131,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         _thinkingTimer?.Stop();
         foreach (var view in _entries.Skip(index).OfType<AssistantView>())
         {
+            if (view == _retryable) DisableRetry();
             RemoveCaret(view);
             _assistants.Remove(view.Id);
         }
@@ -138,6 +143,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
 
     public void AddUser(ChatMessage message, bool scroll = true)
     {
+        DisableRetry();
         _entries.Add(new UserEntry(message));
         AppendUser(message);
         if (scroll) ScrollToEnd(force: true);
@@ -209,7 +215,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         _entries.Add(view);
         AppendHeader(view);
         Render(view);
-        AppendFooter(view, withError: false);
+        AppendFooter(view);
     }
 
     public void FinishAnswer(string id, bool completed = false)
@@ -220,15 +226,35 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         view.Streaming = false;
         view.Completed = completed;
         RemoveCaret(view);
-        AppendFooter(view, withError: true);
+        AppendFooter(view);
     }
 
-    public void ShowError(string id, string message)
+    public void ShowError(string id, string message, string? questionId)
     {
         if (!_assistants.TryGetValue(id, out var view)) return;
+        DisableRetry();
         view.Error = message;
+        view.RetryQuestionId = questionId;
+        if (questionId is not null) _retryable = view;
         if (_entries.Count > 0 && _entries[^1] == view) AppendError(view);
         ScrollToEnd(force: false);
+    }
+
+    private void DisableRetry()
+    {
+        if (_retryable is not { } view) return;
+        view.RetryQuestionId = null;
+        if (view.ErrorBar is { } bar) bar.ActionButton = null;
+        _retryable = null;
+    }
+
+    public void ReplaceFailedAnswer(string questionId)
+    {
+        if (_retryable is not { } view || view.RetryQuestionId != questionId) return;
+        DisableRetry();
+        view.Superseded = true;
+        view.ErrorBar = null;
+        Rebuild();
     }
 
     private void AppendHeader(AssistantView view)
@@ -240,7 +266,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         _block.Blocks.Add(label);
     }
 
-    private void AppendFooter(AssistantView view, bool withError)
+    private void AppendFooter(AssistantView view)
     {
         if (view.Text.Length > 0)
         {
@@ -252,21 +278,20 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
             if (view.Report is { } report) p.Inlines.Add(new InlineUIContainer { Child = MoreButton(report) });
             _block.Blocks.Add(p);
         }
-        if (withError && view.Error is not null) AppendError(view);
+        if (view.Error is not null) AppendError(view);
     }
 
     private void AppendError(AssistantView view)
     {
         var bar = new InfoBar { IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Error, Message = view.Error, Width = ContentWidth };
-        var retry = new Button { Content = Strings.Transcript_Retry };
-        retry.Click += (_, _) =>
+        if (view.RetryQuestionId is { } questionId)
         {
-            view.Error = null;
-            view.Superseded = true; // the retried answer replaces this attempt
+            view.ErrorBar = bar;
+            var retry = new Button { Content = Strings.Transcript_Retry };
             // Rebuild after this click finishes: the clicked button lives inside the transcript being rebuilt.
-            popup.DispatcherQueue.TryEnqueue(() => { Rebuild(); onRetry(); });
-        };
-        bar.ActionButton = retry;
+            retry.Click += (_, _) => popup.DispatcherQueue.TryEnqueue(() => onRetry(questionId));
+            bar.ActionButton = retry;
+        }
         var p = new Paragraph();
         p.Inlines.Add(new InlineUIContainer { Child = bar });
         _block.Blocks.Add(p);

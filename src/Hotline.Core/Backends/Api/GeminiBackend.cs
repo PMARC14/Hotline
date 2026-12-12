@@ -57,10 +57,10 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
                     var root = doc.RootElement;
                     if (root.ValueKind != JsonValueKind.Object) continue; // a proxy's odd chunk
                     if (root.TryGetProperty("error", out _))
-                        throw new BackendException(BackendErrorKind.Failed, $"{ApiCommon.Name(profile)}: {ApiCommon.ErrorMessage(data)}");
+                        throw new BackendException(BackendErrorKind.Failed, $"{ApiCommon.Name(profile)}: {ApiCommon.RedactApiKey(ApiCommon.ErrorMessage(data), key)}");
                     if (root.TryGetProperty("promptFeedback", out var feedback) && feedback.ValueKind == JsonValueKind.Object
                         && Str(feedback, "blockReason") is { } reason)
-                        throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_Blocked, ApiCommon.Name(profile), reason));
+                        throw new BackendException(BackendErrorKind.Failed, L.F(Strings.Api_Blocked, ApiCommon.Name(profile), ApiCommon.RedactApiKey(reason, key)));
                     if (root.TryGetProperty("usageMetadata", out var meta) && meta.ValueKind == JsonValueKind.Object
                         && meta.TryGetProperty("totalTokenCount", out var total) && total.ValueKind == JsonValueKind.Number && total.TryGetInt32(out var count) && count >= 0)
                         used = count;
