@@ -75,11 +75,11 @@ public sealed class UsageMeter(UsageStore store, Func<string, IUsageProbe?> prob
 
     /// <summary>
     /// The meter was opened (<paramref name="force"/> false: only when automatic checks are on and the reading is missing
-    /// or old) or Refresh was pressed (<paramref name="force"/> true). Never throws; a failure is kept with the reading.
+    /// or old) or Refresh was pressed (<paramref name="force"/> true). Nothing runs while the panel is hidden: there is nowhere to show the result. Never throws; a failure is kept with the reading.
     /// </summary>
     public Task RefreshAsync(string connectionId, bool force, CancellationToken ct)
     {
-        if (!Active || !force && (!autoChecks() || !store.IsStale(connectionId))) return Task.CompletedTask;
+        if (!Active || !panelVisible() || !force && (!autoChecks() || !store.IsStale(connectionId))) return Task.CompletedTask;
         lock (_gate)
         {
             if (_inflight.TryGetValue(connectionId, out var running) && !running.Visible.IsCancellationRequested) return running.Task;

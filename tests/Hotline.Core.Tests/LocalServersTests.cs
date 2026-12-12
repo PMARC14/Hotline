@@ -21,6 +21,64 @@ public sealed class LocalServersTests
     }
 
     [Fact]
+    public async Task Localhost_reaches_an_IPv4_only_server_within_the_discovery_deadline()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var server = ServeModelsAsync(listener);
+        using var http = LocalServers.CreateHttpClient();
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var found = await new LocalServers(http).DiscoverAsync([$"http://localhost:{port}/v1"],
+            ct: TestContext.Current.CancellationToken);
+        watch.Stop();
+        listener.Stop();
+        await server;
+        Assert.Contains(found, s => s.Endpoint.Port == port);
+        Assert.True(watch.Elapsed < LocalServers.RequestTimeout + TimeSpan.FromMilliseconds(300), $"took {watch.Elapsed}");
+    }
+
+    [Fact]
+    public async Task Localhost_reaches_an_IPv6_only_server()
+    {
+        if (!Socket.OSSupportsIPv6) return;
+        TcpListener listener;
+        try { listener = new TcpListener(IPAddress.IPv6Loopback, 0); listener.Start(); }
+        catch (SocketException) { return; }
+        using (listener)
+        {
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            var server = ServeModelsAsync(listener);
+            using var http = LocalServers.CreateHttpClient();
+            var found = await new LocalServers(http).DiscoverAsync([$"http://localhost:{port}/v1"], ct: TestContext.Current.CancellationToken);
+            listener.Stop();
+            await server;
+            Assert.Contains(found, s => s.Endpoint.Port == port);
+        }
+    }
+
+    // Answers every request with an empty OpenAI model list until the listener stops.
+    private static async Task ServeModelsAsync(TcpListener listener)
+    {
+        try
+        {
+            while (true)
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                var stream = client.GetStream();
+                var buffer = new byte[4096];
+                _ = await stream.ReadAsync(buffer);
+                var body = "{\"data\":[]}"u8.ToArray();
+                var head = System.Text.Encoding.ASCII.GetBytes(
+                    $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n");
+                await stream.WriteAsync(head);
+                await stream.WriteAsync(body);
+            }
+        }
+        catch (Exception e) when (e is SocketException or ObjectDisposedException or InvalidOperationException or IOException) { }
+    }
+
+    [Fact]
     public void Plan_keeps_loopback_only_deduplicates_and_logs_rejections()
     {
         var problems = new List<string>();

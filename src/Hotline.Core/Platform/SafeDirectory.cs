@@ -9,7 +9,7 @@ namespace Hotline.Core.Platform;
 /// </summary>
 public static class SafeDirectory
 {
-    /// <summary>A rooted path on a drive letter (C:\… or C:/…): never a share, device path, relative or drive-relative path.</summary>
+    /// <summary>Textually checks for a rooted drive-letter path (C:\… or C:/…), without probing the drive.</summary>
     public static bool IsLocal(string? path)
     {
         if (string.IsNullOrWhiteSpace(path) || path.Contains('\0')) return false;

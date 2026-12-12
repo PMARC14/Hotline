@@ -3,7 +3,11 @@ using System.Text;
 namespace Hotline.Core.Processes;
 
 /// <summary>A program printed more than Hotline reads at once (one line, or a whole output).</summary>
-public sealed class OutputTooLongException(int maxChars) : IOException($"output longer than {maxChars} characters");
+public sealed class OutputTooLongException : IOException
+{
+    public OutputTooLongException(int maxChars) : this(maxChars, "characters") { }
+    internal OutputTooLongException(int limit, string unit) : base($"output longer than {limit} {unit}") { }
+}
 
 /// <summary>
 /// Reads lines like <see cref="StreamReader.ReadLineAsync(CancellationToken)"/> (\n, \r\n or \r ends one), but a line
@@ -54,6 +58,34 @@ public sealed class BoundedLineReader(TextReader reader, int maxChars)
         var text = _partial?.ToString();
         _partial = null;
         return text;
+    }
+
+    /// <summary>Caps the first UTF-8 line's bytes before decoding. May read past the line ending.</summary>
+    internal static async Task<string?> ReadUtf8LineAsync(Stream stream, int maxBytes, CancellationToken ct)
+    {
+        var buffer = new byte[maxBytes + 1]; // one byte to distinguish a line at the limit from one over it
+        var length = 0;
+        while (length < buffer.Length)
+        {
+            var read = await stream.ReadAsync(buffer.AsMemory(length), ct);
+            if (read == 0) break;
+            var newline = buffer.AsSpan(length, read).IndexOfAny((byte)'\r', (byte)'\n');
+            if (newline >= 0)
+            {
+                var lineLength = length + newline;
+                return Decode(lineLength);
+            }
+            length += read;
+        }
+        if (length > maxBytes) throw new OutputTooLongException(maxBytes, "bytes");
+        return length == 0 ? null : Decode(length);
+
+        string Decode(int count)
+        {
+            var line = buffer.AsSpan(0, count);
+            if (line.StartsWith(Encoding.UTF8.Preamble)) line = line[Encoding.UTF8.Preamble.Length..];
+            return Encoding.UTF8.GetString(line);
+        }
     }
 
     /// <summary>The whole output, or <see cref="OutputTooLongException"/> past <paramref name="maxChars"/>.</summary>

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Hotline.Core.Backends;
 
 namespace Hotline.Core.Chat;
 
@@ -21,11 +22,19 @@ public static class ChatExport
         foreach (var m in messages)
         {
             sb.Append("## ").AppendLine(labels is null ? (m.Role == ChatRole.User ? "User" : "Assistant") : Heading(m, labels)).AppendLine();
-            sb.AppendLine(m.Text.TrimEnd());
-            foreach (var a in m.Attachments) sb.Append("[attached: ").Append(a.Name).AppendLine("]");
+            sb.AppendLine((m.Typed ?? m.Text).TrimEnd());
+            foreach (var a in m.Attachments) AppendAttachment(sb, a.Name);
+            foreach (var name in m.MissingAttachments) AppendAttachment(sb, name);
             sb.AppendLine();
         }
         return sb.ToString();
+    }
+
+    private static void AppendAttachment(StringBuilder sb, string name)
+    {
+        // An inline code span keeps even raw URLs, HTML and Markdown punctuation literal.
+        var fence = new string('`', AttachedFileText.LongestBacktickRun(name) + 1);
+        sb.Append(fence).Append("[attached: ").Append(name.ReplaceLineEndings(" ")).Append(']').AppendLine(fence);
     }
 
     private static string Heading(ChatMessage m, Labels labels)

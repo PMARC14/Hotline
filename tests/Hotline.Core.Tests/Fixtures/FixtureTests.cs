@@ -57,6 +57,17 @@ public sealed class FixtureTests
         Assert.Fail($"Schema validation failed for '{label}':\n{string.Join('\n', errors)}");
     }
 
+    [Fact]
+    public void Toolbar_schema_accepts_explicit_null_plugin_with_text_and_quick_actions()
+    {
+        var toolbar = ParseLenient("""
+            {"version":3,"buttons":{"custom-text":{"text":"Hello","plugin":null},
+            "custom-action":{"quickAction":"summarize","plugin":null}}}
+            """);
+        Assert.Equal(2, ToolbarModel.Resolve(toolbar.GetRawText()).Buttons.Count);
+        AssertValid(LoadSchema("toolbar", 3), toolbar, "null plugin");
+    }
+
     [Theory]
     [InlineData("settings", 1, "default")]
     [InlineData("settings", 1, "sparse")]

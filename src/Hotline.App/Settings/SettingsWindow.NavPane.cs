@@ -83,7 +83,7 @@ public sealed partial class SettingsWindow
         var (_, sample, _) = labels[0];
         var overhead = Overhead(labels[0]);
         var room = MaxPaneLength - overhead;
-        var keys = new[] { "General", "Connections", "Prompts", "Actions", "Appearance", "Window", "Chat", "Tools", "Advanced", "Backup", "Guide", "About" };
+        var keys = Nav.MenuItems.OfType<NavigationViewItem>().Select(i => i.Tag).OfType<string>().ToArray(); // Nav_<Tag>, so a new page is checked too
         var problems = new List<string>();
         var panes = new List<string>();
         foreach (var tag in Languages.Supported)

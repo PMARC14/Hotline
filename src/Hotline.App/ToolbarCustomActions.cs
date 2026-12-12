@@ -15,12 +15,17 @@ namespace Hotline.App;
 /// action is a notice.
 /// </summary>
 internal sealed class ToolbarCustomActions(Composer composer, QuickActions actions, Func<bool> hasAttachments, NoticeArea notices,
-    Action send, FileLog log)
+    Action send, Action<string> attachPluginText, FileLog log)
 {
     public void Run(CustomButton button)
     {
         try
         {
+            if (button.Plugin is { } id)
+            {
+                attachPluginText(id);
+                return;
+            }
             if (composer.IsReadOnly) // dictation is writing into the message box
             {
                 notices.Show(Strings.Bar_ActionBusy, InfoBarSeverity.Informational);

@@ -76,10 +76,39 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
             : IPAddress.TryParse(target.Host, out var literal) && IPAddress.IsLoopback(literal)
                 ? [literal]
                 : throw new HttpRequestException("Expected a loopback host.");
-        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp);
+        if (addresses.Length == 1) return await ConnectAsync(addresses[0], target.Port, ct).ConfigureAwait(false);
+        // localhost: race both loopback families so an IPv4-only server never waits on a refused ::1 attempt.
+        using var race = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var attempts = addresses.Select(a => ConnectAsync(a, target.Port, race.Token)).ToList();
+        List<Exception> failures = [];
+        while (attempts.Count > 0)
+        {
+            var done = await Task.WhenAny(attempts).ConfigureAwait(false);
+            attempts.Remove(done);
+            if (done.IsCompletedSuccessfully)
+            {
+                await race.CancelAsync().ConfigureAwait(false);
+                foreach (var loser in attempts) _ = DisposeLoserAsync(loser);
+                return done.Result;
+            }
+            failures.Add(done.Exception?.GetBaseException() ?? new OperationCanceledException(ct));
+        }
+        ct.ThrowIfCancellationRequested();
+        throw failures[0];
+    }
+
+    private static async Task DisposeLoserAsync(Task<Stream> attempt)
+    {
+        try { await (await attempt.ConfigureAwait(false)).DisposeAsync().ConfigureAwait(false); }
+        catch { }
+    }
+
+    private static async Task<Stream> ConnectAsync(IPAddress address, int port, CancellationToken ct)
+    {
+        var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
         try
         {
-            await socket.ConnectAsync(addresses, target.Port, ct).ConfigureAwait(false);
+            await socket.ConnectAsync(address, port, ct).ConfigureAwait(false);
             return new NetworkStream(socket, ownsSocket: true);
         }
         catch

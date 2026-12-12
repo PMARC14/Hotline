@@ -122,6 +122,7 @@ internal static class ToolbarCustomButtonDialog
         var choices = ToolbarEditorView.ActionChoices(actionFiles, existing?.QuickAction);
         var runAction = new RadioButton { Content = Strings.Bar_CustomQuickAction, GroupName = "action" };
         var insertText = new RadioButton { Content = Strings.Bar_CustomText, GroupName = "action" };
+        var attachPlugin = new RadioButton { Content = Strings.Plugin_AttachMenu, GroupName = "action" };
         var actions = new ComboBox { MinWidth = 240, PlaceholderText = choices.Count == 0 ? Strings.Bar_CustomNoActions : "" };
         foreach (var name in choices) actions.Items.Add(name);
         actions.SelectedItem = existing?.QuickAction is null
@@ -129,12 +130,14 @@ internal static class ToolbarCustomButtonDialog
             : choices.FirstOrDefault(c => string.Equals(c, existing.QuickAction, StringComparison.OrdinalIgnoreCase));
         var text = new TextBox { Text = existing?.Text ?? "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MaxLength = 2000, Height = 80 };
         var send = new CheckBox { Content = Strings.Bar_CustomSend, IsChecked = existing?.Send == true };
+        var pluginId = new TextBox { Text = existing?.Plugin ?? "", MaxLength = 64, PlaceholderText = Strings.Plugin_IdHint };
         foreach (var (element, automationId, name) in new (UIElement, string, string)[]
         {
             (label, "bar-custom-label", Strings.Bar_CustomLabel), (iconGrid, "bar-custom-icon", Strings.Bar_CustomIcon),
             (shortcut, "bar-custom-shortcut", Strings.Bar_CustomShortcut),
             (runAction, "bar-custom-quickaction", Strings.Bar_CustomQuickAction), (actions, "bar-custom-actions", Strings.Bar_CustomQuickAction),
             (insertText, "bar-custom-text", Strings.Bar_CustomText), (text, "bar-custom-textbox", Strings.Bar_CustomText),
+            (attachPlugin, "bar-custom-plugin", Strings.Plugin_AttachMenu), (pluginId, "bar-custom-plugin-id", Strings.Plugin_IdHint),
             (send, "bar-custom-send", Strings.Bar_CustomSend), (choosePicture, "bar-custom-picture", Strings.Bar_CustomPicture),
             (clearPicture, "bar-custom-picture-clear", Strings.Bar_CustomPictureClear), (preview, "bar-custom-picture-preview", Strings.Bar_CustomPicturePreview),
         })
@@ -147,12 +150,14 @@ internal static class ToolbarCustomButtonDialog
         {
             actions.IsEnabled = runAction.IsChecked == true;
             text.IsEnabled = send.IsEnabled = insertText.IsChecked == true;
+            pluginId.IsEnabled = attachPlugin.IsChecked == true;
         }
         runAction.Checked += (_, _) => Sync();
         insertText.Checked += (_, _) => Sync();
+        attachPlugin.Checked += (_, _) => Sync();
         // A new button runs a quick action when there are any; an existing one keeps its kind.
         var useAction = existing is null ? choices.Count > 0 : existing.QuickAction is not null;
-        (useAction ? runAction : insertText).IsChecked = true;
+        (existing?.Plugin is not null ? attachPlugin : useAction ? runAction : insertText).IsChecked = true;
         Sync();
 
         var error = new InfoBar { Severity = InfoBarSeverity.Error, IsClosable = false, IsOpen = false };
@@ -166,7 +171,8 @@ internal static class ToolbarCustomButtonDialog
                 Content = new StackPanel
                 {
                     Spacing = 8, MinWidth = 380,
-                    Children = { label, id, shortcut, capture, shortcutError, iconGrid, pictureHint, pictureRow, pictureError, runAction, actions, insertText, text, send, error },
+                    Children = { label, id, shortcut, capture, shortcutError, iconGrid, pictureHint, pictureRow, pictureError,
+                        runAction, actions, insertText, text, send, attachPlugin, pluginId, error },
                 },
             },
             PrimaryButtonText = Strings.Bar_CustomSave, CloseButtonText = Strings.Common_Cancel, DefaultButton = ContentDialogButton.Primary,
@@ -181,13 +187,15 @@ internal static class ToolbarCustomButtonDialog
             }
             var combo = Hotkey.TryParseToolbarShortcut(shortcut.Text.Trim(), out var parsed) ? parsed.ToString() : null;
             var quick = runAction.IsChecked == true;
+            var insert = insertText.IsChecked == true;
             var button = new CustomButton(
                 Id(), label.Text.Trim(),
                 iconGrid.SelectedItem is FrameworkElement { Tag: string icon } ? icon : ToolbarModel.DefaultIcon,
                 quick ? actions.SelectedItem as string ?? "" : null,
-                quick ? null : text.Text.Replace("\r\n", "\n").Replace('\r', '\n'), // a WinUI TextBox ends lines with \r
-                !quick && send.IsChecked == true,
-                picked is not null ? Id() + ".png" : cleared ? null : existing?.IconFile, combo);
+                insert ? text.Text.Replace("\r\n", "\n").Replace('\r', '\n') : null, // a WinUI TextBox ends lines with \r
+                insert && send.IsChecked == true,
+                picked is not null ? Id() + ".png" : cleared ? null : existing?.IconFile, combo)
+            { Plugin = attachPlugin.IsChecked == true ? pluginId.Text.Trim() : null };
             // A new picture for a button that already had one keeps the same name: only the file changes.
             var unchanged = button == existing;
             if (unchanged && picked is null) return; // nothing changed
@@ -220,7 +228,7 @@ internal static class ToolbarCustomButtonDialog
                 result = unchanged ? null : next;
                 return;
             }
-            error.Message = Message(problem);
+            error.Message = problem == CustomProblem.BadPlugin ? L.F(Strings.Plugin_BadButtonId, button.Id) : Message(problem);
             error.IsOpen = true;
             e.Cancel = true; // keep the dialog open
         };

@@ -21,6 +21,9 @@ Hotline works with the AI tools you already have (Claude Code, OpenAI Codex CLI,
 
 - **The Copilot key**: short press opens/closes, long press starts a new chat or voice input (both configurable), plus an optional extra hotkey.
 - **Your choice of AI**: Claude Code, OpenAI Codex CLI, and Antigravity CLI (`agy`) with their sign-ins; Anthropic, Gemini, and OpenAI-compatible APIs; local OpenAI-style servers (`llama.cpp`, LM Studio, vLLM). Switch Effort, Model, and Provider from the bar.
+- **Local models**: one-click LM Studio and `llama.cpp` presets in Settings › AI connections; Hotline finds servers on this PC (loopback only) and reads their context size.
+- **Usage limits**: an optional bar item shows your 5-hour and weekly limits for Claude Code, Codex and agy, or API rate limits; it checks only while the panel is open (Settings › Chat to turn off).
+- **Plugins**: optional local programs (off by default, enabled one by one after a prompt) that add meters or text; two samples install from Settings › Plugins. See [samples/plugins](samples/plugins/README.md).
 - **Native and light**: WinUI 3 with acrylic/mica, no embedded webview.
 - **17 languages**: follows Windows or Settings › General (`en-US`, `es`, `fr`, `de`, `it`, `pt-BR`, `nl`, `pl`, `uk`, `tr`, `ja`, `ko`, `zh-Hans`, `zh-Hant`, `hi`, `id`, `vi`). See [Translations](#translations).
 - **Rich answers**: Markdown, tables, code with Copy, math, inline SVG, and single-drag selection.
