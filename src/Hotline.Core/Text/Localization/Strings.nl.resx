@@ -421,6 +421,9 @@ Weigeren:
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} heeft de API-sleutel geweigerd.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} antwoordde {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>{0} is niet bereikbaar: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>De verbinding met LM Studio op {0} is geweigerd. Kies in LM Studio Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>De verbinding met llama.cpp op {0} is geweigerd. Start de server met llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>De verbinding op {0} is geweigerd. Start de lokale modelserver en controleer of deze op dit adres luistert.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} heeft niet op tijd geantwoord.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Voeg een API-sleutel toe voor {0} via Instellingen › AI-verbindingen.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>Het eindpunt voor {0} is geen geldig http(s)-adres: {1}</value></data>
@@ -616,8 +619,8 @@ Weigeren:
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex kon dit antwoord niet afmaken.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex maakt opnieuw verbinding…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Kies hoe Hotline verbinding maakt</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Kies de AI die Hotline moet gebruiken. Tot die tijd wordt er niets verstuurd of uitgevoerd.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>Claude Code, Codex of Antigravity is niet geïnstalleerd op deze pc. Installeer er een en meld je aan, of gebruik een API-sleutel.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Kies welke AI Hotline moet gebruiken.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Installeer Claude Code, Codex of Antigravity en meld je aan, start een lokale modelserver of gebruik een API-sleutel.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Niet geïnstalleerd op deze pc: {0}. Installeer het en meld je aan om het hier te gebruiken.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>{0} gebruiken</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>Een API-sleutel gebruiken…</value></data>
@@ -829,6 +832,10 @@ Het paneel opent op het beeldscherm waarop je werkt, klaar om te typen. Esc of e
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Een AI kiezen</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Kies de denkkracht, het model en de provider in de knoppenrij.
 Instellingen › AI-verbindingen voegt ze toe: Claude Code, Codex of Antigravity geïnstalleerd op deze pc (ze gebruiken hun eigen aanmelding), een API-sleutel (Anthropic, Gemini, OpenAI-compatibel) of een lokale modelserver. Test controleert een sleutel en model.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Een lokaal model uitvoeren</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>Download een model in LM Studio en kies Developer › Start server. Voer voor llama.cpp de opdracht llama-server -m model.gguf -c 16384 uit met je GGUF-modelbestand.
+Kies de actieve server op de welkomstkaart of selecteer LM Studio of llama.cpp onder Instellingen › AI-verbindingen › Verbinding toevoegen. Kies een model in de knoppenbalk.
+De contextmeter kan de venstergrootte bij de lokale server opvragen. Stel contextWindow in het verbindingsbestand in om de grootte zelf op te geven.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Schermen, bestanden en geselecteerde tekst</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>De +-knop voegt bestanden toe, het venster waarin je was, het hele scherm of een gebied dat je sleept. Je kunt ook afbeeldingen en bestanden plakken of neerzetten.
 Tekst die je had geselecteerd in de app waar je vandaan kwam, gaat vanzelf mee. Modellen die geen afbeeldingen kunnen zien, krijgen in plaats daarvan de tekst in de schermopname.</value></data>

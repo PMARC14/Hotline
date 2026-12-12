@@ -43,6 +43,7 @@
   },
   "chat": {
     "defaultConnection": "",
+    "localServers": [],
     "defaultPrompt": "default",
     "continueIn": null,
     "order": [],

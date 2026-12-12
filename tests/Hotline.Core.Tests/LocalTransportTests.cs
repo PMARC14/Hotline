@@ -1,0 +1,119 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using Hotline.Core.Backends;
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Settings;
+
+namespace Hotline.Core.Tests;
+
+public sealed class LocalTransportTests : TempDirTest
+{
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Selected_loopback_server_lists_models_and_chats_without_the_configured_proxy(bool chat)
+    {
+        const string modelList = """{"data":[{"id":"direct"}]}""";
+        const string proxyList = """{"data":[{"id":"proxy"}]}""";
+        const string answer = "data: {\"choices\":[{\"delta\":{\"content\":\"direct\"}}]}\n\ndata: [DONE]\n\n";
+        const string proxyAnswer = "data: {\"choices\":[{\"delta\":{\"content\":\"proxy\"}}]}\n\ndata: [DONE]\n\n";
+        var contentType = chat ? "text/event-stream" : "application/json";
+        await using var server = new LoopbackServer(chat ? answer : modelList, contentType);
+        await using var proxy = new LoopbackServer(chat ? proxyAnswer : proxyList, contentType);
+        using var http = new HttpClient(new SocketsHttpHandler { Proxy = new WebProxy(proxy.Origin), AllowAutoRedirect = false });
+        var profile = ConnectionEditor.Add(new ChatSettings(), new LocalServer("Discovered",
+            new UriBuilder(server.Origin) { Host = "localhost", Path = "/v1" }.Uri));
+        var secrets = new InMemorySecretStore();
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        limit.CancelAfter(TimeSpan.FromSeconds(5));
+        if (chat)
+        {
+            var deps = new BackendDeps(new FakeLineProcessFactory(), new AgyWorkspace(_dir, new ManualTimeProvider()),
+                new FileLog(Path.Combine(_dir, "h.log")), _ => false, null, null, _ => "", _dir, secrets, http);
+            var backend = BackendFactory.Create(profile, deps)!;
+            var text = new StringBuilder();
+            await foreach (var delta in backend.StreamAsync([new ChatMessage("1", ChatRole.User, "hello", [], DateTimeOffset.UnixEpoch)], limit.Token))
+                text.Append(delta.Text);
+            Assert.Equal("direct", text.ToString());
+        }
+        else
+        {
+            var catalog = new ModelCatalog(http, secrets, (_, _) => throw new NotSupportedException(), TimeProvider.System);
+            var models = await catalog.GetAsync(profile, refresh: true, limit.Token);
+            Assert.Equal("direct", Assert.Single(models).Id);
+        }
+        Assert.Single(server.Requests);
+        Assert.Empty(proxy.Requests);
+    }
+
+    [Fact]
+    public async Task Production_discovery_transport_does_not_follow_loopback_redirects()
+    {
+        await using var target = new LoopbackServer("""{"data":[]}""", "application/json");
+        await using var source = new LoopbackServer("", "text/plain", new Uri(target.Origin, "/v1/models"));
+        using var http = LocalServers.CreateHttpClient();
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        limit.CancelAfter(TimeSpan.FromSeconds(5));
+
+        using var response = await http.GetAsync(new Uri(source.Origin, "/v1/models"), limit.Token);
+
+        Assert.Single(source.Requests);
+        Assert.Empty(target.Requests);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+    }
+
+    private sealed class LoopbackServer : IAsyncDisposable
+    {
+        private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+        private readonly CancellationTokenSource _stop = new();
+        private readonly Task _serve;
+
+        public Uri Origin { get; }
+        public ConcurrentQueue<string> Requests { get; } = new();
+
+        public LoopbackServer(string body, string contentType, Uri? redirect = null)
+        {
+            _listener.Start();
+            Origin = new($"http://127.0.0.1:{((IPEndPoint)_listener.LocalEndpoint).Port}");
+            var status = redirect is null ? "200 OK" : "302 Found";
+            var location = redirect is null ? "" : $"Location: {redirect}\r\n";
+            var response = Encoding.UTF8.GetBytes($"HTTP/1.1 {status}\r\n{location}Content-Type: {contentType}\r\n" +
+                $"Content-Length: {Encoding.UTF8.GetByteCount(body)}\r\nConnection: close\r\n\r\n{body}");
+            _serve = ServeOnceAsync(response, _stop.Token);
+        }
+
+        private async Task ServeOnceAsync(byte[] response, CancellationToken ct)
+        {
+            try
+            {
+                using var client = await _listener.AcceptTcpClientAsync(ct);
+                await using var stream = client.GetStream();
+                using var reader = new StreamReader(stream, leaveOpen: true);
+                if (await reader.ReadLineAsync(ct) is not { } request) return;
+                Requests.Enqueue(request);
+                var contentLength = 0;
+                while (await reader.ReadLineAsync(ct) is { Length: > 0 } header)
+                    if (header.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
+                        contentLength = int.Parse(header["Content-Length:".Length..]);
+                if (contentLength > 0) await reader.ReadBlockAsync(new char[contentLength], ct);
+                await stream.WriteAsync(response, ct);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            await _stop.CancelAsync();
+            try { await _serve; }
+            finally
+            {
+                _listener.Stop();
+                _stop.Dispose();
+            }
+        }
+    }
+}

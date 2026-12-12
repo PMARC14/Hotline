@@ -246,6 +246,12 @@
           "default": "",
           "description": "Default connection id; empty asks on first open (unit: connection id)."
         },
+        "localServers": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "format": "uri" },
+          "default": [],
+          "description": "Additional loopback HTTP(S) API bases for the first-run model probe (unit: URL array)."
+        },
         "defaultPrompt": {
           "type": ["string", "null"],
           "default": "default",

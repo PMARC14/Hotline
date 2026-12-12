@@ -1,6 +1,7 @@
 using static Hotline.Core.Tests.TestStreams;
 using static Hotline.Core.Tests.TestMsg;
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 using Hotline.Core.Backends;
@@ -135,12 +136,14 @@ public sealed class OpenAiBackendTests : TempDirTest
     }
 
     [Fact]
-    public async Task Unreachable_local_server_is_server_down()
+    public async Task Refused_local_server_is_server_down_with_startup_help()
     {
-        var (b, _, _) = New(new ConnectionProfile { Id = "l", Name = "llama", Type = BackendType.Local }, (_, _) => throw new HttpRequestException("refused"));
+        var (b, _, _) = New(new ConnectionProfile { Id = "l", Name = "llama", Type = BackendType.Local },
+            (_, _) => throw new HttpRequestException("transport failed", new SocketException((int)SocketError.ConnectionRefused)));
         var ex = await Assert.ThrowsAsync<BackendException>(() => Collect(b.StreamAsync([U("1", "hi")], default)));
         Assert.Equal(BackendErrorKind.ServerDown, ex.Kind);
         Assert.Contains("127.0.0.1:8080", ex.Message);
+        Assert.Contains("llama-server -m model.gguf -c 16384", ex.Message);
     }
 
     [Fact]

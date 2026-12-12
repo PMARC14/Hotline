@@ -421,6 +421,9 @@ Negar:
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} recusou a chave de API.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} respondeu {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>Não é possível acessar {0}: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>A conexão com o LM Studio foi recusada em {0}. No LM Studio, acesse Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>A conexão com o llama.cpp foi recusada em {0}. Inicie-o com llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>A conexão foi recusada em {0}. Inicie o servidor de modelos local e verifique se ele está escutando nesse endereço.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} não respondeu a tempo.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Adicione uma chave de API para {0} em Configurações › Conexões de IA.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>O endpoint de {0} não é um endereço http(s) válido: {1}</value></data>
@@ -616,8 +619,8 @@ Negar:
   <data name="Codex_TurnFailed" xml:space="preserve"><value>O Codex não conseguiu terminar esta resposta.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>O Codex está se reconectando…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Escolha como o Hotline se conecta</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Escolha a IA que o Hotline deve usar. Nada é enviado nem executado até você escolher.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>O Claude Code, o Codex ou o Antigravity não está instalado neste PC. Instale um e entre nele, ou use uma chave de API.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Escolha a IA que o Hotline deve usar.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Instale o Claude Code, o Codex ou o Antigravity e entre na sua conta, inicie um servidor de modelos local ou use uma chave de API.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Não instalado neste PC: {0}. Instale-o e entre nele para usá-lo aqui.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>Usar {0}</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>Usar uma chave de API…</value></data>
@@ -829,6 +832,10 @@ O painel é aberto no monitor em que você está trabalhando, pronto para digita
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Escolhendo uma IA</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Escolha o esforço, o modelo e o provedor na linha de botões.
 Configurações › Conexões de IA adiciona essas opções: Claude Code, Codex ou Antigravity instalados neste PC (eles usam seu próprio login), uma chave de API (Anthropic, Gemini, compatível com OpenAI) ou um servidor de modelos local. Testar verifica uma chave e um modelo.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Executar um modelo local</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>No LM Studio, baixe um modelo e selecione Developer › Start server. Para o llama.cpp, execute llama-server -m model.gguf -c 16384 com seu arquivo de modelo GGUF.
+Selecione o servidor em execução no cartão inicial ou escolha LM Studio ou llama.cpp em Configurações › Conexões de IA › Adicionar conexão. Escolha um modelo na barra de botões.
+O medidor de contexto pode consultar o tamanho da janela no servidor local. Para definir o tamanho manualmente, use contextWindow no arquivo da conexão.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Telas, arquivos e texto selecionado</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>O botão + anexa arquivos, a janela em que você estava, a tela inteira ou uma região selecionada por você. Você também pode colar ou soltar imagens e arquivos.
 O texto que você havia selecionado no aplicativo de origem é incluído automaticamente. Modelos que não veem imagens recebem o texto da captura de tela.</value></data>

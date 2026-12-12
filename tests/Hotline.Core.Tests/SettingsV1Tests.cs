@@ -10,6 +10,22 @@ namespace Hotline.Core.Tests;
 
 public sealed class SettingsV1Tests : TempDirTest
 {
+    [Fact]
+    public void Optional_local_server_addresses_survive_a_settings_edit()
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, "settings.json");
+        File.WriteAllText(path, """{"version":1,"chat":{"localServers":["http://[::1]:9000/v1","https://example.com/v1"]}}""");
+        var store = new SettingsStore(_dir);
+        var settings = store.Load();
+        string[] expected = ["http://[::1]:9000/v1", "https://example.com/v1"];
+        Assert.Equal(expected, settings.Chat.LocalServers);
+        settings.Window.Theme = ThemeChoice.Dark;
+        store.Save(settings);
+        Assert.Empty(store.WriteProblems);
+        Assert.Equal(expected, store.Load().Chat.LocalServers);
+    }
+
     [Theory]
     [InlineData("1.5")]
     [InlineData("1e20")]

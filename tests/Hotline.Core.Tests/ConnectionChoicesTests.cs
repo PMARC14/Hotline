@@ -6,6 +6,22 @@ namespace Hotline.Core.Tests;
 public class ConnectionChoicesTests
 {
     [Fact]
+    public void First_run_detection_checks_only_local_drive_candidates()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var probed = new List<string>();
+        var installed = ConnectionChoices.DetectInstalled(path =>
+        {
+            probed.Add(path);
+            return path == @"C:\tools\codex.exe";
+        }, @"\\server\home", @"Z:\appdata", @"\\server\tools;Z:\tools;C:\tools", "x64",
+            drive => drive == "Z" ? DriveType.Network : DriveType.Fixed);
+
+        Assert.Equal([BackendType.Codex], installed);
+        Assert.NotEmpty(probed);
+        Assert.All(probed, path => Assert.StartsWith(@"C:\tools\", path));
+    }
+    [Fact]
     public void The_card_always_lists_all_three_CLIs_in_a_fixed_order()
     {
         Assert.Equal([BackendType.ClaudeCode, BackendType.Codex, BackendType.Antigravity], ConnectionChoices.Plan([]).Select(c => c.Type));
