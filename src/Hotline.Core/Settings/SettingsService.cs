@@ -53,9 +53,10 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     /// </summary>
     public bool Reload(HotlineSettings fromDisk, bool force = false)
     {
+        var baseline = store.BaselineFor(fromDisk);
         if (_unsaved && !force)
         {
-            if (_automatic.Count > 0) SaveCurrent(_automaticRemoved);
+            if (_automatic.Count > 0) SaveCurrent(_automaticRemoved, baseline);
             return false;
         }
         if (force) { _unsaved = false; _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear(); }
@@ -75,7 +76,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         if (_automatic.Count > 0)
         {
             foreach (var change in _automatic) ApplyAutomatic(change);
-            SaveCurrent(_automaticRemoved);
+            SaveCurrent(_automaticRemoved, baseline);
         }
         if (Snapshot(Current) == previous) return false;
         var changed = before.Where(kv => Current.Chat.Connections.FirstOrDefault(b => b.Id.Equals(kv.Key, StringComparison.OrdinalIgnoreCase)) is not { } now
@@ -154,19 +155,25 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
             SaveFailed?.Invoke(deferred);
             return deferred;
         }
-        if (fromDisk is not null && !_unsaved) Reload(fromDisk);
+        var baseline = store.BaselineFor(fromDisk);
+        if (fromDisk is not null && !_unsaved)
+        {
+            var replays = _automatic.Count > 0;
+            Reload(fromDisk);
+            if (replays) baseline = store.BaselineFor(null);
+        }
         var before = Current.Chat.Connections.Select(b => b.Id).ToList();
         change(Current);
         SettingsStore.Normalize(Current);
         // Only a connection the change removed loses its file; one that merely isn't in memory yet is never deleted.
         var kept = Current.Chat.Connections.Select(b => b.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var removed = before.Where(id => !kept.Contains(id)).ToList();
-        var problems = SaveCurrent(removed.Concat(_automaticRemoved).ToList());
+        var problems = SaveCurrent(removed.Concat(_automaticRemoved), baseline);
         Changed?.Invoke();
         return problems;
     }
 
-    private IReadOnlyList<string> SaveCurrent(IEnumerable<string> removed)
+    private IReadOnlyList<string> SaveCurrent(IEnumerable<string> removed, SettingsBaseline baseline)
     {
         IReadOnlyList<string> problems;
         // A removal that failed is retried with every later save until it succeeds; a connection added back stays.
@@ -176,9 +183,8 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         try
         {
             // A file that differs from its last-written hash is backed up before replacement.
-            store.Save(Current, _pendingRemoved.ToList());
-            _unsaved = store.WriteProblems.Count > 0; // something was skipped: memory is ahead of the disk
-            problems = [.. store.WriteProblems];
+            problems = store.Save(Current, baseline, _pendingRemoved);
+            _unsaved = problems.Count > 0; // something was skipped: memory is ahead of the disk
             if (!_unsaved) { _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear(); }
             foreach (var problem in problems) log.Info($"settings: {problem}");
         }

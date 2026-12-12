@@ -98,6 +98,32 @@ public sealed class SettingsStoreTests : TempDirTest
         Assert.Equal("Ctrl+Alt+H", saved.Activation.FallbackHotkey);
     }
 
+    [Fact]
+    public void A_later_read_keeps_the_merge_base_of_an_earlier_edit()
+    {
+        var store = New();
+        WriteSettings("""{"version":1,"window":{"minWidth":400}}""");
+        Directory.CreateDirectory(store.ConnectionsDirectory);
+        File.WriteAllText(Conn("local"), """{"version":1,"type":"local","name":"Local"}""");
+        var settings = store.Load();
+
+        WriteSettings("""{"version":1,"window":{"minWidth":800}}""");
+        File.WriteAllText(Conn("local"), """{"version":1,"type":"local","name":"Hand edited"}""");
+        Assert.Equal(800, store.TryRead()!.Window.MinWidth);
+        settings.Window.FontSize = 22;
+        settings.Chat.Connections[0].Model = "new model";
+
+        store.Save(settings);
+
+        Assert.Empty(store.WriteProblems);
+        var saved = store.Load();
+        Assert.Equal(800, saved.Window.MinWidth);
+        Assert.Equal(22, saved.Window.FontSize);
+        var connection = Assert.Single(saved.Chat.Connections);
+        Assert.Equal("Hand edited", connection.Name);
+        Assert.Equal("new model", connection.Model);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]

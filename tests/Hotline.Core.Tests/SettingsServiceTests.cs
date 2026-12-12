@@ -256,6 +256,23 @@ public sealed class SettingsServiceTests : TempDirTest
         var onDisk = store.Load();
         Assert.Equal((20, false), (onDisk.Window.FontSize, onDisk.Window.AlwaysOnTop));
     }
+
+    [Fact]
+    public void Reading_during_an_update_keeps_the_hand_edit_on_disk()
+    {
+        var service = New(out var store);
+
+        Assert.Empty(service.Update(s =>
+        {
+            File.WriteAllText(store.FilePath, """{"version":1,"general":{"language":"ja"}}""");
+            Assert.Equal("ja", store.TryRead()!.General.Language);
+            s.Window.FontSize = 22;
+        }));
+
+        var saved = store.Load();
+        Assert.Equal("ja", saved.General.Language);
+        Assert.Equal(22, saved.Window.FontSize);
+    }
 }
 
 internal static class TestExtensions
