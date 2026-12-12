@@ -17,14 +17,15 @@ Importing a settings backup that turns a plugin on asks first and shows its comm
 |---|---|
 | `version` | `1` |
 | `name` | Shown in Hotline |
-| `command`, `args` | The program and its arguments, run in the plugin's folder. Found in that folder first, then on PATH; never on a network share. No quotes or line breaks; a `.cmd` or `.bat` program's arguments can't contain `& \| < > ^ % !`. |
+| `command`, `args` | Hotline looks for the program in the plugin's folder first, then on PATH. The program and working directory must be on local drives and their paths must be free of junctions, symlinks, and other reparse points. No quotes or line breaks in the command. A `.cmd` or `.bat` program's arguments can't contain `& \| < > ^ % !`. |
 | `provides` | The operations it answers. Declare `meters`, `text`, or both. |
 | `refreshSeconds` | How long Hotline keeps an answer (at least 60) |
 
 ## The conversation
 
-Hotline starts the program, writes one line of JSON to its standard input, closes it, and reads one line of JSON back. The
-program then exits. Hotline ends it (and anything it started) when the answer is in or after 15 seconds.
+Hotline starts the program, writes one line of JSON to its standard input, closes it, and reads one UTF-8 JSON line back
+(at most 64 KiB before the line ending). The program then exits. Hotline ends it and anything it started when the answer is
+in or the 15-second deadline expires. The deadline starts before command resolution.
 
 ```
 Hotline → {"op":"meters","version":1}

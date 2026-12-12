@@ -43,8 +43,9 @@ Things Hotline doesn't know but people check often:
 
 ## What's expected of a plugin
 
-- Read one JSON line from standard input, write one JSON line (64 KB at most) to standard output, exit. Hotline ends it,
-  with anything it started, when the answer is in or after 15 seconds.
+- Read one JSON line from standard input, write one UTF-8 JSON line (at most 64 KiB before the line ending) to standard
+  output, and exit. Hotline ends the plugin and anything it started when the answer is in or the 15-second deadline expires.
+  The deadline starts before command resolution.
 - Open no windows and ask nothing interactively.
 - Put no secrets in an answer: meters are shown as plain text; text is sent to the model if the person sends it.
 - Answer an unknown `op` with `{"error":"unsupported"}`, any failure with `{"error":"<short reason>"}`.
@@ -59,9 +60,10 @@ A folder `%USERPROFILE%\.hotline\plugins\<id>\` (id: letters, digits, `-`, `_`) 
   "args": ["-NoProfile", "-File", "status.ps1"], "provides": ["meters"], "refreshSeconds": 300 }
 ```
 
-- **Start:** `command` found in the plugin folder first, then PATH, never a network share; no quotes, line breaks or NUL;
-  `.cmd`/`.bat` arguments can't contain `& | < > ^ % !`. It starts in its folder, in a kill-on-close job of its own, with
-  only its own pipes.
+- **Start:** Hotline checks the plugin folder first, then PATH, for `command`. It requires local drives and rejects
+  reparse points in the executable and working directory paths. Commands cannot contain quotes, line breaks or NUL.
+  `.cmd`/`.bat` arguments can't contain `& | < > ^ % !`. The plugin starts in its folder, in a kill-on-close job of its own,
+  with only its own pipes.
 - **Meters answer:** `{"meters":[{"label","fraction","detail","resetsAt"}]}`: `label` required (40 characters),
   `fraction` 0–1, `detail` 160 characters, `resetsAt` ISO 8601; at most 16.
 - **Text answer:** `{"title":"…","text":"…"}`: `title` up to 60 characters (the attachment's name), `text` up to 48 KB.
