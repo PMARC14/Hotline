@@ -1,16 +1,16 @@
 using Hotline.App.Chat;
-using System.Runtime.InteropServices;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.State;
 using Hotline.Core.Windowing;
 using Microsoft.UI.Xaml.Controls;
+using System.Runtime.InteropServices;
 using Windows.Storage.Pickers;
 
 namespace Hotline.App.Settings;
 
-/// <summary>Settings › Advanced › Support bundle: a zip for a bug report (SupportBundle says what it holds and never holds).</summary>
-public sealed partial class SettingsWindow
+internal sealed class SupportBundleControl(SettingsPageContext context, string logsDir, StateStore? state)
 {
-    private Button SupportBundleButton()
+    internal Button Create()
     {
         var create = new Button { Content = Strings.Advanced_SupportCreate };
         create.Click += async (_, _) =>
@@ -23,12 +23,12 @@ public sealed partial class SettingsWindow
                     SuggestedFileName = Path.GetFileNameWithoutExtension(SupportBundle.FileName(DateTimeOffset.Now)),
                 };
                 picker.FileTypeChoices.Add(Strings.Advanced_SupportPickerType, [".zip"]);
-                WinRT.Interop.InitializeWithWindow.Initialize(picker, WinRT.Interop.WindowNative.GetWindowHandle(this));
-                if (await picker.PickSaveFileAsync() is not { } file || _closed) return;
+                WinRT.Interop.InitializeWithWindow.Initialize(picker, context.WindowHandle);
+                if (await picker.PickSaveFileAsync() is not { } file || context.IsClosed) return;
                 create.IsEnabled = false;
                 // The report is made here: the settings change in place on this thread, never while the zip is written.
-                var report = SupportBundle.Report(SupportFacts(), _settings.Current);
-                var log = Path.Combine(_logsDir, "hotline.log");
+                var report = SupportBundle.Report(SupportFacts(), context.Settings.Current);
+                var log = Path.Combine(logsDir, "hotline.log");
                 await Task.Run(() =>
                 {
                     // Written beside the target and moved over it when complete (as the settings export does).
@@ -45,18 +45,18 @@ public sealed partial class SettingsWindow
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                     }
                 });
-                _log.Info("support bundle created");
-                if (_closed || _currentPage != "Advanced") return; // the window or page changed meanwhile
+                context.Log.Info("support bundle created");
+                if (!context.IsCurrentPage("Advanced")) return; // the window or page changed meanwhile
                 var folder = Path.GetDirectoryName(file.Path)!;
-                var done = Banner(L.F(Strings.Advanced_SupportSaved, file.Name), InfoBarSeverity.Success, announce: true);
+                var done = context.Banner(L.F(Strings.Advanced_SupportSaved, file.Name), InfoBarSeverity.Success, announce: true);
                 var open = new Button { Content = Strings.Common_OpenFolder };
                 open.Click += (_, _) => CliRunner.OpenFolder(folder);
                 done.ActionButton = open;
             }
             catch (Exception ex) // an async event handler: nothing may escape
             {
-                _log.Error("support bundle failed", ex);
-                if (!_closed && _currentPage == "Advanced") Banner(L.F(Strings.Advanced_SupportFailed, ex.Message), InfoBarSeverity.Error, announce: true);
+                context.Log.Error("support bundle failed", ex);
+                if (context.IsCurrentPage("Advanced")) context.Banner(L.F(Strings.Advanced_SupportFailed, ex.Message), InfoBarSeverity.Error, announce: true);
             }
             finally { create.IsEnabled = true; }
         };
@@ -74,12 +74,12 @@ public sealed partial class SettingsWindow
         }
         catch (InvalidOperationException) { version = "dev build"; packaged = false; }
         var problems = new List<string>();
-        if (_settings.FileError is { } fileError) problems.Add(fileError);
-        problems.AddRange(_settings.Problems);
+        if (context.Settings.FileError is { } fileError) problems.Add(fileError);
+        problems.AddRange(context.Settings.Problems);
         string toolbar;
         try
         {
-            var load = new ToolbarSession(ToolbarPath, state: _state).Load;
+            var load = new ToolbarSession(context.ToolbarPath, state: state).Load;
             var model = load.Model;
             var placed = Enum.GetValues<Quadrant>().Sum(q => model.Items(q).Count);
             toolbar = $"{placed} items placed, {model.Menu.Count} in the menu, {model.Buttons.Count} custom buttons, {model.Warnings.Count} warnings"

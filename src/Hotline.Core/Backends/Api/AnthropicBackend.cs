@@ -36,7 +36,7 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
     {
         var endpoint = ApiCommon.Endpoint(profile);
         var key = ApiCommon.Key(profile, secrets)!;
-        ApiCommon.RequireSafeTransport(profile, endpoint, key);
+        ApiRequestPolicy.RequireSafeTransport(profile, endpoint, key);
         var model = string.IsNullOrWhiteSpace(profile.Model) ? DefaultModel : profile.Model.Trim();
 
         var client = new AnthropicClient
@@ -48,8 +48,11 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
         var offered = await ToolLoop.ToolsFor(profile, tools, ct);
         var messages = Messages(conversation);
         long? input = null, output = 0; // the last request's context use (its prompt with the cache, and its answer)
-        TokenUsage? Usage() => input is { } i ? new TokenUsage((int)Math.Min(int.MaxValue, i + (output ?? 0)), null) : null;
-        for (var round = 0; ; round++)
+        int? UsedTokens() => input is { } i ? (int)Math.Min(int.MaxValue, i + (output ?? 0)) : null;
+        await foreach (var delta in ToolRoundRunner.RunAsync(tools, offered, StreamRoundAsync, UsedTokens, ct))
+            yield return delta;
+
+        async IAsyncEnumerable<ChatDelta> StreamRoundAsync(ToolRoundRunner round, [EnumeratorCancellation] CancellationToken roundCt)
         {
             var parameters = Build(messages, model, offered);
             log.Debug($"{profile.Id}: Anthropic messages ({messages.Count} messages, {offered.Count} tools, model {model}, effort {profile.Effort ?? "default"})");
@@ -58,12 +61,12 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
 
             // The raw response, for the rate-limit headers of the request this answer makes anyway.
             Anthropic.Core.StreamingHttpResponse<BetaRawMessageStreamEvent> raw;
-            try { raw = await client.WithRawResponse.Beta.Messages.CreateStreaming(parameters, ct); }
-            catch (Exception ex) when (Map(ex, key, ct) is { } mapped) { throw mapped; }
-            using var _raw = raw;
+            try { raw = await client.WithRawResponse.Beta.Messages.CreateStreaming(parameters, roundCt); }
+            catch (Exception ex) when (Map(ex, key, roundCt) is { } mapped) { throw mapped; }
+            round.KeepResponse(raw);
             if (global::Hotline.Core.Usage.HeaderLimits.Anthropic(name => raw.TryGetHeaderValues(name, out var v) ? v.FirstOrDefault() : null, DateTimeOffset.UtcNow) is { } limits)
                 yield return new ChatDelta("", Limits: limits);
-            var stream = raw.Enumerate(ct).GetAsyncEnumerator(ct);
+            var stream = raw.Enumerate(roundCt).GetAsyncEnumerator(roundCt);
             try
             {
                 while (true)
@@ -74,7 +77,7 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
                         if (!await stream.MoveNextAsync()) break;
                         ev = stream.Current;
                     }
-                    catch (Exception ex) when (Map(ex, key, ct) is { } mapped) { throw mapped; }
+                    catch (Exception ex) when (Map(ex, key, roundCt) is { } mapped) { throw mapped; }
 
                     if (ev.TryPickStart(out var begun))
                     {
@@ -123,10 +126,7 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
                 yield return ChatDelta.StatusNote(L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), stopReason));
             var toolUses = blocks.Values.Where(b => b.Type == "tool_use").ToList();
             if (stopReason != "tool_use" || toolUses.Count == 0 || offered.Count == 0)
-            {
-                if (Usage() is { } done) yield return new ChatDelta("", Usage: done);
                 yield break;
-            }
 
             // Send the assistant turn back exactly as streamed (thinking blocks keep their signatures), then the results.
             // Whitespace-only text blocks are dropped: the API rejects them ("text content blocks must contain non-whitespace text").
@@ -137,23 +137,14 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
                     .Select(b => b.ToParam()).ToList(),
             });
             var results = new List<BetaContentBlockParam>();
-            foreach (var use in toolUses)
-            {
-                yield return new ChatDelta(ToolLoop.Note(offered, use.Name));
-                var result = await ToolLoop.CallAsync(tools!, offered, use.Name, use.Json.ToString(), ct);
-                if (result.IsError) yield return new ChatDelta(ToolLoop.Failed(result));
-                results.Add(BetaToolResultBlockParam.FromRawUnchecked(Raw(new JsonObject
-                {
-                    ["type"] = "tool_result", ["tool_use_id"] = use.Id, ["content"] = ToolLoop.ResultText(result), ["is_error"] = result.IsError,
-                })));
-            }
+            await foreach (var delta in round.RunCallsAsync(toolUses, use => use.Name, use => use.Json.ToString(), AppendResult, roundCt))
+                yield return delta;
             messages.Add(new BetaMessageParam { Role = Role.User, Content = results });
-            if (round + 1 >= ToolLoop.MaxRounds)
+
+            void AppendResult(Block use, ToolResult result) => results.Add(BetaToolResultBlockParam.FromRawUnchecked(Raw(new JsonObject
             {
-                yield return new ChatDelta(ToolLoop.RoundLimitNote);
-                if (Usage() is { } done) yield return new ChatDelta("", Usage: done);
-                yield break;
-            }
+                ["type"] = "tool_result", ["tool_use_id"] = use.Id, ["content"] = ToolLoop.ResultText(result), ["is_error"] = result.IsError,
+            })));
         }
     }
 
@@ -201,15 +192,14 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
     private static List<BetaMessageParam> Messages(IReadOnlyList<ChatMessage> conversation)
     {
         var messages = new List<BetaMessageParam>();
-        foreach (var m in ApiCommon.Alternating(conversation))
+        foreach (var m in ApiRequestPolicy.PrepareConversation(conversation))
         {
-            var blocks = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = Nonempty(ApiCommon.WithTextFiles(m)) } };
-            if (m.Role == ChatRole.User)
-                foreach (var image in m.Attachments.Where(a => a.Kind == AttachmentKind.Image))
-                    blocks.Add(new BetaImageBlockParam
-                    {
-                        Source = new BetaBase64ImageSource { Data = Convert.ToBase64String(image.Data), MediaType = image.MimeType },
-                    });
+            var blocks = new List<BetaContentBlockParam> { new BetaTextBlockParam { Text = Nonempty(m.Text) } };
+            foreach (var image in m.Images)
+                blocks.Add(new BetaImageBlockParam
+                {
+                    Source = new BetaBase64ImageSource { Data = image.Base64, MediaType = image.MimeType },
+                });
             messages.Add(new BetaMessageParam { Role = m.Role == ChatRole.User ? Role.User : Role.Assistant, Content = blocks });
         }
         return messages;
@@ -245,7 +235,7 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
 
     private BackendException? Map(Exception ex, string key, CancellationToken ct)
     {
-        var detail = ApiCommon.RedactApiKey(ex.Message, key);
+        var detail = ApiRequestPolicy.RedactApiKey(ex.Message, key);
         // SDK exceptions can hold the original response, including an echoed key.
         return ex switch
         {

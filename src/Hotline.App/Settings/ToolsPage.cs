@@ -1,25 +1,85 @@
+using Hotline.App.Chat;
+using Hotline.Core.Chat;
 using Hotline.Core.State;
 using Hotline.Core.Tools;
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml;
 
 namespace Hotline.App.Settings;
 
-public sealed partial class SettingsWindow
+internal sealed class ToolsPage(SettingsPageContext context, McpToolHost? toolHost, string mcpPath, string? odrPath, StateStore? windowState)
 {
-    private void BuildToolsGrantsAndSecrets()
+    /// <summary>MCP servers (mcp.json + Windows agent registry), their status and the approval rules.</summary>
+    internal void Build(StackPanel pageHost)
     {
-        var dataDir = !string.IsNullOrEmpty(_mcpPath) ? Path.GetDirectoryName(_mcpPath) : Path.GetDirectoryName(_settingsFile);
-        if (string.IsNullOrEmpty(dataDir) || _state is not { } state) return;
-
-        BuildGrantsSection(state);
-        if (!string.IsNullOrEmpty(_mcpPath))
-            BuildSecretsSection(dataDir, state);
+        Button Link(string text, Action action) { var b = new Button { Content = text }; b.Click += (_, _) => action(); return b; }
+        pageHost.Children.Add(new TextBlock
+        {
+            Text = Strings.Tools_Intro,
+            TextWrapping = TextWrapping.Wrap, Opacity = 0.8, Margin = new Thickness(0, 0, 0, 8),
+        });
+        pageHost.Children.Add(context.Card(Strings.Tools_Servers, L.F(Strings.Tools_Servers_Desc, mcpPath),
+            new StackPanel
+            {
+                Orientation = Orientation.Horizontal, Spacing = 8,
+                Children = { Link(Strings.Tools_EditMcp, () => CliRunner.OpenInEditor(mcpPath)), Link(Strings.Common_OpenFolder, () => CliRunner.OpenFolder(Path.GetDirectoryName(mcpPath)!)) },
+            }));
+        pageHost.Children.Add(context.Card(Strings.Tools_Odr,
+            odrPath is null ? Strings.Tools_Odr_Missing : L.F(Strings.Tools_Odr_Available, odrPath),
+            null));
+        if (toolHost is not null)
+        {
+            var list = new StackPanel { Spacing = 6 };
+            void Fill()
+            {
+                list.Children.Clear();
+                if (toolHost.ConfigError is { } error)
+                    list.Children.Add(new InfoBar { IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Error, Message = error });
+                var status = toolHost.Status;
+                if (status.Count == 0)
+                    list.Children.Add(new TextBlock { Text = Strings.Tools_NoneChecked, Opacity = 0.75, TextWrapping = TextWrapping.Wrap });
+                foreach (var s in status.OrderBy(s => s.Name))
+                    list.Children.Add(context.Card(s.DisplayName, s.State switch
+                    {
+                        Hotline.Core.Tools.McpServerState.Ready => L.F(Strings.Tools_Ready, s.ToolCount),
+                        Hotline.Core.Tools.McpServerState.Failed => L.F(Strings.Tools_Failed, s.Error),
+                        Hotline.Core.Tools.McpServerState.Disabled => Strings.Tools_Disabled,
+                        _ => s.State.ToString(),
+                    }, null));
+            }
+            var check = new Button { Content = Strings.Tools_Check, Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+            check.Click += async (_, _) =>
+            {
+                check.IsEnabled = false;
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60)); // a server stuck starting can't hold the button forever
+                try
+                {
+                    toolHost.RetryFailedServers();
+                    await toolHost.GetToolsAsync(timeout.Token);
+                }
+                catch (Exception ex) { context.Log.Error("checking MCP servers failed", ex); }
+                finally { check.IsEnabled = true; Fill(); }
+            };
+            pageHost.Children.Add(check);
+            pageHost.Children.Add(list);
+            Fill();
+        }
+        BuildToolsGrantsAndSecrets(pageHost);
     }
 
-    private void BuildGrantsSection(StateStore state)
+    private void BuildToolsGrantsAndSecrets(StackPanel pageHost)
     {
-        PageHost.Children.Add(new TextBlock
+        var dataDir = !string.IsNullOrEmpty(mcpPath) ? Path.GetDirectoryName(mcpPath) : Path.GetDirectoryName(context.SettingsFile);
+        if (string.IsNullOrEmpty(dataDir) || windowState is not { } state) return;
+
+        BuildGrantsSection(pageHost, state);
+        if (!string.IsNullOrEmpty(mcpPath))
+            BuildSecretsSection(pageHost, dataDir, state);
+    }
+
+    private void BuildGrantsSection(StackPanel pageHost, StateStore state)
+    {
+        pageHost.Children.Add(new TextBlock
         {
             Text = Strings.Tools_GrantsTitle,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
@@ -55,18 +115,18 @@ public sealed partial class SettingsWindow
                     Fill();
                 };
                 var shortLaunch = grant.Launch.Length > 8 ? grant.Launch[..8] : grant.Launch;
-                list.Children.Add(Card($"{grant.Server}/{grant.Tool}", L.F(Strings.Tools_GrantDesc, grant.Server, grant.Tool, shortLaunch), revoke));
+                list.Children.Add(context.Card($"{grant.Server}/{grant.Tool}", L.F(Strings.Tools_GrantDesc, grant.Server, grant.Tool, shortLaunch), revoke));
             }
         }
 
-        PageHost.Children.Add(status);
-        PageHost.Children.Add(list);
+        pageHost.Children.Add(status);
+        pageHost.Children.Add(list);
         Fill();
     }
 
-    private void BuildSecretsSection(string dataDir, StateStore state)
+    private void BuildSecretsSection(StackPanel pageHost, string dataDir, StateStore state)
     {
-        PageHost.Children.Add(new TextBlock
+        pageHost.Children.Add(new TextBlock
         {
             Text = Strings.Tools_SecretsTitle,
             FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
@@ -78,7 +138,7 @@ public sealed partial class SettingsWindow
         void Fill()
         {
             list.Children.Clear();
-            var config = McpConfig.Load(_mcpPath);
+            var config = McpConfig.Load(mcpPath);
             if (config.Error is not null) return;
             var entries = McpSecrets.FindPlaintextEnv(config);
             if (entries.Count == 0)
@@ -93,7 +153,7 @@ public sealed partial class SettingsWindow
                 {
                     var name = await AskSecretNameAsync(entry);
                     if (name is null) return;
-                    var result = McpSecrets.MoveToLocker(dataDir, entry.Server, entry.EnvKey, name, _secrets, state);
+                    var result = McpSecrets.MoveToLocker(dataDir, entry.Server, entry.EnvKey, name, context.Secrets, state);
                     if (!result.Succeeded)
                     {
                         feedback.Severity = result.Status == McpMoveStatus.ChangedNothingMoved ? InfoBarSeverity.Warning : InfoBarSeverity.Error;
@@ -107,12 +167,12 @@ public sealed partial class SettingsWindow
                     feedback.IsOpen = true;
                     Fill();
                 };
-                list.Children.Add(Card($"{entry.Server} › {entry.EnvKey}", L.F(Strings.Tools_EnvPlaintextDesc, entry.Server, entry.EnvKey), move));
+                list.Children.Add(context.Card($"{entry.Server} › {entry.EnvKey}", L.F(Strings.Tools_EnvPlaintextDesc, entry.Server, entry.EnvKey), move));
             }
         }
 
-        PageHost.Children.Add(feedback);
-        PageHost.Children.Add(list);
+        pageHost.Children.Add(feedback);
+        pageHost.Children.Add(list);
         Fill();
     }
 
@@ -150,13 +210,13 @@ public sealed partial class SettingsWindow
             }
             dialog.IsPrimaryButtonEnabled = true;
             var exists = false;
-            try { exists = _secrets.Get(McpSecrets.LockerKey(candidate)) is not null; } catch (Exception) { /* treat unreadable check cleanly */ }
+            try { exists = context.Secrets.Get(McpSecrets.LockerKey(candidate)) is not null; } catch (Exception) { /* treat unreadable check cleanly */ }
             hint.Text = exists ? Strings.Tools_SecretOverwriteWarn : "";
             hint.Visibility = exists ? Visibility.Visible : Visibility.Collapsed;
         }
 
         nameBox.TextChanged += (_, _) => Validate();
         Validate();
-        return await ShowDialogAsync(dialog) == ContentDialogResult.Primary ? nameBox.Text.Trim() : null;
+        return await context.ShowDialogAsync(dialog) == ContentDialogResult.Primary ? nameBox.Text.Trim() : null;
     }
 }

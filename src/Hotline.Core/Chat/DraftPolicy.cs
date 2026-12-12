@@ -1,0 +1,45 @@
+using Hotline.Core.Text.Localization;
+
+namespace Hotline.Core.Chat;
+
+/// <summary>Tracks the composer draft and checks whether a prepared send can use it.</summary>
+public sealed class DraftPolicy
+{
+    public enum PreparationResult { Ready, DestinationChanged, Stopped, Busy }
+
+    public bool Preparing { get; set; }
+    public string? EditTarget { get; set; }
+    public bool IsEditing => EditTarget is not null;
+
+    public bool HasDraft(string text, bool hasAttachments, bool voiceActive) =>
+        AppActionRouting.HasDraft(text, hasAttachments, voiceActive, Preparing, IsEditing);
+
+    public bool CanChangeTurns(bool busy, bool transcriptRestored) => !busy && !Preparing && transcriptRestored;
+
+    public string? EditTargetForSend(bool fromBox) => fromBox ? EditTarget : null;
+
+    public bool HasSameEditTarget(bool fromBox, string? sentEditTarget) => !fromBox || EditTarget == sentEditTarget;
+
+    // Keep anything typed while OCR ran.
+    public static bool ShouldClearText(bool fromBox, string sentText, string currentText) => fromBox && sentText == currentText;
+
+    public static bool TakesImages(BackendCapabilities? capabilities) => capabilities?.Images ?? true;
+
+    internal static bool CanAccept(IReadOnlyList<Attachment> attachments, IChatBackend? backend, out string? reason)
+    {
+        reason = null;
+        if (backend is null) return true; // SendAsync reports the missing backend
+        if (!backend.Capabilities.Images && attachments.Any(a => a.Kind == AttachmentKind.Image))
+            reason = L.F(Strings.Chat_NoImages, backend.DisplayName);
+        else if (!backend.Capabilities.TextFiles && attachments.Any(a => a.Kind == AttachmentKind.Text))
+            reason = L.F(Strings.Chat_NoFiles, backend.DisplayName);
+        return reason is null;
+    }
+
+    public static PreparationResult CheckPreparation(long destination, long currentDestination, bool prepared, bool busy)
+    {
+        if (destination != currentDestination) return PreparationResult.DestinationChanged;
+        if (!prepared) return PreparationResult.Stopped;
+        return busy ? PreparationResult.Busy : PreparationResult.Ready;
+    }
+}

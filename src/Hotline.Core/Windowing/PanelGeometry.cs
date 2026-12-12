@@ -6,7 +6,7 @@ namespace Hotline.Core.Windowing;
 
 /// <summary>
 /// Where the panel is and how big: placement on open, the pinned session spot, height from the content (with the slide), the
-/// chat's direction, user drags, display changes and WM_DPICHANGED. Moved out of PopupWindow unchanged; the window and the
+/// chat's direction, user drags, display changes and WM_DPICHANGED. The window and the
 /// monitors are reached only through <see cref="IPanelWindow"/> and <see cref="IMonitors"/>, so the order of these steps is
 /// tested in Core. Not thread-safe: the App calls it on the UI thread.
 /// </summary>
@@ -18,6 +18,8 @@ public sealed class PanelGeometry
     private readonly IPlacementSource _source;
     private readonly FileLog _log;
     private readonly StateStore? _state;
+    private readonly PanelAnimation _animation;
+    private readonly PanelDragSession _drag;
     private EffectivePanelSpot _resolvedSpot;
     private PanelLayoutSettings? _lastLayout;
     private bool _displayRecoveryHeld;
@@ -38,6 +40,8 @@ public sealed class PanelGeometry
         _source = source;
         _log = log;
         _state = state;
+        _animation = new PanelAnimation(window);
+        _drag = new PanelDragSession(window, monitors, settings, log);
         _resolvedSpot = PanelSpotPolicy.Resolve(_state, _settings);
     }
 
@@ -51,7 +55,7 @@ public sealed class PanelGeometry
     {
         EndOffscreen();
         _offscreenRun = new CancellationTokenSource();
-        _currentRect = null;
+        _animation.CurrentRect = null;
         return _offscreenRun.Token;
     }
 
@@ -101,8 +105,7 @@ public sealed class PanelGeometry
     /// <summary>The panel closed: a moved spot is kept only while pinned (and not forgotten); held work is dropped.</summary>
     public void Hidden(bool pinned)
     {
-        if (!pinned || _forgetOnHide) _session = null; // moved but not pinned (or forgotten): the next open uses the default
-        _forgetOnHide = false;
+        _drag.Hidden(pinned);
         Context = null;
         _displayRecoveryHeld = false;
         _placementHeld = false;
@@ -125,8 +128,8 @@ public sealed class PanelGeometry
     /// <summary>A flyout opened: the window keeps its size until the last hold ends (see PopupWindow.HoldResize).</summary>
     public void BeginHold()
     {
-        if (++_resizeHolds != 1 || !_animating) return;
-        StopAnimation();
+        if (++_resizeHolds != 1 || !_animation.IsAnimating) return;
+        _animation.Stop();
         _resizeHeld = true;
     }
 
@@ -155,7 +158,7 @@ public sealed class PanelGeometry
     public void RecoverDisplay()
     {
         if (!_window.IsVisible || Offscreen || _bar.Width == 0) { _displayRecoveryHeld = false; return; }
-        if (_resizeHolds > 0 || _dragging) { _displayRecoveryHeld = true; return; }
+        if (_resizeHolds > 0 || _drag.IsDragging) { _displayRecoveryHeld = true; return; }
         _displayRecoveryHeld = false;
         var monitor = _window.Monitor;
         if (_window.DisplayWork is not { } work) return;
@@ -163,13 +166,13 @@ public sealed class PanelGeometry
         if (_displayMonitor == monitor && _work == work && Math.Abs(_scale - scale) < 0.001) return;
         _log.Info($"display change: {_scale} -> {scale}, window {WindowRect}");
         _displayMonitor = monitor;
-        StopAnimation();
-        var result = PanelDisplayRecovery.Calculate(_work, work, _scale, scale, WindowRect, _bar, _fixedPx, _growUp);
-        (_work, _scale, _bar, _fixedPx) = (work, scale, result.Bar, result.FixedHeight);
+        _animation.Stop();
+        var result = PanelDisplayRecovery.Calculate(_work, work, _scale, scale, WindowRect, _bar, _drag.FixedHeight, _growUp);
+        (_work, _scale, _bar, _drag.FixedHeight) = (work, scale, result.Bar, result.FixedHeight);
         _downTop = _growUp ? null : result.Rect.Y;
-        _currentRect = _targetRect = result.Rect;
-        MoveTo(result.Rect);
-        if (_session is not null) _session = new SessionSpot(_bar, _work, _scale, _fixedPx, _fixedWidth);
+        _animation.TargetRect = result.Rect;
+        _animation.MoveTo(result.Rect);
+        _drag.RecoverSpot(_bar, _work, _scale);
         ApplyHeight();
     }
 
@@ -181,7 +184,7 @@ public sealed class PanelGeometry
     public RectI? AnswerDpiChange(uint dpi, RectI proposal)
     {
         if (Offscreen) return null; // the self-test window parked at -32000: Windows' rect stands
-        var answer = PanelDisplayRecovery.RectForDpiChange(_scale, dpi, _currentRect, proposal, _dragging);
+        var answer = PanelDisplayRecovery.RectForDpiChange(_scale, dpi, _animation.CurrentRect, proposal, _drag.IsDragging);
         if (answer == proposal) return null;
         _log.Info($"place: DPI change to {dpi}: keeping {answer} (Windows proposed {proposal})");
         return answer;
@@ -189,8 +192,6 @@ public sealed class PanelGeometry
 
     // ---- height -------------------------------------------------------------------------------
 
-    private RectI _targetRect;
-    private RectI? _currentRect;
     private bool _conversation;
 
     /// <summary>
@@ -203,93 +204,45 @@ public sealed class PanelGeometry
     {
         if (Offscreen) return; // never move the off-screen self-test window onto a monitor
         if (_resizeHolds > 0 && !force) { _resizeHeld = true; return; } // a flyout is open: see HoldResize
-        if (_bar.Width == 0 || _dragging) return;
+        if (_bar.Width == 0 || _drag.IsDragging) return;
         _resizeHeld = false; // this resize settles any held one
         var maxPx = MaxPx;
         var bar = _growUp ? _bar : DownBar;
         // Before the first layout pass there is no measured content yet: keep a sane minimum instead of 0 px.
         var contentPx = (int)Math.Ceiling(Math.Max(_contentDip, MinContentDip) * _scale) + FramePx;
-        if (_fixedPx is { } fixedPx) contentPx = fixedPx; // resized by hand: that height until the next open
+        if (_drag.FixedHeight is { } fixedPx) contentPx = fixedPx; // resized by hand: that height until the next open
         else if (GrowMode == GrowMode.Grow)
         {
             // The floor is the bar's real height in both directions (growing up, _bar.Height is window.minHeight, 0 by
             // default, which made the first "halfway" step max/2 up but bar + (max - bar)/2 down).
             var floorPx = BarPx;
-            var previous = _targetRect.Height > 0 ? _targetRect.Height : floorPx;
+            var previous = _animation.TargetRect.Height > 0 ? _animation.TargetRect.Height : floorPx;
             contentPx = PopupGeometry.TwoStep(previous, contentPx, floorPx, Math.Max(floorPx, maxPx), _conversation);
         }
         // Full height only during a conversation and not over a size set by hand (see PopupGeometry.FullHeight).
-        var manual = _fixedPx is not null;
-        _targetRect = _growUp ? PopupGeometry.GrowUp(bar, contentPx, maxPx, _work, GrowMode, _conversation, manual)
+        var manual = _drag.FixedHeight is not null;
+        var target = _growUp ? PopupGeometry.GrowUp(bar, contentPx, maxPx, _work, GrowMode, _conversation, manual)
             : PopupGeometry.GrowDown(bar, contentPx, maxPx, _work, GrowMode, _conversation, manual);
         // Once a chat has started the panel may also widen (window.chatWidth*), around its centre: the same resize as the height's,
         // never a separate one. Shrinking back is the same call without a conversation.
-        if (_conversation && ChatWidthPx is { } widePx) _targetRect = PopupGeometry.GrowWidth(_targetRect, widePx, _work);
-        _widthGrown = _targetRect.Width > bar.Width;
-        // During a chat the panel slides to its new height; anything else (no message yet, a new chat, placing) moves at once.
-        // The bar's edge stays put: the bottom when growing up, the top when growing down.
-        if (!force && _conversation && GrowMode == GrowMode.Grow && _window.IsVisible && _currentRect is { } current
-            && current.Width == _targetRect.Width
-            && (_growUp ? current.Y + current.Height == _targetRect.Y + _targetRect.Height : current.Y == _targetRect.Y))
-        {
-            if (current == _targetRect || _animating) return; // already there, or the running slide retargets next frame
-            _animating = true;
-            _animatedHeight = current.Height;
-            _window.StartFrames();
-            return;
-        }
-        StopAnimation();
-        if (force || _currentRect != _targetRect) MoveTo(_targetRect); // force: placing it anew (the window may have been moved)
+        if (_conversation && ChatWidthPx is { } widePx) target = PopupGeometry.GrowWidth(target, widePx, _work);
+        _widthGrown = target.Width > bar.Width;
+        _animation.ResizeTo(target, force, !force && _conversation && GrowMode == GrowMode.Grow, _growUp);
     }
 
     /// <summary>The panel is wider than the bar it opened at (the chat width): a move then keeps the start width as the bar's.</summary>
     private bool _widthGrown;
 
     /// <summary>The chat width in real pixels, or null when disabled, the width was resized by hand, or no wider than the opening width.</summary>
-    private int? ChatWidthPx => _fixedWidth || _settings.ChatWidth is null ? null
+    private int? ChatWidthPx => _drag.FixedWidth || _settings.ChatWidth is null ? null
         : PanelWidth.ResolvePixels(_settings, _work.Width, _scale, chat: true) is var width && width > _bar.Width ? width : null;
 
-    private bool _animating;
-    private double _animatedHeight;
-
     /// <summary>A height slide is running (the content may be taller than the window for a moment).</summary>
-    public bool IsAnimating => _animating;
+    public bool IsAnimating => _animation.IsAnimating;
 
-    private void StopAnimation()
-    {
-        if (!_animating) return;
-        _animating = false;
-        _window.StopFrames();
-    }
-
-    /// <summary>
-    /// One display frame of a slide: exponential ease toward the target height (time constant ~70 ms, frame-rate
-    /// independent), bottom edge fixed. Runs on the compositor's frame clock so steps line up with screen refreshes.
-    /// </summary>
+    /// <summary>Advances a height slide on the compositor's frame clock.</summary>
     /// <param name="seconds">Since the slide started or the last frame.</param>
-    public void OnFrame(double seconds)
-    {
-        if (!_animating) return;
-        var dt = Math.Clamp(seconds, 0.001, 0.1);
-        if (!_window.IsVisible) { StopAnimation(); return; }
-        var target = _targetRect.Height;
-        _animatedHeight += (target - _animatedHeight) * (1 - Math.Exp(-dt / 0.07));
-        if (Math.Abs(target - _animatedHeight) < 0.75)
-        {
-            StopAnimation();
-            MoveTo(_targetRect);
-            return;
-        }
-        var height = (int)Math.Round(_animatedHeight);
-        if (_currentRect is { } current && current.Height == height) return; // sub-pixel step: nothing to move yet
-        MoveTo(_growUp ? _targetRect with { Y = _targetRect.Y + _targetRect.Height - height, Height = height } : _targetRect with { Height = height });
-    }
-
-    private void MoveTo(RectI r)
-    {
-        _currentRect = r;
-        _window.MoveAndResize(r);
-    }
+    public void OnFrame(double seconds) => _animation.OnFrame(seconds, _growUp);
 
     /// <summary>The least content height (DIPs) assumed before the first layout pass: the panel's own top and bottom padding plus one control row.</summary>
     private double MinContentDip => _window.PaddingDip + 48;
@@ -310,7 +263,7 @@ public sealed class PanelGeometry
     public int NeededClientPx => Math.Min((int)Math.Ceiling(Math.Max(_contentDip, MinContentDip) * _scale), MaxPx - FramePx);
 
     /// <summary>The height was set by hand this opening (content no longer sizes the panel).</summary>
-    public bool IsHandSized => _fixedPx is not null;
+    public bool IsHandSized => _drag.FixedHeight is not null;
 
     /// <summary>
     /// The bar's rectangle: its bottom edge is the placement line in both directions, kept inside the work area (a line
@@ -326,16 +279,8 @@ public sealed class PanelGeometry
         ? BarPx + (int)Math.Round(chat * _scale)
         : (int)Math.Round(_work.Height * _settings.MaxHeightPercent / 100.0));
 
-    /// <summary>The spot the panel was moved/resized to this session; reused only while pinned (never saved).</summary>
-    private sealed record SessionSpot(RectI Bar, RectI Work, double Scale, int? FixedPx, bool FixedWidth);
-    private SessionSpot? _session;
-    /// <summary>A resize fixes the panel's height for this opening (content no longer resizes it).</summary>
-    private int? _fixedPx;
-    /// <summary>A resize by hand changed the panel's width this opening: it then keeps that width (no chat width over it), like a hand height.</summary>
-    private bool _fixedWidth;
-
     /// <summary>A moved spot is kept for this session (used while pinned).</summary>
-    public bool HasSessionSpot => _session is not null;
+    public bool HasSessionSpot => _drag.Spot is not null;
 
     // ---- user drags (Chat/PanelGrips) ---------------------------------------------------------
 
@@ -346,21 +291,20 @@ public sealed class PanelGeometry
     public int MinDragWidthPx => PanelWidth.MinimumPixels(_settings, _scale);
     /// <summary>A resize may go down to the bar alone (the panel as it first opens).</summary>
     public int MinDragHeightPx => PanelPlacement.MinResizeHeight(BarPx);
-    private bool _dragging;
 
     public void BeginUserDrag()
     {
-        _dragging = true;
-        StopAnimation();
+        _drag.Begin();
+        _animation.Stop();
     }
 
     public void DragMoveTo(int x, int y)
     {
         _window.Move(x, y);
-        _currentRect = WindowRect;
+        _animation.CurrentRect = WindowRect;
     }
 
-    public void DragResizeTo(RectI r) => MoveTo(r);
+    public void DragResizeTo(RectI r) => _animation.MoveTo(r);
 
     /// <summary>
     /// The drag ended: the window is pulled inside the monitor it's on, the bar line follows it (the bar's bottom edge),
@@ -368,25 +312,18 @@ public sealed class PanelGeometry
     /// </summary>
     public void EndUserDrag(bool resized, bool widthChanged = false)
     {
-        _dragging = false;
-        if (Offscreen) return;
-        var rect = WindowRect;
-        if (_monitors.AtRect(rect, nearest: true) is not { } m) return;
+        if (_drag.End(Offscreen) is not { } drop) return;
+        var (rect, m) = drop;
         var oldScale = _scale;
         (_work, _scale) = (m.Work, m.Scale); // the monitor it's pulled onto decides the scale
-        if (_fixedPx is { } kept && !resized && Math.Abs(m.Scale - oldScale) > 0.001) _fixedPx = (int)Math.Round(kept * m.Scale / oldScale);
-        rect = PanelPlacement.Clamp(rect, _work);
-        if (resized) _fixedPx = rect.Height;
-        if (widthChanged) _fixedWidth = true;
-        var h = (int)Math.Round(_settings.MinHeight * _scale);
-        // A move or height drag of a panel widened for a chat keeps the bar's own width (centred), so it shrinks back to it later.
-        var (barX, barW) = !widthChanged && _widthGrown && _bar.Width < rect.Width ? (rect.X + (rect.Width - _bar.Width) / 2, _bar.Width) : (rect.X, rect.Width);
-        _bar = new RectI(barX, rect.Y, barW, h); // BarPx below reads this monitor's bar height
+        rect = _drag.ClampDrop(rect, m, oldScale, resized, widthChanged);
+        var bar = _drag.DropBar(rect, _bar.Width, _scale, _widthGrown, widthChanged);
+        _bar = bar; // BarPx below reads this monitor's bar height
         // The bar line where the window now shows its bar: at the bottom when growing up, at the top when growing down.
         void BarAt(bool up)
         {
             var line = up ? rect.Y + rect.Height : rect.Y + Math.Min(BarPx, rect.Height);
-            _bar = new RectI(barX, line - h, barW, h);
+            _bar = bar with { Y = line - bar.Height };
         }
         BarAt(_growUp);
         var wasUp = _growUp;
@@ -397,8 +334,7 @@ public sealed class PanelGeometry
             BarAt(_growUp);
             _downTop = _growUp ? null : rect.Y;
         }
-        _session = new SessionSpot(_bar, _work, _scale, _fixedPx, _fixedWidth);
-        _forgetOnHide = false; // moved again: this is the spot now
+        _drag.RecordDrop(_bar, _work, _scale);
         _displayMonitor = m.Handle;
         _displayRecoveryHeld = false; // drag completion rebuilt geometry using the surviving display
         ApplyHeight(force: true);
@@ -407,27 +343,17 @@ public sealed class PanelGeometry
     /// <summary>Back to the saved default spot and size now (the grip's menu).</summary>
     public void BackToDefaultSpot()
     {
-        _session = null;
-        _fixedPx = null;
-        _fixedWidth = false;
+        _drag.BackToDefault();
         RequestPlacement();
     }
 
     /// <summary>What "Save as default" writes to state.json: anchor, width and chat height in scaled pixels, each over its settings.json value.</summary>
-    public PanelSpot CurrentSpot() => PanelSpotPolicy.BuildSaveSpot(_bar, _work, _scale, _fixedPx, BarPx, _settings, _state);
+    public PanelSpot CurrentSpot() => PanelSpotPolicy.BuildSaveSpot(_bar, _work, _scale, _drag.FixedHeight, BarPx, _settings, _state);
 
     public void RefreshSavedSpot() => _resolvedSpot = PanelSpotPolicy.Resolve(_state, _settings);
 
     /// <summary>The panel goes back to its saved default on the next open (unpinned, clicked into another app).</summary>
-    public void ForgetSessionSpot()
-    {
-        if (_session is null) return;
-        // Open: it stays where it is until it closes (a settings change while open must not move it); then forgotten.
-        if (_window.IsVisible) _forgetOnHide = true; else _session = null;
-        _log.Info("pinned spot forgotten: the next open uses the default");
-    }
-
-    private bool _forgetOnHide;
+    public void ForgetSessionSpot() => _drag.ForgetSpot();
 
     /// <summary>Picks the chat's direction for the current bar and lays the panel out for it.</summary>
     private void ChooseDirection()
@@ -452,12 +378,11 @@ public sealed class PanelGeometry
         _placementHeld = false;
         // A moved spot: kept across closes only while pinned (Hidden drops it otherwise), and kept while open, so a
         // settings change (a model picked in the bar) doesn't snap a moved panel back to its default spot.
-        if (_session is { } spot && _monitors.AtRect(spot.Work, nearest: false) is { } still)
+        if (_drag.Spot is { } spot && _monitors.AtRect(spot.Work, nearest: false) is { } still)
         {
             // The same spot (pulled inside its monitor again, in case its work area changed).
             (_work, _scale) = (still.Work, still.Scale);
-            _fixedPx = spot.FixedPx is { } f ? (int)Math.Round(f * still.Scale / spot.Scale) : null;
-            _fixedWidth = spot.FixedWidth;
+            _drag.RestoreSize(spot, still.Scale);
             _bar = PanelPlacement.Clamp(PanelPlacement.Rescale(spot.Bar, spot.Scale, still.Scale), still.Work);
             ChooseDirection();
             _log.Info($"place: pinned spot {_bar} on {still.Device} scale={still.Scale} up={_growUp}");
@@ -465,8 +390,7 @@ public sealed class PanelGeometry
             _displayMonitor = _window.Monitor;
             return;
         }
-        _fixedPx = null;
-        _fixedWidth = false;
+        _drag.ClearFixedSize();
         _resolvedSpot = PanelSpotPolicy.Resolve(_state, _settings);
         var (home, how) = HomeMonitor();
         var (work, scale) = (home.Work, home.Scale);

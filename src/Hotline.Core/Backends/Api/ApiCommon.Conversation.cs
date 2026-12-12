@@ -1,4 +1,3 @@
-using System.Text;
 using Hotline.Core.Chat;
 
 namespace Hotline.Core.Backends.Api;
@@ -27,13 +26,5 @@ public static partial class ApiCommon
         return result;
     }
 
-    public static string WithTextFiles(ChatMessage m)
-    {
-        var files = m.Attachments.Where(a => a.Kind == AttachmentKind.Text).ToList();
-        if (files.Count == 0) return m.Text;
-        var sb = new StringBuilder();
-        foreach (var f in files) sb.Append(AttachedFileText.Wrap(f.Name, f.AsText()));
-        sb.Append(m.Text.Length > 0 ? m.Text : "Please look at the attachment(s).");
-        return sb.ToString();
-    }
+    public static string WithTextFiles(ChatMessage m) => ApiRequestPolicy.WithTextFiles(m);
 }

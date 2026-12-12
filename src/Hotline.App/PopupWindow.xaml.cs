@@ -4,15 +4,12 @@ using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 using Microsoft.UI;
-using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 using Windows.System;
-using Windows.UI.Core;
-using WindowActivatedEventArgs = Microsoft.UI.Xaml.WindowActivatedEventArgs;
 
 namespace Hotline.App;
 
@@ -25,13 +22,18 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     private readonly FileLog _log;
     private readonly ForegroundWindowTracker _foreground;
     private readonly PanelDisplayObserver _displayObserver;
-    private int _modal;
+    private readonly PopupFocusCoordinator _focus;
+    private readonly PopupVisibilityMonitor _visibility;
     /// <summary>Placement, size, the session spot, drags and display changes (Core; see <see cref="PanelGeometry"/>).</summary>
     private readonly PanelGeometry _geometry;
 
     public nint Hwnd { get; }
     /// <summary>The window the user was in before the popup appeared (target for monitor choice and capture).</summary>
-    public nint PreviousForeground { get; private set; }
+    public nint PreviousForeground
+    {
+        get => _focus.PreviousForeground;
+        private set => _focus.PreviousForeground = value;
+    }
     /// <summary>Pinned: stays open when it loses focus (so files can be dragged in from Explorer).</summary>
     public bool Pinned { get; set; }
 
@@ -47,7 +49,8 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         _guard = guard;
         _log = log;
         _foreground = foreground ?? new ForegroundWindowTracker(log);
-        _foreground.ForegroundChanged += OnForegroundChanged;
+        _focus = new PopupFocusCoordinator(this, settings, _foreground, log);
+        _foreground.ForegroundChanged += _focus.OnForegroundChanged;
         InitializeComponent();
         Input.TextCompositionStarted += (_, _) => IsComposing = true;
         Input.TextCompositionEnded += (_, _) => IsComposing = false;
@@ -67,7 +70,8 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         presenter.SetBorderAndTitleBar(hasBorder: true, hasTitleBar: false);
         AppWindow.SetPresenter(presenter);
         AppWindow.IsShownInSwitchers = false;
-        AppWindow.Changed += OnAppWindowChanged;
+        _visibility = new PopupVisibilityMonitor(this, _geometry, _foreground, _focus, log);
+        AppWindow.Changed += _visibility.OnAppWindowChanged;
         AppWindow.SetIcon("Assets\\Hotline.ico");
         AppWindow.Closing += (_, e) => { e.Cancel = true; HidePopup(); };
 
@@ -77,7 +81,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         _displayObserver = new PanelDisplayObserver(Root, DispatcherQueue, RecoverDisplay);
         Closed += (_, _) => _displayObserver.Dispose();
 
-        Activated += OnActivated;
+        Activated += _focus.OnActivated;
         _scrollbarHide = DispatcherQueue.CreateTimer();
         _scrollbarHide.Interval = TimeSpan.FromMilliseconds(1200);
         _scrollbarHide.Tick += (_, _) =>
@@ -172,10 +176,13 @@ public sealed partial class PopupWindow : Window, IPlacementSource
 
     public event Action? ToolbarChanged;
 
-    public bool IsShown => AppWindow.IsVisible;
+    public bool IsShown => _visibility.IsShown;
 
     /// <summary>Shown where someone can see it (not parked off screen for a self-test).</summary>
-    public bool IsOnScreen => AppWindow.IsVisible && !_geometry.Offscreen;
+    public bool IsOnScreen => _visibility.IsOnScreen;
+
+    internal bool ShownOnScreen => _visibility.ShownOnScreen;
+    internal bool HasSessionSpot => _geometry.HasSessionSpot;
 
     /// <summary>On screen and the window in front: what a screen reader is reading.</summary>
     public bool IsInFront => IsOnScreen && Native.GetForegroundWindow() == Hwnd;
@@ -229,130 +236,26 @@ public sealed partial class PopupWindow : Window, IPlacementSource
             catch (Exception ex) { _log.Error("before-show step failed", ex); }
         }
 
-        if (_geometry.Offscreen)
-        {
-            // A self-test that never finished (it once hung in its OCR step) must not keep the panel parked off-screen:
-            // every later open "showed" it at -32000 and nothing appeared.
-            _log.Error("opening while the off-screen self-test still held the panel; ending it");
-            _geometry.EndOffscreen();
-        }
-        // Windows can leave the panel minimized (see OnAppWindowChanged): restore it before it is placed.
-        if (Native.IsIconic(Hwnd) && AppWindow.Presenter is OverlappedPresenter minimized) minimized.Restore();
+        _visibility.PrepareToShow();
         // Already open (a tap action other than toggle, the key pressed again) or back from the file picker: it stays where it
         // is; placing it again could move an open chat to the monitor the mouse is on now.
         if (context is not null) _geometry.Place(context);
-        _shownAtMs = Environment.TickCount64;
-        _reclaimed = 0;
-        _shows++;
-        _open = true;
+        _focus.NoteShown();
         Activate();
         if (!Native.ForceForeground(Hwnd)) _log.Error("could not take foreground; typing goes elsewhere until the panel is clicked");
         Shown?.Invoke();
         if (!wasShown) PlayOpenClose?.Invoke(true);
-        CheckShown();
+        _visibility.CheckShown();
     }
-
-    private int _showCheck;
-
-    /// <summary>
-    /// After a Modern Standby wake the panel can toggle "open" without appearing. Half a second after each open: if Windows
-    /// says it's hidden or cloaked, or no frame was drawn, log what was seen and show it once more.
-    /// </summary>
-    private void CheckShown()
-    {
-        var check = ++_showCheck;
-        var drawn = false;
-        void OnFrame(object? s, object e) { drawn = true; Microsoft.UI.Xaml.Media.CompositionTarget.Rendering -= OnFrame; }
-        Microsoft.UI.Xaml.Media.CompositionTarget.Rendering += OnFrame;
-        var timer = DispatcherQueue.CreateTimer();
-        timer.Interval = TimeSpan.FromMilliseconds(500);
-        timer.IsRepeating = false;
-        timer.Tick += (_, _) =>
-        {
-            Microsoft.UI.Xaml.Media.CompositionTarget.Rendering -= OnFrame;
-            if (check != _showCheck || !AppWindow.IsVisible || _geometry.Offscreen) return; // closed or reopened since
-            var visible = Native.IsWindowVisible(Hwnd);
-            var cloaked = Native.DwmGetWindowAttributeInt(Hwnd, Native.DWMWA_CLOAKED, out var c, sizeof(int)) == 0 && c != 0;
-            var p = AppWindow.Position;
-            var state = $"visible={visible} cloaked={cloaked} drawn={drawn} at {p.X},{p.Y} {AppWindow.Size.Width}x{AppWindow.Size.Height}";
-            if (cloaked) _log.Info($"panel open but cloaked ({state})"); // e.g. another virtual desktop: leave it
-            // The content must fit the client area (the window frame counts, or the bottom and the move grip are cut off).
-            var needPx = _geometry.NeededClientPx;
-            if (!_geometry.IsHandSized && !_geometry.IsAnimating && AppWindow.ClientSize.Height > 0 && AppWindow.ClientSize.Height + 1 < needPx)
-                _log.Error($"panel content cut off: client {AppWindow.ClientSize.Height} px < content {needPx} px");
-            if (visible && drawn) return;
-            _log.Error($"panel opened but isn't on screen ({state}); showing it again");
-            var modal = Modal(); // the brief hide isn't the user clicking away
-            AppWindow.Hide();
-            AppWindow.Show(activateWindow: true);
-            Native.ForceForeground(Hwnd);
-            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, modal.Dispose);
-        };
-        timer.Start();
-    }
-
-    /// <summary>On screen for the user: visible, not minimized, not parked off-screen by the self-test.</summary>
-    private bool ShownOnScreen => AppWindow.IsVisible && !Native.IsIconic(Hwnd) && !_geometry.Offscreen;
-
-    /// <summary>
-    /// Explorer minimizes and restores the app that owns the Copilot key around key presses; minimizing a hidden window
-    /// shows it minimized, and Hotline then took it for open (the next press "closed" it and nothing appeared). A minimized
-    /// panel is a closed one: hide it (an open one closes the normal way).
-    /// </summary>
-    private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
-    {
-        if (!Native.IsIconic(Hwnd) || !AppWindow.IsVisible) return;
-        _log.Info($"Windows minimized the panel ({(_open ? "open" : "closed")}); hiding it");
-        if (_open) HidePopup();
-        else using (_foreground.Suppress()) AppWindow.Hide();
-    }
-
-    private long _shownAtMs;
-    /// <summary>Between a show and a hide (AppWindow.IsVisible can lag behind a hide that is under way).</summary>
-    private bool _open;
-    private int _reclaimed;
-    private int _shows;
-    private long _consoleReclaimLaunch = long.MinValue;
 
     /// <summary>Self-test only: shows the panel far outside every monitor, without activation or focus, so the
     /// conversation is really drawn (composition) without the user seeing anything.</summary>
-    public CancellationToken ShowOffscreen()
-    {
-        var run = _geometry.ParkOffscreen(); // no on-screen rect is current until the next placement
-        try
-        {
-            // A realistic panel size for the primary monitor's scale (a fixed pixel size can be narrower than the button row).
-            // Windows gives a window at (-32000, -32000) the scale of the monitor nearest it (not always the primary one).
-            AppWindow.Move(new PointInt32(-32000, -32000));
-            var size = (int)Math.Round(720 * OffscreenScale);
-            AppWindow.MoveAndResize(new RectInt32(-32000, -32000, size, size));
-            AppWindow.Show(activateWindow: false);
-            return run;
-        }
-        catch
-        {
-            if (!run.IsCancellationRequested) EndOffscreen();
-            throw;
-        }
-    }
-
-    /// <summary>The scale of the monitor the off-screen window belongs to (its own DPI).</summary>
-    private double OffscreenScale => Native.GetDpiForWindow(Hwnd) is var dpi and > 0 ? dpi / 96.0 : 1.0;
+    public CancellationToken ShowOffscreen() => _visibility.ShowOffscreen();
 
     /// <summary>Self-test only: the off-screen panel at another width (DIPs at the primary monitor's scale).</summary>
-    public void ResizeOffscreen(int widthDip)
-    {
-        if (!_geometry.Offscreen) return;
-        var scale = OffscreenScale;
-        AppWindow.Resize(new SizeInt32((int)Math.Round(widthDip * scale), (int)Math.Round(720 * scale)));
-    }
+    public void ResizeOffscreen(int widthDip) => _visibility.ResizeOffscreen(widthDip);
 
-    public void EndOffscreen()
-    {
-        if (!_geometry.Offscreen) return; // a real open already ended it: never hide the panel the user is looking at
-        try { AppWindow.Hide(); }
-        finally { _geometry.EndOffscreen(); }
-    }
+    public void EndOffscreen() => _visibility.EndOffscreen();
 
     /// <summary>Plays the open (true) or close (false) sound; only for a real open or close, never a re-show.</summary>
     public Action<bool>? PlayOpenClose { get; set; }
@@ -363,37 +266,18 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     public void HidePopup()
     {
         if (!AppWindow.IsVisible) return;
-        _open = false;
+        _focus.NoteHidden();
         Hiding?.Invoke(); // a move ended by the close is part of this open: the pinned/forgotten decision below covers it
         var location = _geometry.Context?.UserLocation ?? 0; // the desktop or taskbar this open came from (Hidden clears it)
         PlayOpenClose?.Invoke(false);
         _geometry.Hidden(Pinned); // moved but not pinned (or forgotten): the next open uses the default
-        // Closed while the panel (or the Copilot key's focus frame, 26H2) has focus: no window would have focus afterwards,
-        // the rest of the key press would go nowhere (Windows' warning sound), and Windows would pick some window, maybe on
-        // another monitor, which isn't the user moving. Hide without tracking that, then give focus back to where the panel
-        // was opened from: the desktop or taskbar the user clicked, else the app it opened over. A close because the user
-        // clicked elsewhere leaves focus there.
-        var fg = Native.GetForegroundWindow();
-        var fgClass = fg == 0 ? "" : Native.ClassNameOf(fg);
-        var giveBack = ForegroundWindowPolicy.GivesFocusBackOnClose(fg == Hwnd, fgClass);
-        using (_foreground.Suppress()) AppWindow.Hide();
-        if (giveBack)
-        {
-            var prev = _foreground.RevalidateShowTarget(PreviousForeground);
-            PreviousForeground = prev;
-            var back = location != 0 && Native.IsWindow(location) ? location : prev;
-            if (back != 0)
-            {
-                if (Native.ForceForeground(back)) _log.Info($"focus back to {Native.ClassNameOf(back)}");
-                else _log.Info("could not give focus back to the previous window");
-            }
-        }
+        _focus.HideAndRestoreFocus(location);
         _guard.NoteHidden();
         Hidden?.Invoke();
     }
 
     /// <summary>Hides for a system dialog (file picker) without counting as a user dismissal.</summary>
-    public void HideForDialog() { _hiddenForDialog = true; _open = false; AppWindow.Hide(); }
+    public void HideForDialog() { _hiddenForDialog = true; _focus.NoteHidden(); AppWindow.Hide(); }
     private bool _hiddenForDialog; // the next show is the panel coming back: no open sound
 
     /// <param name="readSelection">False when the toggle came from a link any web page could send.</param>
@@ -426,12 +310,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     }
 
     /// <summary>While held, focus loss (dialogs, captures) does not hide the popup.</summary>
-    public IDisposable Modal()
-    {
-        _modal++;
-        var suppress = _foreground.Suppress();
-        return new Releaser(() => { suppress.Dispose(); _modal--; });
-    }
+    public IDisposable Modal() => _focus.Modal();
 
     /// <summary>
     /// While held, the window keeps its size: resizing a window closes its open flyouts at once (the history list
@@ -464,143 +343,14 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         }
     }
 
-    private void OnActivated(object sender, WindowActivatedEventArgs e)
-    {
-        if (e.WindowActivationState == WindowActivationState.Deactivated)
-            ConsiderBlur(BlurSource.Deactivated);
-        else
-            _foreground.NotePanelFocused();
-    }
-
-    private void WatchClickAway()
-    {
-        var timer = DispatcherQueue.CreateTimer();
-        timer.Interval = TimeSpan.FromMilliseconds(PopupBlurPolicy.ClickAwayCheckMs);
-        timer.IsRepeating = false;
-        timer.Tick += (_, _) =>
-        {
-            var fg = Native.GetForegroundWindow();
-            bool Ours()
-            {
-                Native.GetWindowThreadProcessId(fg, out var pid);
-                return pid == Environment.ProcessId || IsOurProcess?.Invoke(pid) == true || IsHotline(pid);
-            }
-            if (!PopupBlurPolicy.IsClickAway(AppWindow.IsVisible, Pinned, fg, Hwnd, fg == 0 ? "" : Native.ClassNameOf(fg), Ours)) return;
-            _log.Info($"clicked into {Describe(fg)} while pinned");
-            ForgetSessionSpot();
-        };
-        timer.Start();
-    }
-
-    /// <summary>
-    /// Takes the foreground back after Windows handed it away right after opening. SetForegroundWindow can report success
-    /// while another window keeps the foreground; then a click into that window changes nothing Windows reports and the
-    /// panel can't close. So check, and try once more a moment later.
-    /// </summary>
-    private void TakeFocusBack(bool retry)
-    {
-        if (!_open || !ShownOnScreen) return; // closed meanwhile (the key pressed again): never give focus to a hidden panel
-        Native.ForceForeground(Hwnd);
-        var fg = Native.GetForegroundWindow();
-        if (fg == Hwnd) return;
-        if (!retry) { _log.Error($"could not take focus back ({Describe(fg)} keeps it)"); return; }
-        _log.Info($"focus not back yet ({Describe(fg)} keeps it); trying again");
-        var timer = DispatcherQueue.CreateTimer();
-        timer.Interval = TimeSpan.FromMilliseconds(100);
-        timer.IsRepeating = false;
-        timer.Tick += (_, _) => TakeFocusBack(retry: false);
-        timer.Start();
-    }
-
     /// <summary>
     /// True when a Copilot key press must not close the open panel early (set by the presenter): dictation is running
     /// (the key stops it), or the key's tap does something other than toggling the panel.
     /// </summary>
-    public Func<bool>? KeepOnKeyPress { get; set; }
+    public Func<bool>? KeepOnKeyPress { get => _focus.KeepOnKeyPress; set => _focus.KeepOnKeyPress = value; }
 
-    /// <summary>Another Hotline process (the key's launcher instance) never counts as another app.</summary>
-    private static bool IsHotline(uint pid) => ForegroundWindowTracker.IsHotlineExecutable(pid);
-
-    /// <summary>A window for the log: class and process name.</summary>
-    private static string Describe(nint hwnd, string? windowClass = null)
-    {
-        if (hwnd == 0) return "none";
-        Native.GetWindowThreadProcessId(hwnd, out var pid);
-        string name;
-        try { using var p = System.Diagnostics.Process.GetProcessById((int)pid); name = p.ProcessName; }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { name = "?"; }
-        return $"{windowClass ?? Native.ClassNameOf(hwnd)} ({name})";
-    }
-
-    private Func<uint, bool>? _isOurProcess;
     /// <summary>Whether a process is one Hotline started (a CLI, or something it started); set by App.</summary>
-    public Func<uint, bool>? IsOurProcess
-    {
-        get => _isOurProcess;
-        set { _isOurProcess = value; _foreground.IsOurProcess = value; }
-    }
-
-    /// <summary>
-    /// Another program's window took the foreground. After a take-back right after opening, WinUI can stop sending
-    /// Deactivated, so the panel would stay open over the app the user clicked; the hook sees every change.
-    /// </summary>
-    private void OnForegroundChanged(nint _) => ConsiderBlur(BlurSource.ForegroundHook);
-
-    private void ConsiderBlur(BlurSource source)
-    {
-        if (!_open) return;
-        // The hook can arrive after focus moved again. Decide using the live foreground.
-        var fg = Native.GetForegroundWindow();
-        var windowClass = fg == 0 ? "" : Native.ClassNameOf(fg);
-        var state = new PopupBlurState(_open, AppWindow.IsVisible, _settings.HideOnBlur, _modal, Pinned, _geometry.HasSessionSpot,
-            Environment.TickCount64 - _shownAtMs, _reclaimed, _shows);
-        var action = PopupBlurPolicy.Consider(source, state, fg, Hwnd, windowClass,
-            () => KeepOnKeyPress?.Invoke() == true, () => IsOurConsole(fg, windowClass));
-        if (source == BlurSource.Deactivated)
-            _log.Info($"deactivated: focus went to {Describe(fg, windowClass)} (pinned={Pinned})");
-        else if (source == BlurSource.ForegroundHook && action != BlurAction.Keep)
-            _log.Info($"focus went to {Describe(fg, windowClass)} (seen by the foreground hook)");
-
-        switch (action)
-        {
-            case BlurAction.HideForKeyPress:
-                _log.Info("Copilot key pressed while the panel is open: closing now");
-                HidePopup();
-                break;
-            case BlurAction.WatchClickAway:
-                WatchClickAway();
-                break;
-            case BlurAction.ReclaimAfterShow:
-                _reclaimed++;
-                _log.Info("lost focus right after opening; taking it back");
-                DispatcherQueue.TryEnqueue(() => TakeFocusBack(retry: true));
-                break;
-            case BlurAction.Retry:
-                // Mid-switch there may be no foreground window yet: look again in a moment.
-                var timer = DispatcherQueue.CreateTimer();
-                timer.Interval = TimeSpan.FromMilliseconds(PopupBlurPolicy.RetryMs);
-                timer.IsRepeating = false;
-                timer.Tick += (_, _) => ConsiderBlur(BlurSource.Retry);
-                timer.Start();
-                break;
-            case BlurAction.Reclaim:
-                _consoleReclaimLaunch = Hotline.Core.Processes.ProcessLaunches.Last; // once per launch: never a tug of war
-                _log.Info($"a window from a program Hotline started ({windowClass}) took focus; keeping the panel");
-                if (!Native.ForceForeground(Hwnd)) _log.Error("could not take focus back");
-                break;
-            case BlurAction.Hide:
-                HidePopup();
-                break;
-        }
-    }
-
-    /// <summary>A console of a program Hotline started (see <see cref="PopupBlurPolicy.IsOurConsole"/>).</summary>
-    private bool IsOurConsole(nint window, string windowClass) =>
-        PopupBlurPolicy.IsOurConsole(windowClass, () =>
-        {
-            Native.GetWindowThreadProcessId(window, out var pid);
-            return IsOurProcess?.Invoke(pid) == true;
-        }, Hotline.Core.Processes.ProcessLaunches.Recent(TimeSpan.FromSeconds(2)), Hotline.Core.Processes.ProcessLaunches.Last == _consoleReclaimLaunch);
+    public Func<uint, bool>? IsOurProcess { get => _focus.IsOurProcess; set => _focus.IsOurProcess = value; }
 
     internal bool IsComposing { get; private set; }
 

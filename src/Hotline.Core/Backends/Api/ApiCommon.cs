@@ -1,8 +1,4 @@
 using Hotline.Core.Text.Localization;
-using System.Net;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Text.Json;
 using Hotline.Core.Chat;
 using Hotline.Core.Settings;
 
@@ -26,16 +22,8 @@ public static partial class ApiCommon
     }
 
     /// <summary>A key only travels over https, or plain http to this PC (local servers).</summary>
-    public static void RequireSafeTransport(ConnectionProfile p, string endpoint, string? key)
-    {
-        // Checked even without a key: a hand-edited endpoint must fail as a normal error, not as a UriFormatException later.
-        if (!Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
-            throw new BackendException(BackendErrorKind.NotConfigured, L.F(Strings.Api_BadEndpoint, Name(p), endpoint));
-        if (key is null) return;
-        if (uri.Scheme != Uri.UriSchemeHttps && !uri.IsLoopback)
-            throw new BackendException(BackendErrorKind.NotConfigured,
-                L.F(Strings.Api_PlainHttp, Name(p), uri.Host));
-    }
+    public static void RequireSafeTransport(ConnectionProfile p, string endpoint, string? key) =>
+        ApiRequestPolicy.RequireSafeTransport(p, endpoint, key);
 
     public static string Name(ConnectionProfile p) => string.IsNullOrWhiteSpace(p.Name) ? p.Id : p.Name;
 }

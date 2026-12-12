@@ -95,6 +95,34 @@ public sealed class ToolLoopTests : TempDirTest
     }
 
     [Fact]
+    public async Task OpenAi_streams_tool_notices_before_continuing_and_emits_usage_at_the_end()
+    {
+        var host = new FakeToolHost { Result = _ => new ToolResult("file missing\ndetails", true) };
+        var handler = new Handler((n, _) => n == 1
+            ? Sse(ToolCallChunk(0, "call_1", "files__read_file", "{}"), """{"usage":{"total_tokens":12}}""", "[DONE]")
+            : Sse(TextChunk("Done."), "[DONE]"));
+        var b = Local(handler, host);
+        var ct = TestContext.Current.CancellationToken;
+        await using var stream = b.StreamAsync([U("read a.txt")], ct).GetAsyncEnumerator(ct);
+
+        Assert.True(await stream.MoveNextAsync());
+        Assert.Contains("files", stream.Current.Text);
+        Assert.Empty(host.Calls);
+
+        Assert.True(await stream.MoveNextAsync());
+        Assert.Equal("> ⚠ file missing\n\n", stream.Current.Text);
+        Assert.Single(host.Calls);
+        Assert.Single(handler.Bodies);
+
+        Assert.True(await stream.MoveNextAsync());
+        Assert.Equal(new ChatDelta("Done."), stream.Current);
+        Assert.True(await stream.MoveNextAsync());
+        Assert.Equal(new ChatDelta("", Usage: new TokenUsage(12, null)), stream.Current);
+        Assert.False(await stream.MoveNextAsync());
+        Assert.Equal(2, handler.Bodies.Count);
+    }
+
+    [Fact]
     public async Task OpenAi_joins_continuation_chunks_that_have_no_index()
     {
         var host = new FakeToolHost();

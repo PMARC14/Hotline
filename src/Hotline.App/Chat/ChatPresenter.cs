@@ -46,11 +46,9 @@ internal sealed class ChatPresenter
     private readonly Dictionary<string, string> _answerBackends = [];
     private string? _chatTitle;
     private string? _lastLook;
-    private bool _preparingSend;
+    private readonly DraftPolicy _draft = new();
     private int _transcriptVersion;
     private Task _transcriptRestore = Task.CompletedTask;
-    /// <summary>Edit and resend: the message the box replaces (cleared when another chat opens; another connection is fine).</summary>
-    private string? _editing;
     private const string EditTag = "edit-message";
 
     private sealed record StagedAction(string Command, IReadOnlyList<Attachment> Attachments, string? Tag = null);
@@ -231,7 +229,7 @@ internal sealed class ChatPresenter
     {
         var destination = _chat.DestinationVersion;
         var hadDraft = HasDraft;
-        var wasEditing = _editing is not null;
+        var wasEditing = _draft.IsEditing;
         Attachment? image = null;
         if (action.ImagePath is { } path && new FileInfo(path).Length <= Hotline.App.ActivationRouter.MaxActionImageBytes)
         {
@@ -240,8 +238,8 @@ internal sealed class ChatPresenter
             if (Hotline.App.ActivationRouter.IsOwnActionImage(path))
                 try { File.Delete(path); } catch (IOException) { } // our copy; the original stays where it was
         }
-        if (!CheckDestination(destination)) return;
-        var delivery = AppActionRouting.Route(action, hadDraft || HasDraft, wasEditing || _editing is not null);
+        if (destination != _chat.DestinationVersion) { ShowDestinationChanged(); return; }
+        var delivery = AppActionRouting.Route(action, hadDraft || HasDraft, wasEditing || _draft.IsEditing);
         if (delivery != AppActionDelivery.Compose)
         {
             var inputs = new List<Attachment>(2);
@@ -265,14 +263,10 @@ internal sealed class ChatPresenter
         if (draft != _composer.Text) _composer.Text = draft;
     });
 
-    private bool HasDraft => AppActionRouting.HasDraft(_composer.Text, _attachments.Items.Count > 0, _voice.Active, _preparingSend, _editing is not null);
+    private bool HasDraft => _draft.HasDraft(_composer.Text, _attachments.Items.Count > 0, _voice.Active);
 
-    private bool CheckDestination(long destination)
-    {
-        if (destination == _chat.DestinationVersion) return true;
+    private void ShowDestinationChanged() =>
         _notices.Show(Strings.Chat_SendDestinationChanged, InfoBarSeverity.Warning);
-        return false;
-    }
 
     public void Demo(string? scene) => _ = _selfTest.DemoAsync(scene);
 
@@ -334,7 +328,7 @@ internal sealed class ChatPresenter
     private async Task SendAsync(bool plain, StagedAction? staged = null)
     {
         if (_chat.IsBusy) return; // stopping is the Stop button's or the stop shortcut's job, never a send's
-        if (_preparingSend) return; // a second Enter/click while OCR runs
+        if (_draft.Preparing) return; // a second Enter/click while OCR runs
         if (_voice.Active)
         {
             if (staged is null) await _voice.FinishAndSendAsync(); // it sends once the dictation is final
@@ -344,10 +338,11 @@ internal sealed class ChatPresenter
         var typed = staged?.Command ?? _composer.Text;
         var snapshot = staged?.Attachments ?? _attachments.Items.ToArray();
         var hasAttachments = snapshot.Count > 0;
+        var fromBox = staged is null;
         void ClearDraft()
         {
             if (staged?.Tag is { } tag) _notices.Remove(tag);
-            else if (staged is null && _composer.Text == typed) _composer.Text = ""; // keep anything typed while OCR ran
+            else if (DraftPolicy.ShouldClearText(fromBox, typed, _composer.Text)) _composer.Text = "";
         }
         switch (plain ? SendRouter.Plain(typed, hasAttachments) : _router.Route(typed, hasAttachments))
         {
@@ -374,9 +369,9 @@ internal sealed class ChatPresenter
             case SendRoute.Message m:
                 await SendMessageAsync(m, snapshot, () =>
                 {
-                    if (staged is null) _attachments.Consume(snapshot);
+                    if (fromBox) _attachments.Consume(snapshot);
                     ClearDraft();
-                }, fromBox: staged is null);
+                }, fromBox);
                 return;
         }
     }
@@ -384,9 +379,9 @@ internal sealed class ChatPresenter
     /// <param name="fromBox">Whether the message came from the composer and can replace its edit target.</param>
     private async Task SendMessageAsync(SendRoute.Message message, IReadOnlyList<Attachment> snapshot, Action commitDraft, bool fromBox)
     {
-        var editing = fromBox ? _editing : null;
+        var editing = _draft.EditTargetForSend(fromBox);
         var attachments = await PrepareAttachmentsAsync(snapshot);
-        if (attachments is null || fromBox && _editing != editing) return;
+        if (attachments is null || !_draft.HasSameEditTarget(fromBox, editing)) return;
         _log.Info($"chat send via {_chat.BackendId}: {message.Text.Length} chars, {attachments.Count} attachment(s)");
         if (editing is not null)
         {
@@ -396,7 +391,7 @@ internal sealed class ChatPresenter
             var rewound = await _chat.RewindAndSendAsync(editing, message.Text, attachments, () =>
             {
                 commitDraft();
-                _editing = null;
+                _draft.EditTarget = null;
                 _notices.Remove(EditTag);
             });
             SetBusy(_chat.IsBusy); // the turn has ended (or never began): the bar follows the controller
@@ -411,13 +406,17 @@ internal sealed class ChatPresenter
     {
         var destination = _chat.DestinationVersion;
         var transcriptRestore = _transcriptRestore;
-        _preparingSend = true;
+        _draft.Preparing = true;
         try
         {
-            var prepared = await _attachments.PrepareForSendAsync(snapshot, _chat.CurrentCapabilities?.Images ?? true);
+            var prepared = await _attachments.PrepareForSendAsync(snapshot, DraftPolicy.TakesImages(_chat.CurrentCapabilities));
             if (prepared is not null) await transcriptRestore; // show restored messages before appending the new turn
-            if (!CheckDestination(destination) || prepared is null) return null;
-            if (_chat.IsBusy) { Refuse(Strings.Recent_Busy); return null; }
+            switch (DraftPolicy.CheckPreparation(destination, _chat.DestinationVersion, prepared is not null, _chat.IsBusy))
+            {
+                case DraftPolicy.PreparationResult.DestinationChanged: ShowDestinationChanged(); return null;
+                case DraftPolicy.PreparationResult.Busy: Refuse(Strings.Recent_Busy); return null;
+            }
+            if (prepared is null) return null;
             if (!_chat.CanAccept(prepared, out var reason))
             {
                 _notices.Show(reason!, InfoBarSeverity.Warning); // draft stays in the box
@@ -425,7 +424,7 @@ internal sealed class ChatPresenter
             }
             return prepared;
         }
-        finally { _preparingSend = false; }
+        finally { _draft.Preparing = false; }
     }
 
     private async Task RetryAsync(string questionId)
@@ -468,7 +467,7 @@ internal sealed class ChatPresenter
     private void BeginEdit(ChatMessage message)
     {
         if (!CanChangeTurns() || !_chat.CanRewind(message.Id, out var reason) && Refuse(reason)) return;
-        if (_editing is null && HasDraft)
+        if (!_draft.IsEditing && HasDraft)
         {
             _notices.Show(Strings.Chat_EditDraftFirst, InfoBarSeverity.Informational); // never throw away what's being written
             return;
@@ -476,7 +475,7 @@ internal sealed class ChatPresenter
         _attachments.TakeAll();
         foreach (var a in OcrPlan.AttachmentsForEdit(message.Attachments)) _attachments.Add(a);
         _composer.Text = message.Typed ?? message.Text;
-        _editing = message.Id;
+        _draft.EditTarget = message.Id;
         var note = message.MissingAttachments.Count == 0 ? Strings.Chat_Editing
             : Strings.Chat_Editing + " " + L.F(Strings.Chat_EditingMissingFiles, string.Join(", ", message.MissingAttachments));
         _notices.ShowTagged(EditTag, null, note, InfoBarSeverity.Informational, closable: false, action: (Strings.Common_Cancel, CancelEdit));
@@ -489,7 +488,7 @@ internal sealed class ChatPresenter
     /// </summary>
     private bool CanChangeTurns()
     {
-        if (!_chat.IsBusy && !_preparingSend && _transcriptRestore.IsCompleted) return true;
+        if (_draft.CanChangeTurns(_chat.IsBusy, _transcriptRestore.IsCompleted)) return true;
         _notices.Show(Strings.Recent_Busy, InfoBarSeverity.Informational);
         return false;
     }
@@ -508,8 +507,8 @@ internal sealed class ChatPresenter
 
     private void ClearEdit()
     {
-        if (_editing is null) return;
-        _editing = null;
+        if (!_draft.IsEditing) return;
+        _draft.EditTarget = null;
         _notices.Remove(EditTag);
         _composer.Text = "";
         _attachments.TakeAll();
@@ -600,7 +599,7 @@ internal sealed class ChatPresenter
                 if (_chat.Messages.Count == 0) _chatTitle = null; // the first message changes: so does the title
                 break;
             case ConversationReset:
-                _editing = null;
+                _draft.EditTarget = null;
                 _notices.Remove(EditTag);
                 _transcriptVersion++;
                 _transcriptRestore = Task.CompletedTask;
