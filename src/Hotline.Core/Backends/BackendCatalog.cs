@@ -17,7 +17,6 @@ public static class BackendFactory
 {
     public static bool IsAvailable(BackendType type) => Enum.IsDefined(type);
 
-    /// <summary>Creates the backend for a profile, or null if that backend type isn't implemented yet (Plan 3).</summary>
     private static readonly Lazy<HttpClient> SharedHttp = new(CreateApiHttpClient);
 
     /// <summary>
@@ -29,6 +28,7 @@ public static class BackendFactory
     private static HttpClient Http(BackendDeps deps) => deps.Http ?? SharedHttp.Value;
     private static ISecretStore Secrets(BackendDeps deps) => deps.Secrets ?? new InMemorySecretStore();
 
+    /// <summary>Creates the backend for a profile, or null if the type is unavailable.</summary>
     public static IChatBackend? Create(ConnectionProfile p, BackendDeps deps) => p.Type switch
     {
         BackendType.Antigravity => new AgyBackend(p,
@@ -42,11 +42,17 @@ public static class BackendFactory
                 System.Runtime.InteropServices.RuntimeInformation.OSArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64"),
             deps.CodexWorkspace ?? Path.Combine(Path.GetTempPath(), "hotline-codex", "Hotline"), deps.Processes, deps.Log, deps.SystemPrompt, deps.HomeDirectory,
             readLimits: deps.ReadUsageLimits),
+        _ => Create(p, Http(deps), Secrets(deps), deps.SystemPrompt, deps.Log, deps.ToolHost),
+    };
+
+    /// <summary>Creates an API or local backend without dependencies for process-based connections.</summary>
+    public static IChatBackend? Create(ConnectionProfile p, HttpClient http, ISecretStore secrets,
+        Func<ConnectionProfile, string> systemPrompt, FileLog log, Tools.IToolHost? toolHost = null) => p.Type switch
+    {
         BackendType.OpenAiCompatible or BackendType.Local => new Api.OpenAiBackend(p,
-            LocalServers.IsLoopbackProfile(p) ? LocalServers.SharedHttp.Value : Http(deps),
-            Secrets(deps), deps.SystemPrompt, deps.Log, deps.ToolHost),
-        BackendType.Anthropic => new Api.AnthropicBackend(p, Http(deps), Secrets(deps), deps.SystemPrompt, deps.Log, deps.ToolHost),
-        BackendType.Gemini => new Api.GeminiBackend(p, Http(deps), Secrets(deps), deps.SystemPrompt, deps.Log, deps.ToolHost),
+            LocalServers.IsLoopbackProfile(p) ? LocalServers.SharedHttp.Value : http, secrets, systemPrompt, log, toolHost),
+        BackendType.Anthropic => new Api.AnthropicBackend(p, http, secrets, systemPrompt, log, toolHost),
+        BackendType.Gemini => new Api.GeminiBackend(p, http, secrets, systemPrompt, log, toolHost),
         _ => null,
     };
 }

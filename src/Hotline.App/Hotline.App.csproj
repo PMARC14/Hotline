@@ -33,6 +33,22 @@
     <PackageReference Include="Interop.UIAutomationClient" Version="10.19041.0" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Hotline.Windows\PasswordVaultSecretStore.cs" Link="Chat\PasswordVaultSecretStore.cs" />
     <ProjectReference Include="..\Hotline.Core\Hotline.Core.csproj" />
+    <ProjectReference Include="..\Hotline.Cli\Hotline.Cli.csproj" ReferenceOutputAssembly="false" Private="false"
+                      OutputItemType="_HotlineCliAssembly" />
   </ItemGroup>
+  <Target Name="IncludeHotlineCli" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveProjectReferences">
+    <!-- Both hosts use the package's .NET runtime, Windows projection, and Hotline.Core dependencies. -->
+    <ItemGroup>
+      <_HotlineCliFile Include="@(_HotlineCliAssembly->'%(RootDir)%(Directory)%(Filename).exe');
+                               @(_HotlineCliAssembly);
+                               @(_HotlineCliAssembly->'%(RootDir)%(Directory)%(Filename).deps.json');
+                               @(_HotlineCliAssembly->'%(RootDir)%(Directory)%(Filename).runtimeconfig.json')" />
+      <Content Include="@(_HotlineCliFile)">
+        <Link>%(Filename)%(Extension)</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+  </Target>
 </Project>

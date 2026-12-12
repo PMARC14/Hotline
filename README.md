@@ -89,6 +89,14 @@ scripts/install.sh    # builds, signs, installs, and starts Hotline in the tray
 
 All settings, files, `agy` permissions, and MCP options are in **[docs/configuration.md](docs/configuration.md)**.
 
+## From a terminal
+
+With the MSIX installed, run `hotline ask "Explain this error"` in Git Bash, PowerShell, or cmd.
+It uses your default API or local connection. Use `--connection "Name"` to choose another and
+`--file report.txt` to attach a UTF-8 text file. Redirected UTF-8 input is also attached to the prompt.
+Use `--json` for structured output and `hotline ask --help` for all options. The command works with
+the GUI open or closed and saves no chat history.
+
 ## What leaves your PC
 
 Hotline has no server and collects no analytics. Messages go only to **the AI connection you chose** (with attachments, selected text, system prompt, `memory.md`, prior turns, and tool results) when you press Send. Config, history, and memory stay in `%USERPROFILE%\.hotline`; API keys stay in Windows Credential Locker and travel over HTTPS (HTTP only to localhost). OCR runs offline; voice uses Windows' online speech recognition. Full details: [PRIVACY.md](PRIVACY.md).

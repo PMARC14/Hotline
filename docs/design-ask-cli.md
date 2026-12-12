@@ -1,7 +1,7 @@
 # `hotline ask`
 
-Item L (1.1). The Core slice runs one turn through an API or local connection with no GUI or saved Hotline history.
-The Windows console host and MSIX alias are the next slice.
+Item L (1.1). The Windows console host and MSIX alias run one turn through an API or local connection without
+opening the GUI or saving Hotline history. Installed-alias hand checks are pending.
 
 **Contents** [Delivery](#delivery) · [Command](#command) · [Host wiring](#host-wiring) · [Release checks](#release-checks)
 
@@ -12,6 +12,9 @@ The Windows console host and MSIX alias are the next slice.
 | Separate console executable | Ship `Hotline.Cli.exe` in the same MSIX for x64 and ARM64. Add `uap5:Extension` for `windows.appExecutionAlias` under the existing `App` application, with `Executable="Hotline.Cli.exe"`, `EntryPoint="Windows.FullTrustApplication"`, and a `uap5:AppExecutionAlias` using `desktop4:Subsystem="console"` and alias `hotline.exe`. Preserve the caller's working directory, standard handles and exit status. [Manifest](../src/Hotline.App/Package.appxmanifest#L25), [extension schema](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-uap5-extension), [alias schema](https://learn.microsoft.com/en-us/uwp/schemas/appxpackage/uapmanifestschema/element-uap5-appexecutionalias) |
 | Console mode in `Hotline.exe` | Reuses the binary but couples shell behavior to a `WinExe`. It would need to detect command mode before `FindOrRegisterForKey("hotline-main")` and `Application.Start`, and handle console attachment and shell waiting. Redirected activation exits with 0 and hands control to the GUI. The separate executable has its own console entry point and creates no window, tray icon or panel. [Project](../src/Hotline.App/Hotline.App.csproj#L3), [entry point](../src/Hotline.App/Program.cs#L15) |
 | Run locally in the console process | Use Core backends and read a settings snapshot per invocation. A named pipe to the GUI would add peer authentication, stream and cancellation framing, and a dependency on the running app. `hotline://` and `hotline-action://` keep their existing routes through `ActivationRouter` and `ActivationPlanner`. [GUI router](../src/Hotline.App/ActivationRouter.cs#L18), [Core planner](../src/Hotline.Core/Activation/ActivationPlanner.cs#L32) |
+
+The application declares `desktop4:SupportsMultipleInstances="true"` for the console alias. The GUI still redirects
+its activations through the `hotline-main` instance key. [GUI entry point](../src/Hotline.App/Program.cs#L16)
 
 ## Command
 
@@ -31,12 +34,12 @@ The Windows console host and MSIX alias are the next slice.
 
 1. Parse with `AskArguments.Parse` and handle help or usage before loading settings. Pass redirected UTF-8 stdin as a cancellable `TextReader`, and UTF-8 stdout and stderr as writers. Route `Console.CancelKeyPress` to the runner's token and return its exit code. Verify cancellation during a stalled pipe read as well as during a turn.
 2. Call `SettingsStore.Load` under `HotlinePaths.DataDirectory` and pass `settings.Chat`. Use read-only prompt and memory reads as in `ChatServices`. Skip GUI startup, legacy migration, starter files, settings writes and history. [Read path](../src/Hotline.Core/Settings/SettingsStore.cs#L59), [GUI startup](../src/Hotline.App/App.Configuration.cs#L29), [backend composition](../src/Hotline.App/ChatServices.cs#L39)
-3. Compose `BackendFactory.Create` with the shared API HTTP client and the App's `PasswordVaultSecretStore` adapter, shared as source or moved to a common Windows project. Read the existing `Hotline` resource and connection key under the same Windows user and full-trust package. Keep keys in Credential Locker. Require HTTPS or loopback HTTP, including for keyless endpoints, and disable HTTP redirects. Write answer text only. Never open or execute model output. [Vault adapter](../src/Hotline.App/Chat/PasswordVaultSecretStore.cs#L8), [Credential Locker access](https://learn.microsoft.com/en-us/uwp/api/windows.security.credentials.passwordvault), [HTTP client](../src/Hotline.Core/Backends/BackendCatalog.cs#L27)
+3. Compose `BackendFactory.Create` with the shared API HTTP client and `PasswordVaultSecretStore` adapter. Read the existing `Hotline` resource and connection key under the same Windows user and full-trust package. Keep keys in Credential Locker. Require HTTPS or loopback HTTP, including for keyless endpoints, and disable HTTP redirects. Write answer text only. Never open or execute model output. [Vault adapter](../src/Hotline.Windows/PasswordVaultSecretStore.cs#L8), [Credential Locker access](https://learn.microsoft.com/en-us/uwp/api/windows.security.credentials.passwordvault), [HTTP client](../src/Hotline.Core/Backends/BackendCatalog.cs#L26)
 
 ## Release checks
 
 - Test the installed alias in Git Bash, PowerShell and `cmd`, with the GUI closed and open. Verify a relative file, UTF-8 pipes, Ctrl+C, the exit status, same-user Locker lookup and no settings or history writes.
-- CLI-specific diagnostics start in English with no new `.resx` entries in Core. Localize the CLI messages and Guide in the host/release slice.
+- CLI-specific diagnostics are in English. CLI and Guide localization are deferred.
 - Owner decisions for later slices: add `--save` or image files, and whether any vendor CLI should be supported in chat-only mode.
 
 ## Glossary

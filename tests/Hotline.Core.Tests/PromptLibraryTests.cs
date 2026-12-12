@@ -46,6 +46,23 @@ public sealed class PromptLibraryTests : TempDirTest
     }
 
     [Fact]
+    public void Read_for_chat_uses_connection_override_and_optional_memory_without_creating_files()
+    {
+        var lib = NewLib();
+        File.WriteAllText(lib.PathFor("chat"), "Chat prompt.");
+        File.WriteAllText(lib.PathFor("connection"), "Connection prompt.");
+        var memory = new MemoryStore(Path.Combine(_dir, "memory.md"));
+
+        Assert.Equal("Chat prompt.", lib.ReadForChat(null, "chat", memory));
+        Assert.False(File.Exists(memory.Path));
+
+        File.WriteAllText(memory.Path, "- Metric units");
+        Assert.Equal("Connection prompt.", lib.ReadForChat("connection", "chat", null));
+        Assert.Equal(MemoryStore.Compose("Connection prompt.", "- Metric units"),
+            lib.ReadForChat("connection", "chat", memory));
+    }
+
+    [Fact]
     public void Create_copies_default_with_unique_name_and_delete_protects_default()
     {
         var lib = NewLib();

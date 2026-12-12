@@ -3,6 +3,7 @@
 Run the automatic checks first, then the hands-on checklist for physical input, multi-monitor behavior, and visuals. Logs live in `%USERPROFILE%\.hotline\logs\hotline.log` (**Settings › Advanced › Detailed logging** adds `DEBUG` lines).
 
 **Contents:** [Automatic checks](#1-automatic-checks) | [Hands-on checklist](#2-hands-on-checklist) |
+[Terminal alias](#terminal-alias) |
 [Not yet checked by hand](#not-yet-checked-by-hand-063-07-multi-monitor-and-the-2026-11-29-fixes) | [Glossary](#glossary)
 
 
@@ -77,6 +78,20 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
 - [ ] **Quick actions, memory & voice**: test `/`, custom action create/rename/delete (including locked-file notice), `/remember`, model remember-tool approval, and hold-to-talk voice (`Esc` cancels, `chat.voiceAutoSend`, missing Speech setting prompt).
 - [ ] **MCP tools & Continue in**: test that a read-only tool asks unless its server has `trustReadOnlyHints`, vs `Allow once`/`Always`/`Deny`, `ask` rules hiding Always, **Revoke** in Settings › Tools, **Move to Credential Locker** (`backups\<stamp>-save\mcp.json`), server shutdown on exit, App Actions (Click to Do), and **Continue in** targets (CLIs, Open WebUI, `llama.cpp`, LM Studio).
 - [ ] **Notices, guards & Narrator**: clear `shown.firstRun` / `shown.supportNote` in `state.json` and verify one-time notices + `chat.notifyShowsText` on/off toasts. Close Settings during failing saves or open dialogs, toggle flyouts rapidly, quit/relaunch (`hotline://tray`) with one tray icon, and spot-check Narrator names on bar items, remove chips, and Settings rows.
+
+### Terminal alias
+
+- [ ] On an installed MSIX, repeat the alias checks in Git Bash, PowerShell, and cmd. With the GUI closed and then open, run
+  `hotline --help`, `hotline ask`, and a successful ask. Verify the command creates no window, panel, or tray icon.
+  Check the exit status with `$?` in Git Bash, `$LASTEXITCODE` in PowerShell, or `%ERRORLEVEL%` in cmd.
+  Expect 0 for help or success and 2 for the missing prompt.
+- [ ] Select a keyed API connection that already works in the panel. Verify the alias uses the key from the same user's Credential
+  Locker. From a folder with a UTF-8 `sample.txt`, run `hotline ask --file sample.txt --json "Repeat the attached text"`.
+  Check that the relative path resolves from the shell's folder. Pipe UTF-8 text with accented and non-Latin characters into
+  `hotline ask --json "Repeat the attached text"`, and verify the text survives both the input and the redirected output.
+- [ ] Press Ctrl+C once during a slow answer, then repeat while a pipe producer keeps stdin open without sending data.
+  Verify cancellation returns exit 3 promptly in both cases. Snapshot `%USERPROFILE%\.hotline` settings and history before
+  and after the terminal checks and verify no files were created or changed there by the CLI.
 
 ### Not yet checked by hand (0.6.3, 0.7, multi-monitor and the 2026-11-29 fixes)
 - [ ] `Ctrl+Shift+F10` then Move or Resize with the arrow keys, Enter and Esc; tray icon by keyboard (Tab to the tray, Enter).
