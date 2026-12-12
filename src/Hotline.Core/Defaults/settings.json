@@ -49,6 +49,7 @@
     "saveHistory": true,
     "notifyWhenDone": true,
     "readAnswers": true,
+    "usageMeter": true,
     "notifyShowsText": false,
     "historyListSize": 300,
     "thinkingIndicator": true,

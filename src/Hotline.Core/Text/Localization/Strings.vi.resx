@@ -1046,4 +1046,29 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 mở menu bảng điều khiển. Chọn Di chuyển hoặc Đổi kích thước, sử dụng các phím mũi tên, sau đó nhấn Enter để hoàn tất hoặc Esc để hủy.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json được tạo bởi phiên bản Hotline mới hơn (phiên bản {0}; phiên bản này ghi {1}), vì vậy Hotline sẽ không ghi đè lên tệp. Hãy cập nhật Hotline hoặc chỉnh sửa tệp theo cách thủ công.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json được tạo bởi phiên bản Hotline mới hơn (phiên bản {0}), vì vậy Hotline sẽ không ghi đè lên tệp. Hãy cập nhật Hotline hoặc chỉnh sửa tệp theo cách thủ công.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 giờ</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Hằng tuần</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Yêu cầu</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Token</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>Còn {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>đặt lại {0}</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>Không tìm thấy {0}, nên không thể kiểm tra mức sử dụng.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} chưa đăng nhập.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} không báo mức sử dụng kịp thời.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline không đọc được báo cáo sử dụng từ {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Không kiểm tra được mức sử dụng.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Giới hạn sử dụng</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Kiểm tra giới hạn sử dụng</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Đồng hồ sử dụng cho biết gói của bạn còn bao nhiêu. Các câu trả lời báo điều này khi đến; với Claude Code, Codex và agy, Hotline còn hỏi CLI (không dùng lượt mô hình) khi bạn mở đồng hồ và số liệu đã cũ hơn hai phút. Tắt: chỉ những gì câu trả lời báo, và Làm mới.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Kết nối này không báo giới hạn sử dụng.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Làm mới</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Chưa có số liệu. Mở lại sau một câu trả lời, hoặc nhấn Làm mới.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: đã dùng {1}</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>đã đặt lại</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Lúc {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Giới hạn sử dụng</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Vòng sử dụng cho biết gói của AI hiện tại còn bao nhiêu: giới hạn 5 giờ và hằng tuần của Claude Code và Codex, các nhóm mô hình của agy, và giới hạn yêu cầu và token của một khóa API. Thêm nó trong Cài đặt › Cửa sổ › Các hàng nút; Ctrl+Shift+L hiện các con số. Các câu trả lời báo chúng khi đến, miễn phí. Với Claude Code, Codex và agy, mở các con số cũng hỏi CLI khi số liệu đã cũ hơn hai phút; việc này không dùng lượt mô hình nào, và không kiểm tra gì khi bảng đang ẩn. Làm mới sẽ hỏi lại.
+Mô hình cục bộ, API Gemini và máy chủ không báo giới hạn sẽ không hiện vòng này. Cài đặt › Trò chuyện và lịch sử › Kiểm tra giới hạn sử dụng tắt các lần kiểm tra tự động. Khi vòng không có trên thanh, Hotline không đọc hay kiểm tra gì cho nó.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>Cuộc trò chuyện đã thay đổi trước khi kịp chuyển. Hãy mở lại và chọn Tiếp tục trong.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Bản sao chưa có khóa API: hãy thêm khóa trong cài đặt của bản sao.</value></data>
 </root>

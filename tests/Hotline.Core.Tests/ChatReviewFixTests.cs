@@ -46,12 +46,76 @@ public sealed class ChatReviewFixTests : TempDirTest
         var shown = _events.OfType<UserMessageAdded>().Single().Message;
 
         backend.Fail = false;
-        await c.RetryAsync();
+        await c.RetryAsync(shown.Id);
 
         Assert.Equal(shown.Id, c.Messages[0].Id);
         Assert.True(c.CanRewind(shown.Id, out _)); // ✎ on the message the panel shows still works
         Assert.True(await c.RegenerateAsync());
         Assert.Contains(_events, e => e is ConversationRewound r && r.FromMessageId == shown.Id);
+    }
+
+    [Fact]
+    public async Task A_text_only_follow_up_omits_earlier_images_and_keeps_the_original_turn()
+    {
+        var vision = new Backend("vision");
+        var local = new Backend("local", images: false);
+        var (c, _) = New([vision, local]);
+        var picture = new Attachment("pic", "shot.png", AttachmentKind.Image, "image/png", [1]);
+        var notes = new Attachment("notes", "notes.txt", AttachmentKind.Text, "text/plain", "hello"u8.ToArray());
+        await c.SendAsync("look at these", [picture, notes]);
+
+        c.BackendId = local.Id;
+        await c.SendAsync("tell me more", []);
+
+        var sent = Assert.Single(local.Calls)[0];
+        Assert.Equal("look at these", sent.Text);
+        Assert.Same(notes, Assert.Single(sent.Attachments));
+        Assert.Equal(new[] { picture, notes }, c.Messages[0].Attachments);
+
+        c.BackendId = vision.Id;
+        await c.SendAsync("look again", []);
+        Assert.Same(picture, vision.Calls[^1][0].Attachments[0]);
+    }
+
+    [Fact]
+    public async Task Retry_checks_the_failed_questions_attachments_against_the_current_connection()
+    {
+        var vision = new Backend("vision") { Fail = true };
+        var local = new Backend("local", images: false);
+        var (c, _) = New([vision, local]);
+        var picture = new Attachment("pic", "shot.png", AttachmentKind.Image, "image/png", [1]);
+        await c.SendAsync("what is this", [picture]);
+        var question = Assert.Single(_events.OfType<UserMessageAdded>()).Message;
+
+        c.BackendId = local.Id;
+        await c.RetryAsync(question.Id);
+
+        Assert.Empty(local.Calls);
+        Assert.Empty(c.Messages);
+        c.BackendId = vision.Id;
+        vision.Fail = false;
+        await c.RetryAsync(question.Id);
+        Assert.Equal(question.Id, c.Messages[0].Id);
+        Assert.Same(picture, Assert.Single(vision.Calls[^1][0].Attachments));
+    }
+
+    [Fact]
+    public async Task Retrying_an_older_failed_question_cannot_resend_the_latest_question()
+    {
+        var backend = new Backend("api") { Fail = true };
+        var (c, _) = New([backend]);
+        await c.SendAsync("first", []);
+        await c.SendAsync("second", []);
+        var questions = _events.OfType<UserMessageAdded>().Select(e => e.Message).ToArray();
+        backend.Fail = false;
+
+        await c.RetryAsync(questions[0].Id);
+        Assert.Equal(2, backend.Calls.Count);
+        await c.RetryAsync(questions[1].Id);
+
+        Assert.Equal(3, backend.Calls.Count);
+        Assert.Equal(questions[1].Id, c.Messages[0].Id);
+        Assert.Equal("second", c.Messages[0].Text);
     }
 
     [Fact]

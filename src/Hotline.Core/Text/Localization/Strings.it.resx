@@ -1046,4 +1046,29 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 apre il menu del pannello. Scegli Sposta o Ridimensiona, usa i tasti freccia, quindi Enter per completare o Esc per annullare.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json è stato scritto da una versione più recente di Hotline (versione {0}; questa versione scrive {1}), quindi Hotline non lo sovrascriverà. Aggiorna Hotline o modifica il file manualmente.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json è stato scritto da una versione più recente di Hotline (versione {0}), quindi Hotline non lo sovrascriverà. Aggiorna Hotline o modifica il file manualmente.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 ore</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Settimanale</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Richieste</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Token</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>{0} rimanenti</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>si azzera {0}</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} non trovato, quindi non è possibile controllarne l'utilizzo.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} non ha eseguito l'accesso.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} non ha comunicato l'utilizzo in tempo.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline non è riuscito a leggere il rapporto di utilizzo di {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Il controllo dell'utilizzo non è riuscito.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Limiti di utilizzo</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Controlla i limiti di utilizzo</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>L'indicatore di utilizzo mostra quanto resta del tuo piano. Le risposte lo riportano man mano; per Claude Code, Codex e agy Hotline chiede anche alla CLI (senza turno del modello) quando apri l'indicatore e la lettura ha più di due minuti. Disattivato: solo ciò che riportano le risposte, e Aggiorna.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Questa connessione non riporta limiti di utilizzo.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Aggiorna</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Nessuna lettura ancora. Riapri dopo una risposta o premi Aggiorna.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} usato</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>azzerato nel frattempo</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Alle {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Limiti di utilizzo</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>L'anello di utilizzo mostra quanto resta del piano dell'IA attuale: i limiti di 5 ore e settimanali di Claude Code e Codex, i gruppi di modelli di agy e i limiti di richieste e token di una chiave API. Aggiungilo in Impostazioni › Finestra › Righe di pulsanti; Ctrl+Shift+L mostra i numeri. Le risposte li riportano man mano, senza costi. Per Claude Code, Codex e agy, aprire i numeri chiede anche alla CLI se la lettura ha più di due minuti; non usa nessun turno del modello e non si controlla nulla mentre il pannello è nascosto. Aggiorna chiede di nuovo.
+I modelli locali, l'API Gemini e i server che non riportano limiti non mostrano l'anello. Impostazioni › Chat e cronologia › Controlla i limiti di utilizzo disattiva i controlli automatici. Se non è nella barra, Hotline non legge né controlla nulla per l'anello.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>La chat è cambiata prima di poter essere spostata. Riaprila e scegli Continua in.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>La copia non ha ancora una chiave API: aggiungila nelle impostazioni della copia.</value></data>
 </root>

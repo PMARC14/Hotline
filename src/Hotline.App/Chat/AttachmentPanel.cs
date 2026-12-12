@@ -294,6 +294,11 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         var images = snapshot.Where(a => a.Kind == AttachmentKind.Image).ToList();
         var (run, keepImages) = OcrPlan.Decide(settings.Chat.Ocr, takesImages);
         if (images.Count == 0 || !run) return snapshot;
+        // A retry can already have OCR text for these images.
+        var recognized = snapshot.Select(a => a.OcrSourceImageId).OfType<string>().ToHashSet();
+        var unread = images.Where(image => !recognized.Contains(image.Id)).ToArray();
+        if (unread.Length == 0)
+            return keepImages ? snapshot : snapshot.Where(a => a.Kind != AttachmentKind.Image).ToArray();
         if (OcrReader.TryCreateEngine() is not { } engine)
         {
             if (!_ocrMissingNoted || !takesImages)
@@ -302,20 +307,20 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
             return takesImages ? snapshot : null;
         }
         var prepared = new AttachmentTray(Limits);
-        foreach (var attachment in snapshot) prepared.Add(attachment);
-        foreach (var image in images)
+        foreach (var attachment in snapshot)
+            if (keepImages || attachment.Kind != AttachmentKind.Image) prepared.Add(attachment);
+        foreach (var image in unread)
         {
             string text;
             try { text = await OcrReader.RecognizeAsync(engine, image.Data); }
             catch (Exception ex) when (ex is ArgumentException or COMException)
             {
-                log.Error("OCR of an attached image failed", ex);
+                log.Error("OCR of an attached image failed");
                 notices.Show(L.F(Strings.Attach_OcrFailed, image.Name), InfoBarSeverity.Warning);
                 if (!takesImages) return null;
                 continue;
             }
-            if (!keepImages) prepared.Remove(image.Id);
-            try { prepared.Add(OcrPlan.TextAttachment(image.Name, text)); }
+            try { prepared.Add(OcrPlan.TextAttachment(image, text)); }
             catch (AttachmentRejectedException ex)
             {
                 notices.Show(ex.Message, InfoBarSeverity.Warning);

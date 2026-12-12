@@ -166,7 +166,7 @@ public sealed class ChildProcess : IDisposable
         var viaJobList = false;
         try
         {
-            var commandLine = (CommandLine.Build(psi.FileName, psi.ArgumentList) + "\0").ToCharArray();
+            var commandLine = (WindowsCommandLine.Build(psi.FileName, psi.ArgumentList) + "\0").ToCharArray();
             var environment = Marshal.StringToHGlobalUni(EnvironmentBlock(psi.Environment));
             var info = default(PROCESS_INFORMATION);
             try
@@ -325,38 +325,5 @@ public sealed class ChildProcess : IDisposable
             if (!DuplicateHandle(me, process, me, out var copy, 0, false, DUPLICATE_SAME_ACCESS)) throw new Win32Exception(Marshal.GetLastWin32Error());
             SafeWaitHandle = copy;
         }
-    }
-}
-
-/// <summary>A command line as Windows programs split it (CommandLineToArgvW and the C runtime), the way .NET builds ArgumentList.</summary>
-public static class CommandLine
-{
-    public static string Build(string exe, IEnumerable<string> args)
-    {
-        var sb = new StringBuilder();
-        sb.Append('"').Append(exe.Trim('"')).Append('"'); // the program: quoted whole, as Process.Start does
-        foreach (var arg in args) Append(sb.Append(' '), arg);
-        return sb.ToString();
-    }
-
-    private static void Append(StringBuilder sb, string arg)
-    {
-        if (arg.Length > 0 && !arg.Any(c => char.IsWhiteSpace(c) || c == '"')) { sb.Append(arg); return; }
-        sb.Append('"');
-        for (var i = 0; i < arg.Length;)
-        {
-            var c = arg[i++];
-            if (c == '\\')
-            {
-                var slashes = 1;
-                while (i < arg.Length && arg[i] == '\\') { i++; slashes++; }
-                if (i == arg.Length) sb.Append('\\', slashes * 2);                       // before the closing quote: doubled
-                else if (arg[i] == '"') { sb.Append('\\', slashes * 2 + 1).Append('"'); i++; } // before a quote: doubled, plus one
-                else sb.Append('\\', slashes);
-            }
-            else if (c == '"') sb.Append("\\\"");
-            else sb.Append(c);
-        }
-        sb.Append('"');
     }
 }

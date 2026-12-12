@@ -1046,4 +1046,29 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 відкриває меню панелі. Виберіть «Перемістити» або «Змінити розмір», скористайтеся клавішами зі стрілками, потім Enter для завершення або Esc для скасування.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json створено новішою версією Hotline (версія {0}; ця версія записує {1}), тому Hotline не перезаписуватиме його. Оновіть Hotline або відредагуйте файл вручну.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json створено новішою версією Hotline (версія {0}), тому Hotline не перезаписуватиме його. Оновіть Hotline або відредагуйте файл вручну.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 годин</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Тижневий</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>Запити</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Токени</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>Залишилося: {0}</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>скидається {0}</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} не знайдено, тому перевірити використання неможливо.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>У {0} не виконано вхід.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} не повідомив про використання вчасно.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline не вдалося прочитати звіт про використання від {0}.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Не вдалося перевірити використання.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Ліміти використання</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Перевіряти ліміти використання</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Лічильник використання показує, скільки залишилося у вашому плані. Відповіді повідомляють це щоразу; для Claude Code, Codex і agy Hotline також питає CLI (без ходу моделі), коли ви відкриваєте лічильник, а показник старший за дві хвилини. Вимкнено: лише те, що повідомляють відповіді, і Оновити.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Це з'єднання не повідомляє лімітів використання.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Оновити</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Показників ще немає. Відкрийте це знову після відповіді або натисніть Оновити.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: використано {1}</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>відтоді скинуто</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>Станом на {0}</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Ліміти використання</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Кільце використання показує, скільки залишилося в плані поточного ШІ: 5-годинні й тижневі ліміти Claude Code і Codex, групи моделей agy, а також ліміти запитів і токенів ключа API. Додайте його в Настройки › Вікно › Рядки кнопок; Ctrl+Shift+L показує числа. Відповіді повідомляють їх щоразу й безкоштовно. Для Claude Code, Codex і agy відкриття чисел також запитує CLI, якщо показник старший за дві хвилини; це не витрачає ходу моделі, а поки панель прихована, нічого не перевіряється. Оновити запитує знову.
+Локальні моделі, Gemini API і сервери, які не повідомляють лімітів, не показують кільця. Настройки › Чат та історія › Перевіряти ліміти використання вимикає автоматичні перевірки. Поки кільця немає на панелі, Hotline нічого для нього не читає й не перевіряє.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>Чат змінився, перш ніж його вдалося перенести. Відкрийте його знову й виберіть «Продовжити в».</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Копія ще не має ключа API: додайте його в параметрах копії.</value></data>
 </root>

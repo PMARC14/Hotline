@@ -54,6 +54,8 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
                 else sent = step.Response;
             using (var response = sent!)
             {
+                if (Usage.HeaderLimits.OpenAi(Usage.HeaderLimits.Lookup(response.Headers), DateTimeOffset.UtcNow) is { } limits)
+                    yield return new ChatDelta("", Limits: limits);
                 await using var stream = await response.Content.ReadAsStreamAsync(ct);
                 await foreach (var data in ApiCommon.SseData(stream, ct, name: ApiCommon.Name(profile)))
                 {
@@ -65,7 +67,7 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
                     var root = doc.RootElement;
                     if (root.ValueKind != JsonValueKind.Object) continue; // a proxy's odd chunk
                     if (root.TryGetProperty("error", out _))
-                        throw new BackendException(BackendErrorKind.Failed, $"{ApiCommon.Name(profile)}: {ApiCommon.ErrorMessage(data)}");
+                        throw new BackendException(BackendErrorKind.Failed, $"{ApiCommon.Name(profile)}: {ApiCommon.RedactApiKey(ApiCommon.ErrorMessage(data), key)}");
                     // The usage chunk (OpenAI with include_usage: empty choices; many servers send it unasked).
                     if (root.TryGetProperty("usage", out var usage) && usage.ValueKind == JsonValueKind.Object
                         && usage.TryGetProperty("total_tokens", out var total) && total.ValueKind == JsonValueKind.Number && total.TryGetInt32(out var count) && count >= 0)

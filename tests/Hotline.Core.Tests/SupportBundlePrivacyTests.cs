@@ -1,0 +1,59 @@
+using Hotline.Core.Diagnostics;
+
+namespace Hotline.Core.Tests;
+
+public sealed class SupportBundlePrivacyTests : TempDirTest
+{
+    [Fact]
+    public void Bundle_masks_legacy_continue_arguments_and_their_continuations()
+    {
+        var log = WriteLog(l =>
+        {
+            l.Info("continued in viewer.exe (private question\nprivate transcript)");
+            l.Info("chat view ready");
+        });
+
+        var bundled = SupportBundle.LogForBundle(log);
+
+        Assert.DoesNotContain("private", bundled);
+        Assert.DoesNotContain("viewer.exe", bundled);
+        Assert.Contains("INFO continued in", bundled);
+        Assert.Contains("INFO chat view ready", bundled);
+    }
+
+    [Theory]
+    [InlineData("MCP server files failed: System.IO.IOException: Server exited (code 1): private stderr tail")]
+    [InlineData("mCp server files FAILED: System.IO.IOException: private stderr tail")]
+    [InlineData("tool files/read failed: ModelContextProtocol.McpException: private tool response")]
+    [InlineData("TOOL files/read FAILED: ModelContextProtocol.McpException: private tool response")]
+    public void Bundle_masks_MCP_failures_and_all_exception_continuations(string failure)
+    {
+        var log = WriteLog(l =>
+        {
+            l.Error(failure + "\nprivate second line\r\n ---> System.Exception: private inner exception\n   at Hotline.Core.Tools.StdioMcpSession.ConnectAsync()");
+            l.Info("tool files/read: ok (4 chars)");
+        });
+
+        var bundled = SupportBundle.LogForBundle(log);
+
+        Assert.DoesNotContain("private", bundled);
+        Assert.DoesNotContain("ConnectAsync", bundled);
+        Assert.Contains("ERROR mcp [server output]", bundled);
+        Assert.Contains("INFO tool files/read: ok (4 chars)", bundled);
+    }
+
+    [Fact]
+    public void Bundle_drops_orphaned_continuations_from_the_start_of_a_log_tail()
+    {
+        const string log = "    private continuation\n       at Stack.Frame()\r\n2026-12-09T10:00:05 INFO chat view ready\r\n";
+
+        Assert.Equal("2026-12-09T10:00:05 INFO chat view ready\r\n", SupportBundle.LogForBundle(log));
+    }
+
+    private string WriteLog(Action<FileLog> write)
+    {
+        var path = Path.Combine(_dir, "hotline.log");
+        write(new FileLog(path));
+        return File.ReadAllText(path);
+    }
+}

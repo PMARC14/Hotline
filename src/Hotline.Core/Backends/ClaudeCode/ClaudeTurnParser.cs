@@ -37,6 +37,11 @@ public sealed class ClaudeTurnParser
                 SessionId = Str(root, "session_id");
                 break;
 
+            case "rate_limit_event" when root.TryGetProperty("rate_limit_info", out var info)
+                                         && Usage.ClaudeLimits.FromEvent(info, DateTimeOffset.UtcNow) is { } limits:
+                yield return new ChatDelta("", Limits: limits);
+                break;
+
             case "stream_event" when root.TryGetProperty("event", out var ev):
                 switch (Str(ev, "type"))
                 {

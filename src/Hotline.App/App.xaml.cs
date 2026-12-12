@@ -27,6 +27,7 @@ public partial class App : Application
     private TrayIcon? _tray;
     private ChatPresenter? _presenter;
     private BackendCache? _backends;
+    private volatile bool _panelShown; // the usage meter checks nothing while the panel is hidden
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _heartbeat;
     private ProviderBar? _providerBar;
     private SettingsService? _settingsService;
@@ -161,7 +162,7 @@ public partial class App : Application
             p => MemoryStore.Compose(prompts.Read(p.Prompt ?? settings.Chat.DefaultPrompt), settings.Chat.Memory ? memory.Read() : ""),
             home, _secrets, BackendFactory.CreateApiHttpClient(), tools,
             new Hotline.Core.Backends.Agy.AgyProjects(Hotline.Core.Backends.Agy.AgyProjects.DirectoryFor(home), Path.Combine(privateDir, "agy", "Hotline")),
-            Path.Combine(scratchDir, "codex", "Hotline"));
+            Path.Combine(scratchDir, "codex", "Hotline"), () => _popup.UsagePlaced);
         _backends = new BackendCache(() => settings.Chat.Connections, p => BackendFactory.Create(p, deps));
         HistoryStore? history = null;
         if (settings.Chat.SaveHistory)
@@ -169,12 +170,20 @@ public partial class App : Application
             history = new HistoryStore(Path.Combine(dataDir, "history"), TimeProvider.System);
             try { history.Prune(settings.Chat.HistoryRetentionDays); } catch (IOException ex) { _log.Error("history prune failed", ex); }
         }
+        // The usage meter: limits from answers, and checks (no model turn) only while the panel shows (design-usage-meter.md).
+        ConnectionProfile? Profile(string id) => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase));
+        var usageMeter = new Hotline.Core.Usage.UsageMeter(new Hotline.Core.Usage.UsageStore(() => DateTimeOffset.UtcNow),
+            id => Profile(id) is { } p ? Hotline.Core.Usage.UsageProbes.Create(p, deps) : null, id => Profile(id)?.Type,
+            () => settings.Chat.UsageMeter, () => _panelShown, () => DateTimeOffset.UtcNow) { Log = _log.Info, Placed = () => _popup.UsagePlaced };
+        _popup.Shown += () => _panelShown = true;
+        _popup.Hidden += () => { _panelShown = false; usageMeter.PanelHidden(); };
         // CLI chats live in the CLI's own history; Hotline keeps the messages too only for API/local connections or when asked.
         var chat = new ChatController(_backends.Get, history, TimeProvider.System, _log,
             id => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase)) is not { } profile || ConnectionTypes.HotlineKeepsTranscript(profile))
         {
             BackendId = settings.Chat.DefaultBackend,
             ModelOf = id => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase))?.Model,
+            UsageMeter = usageMeter,
             // A chat Hotline kept only a record of shows its messages from the CLI's own history (chat.cliTranscripts).
             CliTranscript = (backendId, sessionId, ct) => settings.Chat.CliTranscripts
                 && settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, backendId, StringComparison.OrdinalIgnoreCase)) is { } owner
@@ -195,7 +204,7 @@ public partial class App : Application
             _presenter.RecentChats = count => history.Recent(count);
             _presenter.History = history;
         }
-        _presenter.ContinueIn = new Chat.ContinueIn(chat, settings, Path.Combine(scratchDir, "handoff"), InvalidateBackend, _log, _secrets,
+        _presenter.ContinueIn = new Chat.ContinueIn(chat, settings, Path.Combine(scratchDir, "handoff"), StopForHandoffAsync, _log, _secrets,
             new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(20) }, m => _presenter.Notice(m, Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational));
         try { _presenter.Initialize(); }
         catch (Exception ex) { _log.Error("chat panel failed to initialize", ex); }
@@ -349,6 +358,8 @@ public partial class App : Application
         try { _router.OnActivation(ActivationRouter.Snapshot(_initialActivation, isFirstLaunch: true)); }
         catch (Exception ex) { _log.Error("initial activation handling failed", ex); }
     }
+
+    private ValueTask StopForHandoffAsync(string id) => _backends?.InvalidateAsync(id) ?? ValueTask.CompletedTask;
 
     /// <summary>
     /// Restarts a connection's backend after its settings change, but never mid-answer: while an answer streams the

@@ -1,10 +1,11 @@
 using Hotline.Core.Backends;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests;
 
-/// <summary>A connection's API key follows it when it is duplicated or removed (moved out of Settings unchanged).</summary>
-public sealed class ConnectionLifecycleTests
+/// <summary>Credential changes when connections are duplicated or removed.</summary>
+public sealed class ConnectionLifecycleTests : TempDirTest
 {
     private readonly HotlineSettings _settings = new();
     private readonly InMemorySecretStore _secrets = new();
@@ -26,7 +27,7 @@ public sealed class ConnectionLifecycleTests
     public void A_copy_gets_the_sources_key_under_its_own_id()
     {
         _secrets.Set(SecretKeys.ApiKey("work"), "sk-1");
-        var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work");
+        var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work", _dir);
         Assert.NotEqual("work", copy);
         Assert.Equal("sk-1", _secrets.Get(SecretKeys.ApiKey(copy)));
         Assert.Equal("sk-1", _secrets.Get(SecretKeys.ApiKey("work")));
@@ -34,18 +35,49 @@ public sealed class ConnectionLifecycleTests
     }
 
     [Fact]
-    public void A_copy_gets_the_key_even_when_the_save_reported_problems()
+    public void A_copy_gets_no_key_when_the_save_reported_problems()
     {
         _secrets.Set(SecretKeys.ApiKey("work"), "sk-1");
-        _problems = ["backup failed"]; // as before the move: the copy is in the live settings either way
-        var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work");
+        _problems = ["backup failed"];
+        var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work", _dir);
+        Assert.Null(_secrets.Get(SecretKeys.ApiKey(copy)));
+    }
+
+    [Fact]
+    public void A_copy_never_replaces_an_existing_key()
+    {
+        _secrets.Set(SecretKeys.ApiKey("work"), "sk-1");
+        _secrets.Set(SecretKeys.ApiKey("work-2"), "sk-2");
+        var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work", _dir);
+        Assert.Equal("work-2", copy);
+        Assert.Equal("sk-2", _secrets.Get(SecretKeys.ApiKey(copy)));
+    }
+
+    [Fact]
+    public void A_copy_reserves_the_id_of_an_unreadable_connection_file()
+    {
+        var store = new SettingsStore(_dir);
+        store.Save(_settings);
+        var broken = store.ConnectionPath("WORK-2");
+        File.WriteAllText(broken, "{ broken");
+        var service = new SettingsService(store, store.Load(), new FileLog(Path.Combine(_dir, "log.txt")));
+        _secrets.Set(SecretKeys.ApiKey("work"), "sk-1");
+        _secrets.Set(SecretKeys.ApiKey("work-2"), "sk-2");
+
+        var copy = ConnectionLifecycle.Duplicate(change => service.Update(change), _secrets, "work", _dir);
+
+        Assert.Equal("work-3", copy);
+        Assert.Empty(store.WriteProblems);
+        Assert.True(File.Exists(store.ConnectionPath(copy)));
+        Assert.Equal("{ broken", File.ReadAllText(broken));
+        Assert.Equal("sk-2", _secrets.Get(SecretKeys.ApiKey("work-2")));
         Assert.Equal("sk-1", _secrets.Get(SecretKeys.ApiKey(copy)));
     }
 
     [Fact]
     public void A_copy_of_a_connection_without_a_key_has_none()
     {
-        var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work");
+        var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work", _dir);
         Assert.Null(_secrets.Get(SecretKeys.ApiKey(copy)));
     }
 

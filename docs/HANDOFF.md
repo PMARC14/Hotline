@@ -27,6 +27,7 @@ Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copi
 
 | Open PR | What | Status |
 |---|---|---|
+| #105 `feat/usage-meter` | 1.0 item U: usage meter (design-usage-meter.md), Opus review fixed | Local CI 3×; owner hand check (TESTING.md › Usage meter) before merging |
 | #93 `feat/plugins-core` | Plugins slice 1 (1.1, X): `plugins.enabled`, one-shot host in a per-request job, `samples/plugins/hello` | Neon security review fixed; checks green on 2026-12-02 (rerun before merging); merge after the 0.7 Store update so the bundle carries no 1.1 code |
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a

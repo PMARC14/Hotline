@@ -1046,4 +1046,29 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Grip_KeyboardHelp" xml:space="preserve"><value>Ctrl+Shift+F10 panel menüsünü açar. Taşı veya Yeniden Boyutlandır'ı seçin, ok tuşlarını kullanın, ardından bitirmek için Enter'a veya iptal etmek için Esc'ye basın.</value></data>
   <data name="Settings_NewerVersion" xml:space="preserve"><value>settings.json daha yeni bir Hotline sürümü tarafından yazıldı (sürüm {0}; bu sürüm {1} yazıyor), bu nedenle Hotline bu dosyanın üzerine yazmayacak. Hotline uygulamasını güncelleyin veya dosyayı el ile düzenleyin.</value></data>
   <data name="Toolbar_NewerVersion" xml:space="preserve"><value>toolbar.json daha yeni bir Hotline sürümü tarafından yazıldı (sürüm {0}), bu nedenle Hotline bu dosyanın üzerine yazmayacak. Hotline uygulamasını güncelleyin veya dosyayı el ile düzenleyin.</value></data>
+  <data name="Usage_FiveHour" xml:space="preserve"><value>5 saat</value></data>
+  <data name="Usage_Weekly" xml:space="preserve"><value>Haftalık</value></data>
+  <data name="Usage_Requests" xml:space="preserve"><value>İstekler</value></data>
+  <data name="Usage_Tokens" xml:space="preserve"><value>Token'lar</value></data>
+  <data name="Usage_Left" xml:space="preserve"><value>{0} kaldı</value></data>
+  <data name="Usage_Resets" xml:space="preserve"><value>{0} sıfırlanır</value></data>
+  <data name="Usage_NotInstalled" xml:space="preserve"><value>{0} bulunamadı, bu yüzden kullanımı denetlenemiyor.</value></data>
+  <data name="Usage_NotSignedIn" xml:space="preserve"><value>{0} oturumu açık değil.</value></data>
+  <data name="Usage_TimedOut" xml:space="preserve"><value>{0} kullanımını zamanında bildirmedi.</value></data>
+  <data name="Usage_Unreadable" xml:space="preserve"><value>Hotline, {0} kullanım raporunu okuyamadı.</value></data>
+  <data name="Usage_CheckFailed" xml:space="preserve"><value>Kullanım denetimi başarısız oldu.</value></data>
+  <data name="Bar_usage" xml:space="preserve"><value>Kullanım sınırları</value></data>
+  <data name="Set_UsageMeter" xml:space="preserve"><value>Kullanım sınırlarını denetle</value></data>
+  <data name="Set_UsageMeter_Desc" xml:space="preserve"><value>Kullanım ölçer, planınızdan ne kadar kaldığını gösterir. Yanıtlar geldikçe bunu bildirir; Claude Code, Codex ve agy için ölçeri açtığınızda değer iki dakikadan eskiyse Hotline CLI'ya da sorar (model turu olmadan). Kapalı: yalnızca yanıtların bildirdiği ve Yenile.</value></data>
+  <data name="Usage_NoLimits" xml:space="preserve"><value>Bu bağlantı kullanım sınırı bildirmiyor.</value></data>
+  <data name="Usage_Refresh" xml:space="preserve"><value>Yenile</value></data>
+  <data name="Usage_NoReading" xml:space="preserve"><value>Henüz değer yok. Bir yanıttan sonra yeniden açın veya Yenile'ye basın.</value></data>
+  <data name="Usage_Line" xml:space="preserve"><value>{0}: {1} kullanıldı</value></data>
+  <data name="Usage_ResetSince" xml:space="preserve"><value>o zamandan beri sıfırlandı</value></data>
+  <data name="Usage_AsOf" xml:space="preserve"><value>{0} itibarıyla</value></data>
+  <data name="Guide_Usage_Title" xml:space="preserve"><value>Kullanım sınırları</value></data>
+  <data name="Guide_Usage_Body" xml:space="preserve"><value>Kullanım halkası, geçerli yapay zekânın planından ne kadar kaldığını gösterir: Claude Code ve Codex'in 5 saatlik ve haftalık sınırları, agy'nin model grupları ve bir API anahtarının istek ve token sınırları. Ayarlar › Pencere › Düğme satırları'ndan ekleyin; Ctrl+Shift+L sayıları gösterir. Yanıtlar bunları geldikçe ücretsiz bildirir. Claude Code, Codex ve agy için sayıları açmak, değer iki dakikadan eskiyse CLI'ya da sorar; bu bir model turu kullanmaz ve panel gizliyken hiçbir şey denetlenmez. Yenile yeniden sorar.
+Yerel modeller, Gemini API ve sınır bildirmeyen sunucular halkayı göstermez. Ayarlar › Sohbet ve geçmiş › Kullanım sınırlarını denetle otomatik denetimleri kapatır. Halka çubukta değilken Hotline onun için hiçbir şey okumaz veya denetlemez.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>Sohbet taşınamadan önce değişti. Yeniden açıp Şurada devam et'i seçin.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Kopyanın henüz API anahtarı yok: kopyanın ayarlarından ekleyin.</value></data>
 </root>

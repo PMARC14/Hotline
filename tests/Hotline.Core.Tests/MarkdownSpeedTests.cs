@@ -9,6 +9,7 @@ namespace Hotline.Core.Tests;
 /// before the fix in Release at about 300 k characters: "&lt;?" 19 s, unclosed links 13.6 s, short lines 10.5 s, "&lt;!A "
 /// 9.5 s, "(http://a" 8.6 s, "(www.a_" 6 s. The time bounds are generous (a busy Debug run) and far below the old times.
 /// </summary>
+[Collection(nameof(TimingTests))]
 public sealed class MarkdownSpeedTests
 {
     private static string R(string s, int n) => string.Concat(Enumerable.Repeat(s, n));
@@ -66,3 +67,8 @@ public sealed class MarkdownSpeedTests
         Assert.Contains(inlines, i => i is MdText { Text: " plain", Style: MdStyle.None });
     }
 }
+
+/// <summary>Tests that time themselves run alone, after the parallel ones: a 3 s limit is meant to catch a quadratic parse
+/// (minutes), not thousands of other tests sharing the CPU.</summary>
+[CollectionDefinition(nameof(TimingTests), DisableParallelization = true)]
+public sealed class TimingTests;
