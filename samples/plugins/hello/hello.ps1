@@ -1,4 +1,5 @@
 # The smallest Hotline plugin: read one request line, write one line of JSON, exit.
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $request = [Console]::In.ReadLine() | ConvertFrom-Json
 if ($request.version -ne 1) {
     $answer = @{ error = 'unsupported version' }

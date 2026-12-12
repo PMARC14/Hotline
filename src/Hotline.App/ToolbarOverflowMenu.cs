@@ -1,6 +1,7 @@
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -86,6 +87,11 @@ internal sealed class ToolbarOverflowMenu(
         }
         var entry = new MenuFlyoutItem { Text = text, Icon = icon, IsEnabled = button.IsEnabled }; // e.g. usage for a connection without limits
         shortcutHelp(entry, id, text);
+        if (!button.IsEnabled && ToolTipService.GetToolTip(button) is string reason) // why it is disabled, e.g. usage without limits
+        {
+            ToolTipService.SetToolTip(entry, reason);
+            AutomationProperties.SetHelpText(entry, reason);
+        }
         // After this menu has closed, so a menu the button opens isn't closed with it.
         entry.Click += (_, _) => popup.DispatcherQueue.TryEnqueue(() =>
         {
