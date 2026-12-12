@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Local models, the Gemini API and servers that report no limits don't show the ring. Settings › Chat and history › Check usage limits turns the automatic checks off. Off the bar it reads and checks nothing.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>The chat changed before it could move. Open it again and choose Continue in.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>The copy has no API key yet: add it in the copy's settings.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>Usage ring shows</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Which limit fills the usage ring on the bar. The notice always lists them all.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>The fullest limit</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>The short limit (5 hours, or per minute)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>The weekly limit</value></data>
 </root>

@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Modele lokalne, API Gemini i serwery, które nie podają limitów, nie pokazują pierścienia. Ustawienia › Czat i historia › Sprawdzaj limity użycia wyłącza automatyczne sprawdzanie. Gdy pierścienia nie ma na pasku, Hotline niczego dla niego nie odczytuje ani nie sprawdza.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>Czat zmienił się, zanim można go było przenieść. Otwórz go ponownie i wybierz Kontynuuj w.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Kopia nie ma jeszcze klucza API: dodaj go w ustawieniach kopii.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>Pierścień użycia pokazuje</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Który limit wypełnia pierścień użycia na pasku. Powiadomienie zawsze pokazuje wszystkie.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Najbardziej wykorzystany limit</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>Krótki limit (5 godzin lub na minutę)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Limit tygodniowy</value></data>
 </root>

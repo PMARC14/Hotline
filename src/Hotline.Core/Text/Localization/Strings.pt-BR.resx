@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Modelos locais, a API do Gemini e servidores que não informam limites não mostram o anel. Configurações › Chat e histórico › Verificar limites de uso desativa as verificações automáticas. Fora da barra, o Hotline não lê nem verifica nada para ele.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>O chat mudou antes de poder ser movido. Abra-o de novo e escolha Continuar em.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>A cópia ainda não tem chave de API: adicione-a nas configurações da cópia.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>O anel de uso mostra</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Qual limite preenche o anel de uso na barra. O aviso sempre lista todos.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>O limite mais cheio</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>O limite curto (5 horas, ou por minuto)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>O limite semanal</value></data>
 </root>

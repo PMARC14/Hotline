@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Los modelos locales, la API de Gemini y los servidores que no informan de límites no muestran el anillo. Configuración › Chat e historial › Comprobar los límites de uso desactiva las comprobaciones automáticas. Si no está en la barra, Hotline no lee ni comprueba nada para él.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>El chat cambió antes de poder moverse. Vuelve a abrirlo y elige Continuar en.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>La copia aún no tiene clave de API: añádela en la configuración de la copia.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>El anillo de uso muestra</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Qué límite llena el anillo de uso de la barra. El aviso siempre los muestra todos.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>El límite más lleno</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>El límite corto (5 horas o por minuto)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>El límite semanal</value></data>
 </root>

@@ -109,7 +109,7 @@ internal sealed class ChatPresenter
         _notifier = new AnswerNotifier(popup, settings, log);
         _exporter = new ChatExporter(popup, chat, settings, _notices, log, CurrentChatTitle);
         _meter = new ContextMeterView(popup, chat, settings, _notices);
-        _usage = new UsageMeterView(popup, chat, _notices);
+        _usage = new UsageMeterView(popup, chat, _notices, () => _settings.Chat.UsageRing);
         _recent.ExportRequested = id => _tasks.Run("export a chat", () => _exporter.ExportAsync(id));
         _customButtons = new ToolbarCustomActions(_composer, actions, () => _attachments.Items.Count > 0, _notices, () => _tasks.Run("send", () => SendAsync(plain: true)), log);
         _selfTest = new PanelSelfTest(popup, _transcript, _composer, settings, log, OnChatEvent, () => { _lastLook = null; ApplyAppearance(); }, NewChat,

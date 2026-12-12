@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Mô hình cục bộ, API Gemini và máy chủ không báo giới hạn sẽ không hiện vòng này. Cài đặt › Trò chuyện và lịch sử › Kiểm tra giới hạn sử dụng tắt các lần kiểm tra tự động. Khi vòng không có trên thanh, Hotline không đọc hay kiểm tra gì cho nó.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>Cuộc trò chuyện đã thay đổi trước khi kịp chuyển. Hãy mở lại và chọn Tiếp tục trong.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Bản sao chưa có khóa API: hãy thêm khóa trong cài đặt của bản sao.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>Vòng sử dụng hiển thị</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Giới hạn nào lấp đầy vòng sử dụng trên thanh. Thông báo luôn liệt kê tất cả.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>Giới hạn đầy nhất</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>Giới hạn ngắn (5 giờ, hoặc mỗi phút)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Giới hạn hằng tuần</value></data>
 </root>

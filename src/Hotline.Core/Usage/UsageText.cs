@@ -34,8 +34,13 @@ public static partial class UsageText
 
     // ---- Claude Code: `claude -p /usage` ---------------------------------------------------------
 
-    [GeneratedRegex(@"^\s*(?<name>[^:\r\n]{1,60}):\s*(?<pct>\d+(?:\.\d+)?)%\s*used(?:\s*·\s*resets\s+(?<reset>.+?))?\s*$", RegexOptions.Multiline)]
+    // "Current session: 57% used · 1h 15m of 5h · resets Dec 12, 1:10am (Zone)": the parts after "used" vary between Claude
+    // Code versions, so the reset is found wherever it is.
+    [GeneratedRegex(@"^\s*(?<name>[^:\r\n]{1,60}):\s*(?<pct>\d+(?:\.\d+)?)%\s*used(?<rest>[^\r\n]*)$", RegexOptions.Multiline)]
     private static partial Regex ClaudeLine();
+
+    [GeneratedRegex(@"(?:^|·)\s*resets\s+(?<reset>[^·]+?)\s*(?=·|$)")]
+    private static partial Regex ClaudeResetPart();
 
     [GeneratedRegex(@"^(?<when>.+?)\s*\((?<zone>[A-Za-z_/+\-0-9]+)\)$")]
     private static partial Regex ClaudeReset();
@@ -51,10 +56,12 @@ public static partial class UsageText
             var label = name == "Current session" ? Strings.Usage_FiveHour
                 : name == "Current week (all models)" ? Strings.Usage_Weekly
                 : Plain(name.Replace("Current ", "", StringComparison.Ordinal));
-            var reset = m.Groups["reset"].Success ? m.Groups["reset"].Value.Trim() : null;
+            var reset = ClaudeResetPart().Match(m.Groups["rest"].Value) is { Success: true } r ? r.Groups["reset"].Value.Trim() : null;
             var at = reset is null ? null : ClaudeResetTime(reset, now);
+            var kind = name == "Current session" ? UsageWindowKind.Short
+                : name.StartsWith("Current week", StringComparison.Ordinal) ? UsageWindowKind.Weekly : UsageWindowKind.Other;
             windows.Add(new UsageWindow(label, Math.Clamp(pct / 100, 0, 1), at,
-                reset is not null && at is null ? L.F(Strings.Usage_Resets, Plain(reset, 80)) : null));
+                reset is not null && at is null ? L.F(Strings.Usage_Resets, Plain(reset, 80)) : null) { Kind = kind });
         }
         return windows.Count == 0 ? null : new UsageReading(windows, now);
     }
@@ -108,7 +115,8 @@ public static partial class UsageText
                     if (b.ValueKind != JsonValueKind.Object || !b.TryGetProperty("remaining_fraction", out var rf) || rf.ValueKind != JsonValueKind.Number
                         || !rf.TryGetDouble(out var remaining) || !b.TryGetProperty("window", out var win) || win.ValueKind != JsonValueKind.String) continue;
                     var reset = b.TryGetProperty("reset_time", out var rt) && rt.ValueKind == JsonValueKind.String ? Iso(rt.GetString()) : null;
-                    if (AgyWindow(win.GetString()) is { } label) windows.Add(new UsageWindow($"{group} {label}", Math.Clamp(1 - remaining, 0, 1), reset));
+                    if (AgyWindow(win.GetString()) is { } label)
+                        windows.Add(new UsageWindow($"{group} {label}", Math.Clamp(1 - remaining, 0, 1), reset) { Kind = AgyKind(win.GetString()) });
                 }
             }
         }
@@ -120,11 +128,13 @@ public static partial class UsageText
                 if (parts.Length < 3 || !double.TryParse(parts[2].Trim().TrimEnd('%'), NumberStyles.Float, CultureInfo.InvariantCulture, out var pct)) continue;
                 var kind = parts[1].StartsWith("Five Hour", StringComparison.OrdinalIgnoreCase) ? "5h" : parts[1].StartsWith("Weekly", StringComparison.OrdinalIgnoreCase) ? "weekly" : null;
                 if (AgyWindow(kind) is { } label)
-                    windows.Add(new UsageWindow($"{AgyGroup(parts[0])} {label}", Math.Clamp(1 - pct / 100, 0, 1), parts.Length > 3 ? Iso(parts[3]) : null));
+                    windows.Add(new UsageWindow($"{AgyGroup(parts[0])} {label}", Math.Clamp(1 - pct / 100, 0, 1), parts.Length > 3 ? Iso(parts[3]) : null) { Kind = AgyKind(kind) });
             }
         }
         return windows.Count == 0 ? null : new UsageReading(windows, now);
     }
+
+    private static UsageWindowKind AgyKind(string? window) => window switch { "5h" => UsageWindowKind.Short, "weekly" => UsageWindowKind.Weekly, _ => UsageWindowKind.Other };
 
     private static string? AgyWindow(string? window) => window switch { "5h" => Strings.Usage_FiveHour, "weekly" => Strings.Usage_Weekly, _ => null };
 
@@ -149,7 +159,8 @@ public static partial class UsageText
         foreach (var (name, label) in new[] { ("primary", Strings.Usage_FiveHour), ("secondary", Strings.Usage_Weekly) })
             if (limits.TryGetProperty(name, out var w) && w.ValueKind == JsonValueKind.Object && w.TryGetProperty("usedPercent", out var u)
                 && u.ValueKind == JsonValueKind.Number && u.TryGetDouble(out var used))
-                windows.Add(new UsageWindow(label, Math.Clamp(used / 100, 0, 1), CodexLimits.UnixSeconds(w, "resetsAt")));
+                windows.Add(new UsageWindow(label, Math.Clamp(used / 100, 0, 1), CodexLimits.UnixSeconds(w, "resetsAt"))
+                    { Kind = name == "primary" ? UsageWindowKind.Short : UsageWindowKind.Weekly });
         return windows.Count == 0 ? null : new UsageReading(windows, now);
     }
 }

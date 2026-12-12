@@ -1,4 +1,5 @@
 using Hotline.Core.Activation;
+using Hotline.Core.Usage;
 using Hotline.Core.Windowing;
 using System.Text.Json.Serialization;
 
@@ -203,6 +204,8 @@ public sealed class ChatSettings
     public bool ReadAnswers { get; set; } = SettingsDefaults.Get<bool>("chat", "readAnswers");
     /// <summary>The usage meter may check a CLI's limits by itself (no model turn); off: only what answers report, and Refresh.</summary>
     public bool UsageMeter { get; set; } = SettingsDefaults.Get<bool>("chat", "usageMeter");
+    /// <summary>Which window the usage ring shows: the fullest, only the short one, or only the weekly one.</summary>
+    public UsageRing UsageRing { get; set; } = SettingsDefaults.Get<UsageRing>("chat", "usageRing");
     /// <summary>Include answer text in completion notifications.</summary>
     public bool NotifyShowsText { get; set; } = SettingsDefaults.Get<bool>("chat", "notifyShowsText");
     /// <summary>How many saved chats the history list reads (each is opened for its title). settings.json only.</summary>

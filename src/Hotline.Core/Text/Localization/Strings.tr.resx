@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Yerel modeller, Gemini API ve sınır bildirmeyen sunucular halkayı göstermez. Ayarlar › Sohbet ve geçmiş › Kullanım sınırlarını denetle otomatik denetimleri kapatır. Halka çubukta değilken Hotline onun için hiçbir şey okumaz veya denetlemez.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>Sohbet taşınamadan önce değişti. Yeniden açıp Şurada devam et'i seçin.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Kopyanın henüz API anahtarı yok: kopyanın ayarlarından ekleyin.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>Kullanım halkası gösterir</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>Çubuktaki kullanım halkasını hangi sınırın doldurduğu. Bildirim her zaman hepsini listeler.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>En dolu sınır</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>Kısa sınır (5 saat veya dakika başına)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>Haftalık sınır</value></data>
 </root>

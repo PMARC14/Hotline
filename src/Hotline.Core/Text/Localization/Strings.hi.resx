@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 लोकल मॉडल, Gemini API और जो सर्वर कोई सीमा नहीं बताते, उनमें रिंग नहीं दिखती। सेटिंग्स › चैट और इतिहास › उपयोग सीमाएँ जाँचें स्वचालित जाँच बंद करता है। बार में न होने पर Hotline इसके लिए कुछ भी नहीं पढ़ता या जाँचता।</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>चैट आगे ले जाने से पहले बदल गई। इसे फिर से खोलें और 'इसमें जारी रखें' चुनें।</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>कॉपी में अभी कोई API कुंजी नहीं है: इसे कॉपी की सेटिंग्स में जोड़ें।</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>उपयोग रिंग दिखाती है</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>बार पर उपयोग रिंग कौन-सी सीमा भरती है। सूचना हमेशा सभी दिखाती है।</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>सबसे भरी हुई सीमा</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>छोटी सीमा (5 घंटे, या प्रति मिनट)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>साप्ताहिक सीमा</value></data>
 </root>

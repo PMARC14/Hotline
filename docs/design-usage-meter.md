@@ -95,6 +95,9 @@ Settled after the builder check (Claude's calls; the owner can overrule any):
    `app-server` check.
 8. **Off the bar, off entirely** (owner, 2026-12-10): while the `usage` item is on no row and not in the ⋯ menu, the meter
    keeps no readings, reads no Codex log, runs no check, and its shortcut does nothing.
+9. **The ring's window** (owner, 2026-12-11): `chat.usageRing` picks the fullest window (default), only the short one or only
+   the weekly one; each window carries its kind (short, weekly, other). Claude Code's `/usage` lines gained parts between
+   "used" and "resets" in December 2026, so the parser finds "resets …" anywhere on the line.
 
 ## Tests and checks
 

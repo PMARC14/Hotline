@@ -1071,4 +1071,9 @@ print(round(circle_area(2), 2))  # 12.57
 Les modèles locaux, l'API Gemini et les serveurs qui n'indiquent aucune limite n'affichent pas l'anneau. Paramètres › Conversation et historique › Vérifier les limites d'utilisation désactive les vérifications automatiques. Tant qu'il n'est pas dans la barre, Hotline ne lit et ne vérifie rien pour lui.</value></data>
   <data name="Continue_ChatChanged" xml:space="preserve"><value>La discussion a changé avant de pouvoir être déplacée. Rouvrez-la et choisissez Continuer dans.</value></data>
   <data name="Conn_KeyNotCopied" xml:space="preserve"><value>La copie n'a pas encore de clé d'API : ajoutez-la dans les paramètres de la copie.</value></data>
+  <data name="Set_UsageRing" xml:space="preserve"><value>L'anneau d'utilisation affiche</value></data>
+  <data name="Set_UsageRing_Desc" xml:space="preserve"><value>La limite qui remplit l'anneau d'utilisation de la barre. La notification les liste toujours toutes.</value></data>
+  <data name="Set_UsageRing_Fullest" xml:space="preserve"><value>La limite la plus remplie</value></data>
+  <data name="Set_UsageRing_Short" xml:space="preserve"><value>La limite courte (5 heures, ou par minute)</value></data>
+  <data name="Set_UsageRing_Weekly" xml:space="preserve"><value>La limite hebdomadaire</value></data>
 </root>
