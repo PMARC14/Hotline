@@ -81,11 +81,20 @@ public static partial class ContinueTargets
     /// An app target's program and arguments: %VARIABLES% expanded, split like a command line (double quotes group), then
     /// each placeholder filled inside its own argument — chat text never splits into more arguments or reaches a shell.
     /// </summary>
-    public static (string Program, IReadOnlyList<string> Args) FillCommand(string command, ContinueValues values)
+    public static (string Program, IReadOnlyList<string> Args) FillCommand(string command, ContinueValues values) =>
+        FillCommand(command, values, out _);
+
+    public static (string Program, IReadOnlyList<string> Args) FillCommand(string command, ContinueValues values, out string executableForLog)
     {
-        var parts = Split(Environment.ExpandEnvironmentVariables(command)).Select(p => Fill(p, values, v => v)).ToList();
-        return parts.Count == 0 ? ("", []) : (parts[0], parts.Skip(1).ToList());
+        var parts = Split(Environment.ExpandEnvironmentVariables(command));
+        executableForLog = "";
+        if (parts.Count == 0) return ("", []);
+        executableForLog = Placeholder().IsMatch(parts[0]) ? "[target]" : parts[0];
+        return (Fill(parts[0], values, v => v), parts.Skip(1).Select(p => Fill(p, values, v => v)).ToList());
     }
+
+    public static string LaunchLog(CliCommand command, string? executableForLog = null) =>
+        $"continued in {Path.GetFileName(executableForLog ?? command.Exe)} ({command.Args.Count} args)";
 
     /// <summary>.bat and .cmd run through cmd.exe, which would read chat text in their arguments as commands: never started.</summary>
     public static bool IsBatchFile(string program) =>
