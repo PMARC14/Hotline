@@ -18,7 +18,7 @@ Importing a settings backup that turns a plugin on asks first and shows its comm
 | `version` | `1` |
 | `name` | Shown in Hotline |
 | `command`, `args` | The program and its arguments, run in the plugin's folder. Found in that folder first, then on PATH; never on a network share. No quotes or line breaks; a `.cmd` or `.bat` program's arguments can't contain `& \| < > ^ % !`. |
-| `provides` | What it answers: `["meters"]` |
+| `provides` | The operations it answers. Declare `meters`, `text`, or both. |
 | `refreshSeconds` | How long Hotline keeps an answer (at least 60) |
 
 ## The conversation
@@ -29,16 +29,22 @@ program then exits. Hotline ends it (and anything it started) when the answer is
 ```
 Hotline → {"op":"meters","version":1}
 plugin  → {"meters":[{"label":"Claude 5 h","fraction":0.42,"detail":"resets 18:00","resetsAt":"2026-12-02T18:00:00Z"}]}
+
+Hotline → {"op":"text","version":1}
+plugin  → {"title":"Hello","text":"Hello from a Hotline plugin.\nThis is the second line."}
 ```
 
 - `label` is required (up to 40 characters); `fraction` (0–1) draws a ring; `detail` (up to 160 characters) and `resetsAt`
   (ISO 8601) are optional. At most 16 meters.
+- For `text`, return a single-line `title` and a `text` string. Hotline caps the cleaned title at 60 characters and the
+  cleaned body at 48 KB (UTF-8). Escape line breaks as `\n` inside the JSON string to keep the answer on one wire line.
 - An unknown `op` answers `{"error":"unsupported"}`; any other failure can answer `{"error":"…"}` with a short reason.
-- Everything you write is shown as plain text on one line (control characters, escape codes and direction marks removed),
-  never opened as a link. Standard error is read and thrown away.
+- Hotline removes control characters, terminal escape codes and direction marks. Line breaks in the `text` string are
+  kept as LF. Hotline treats output as plain text, opens no links from it, and discards standard error.
 
 ## Try one by hand
 
 ```powershell
 '{"op":"meters","version":1}' | powershell -NoProfile -File .\hello\hello.ps1
+'{"op":"text","version":1}' | powershell -NoProfile -File .\hello\hello.ps1
 ```

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Hotline.Core.Platform;
@@ -12,7 +14,8 @@ public sealed record PluginManifest(string Name, string Command, IReadOnlyList<s
 {
     public const int CurrentVersion = 1;
     public const int MinRefreshSeconds = 60, DefaultRefreshSeconds = 120;
-    public const int MaxArgs = 32, MaxArgLength = 1024, MaxProvides = 8;
+    public const int MaxArgs = 32, MaxArgLength = 1024;
+    internal const string TextCapability = "text";
 
     public bool Provides(string what) => ProvidesList.Contains(what, StringComparer.OrdinalIgnoreCase);
 
@@ -33,12 +36,28 @@ public sealed record PluginManifest(string Name, string Command, IReadOnlyList<s
             var args = Strings(root, "args");
             if (args.Count > MaxArgs || args.Any(a => a.Length > MaxArgLength || a.IndexOfAny(['\0', '\r', '\n']) >= 0))
                 return (null, $"plugin.json's args: at most {MaxArgs}, each one line of {MaxArgLength} characters");
+            var provides = new List<string>();
+            if (root.TryGetProperty("provides", out var list))
+            {
+                if (list.ValueKind != JsonValueKind.Array) return (null, "plugin.json's provides must be an array");
+                foreach (var item in list.EnumerateArray())
+                {
+                    var capability = item.ValueKind == JsonValueKind.String ? item.GetString() : null;
+                    if (capability is null || (!capability.Equals("meters", StringComparison.OrdinalIgnoreCase) &&
+                        !capability.Equals(TextCapability, StringComparison.OrdinalIgnoreCase)))
+                        return (null, "plugin.json's provides only supports meters and text");
+                    if (!provides.Contains(capability, StringComparer.OrdinalIgnoreCase)) provides.Add(capability);
+                }
+            }
             var name = PluginText.Clean(Text(root, "name") ?? "", 64) is { Length: > 0 } given ? given : PluginText.Clean(Path.GetFileName(command), 64);
             var refresh = root.TryGetProperty("refreshSeconds", out var r) && r.TryGetInt32(out var seconds) ? seconds : DefaultRefreshSeconds;
-            return (new PluginManifest(name, command, args, Strings(root, "provides").Take(MaxProvides).ToList(),
+            return (new PluginManifest(name, command, args, provides,
                 Math.Clamp(refresh, MinRefreshSeconds, 24 * 3600)), null);
         }
-        catch (JsonException ex) { return (null, $"plugin.json can't be read: {PluginText.Clean(ex.Message, 200)}"); }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException)
+        {
+            return (null, $"plugin.json can't be read: {PluginText.Clean(ex.Message, 200)}");
+        }
     }
 
     private static string? Text(JsonElement o, string key) =>
@@ -100,22 +119,61 @@ public static partial class PluginCatalog
     private static partial Regex Id();
 }
 
-/// <summary>Text from a plugin as Hotline shows it: one plain line, never a control, format (bidi, zero-width) or escape sequence.</summary>
+/// <summary>Plain text from a plugin with control characters, format characters and terminal escapes removed.</summary>
 public static partial class PluginText
 {
+    private const string Ellipsis = "…";
+
     public static string Clean(string? text, int max)
     {
-        var s = Escape().Replace(text ?? "", "");
-        var chars = s.Select(c => char.IsControl(c) || char.GetUnicodeCategory(c) is System.Globalization.UnicodeCategory.Format
-            or System.Globalization.UnicodeCategory.LineSeparator or System.Globalization.UnicodeCategory.ParagraphSeparator ? ' ' : c).ToArray();
-        s = Space().Replace(new string(chars), " ").Trim();
+        var s = Space().Replace(RemoveUnsafe(text ?? "", multiline: false), " ").Trim();
         if (s.Length <= max) return s;
-        var cut = char.IsHighSurrogate(s[max - 2]) ? max - 2 : max - 1; // never half an emoji
-        return s[..cut] + "…";
+        if (max <= 0) return "";
+        var cut = max - Ellipsis.Length;
+        if (cut > 0 && char.IsHighSurrogate(s[cut - 1])) cut--;
+        return s[..cut] + Ellipsis;
     }
 
-    // Terminal escapes: CSI (ESC [ … final), OSC (ESC ] … BEL or ESC \), and any other ESC + one character.
-    [GeneratedRegex(@"\x1B(\[[0-?]*[ -/]*[@-~]|\][^\x07\x1B]*(\x07|\x1B\\)?|.)?", RegexOptions.Singleline)]
+    internal static string CleanMultiline(string text, int maxBytes)
+    {
+        var s = RemoveUnsafe(text.Replace("\r\n", "\n").Replace('\r', '\n'), multiline: true);
+        if (Encoding.UTF8.GetByteCount(s) <= maxBytes) return s;
+        var remaining = maxBytes - Encoding.UTF8.GetByteCount(Ellipsis);
+        if (remaining < 0) return "";
+        var cut = 0;
+        foreach (var rune in s.EnumerateRunes())
+        {
+            remaining -= rune.Utf8SequenceLength;
+            if (remaining < 0) break;
+            cut += rune.Utf16SequenceLength;
+        }
+        return s[..cut] + Ellipsis;
+    }
+
+    private static string RemoveUnsafe(string text, bool multiline)
+    {
+        var s = Escape().Replace(text, "");
+        var clean = new StringBuilder(s.Length);
+        Span<char> chars = stackalloc char[2];
+        foreach (var rune in s.EnumerateRunes())
+        {
+            var category = Rune.GetUnicodeCategory(rune);
+            var separator = category is UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator;
+            if (multiline && (rune.Value == '\n' || separator)) clean.Append('\n');
+            else if (separator || category is UnicodeCategory.Control or UnicodeCategory.Format)
+            {
+                if (!multiline) clean.Append(' ');
+            }
+            else clean.Append(chars[..rune.EncodeToUtf16(chars)]);
+        }
+        return clean.ToString();
+    }
+
+    // CSI, OSC, other terminal control strings, and short ESC sequences. Terminal commands can use ESC or C1 controls.
+    [GeneratedRegex(@"(?:\x1B\[|\x9B)[0-?]*[ -/]*[@-~]?|" +
+        @"(?:\x1B\]|\x9D)[^\x07\x1B\x9C\r\n]*(?:\x07|\x1B\\|\x9C)?|" +
+        @"(?:\x1B[P^_X]|[\x90\x98\x9E\x9F])[^\x1B\x9C\r\n]*(?:\x1B\\|\x9C)?|" +
+        @"\x1B[ -/]*[0-~]?")]
     private static partial Regex Escape();
 
     [GeneratedRegex(@"\s+")]
