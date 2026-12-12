@@ -1069,4 +1069,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Guide_Usage_Title" xml:space="preserve"><value>Batas penggunaan</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>Cincin penggunaan menunjukkan sisa paket AI saat ini: batas 5 jam dan mingguan Claude Code dan Codex, grup model agy, serta batas permintaan dan token sebuah kunci API. Tambahkan di Pengaturan › Jendela › Baris tombol; Ctrl+Shift+L menampilkan angkanya. Jawaban melaporkannya saat datang, tanpa biaya. Untuk Claude Code, Codex, dan agy, membuka angka juga bertanya ke CLI bila datanya lebih dari dua menit; itu tidak memakai giliran model, dan tidak ada yang diperiksa selama panel tersembunyi. Segarkan bertanya lagi.
 Model lokal, API Gemini, dan server yang tidak melaporkan batas tidak menampilkan cincin ini. Pengaturan › Obrolan dan riwayat › Periksa batas penggunaan mematikan pemeriksaan otomatis. Jika tidak ada di bilah, Hotline tidak membaca atau memeriksa apa pun untuknya.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>Obrolan berubah sebelum bisa dipindahkan. Buka lagi dan pilih Lanjutkan di.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>Salinan belum punya kunci API: tambahkan di pengaturan salinan.</value></data>
 </root>

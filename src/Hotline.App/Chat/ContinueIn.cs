@@ -18,6 +18,8 @@ namespace Hotline.App.Chat;
 internal sealed class ContinueIn(ChatController chat, HotlineSettings settings, string handoffDirectory, Func<string, ValueTask> stopBackend,
     FileLog log, ISecretStore secrets, HttpClient http, Action<string> notify)
 {
+    private readonly ContinueHandoff _handoff = new(chat, stopBackend);
+
     /// <summary>One menu entry; <paramref name="More"/>: listed under "More…".</summary>
     public sealed record Target(string Label, Func<Task> Run, bool More = false);
 
@@ -45,12 +47,9 @@ internal sealed class ContinueIn(ChatController chat, HotlineSettings settings, 
             {
                 var current = own!.Value;
                 var command = CliHandoff.Resume(choice.Type, exe, current.Session);
-                targets.Add(new(p.Name, async () =>
-                {
-                    await stopBackend(p.Id); // one process per conversation: Hotline lets go before the terminal takes it
-                    Launch(command);
-                    chat.NewChat(); // the conversation now lives in the terminal; Hotline must not write into it as well
-                }));
+                var conversationId = chat.ConversationId;
+                var destinationVersion = chat.DestinationVersion;
+                targets.Add(new(p.Name, () => _handoff.ResumeAsync(conversationId, destinationVersion, p.Id, () => Launch(command))));
             }
             else
                 targets.Add(new(p.Name, () =>
@@ -113,11 +112,11 @@ internal sealed class ContinueIn(ChatController chat, HotlineSettings settings, 
             case ContinueKind.App:
             {
                 var file = target.Command?.Contains("{file}", StringComparison.Ordinal) == true ? WriteHandoff() : null;
-                var (program, args) = ContinueTargets.FillCommand(target.Command ?? "", ContinueTargets.Values(title, chat.Messages, file, model));
+                var (program, args) = ContinueTargets.FillCommand(target.Command ?? "", ContinueTargets.Values(title, chat.Messages, file, model), out var executableForLog);
                 if (program.Length == 0) throw new InvalidOperationException(Strings.Continue_NoCommand);
                 if (ContinueTargets.IsBatchFile(program)) throw new InvalidOperationException(Strings.Continue_NoBatch); // cmd.exe would read the chat as commands
                 if (target.CopyChat) CopyChat(title);
-                Launch(new CliCommand(program, args, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
+                Launch(new CliCommand(program, args, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)), executableForLog);
                 break;
             }
         }
@@ -159,7 +158,7 @@ internal sealed class ContinueIn(ChatController chat, HotlineSettings settings, 
     }
 
     /// <summary>A console program without a console: Windows gives it a window in the user's default terminal.</summary>
-    private void Launch(CliCommand command)
+    private void Launch(CliCommand command, string? executableForLog = null)
     {
         var psi = new ProcessStartInfo(command.Exe)
         {
@@ -168,6 +167,6 @@ internal sealed class ContinueIn(ChatController chat, HotlineSettings settings, 
         };
         foreach (var a in command.Args) psi.ArgumentList.Add(a);
         using var _ = Hotline.Core.Processes.ProcessLaunches.Start(psi);
-        log.Info($"continued in {Path.GetFileName(command.Exe)} ({command.Args.FirstOrDefault()})");
+        log.Info(ContinueTargets.LaunchLog(command, executableForLog));
     }
 }

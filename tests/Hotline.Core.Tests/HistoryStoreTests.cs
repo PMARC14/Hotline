@@ -94,7 +94,7 @@ public sealed class HistoryStoreTests : TempDirTest
     }
 
     [Fact]
-    public void Saving_and_rewinding_work_while_a_background_read_has_the_chat_open()
+    public async Task Saving_and_rewinding_work_while_a_background_read_has_the_chat_open()
     {
         var store = new HistoryStore(Path.Combine(_dir, "h"), new ManualTimeProvider());
         var t = DateTimeOffset.UnixEpoch;
@@ -105,7 +105,7 @@ public sealed class HistoryStoreTests : TempDirTest
         // The read finishes a moment later, on its own thread (a busy thread pool must not decide the test).
         var done = new Thread(() => { Thread.Sleep(100); reader.Dispose(); });
         done.Start();
-        Assert.True(store.TruncateFrom("c1", "m2"));
+        Assert.True(await store.TruncateFromAsync("c1", "m2"));
         done.Join();
         Assert.Equal(["one"], store.Load("c1").Select(e => e.Text));
     }

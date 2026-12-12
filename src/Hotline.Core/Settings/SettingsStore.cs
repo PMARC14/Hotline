@@ -256,62 +256,71 @@ public sealed class SettingsStore
     {
         try
         {
-            byte[]? original = _files.FileExists(path) ? _files.ReadAllBytes(path) : null;
-            JsonObject? tree = null;
-            if (original is not null)
-            {
-                try
-                {
-                    using var document = JsonDocument.Parse(Decode(original), ReadOptions);
-                    tree = RetainedTree(document.RootElement) as JsonObject;
-                }
-                catch (JsonException) { }
-            }
             var before = _before.GetValueOrDefault(path);
-            if (before is null && tree is not null)
-            {
-                var problems = new ReadProblems();
-                if (path == FilePath) before = Model(ParseSettings(Decode(original!), problems).Settings ?? new HotlineSettings(), options);
-                else if (ParseConnection(Decode(original!), path, Path.GetFileNameWithoutExtension(path), problems, out _) is { } profile)
-                    before = Model(profile, options);
-            }
-            var unchanged = tree is not null && before is not null && JsonNode.DeepEquals(before, after);
-            if (tree is not null)
-            {
-                var version = DiskVersion(path);
-                if (version == 0) { _writeProblems.Add(Strings.Settings_PreFreeze); return false; }
-                if (version > 1)
-                {
-                    if (path == FilePath) NewerVersionFile = version;
-                    // An unedited newer file is simply left alone; it must not block saving the other files.
-                    if (unchanged) return true;
-                    _writeProblems.Add(L.F(Strings.Settings_NewerVersion, version, 1));
-                    return false;
-                }
-            }
-            tree = tree is null ? (JsonObject)after.DeepClone() : JsonMerge.Apply(tree, MatchKeys(before ?? new JsonObject(), tree), MatchKeys(after, tree));
-            // Removing a string-map entry removes the rule, rather than leaving an invalid null rule.
-            if (path == FilePath && before?["tools"]?["approvals"] is JsonObject oldRules && after["tools"]?["approvals"] is JsonObject newRules
-                && tree.LastOrDefault(p => p.Key.Equals("tools", StringComparison.OrdinalIgnoreCase)).Value is JsonObject tools
-                && tools.LastOrDefault(p => p.Key.Equals("approvals", StringComparison.OrdinalIgnoreCase)).Value is JsonObject rules)
-                foreach (var key in oldRules.Select(p => p.Key).Where(key => !newRules.ContainsKey(key)).ToArray()) rules.Remove(key);
-            var bytes = unchanged ? original! : Encoding.UTF8.GetBytes(tree.ToJsonString(options));
             var relative = Path.GetRelativePath(_directory, path);
-            var result = _writer.Replace(path, bytes, backup, 1, _state.GetLastWritten(relative));
-            if (result is SafeFileResult.Written or SafeFileResult.Unchanged)
+            for (var attempt = 0; attempt < 2; attempt++)
             {
-                _before[path] = (JsonObject)after.DeepClone();
-                if (result == SafeFileResult.Written) _state.SetLastWritten(relative, SafeFile.Hash(bytes));
-                return true;
+                byte[]? original;
+                try { original = _files.FileExists(path) ? _files.ReadAllBytes(path) : null; }
+                catch (FileNotFoundException) { original = null; }
+                JsonObject? tree = null;
+                var version = 1;
+                if (original is not null)
+                {
+                    try
+                    {
+                        using var document = JsonDocument.Parse(Decode(original), ReadOptions);
+                        tree = RetainedTree(document.RootElement) as JsonObject;
+                        version = ReadVersion(document.RootElement);
+                    }
+                    catch (JsonException) { }
+                }
+                if (attempt == 0 && before is null && tree is not null)
+                {
+                    var problems = new ReadProblems();
+                    if (path == FilePath) before = Model(ParseSettings(Decode(original!), problems).Settings ?? new HotlineSettings(), options);
+                    else if (ParseConnection(Decode(original!), path, Path.GetFileNameWithoutExtension(path), problems, out _) is { } profile)
+                        before = Model(profile, options);
+                }
+                var unchanged = tree is not null && before is not null && JsonNode.DeepEquals(before, after);
+                if (tree is not null)
+                {
+                    if (version == 0) { _writeProblems.Add(Strings.Settings_PreFreeze); return false; }
+                    if (version > 1)
+                    {
+                        if (path == FilePath) NewerVersionFile = version;
+                        // An unedited newer file must not block saving the other files.
+                        if (unchanged) return true;
+                        _writeProblems.Add(L.F(Strings.Settings_NewerVersion, version, 1));
+                        return false;
+                    }
+                }
+                tree = tree is null ? (JsonObject)after.DeepClone() : JsonMerge.Apply(tree, MatchKeys(before ?? new JsonObject(), tree), MatchKeys(after, tree));
+                // A removed approval rule must be absent from the map.
+                if (path == FilePath && before?["tools"]?["approvals"] is JsonObject oldRules && after["tools"]?["approvals"] is JsonObject newRules
+                    && tree.LastOrDefault(p => p.Key.Equals("tools", StringComparison.OrdinalIgnoreCase)).Value is JsonObject tools
+                    && tools.LastOrDefault(p => p.Key.Equals("approvals", StringComparison.OrdinalIgnoreCase)).Value is JsonObject rules)
+                    foreach (var key in oldRules.Select(p => p.Key).Where(key => !newRules.ContainsKey(key)).ToArray()) rules.Remove(key);
+                var bytes = unchanged ? original! : Encoding.UTF8.GetBytes(tree.ToJsonString(options));
+                var expectedHash = original is null ? "" : SafeFile.Hash(original);
+                var result = _writer.Replace(path, bytes, backup, 1, _state.GetLastWritten(relative), expectedHash: expectedHash);
+                if (result == SafeFileResult.ChangedOnDisk && attempt == 0) continue;
+                if (result is SafeFileResult.Written or SafeFileResult.Unchanged)
+                {
+                    _before[path] = (JsonObject)after.DeepClone();
+                    if (result == SafeFileResult.Written) _state.SetLastWritten(relative, SafeFile.Hash(bytes));
+                    return true;
+                }
+                if (result == SafeFileResult.NewerVersion)
+                {
+                    version = JsonFile.ReadVersion(original!) ?? 2;
+                    if (path == FilePath) NewerVersionFile = version;
+                    _writeProblems.Add(L.F(Strings.Settings_NewerVersion, version, 1));
+                }
+                else _writeProblems.Add(L.F(result == SafeFileResult.BackupFailed ? Strings.Settings_ProblemBackupFailed : Strings.Settings_ProblemWriteFailed,
+                    Path.GetFileName(path), result.ToString()));
+                break;
             }
-            if (result == SafeFileResult.NewerVersion)
-            {
-                var version = DiskVersion(path);
-                if (path == FilePath) NewerVersionFile = version;
-                _writeProblems.Add(L.F(Strings.Settings_NewerVersion, version, 1));
-            }
-            else _writeProblems.Add(L.F(result == SafeFileResult.BackupFailed ? Strings.Settings_ProblemBackupFailed : Strings.Settings_ProblemWriteFailed,
-                Path.GetFileName(path), result.ToString()));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         { _writeProblems.Add(L.F(Strings.Settings_ProblemWriteFailed, Path.GetFileName(path), ex.GetType().Name)); }

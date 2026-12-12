@@ -1069,4 +1069,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Guide_Usage_Title" xml:space="preserve"><value>用量限制</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>用量環顯示目前 AI 的方案還剩多少：Claude Code 和 Codex 的 5 小時與每週限制、agy 的模型群組，以及 API 金鑰的請求和權杖限制。在「設定 › 視窗 › 按鈕列」中新增；Ctrl+Shift+L 顯示數字。每次回答都會免費回報這些數字。對於 Claude Code、Codex 和 agy，開啟數字時若讀數超過兩分鐘，也會詢問 CLI；這不耗用模型回合，面板隱藏時不會檢查任何內容。「重新整理」會再次詢問。
 本機模型、Gemini API 以及不回報限制的伺服器不顯示用量環。「設定 › 聊天與記錄 › 檢查用量限制」可關閉自動檢查。不在列中時，Hotline 不會為它讀取或檢查任何內容。</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>聊天在轉移前已變更。請重新開啟並選擇「在以下位置繼續」。</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>副本還沒有 API 金鑰：請在副本的設定中新增。</value></data>
 </root>

@@ -1069,4 +1069,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Guide_Usage_Title" xml:space="preserve"><value>使用量の上限</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>使用量リングは、現在の AI のプランの残りを表示します: Claude Code と Codex の 5 時間と週間の上限、agy のモデル グループ、API キーのリクエストとトークンの上限です。設定 › ウィンドウ › ボタン行 で追加し、Ctrl+Shift+L で数値を表示します。回答のたびに無料で更新されます。Claude Code、Codex、agy では、数値を開いたときに値が 2 分より古ければ CLI にも問い合わせます。モデルのターンは使わず、パネルが非表示の間は何も確認しません。[更新] でもう一度問い合わせます。
 ローカル モデル、Gemini API、上限を報告しないサーバーではリングは表示されません。設定 › チャットと履歴 › 使用量の上限を確認 で自動確認をオフにできます。バーにない間は、Hotline はそのための読み取りや確認を一切行いません。</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>移動する前にチャットが変わりました。もう一度開いて [次で続行] を選んでください。</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>コピーにはまだ API キーがありません。コピーの設定で追加してください。</value></data>
 </root>

@@ -59,7 +59,7 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
             // The raw response, for the rate-limit headers of the request this answer makes anyway.
             Anthropic.Core.StreamingHttpResponse<BetaRawMessageStreamEvent> raw;
             try { raw = await client.WithRawResponse.Beta.Messages.CreateStreaming(parameters, ct); }
-            catch (Exception ex) when (Map(ex, ct) is { } mapped) { throw mapped; }
+            catch (Exception ex) when (Map(ex, key, ct) is { } mapped) { throw mapped; }
             using var _raw = raw;
             if (global::Hotline.Core.Usage.HeaderLimits.Anthropic(name => raw.TryGetHeaderValues(name, out var v) ? v.FirstOrDefault() : null, DateTimeOffset.UtcNow) is { } limits)
                 yield return new ChatDelta("", Limits: limits);
@@ -74,7 +74,7 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
                         if (!await stream.MoveNextAsync()) break;
                         ev = stream.Current;
                     }
-                    catch (Exception ex) when (Map(ex, ct) is { } mapped) { throw mapped; }
+                    catch (Exception ex) when (Map(ex, key, ct) is { } mapped) { throw mapped; }
 
                     if (ev.TryPickStart(out var begun))
                     {
@@ -243,21 +243,24 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
     // Whitespace-only text (e.g. a reply cancelled after its first "\n\n") is rejected by the API too.
     private static string Nonempty(string text) => string.IsNullOrWhiteSpace(text) ? "(no text)" : text;
 
-    private BackendException? Map(Exception ex, CancellationToken ct) => ex switch
+    private BackendException? Map(Exception ex, string key, CancellationToken ct)
     {
-        BackendException => null,
-        // Not the user's cancel: the HTTP client gave up (connect timeout), as ApiCommon maps it for the other APIs.
-        TaskCanceledException when !ct.IsCancellationRequested
-            => new(BackendErrorKind.ServerDown, L.F(Strings.Api_Timeout, ApiCommon.Name(profile)), ex),
-        OperationCanceledException => null,
-        AnthropicUnauthorizedException or AnthropicForbiddenException
-            => new(BackendErrorKind.Unauthorized, L.F(Strings.Api_KeyRejected, ApiCommon.Name(profile), ex.Message), ex),
-        AnthropicRateLimitException => new(BackendErrorKind.RateLimited, L.F(Strings.Api_RateLimited, ApiCommon.Name(profile), ex.Message), ex),
-        Anthropic5xxException => new(BackendErrorKind.ServerDown, L.F(Strings.Api_ServerError, ApiCommon.Name(profile), ex.Message), ex),
-        AnthropicIOException => new(BackendErrorKind.ServerDown, L.F(Strings.Api_Unreachable, ApiCommon.Endpoint(profile), ex.Message), ex),
-        AnthropicApiException => new(BackendErrorKind.Failed, $"{ApiCommon.Name(profile)}: {ex.Message}", ex),
-        _ => null,
-    };
+        var detail = ApiCommon.RedactApiKey(ex.Message, key);
+        // SDK exceptions can hold the original response, including an echoed key.
+        return ex switch
+        {
+            // The HTTP client timed out while the user's token was still active.
+            TaskCanceledException when !ct.IsCancellationRequested
+                => new(BackendErrorKind.ServerDown, L.F(Strings.Api_Timeout, ApiCommon.Name(profile))),
+            AnthropicUnauthorizedException or AnthropicForbiddenException
+                => new(BackendErrorKind.Unauthorized, L.F(Strings.Api_KeyRejected, ApiCommon.Name(profile), detail)),
+            AnthropicRateLimitException => new(BackendErrorKind.RateLimited, L.F(Strings.Api_RateLimited, ApiCommon.Name(profile), detail)),
+            Anthropic5xxException => new(BackendErrorKind.ServerDown, L.F(Strings.Api_ServerError, ApiCommon.Name(profile), detail)),
+            AnthropicIOException => new(BackendErrorKind.ServerDown, L.F(Strings.Api_Unreachable, ApiCommon.Endpoint(profile), detail)),
+            AnthropicApiException => new(BackendErrorKind.Failed, $"{ApiCommon.Name(profile)}: {detail}"),
+            _ => null,
+        };
+    }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 }

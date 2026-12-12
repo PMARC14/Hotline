@@ -36,6 +36,33 @@ public sealed class ChatRewindTests : TempDirTest
     }
 
     [Fact]
+    public async Task A_locked_history_leaves_the_original_turn_in_memory_and_on_disk()
+    {
+        if (!OperatingSystem.IsWindows()) return; // Windows sharing rules can block replacing an open file.
+        var backend = new FakeBackend(new ChatDelta("answer"));
+        var (c, history) = New(backend);
+        await c.SendAsync("original", []);
+        var original = c.Messages.ToArray();
+        var destination = c.DestinationVersion;
+        var path = history.PathFor(c.ConversationId);
+        var contents = File.ReadAllText(path);
+        _events.Clear();
+
+        using var locked = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        var rewind = c.RewindAndSendAsync(original[0].Id, "replacement", []);
+        var completedOnCaller = rewind.IsCompleted;
+        var rewound = await rewind;
+
+        Assert.False(rewound);
+        Assert.False(completedOnCaller);
+        Assert.Equal(original, c.Messages);
+        Assert.Equal(destination, c.DestinationVersion);
+        Assert.Equal(contents, File.ReadAllText(path));
+        Assert.Single(backend.Calls);
+        Assert.Empty(_events);
+    }
+
+    [Fact]
     public async Task Regenerate_sends_the_last_question_again_with_its_attachments()
     {
         var backend = new FakeBackend(new ChatDelta("answer"));
@@ -189,7 +216,7 @@ public sealed class ChatRewindTests : TempDirTest
         Assert.Equal(2, meta.MessageCount);
 
         backend.Fail = false;
-        await c.RetryAsync();
+        await c.RetryAsync(_events.OfType<UserMessageAdded>().Last().Message.Id);
         Assert.Equal("session-0002", history.LoadMeta(c.ConversationId)!.SessionId);
     }
 

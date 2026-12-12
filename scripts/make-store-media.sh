@@ -57,11 +57,12 @@ if [ "$video" = 1 ]; then
         "$(winpath "$work/recording.mp4")" &
     recorder=$!
     sleep 1.5
+    # summary last of the three: its answer keeps typing after its scene and would land on the next one
     open_link "hotline://demo?scene=math"; sleep 9
     open_link "hotline://key?state=tap"; sleep 0.8
-    open_link "hotline://demo?scene=summary"; sleep 7.5
+    open_link "hotline://demo?scene=slash"; sleep 3.5
     open_link "hotline://key?state=tap"; sleep 0.8
-    open_link "hotline://demo?scene=slash"; sleep 3
+    open_link "hotline://demo?scene=summary"; sleep 9
     open_link "hotline://key?state=tap"; sleep 0.5
     open_link "hotline://settings" # slow to appear the first time: the recording runs on until -t ends
     wait "$recorder"

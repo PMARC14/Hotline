@@ -115,7 +115,7 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
             _all = await Task.Run(() => source(Math.Clamp(listSize(), 10, 5000))); // reads each chat's file: off the UI thread
             if (flyout.IsOpen)
             {
-                Fill(_search.Text); // what has been typed by now
+                Fill(_search.Text, preserveSelection: true); // what has been typed by now
                 QueueSearch(_search.Text);
             }
         }
@@ -180,9 +180,11 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
         static void AddRow(Grid g, FrameworkElement e, int row) { Grid.SetRow(e, row); g.Children.Add(e); }
     }
 
-    private void Fill(string query)
+    private void Fill(string query, bool preserveSelection = false)
     {
         var view = HistoryList.Build(_all, chat.ConversationId, query, _matchesQuery == query.Trim() ? _matches : null);
+        var selected = preserveSelection && _list.SelectedItem is ListViewItem { Tag: string id }
+            ? HistorySelection.AfterRefill(view, id) : view.Selected;
         _list.Items.Clear();
         foreach (var c in view.Items)
         {
@@ -192,8 +194,8 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
             if (snippet is null) _rows[c.Id] = item; // rows with a snippet change with the search
             _list.Items.Add(item);
         }
-        _list.SelectedIndex = view.Selected;
-        if (view.Selected >= 0) _list.ScrollIntoView(_list.Items[view.Selected]);
+        _list.SelectedIndex = selected;
+        if (selected >= 0) _list.ScrollIntoView(_list.Items[selected]);
         _empty.Text = view.Items.Count > 0 ? "" : _all.Count == 0 ? Strings.Recent_None : L.F(Strings.Recent_NoMatch, query.Trim());
         _empty.Visibility = view.Items.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
         _list.Visibility = view.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -287,7 +289,7 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
             var found = await Task.Run(() => search(ids, query, cts.Token), cts.Token);
             if (cts.IsCancellationRequested || _flyout?.IsOpen != true) return;
             (_matches, _matchesQuery) = (found, query.Trim());
-            if (_search.Text.Trim() == _matchesQuery) Fill(_search.Text);
+            if (_search.Text.Trim() == _matchesQuery) Fill(_search.Text, preserveSelection: true);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { log.Error("searching the history failed", ex); } // async void: nothing may escape

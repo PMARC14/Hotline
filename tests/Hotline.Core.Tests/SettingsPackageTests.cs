@@ -537,6 +537,30 @@ public sealed class SettingsPackageTests : TempDirTest
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Import_skips_pictures_when_the_installed_toolbar_is_newer(bool packageHasToolbar)
+    {
+        const string newer = """{ "version": 4 }""";
+        const string icon = "icons/my-btn.png";
+        var entries = new List<(string, byte[])> { (icon, Png16), E("actions/fix.md", "Fix it.") };
+        if (packageHasToolbar) entries.Add(E("toolbar.json", """{ "version": 3 }"""));
+        using var zip = Zip(entries);
+        var plan = SettingsPackage.PrepareImport(Target, zip, SettingsPackage.All, _secrets);
+        Put(Target, "toolbar.json", newer);
+        Put(Target, icon, "original picture bytes");
+
+        var result = SettingsPackage.Import(plan, Backups, now: Now);
+
+        Assert.Null(result.Error);
+        Assert.Equal(["actions/fix.md"], result.Written);
+        Assert.Equal(packageHasToolbar ? [icon, "toolbar.json"] : [icon], result.Skipped.Select(f => f.Path));
+        Assert.All(result.Skipped, f => Assert.Equal("newer version left untouched", f.Reason));
+        Assert.Equal(newer, File.ReadAllText(Path.Combine(Target, "toolbar.json")));
+        Assert.Equal("original picture bytes", File.ReadAllText(Path.Combine(Target, icon)));
+    }
+
+    [Theory]
     [InlineData("id")]
     [InlineData("ID")]
     [InlineData("\\u0069d")]

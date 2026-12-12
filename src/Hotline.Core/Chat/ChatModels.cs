@@ -9,6 +9,7 @@ public enum AttachmentKind { Image, Text }
 
 public sealed record Attachment(string Id, string Name, AttachmentKind Kind, string MimeType, byte[] Data)
 {
+    public string? OcrSourceImageId { get; init; }
     public string AsText() => Encoding.UTF8.GetString(Data);
 }
 

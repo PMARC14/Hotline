@@ -142,19 +142,30 @@ public static partial class SupportBundle
     private static string Int(int i) => i.ToString(CultureInfo.InvariantCulture);
 
     /// <summary>
-    /// Log lines whose variable part is the user's own data keep only their shape: an MCP server's output, agy's command
-    /// line (it holds the connection's extra arguments) and attached file names.
+    /// Log records with user data keep only their shape, including older entries that logged Continue in arguments.
     /// </summary>
     public static string LogForBundle(string log)
     {
-        log = McpLine().Replace(log, "${head}mcp [server output]");
+        log = OrphanedContinuation().Replace(log, "");
+        log = McpRecord().Replace(log, "${head}mcp [server output]");
+        log = ContinuedIn().Replace(log, "${head}continued in [target]");
         log = AgyStarted().Replace(log, "${head}agy started: [command line]");
         log = OcrDone().Replace(log, "${head}OCR: ${n} chars from [file] (${how} the image)");
         return OcrFailed().Replace(log, "${head}OCR of [file] failed");
     }
 
-    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )mcp [^\r\n]*", RegexOptions.Multiline)]
-    private static partial Regex McpLine();
+    // FileLog indents continuation lines. A size cut can leave them at the start of the tail.
+    private const string RecordContinuations = @"(?:\r?\n[ \t][^\r\n]*)*";
+
+    [GeneratedRegex(@"\A(?:[ \t][^\r\n]*(?:\r?\n|\z))+")]
+    private static partial Regex OrphanedContinuation();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )(?:mcp |tool (?=[^\r\n]*" + RecordContinuations + @" failed:))[^\r\n]*" + RecordContinuations,
+        RegexOptions.Multiline | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex McpRecord();
+
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )continued in [^\r\n]*" + RecordContinuations, RegexOptions.Multiline)]
+    private static partial Regex ContinuedIn();
 
     [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )agy started: [^\r\n]*", RegexOptions.Multiline)]
     private static partial Regex AgyStarted();

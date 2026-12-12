@@ -1069,4 +1069,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Guide_Usage_Title" xml:space="preserve"><value>사용 한도</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>사용량 링은 현재 AI 요금제에서 남은 양을 보여 줍니다: Claude Code와 Codex의 5시간 및 주간 한도, agy의 모델 그룹, API 키의 요청 및 토큰 한도입니다. 설정 › 창 › 단추 행에서 추가하고, Ctrl+Shift+L로 숫자를 봅니다. 답변이 올 때마다 무료로 알려 줍니다. Claude Code, Codex, agy의 경우 숫자를 열 때 값이 2분보다 오래되었으면 CLI에도 묻습니다. 모델 턴을 쓰지 않으며, 패널이 숨겨져 있는 동안에는 아무것도 확인하지 않습니다. 새로 고침은 다시 묻습니다.
 로컬 모델, Gemini API, 한도를 알려 주지 않는 서버에서는 링이 표시되지 않습니다. 설정 › 채팅 및 기록 › 사용 한도 확인으로 자동 확인을 끌 수 있습니다. 막대에 없으면 Hotline은 이를 위해 아무것도 읽거나 확인하지 않습니다.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>옮기기 전에 채팅이 바뀌었습니다. 다시 열고 다음에서 계속을 선택하세요.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>복사본에 아직 API 키가 없습니다. 복사본 설정에서 추가하세요.</value></data>
 </root>

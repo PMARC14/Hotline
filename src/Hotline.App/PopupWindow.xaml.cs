@@ -466,56 +466,30 @@ public sealed partial class PopupWindow : Window, IPlacementSource
 
     private void OnActivated(object sender, WindowActivatedEventArgs e)
     {
-        if (e.WindowActivationState != WindowActivationState.Deactivated) _foreground.NotePanelFocused();
         if (e.WindowActivationState == WindowActivationState.Deactivated)
+            ConsiderBlur(BlurSource.Deactivated);
+        else
+            _foreground.NotePanelFocused();
+    }
+
+    private void WatchClickAway()
+    {
+        var timer = DispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(PopupBlurPolicy.ClickAwayCheckMs);
+        timer.IsRepeating = false;
+        timer.Tick += (_, _) =>
         {
-            // Who took focus (the pinned-close sound and the forgotten spot were both about this moment).
-            var taker = Native.GetForegroundWindow();
-            _log.Info($"deactivated: focus went to {Describe(taker)} (pinned={Pinned})");
-            // Windows 11 26H2: a Copilot key press first gives focus to Explorer's focus frame, then sends Hotline the
-            // toggle ~0.1 s later. A panel still showing when the toggle hides it (pinned, or kept because Hotline's own
-            // Settings window took focus) made Explorer play its warning sound. So any open panel closes now; the pinned
-            // spot is kept, and the toggle that follows counts as this close. A long press reopens it through its action.
-            if (PopupBlurPolicy.ClosesOnKeyPress(AppWindow.IsVisible, _modal, Native.ClassNameOf(taker), () => KeepOnKeyPress?.Invoke() == true))
+            var fg = Native.GetForegroundWindow();
+            bool Ours()
             {
-                _log.Info("Copilot key pressed while the panel is open: closing now");
-                HidePopup();
-                return;
+                Native.GetWindowThreadProcessId(fg, out var pid);
+                return pid == Environment.ProcessId || IsOurProcess?.Invoke(pid) == true || IsHotline(pid);
             }
-        }
-        if (e.WindowActivationState == WindowActivationState.Deactivated && PopupBlurPolicy.WatchesClickAway(Pinned, _modal, _geometry.HasSessionSpot))
-        {
-            // Clicking into another app while pinned forgets the moved spot, decided a moment later (see PopupBlurPolicy).
-            var timer = DispatcherQueue.CreateTimer();
-            timer.Interval = TimeSpan.FromMilliseconds(PopupBlurPolicy.ClickAwayCheckMs);
-            timer.IsRepeating = false;
-            timer.Tick += (_, _) =>
-            {
-                var fg = Native.GetForegroundWindow();
-                bool Ours()
-                {
-                    Native.GetWindowThreadProcessId(fg, out var pid);
-                    return pid == Environment.ProcessId || IsOurProcess?.Invoke(pid) == true || IsHotline(pid);
-                }
-                if (!PopupBlurPolicy.IsClickAway(AppWindow.IsVisible, Pinned, fg, Hwnd, fg == 0 ? "" : Native.ClassNameOf(fg), Ours)) return;
-                _log.Info($"clicked into {Describe(fg)} while pinned");
-                ForgetSessionSpot();
-            };
-            timer.Start();
-        }
-        if (e.WindowActivationState != WindowActivationState.Deactivated || !_settings.HideOnBlur || _modal != 0 || Pinned) return;
-        // On a cold start (Hotline launched by the key) Windows can hand focus back to the previous window right
-        // after we appear. That isn't the user clicking away: take focus back instead of hiding (once per show; up to
-        // three times on the first show after launch, when focus can bounce more than once).
-        if (PopupBlurPolicy.ReclaimsFocus(_open, Environment.TickCount64 - _shownAtMs, _reclaimed, _shows))
-        {
-            _reclaimed++;
-            _log.Info("lost focus right after opening; taking it back");
-            // Closed meanwhile (the key pressed again): never give focus to a hidden panel.
-            DispatcherQueue.TryEnqueue(() => TakeFocusBack(retry: true));
-            return;
-        }
-        ConsiderBlur(retried: false);
+            if (!PopupBlurPolicy.IsClickAway(AppWindow.IsVisible, Pinned, fg, Hwnd, fg == 0 ? "" : Native.ClassNameOf(fg), Ours)) return;
+            _log.Info($"clicked into {Describe(fg)} while pinned");
+            ForgetSessionSpot();
+        };
+        timer.Start();
     }
 
     /// <summary>
@@ -548,14 +522,14 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     private static bool IsHotline(uint pid) => ForegroundWindowTracker.IsHotlineExecutable(pid);
 
     /// <summary>A window for the log: class and process name.</summary>
-    private static string Describe(nint hwnd)
+    private static string Describe(nint hwnd, string? windowClass = null)
     {
         if (hwnd == 0) return "none";
         Native.GetWindowThreadProcessId(hwnd, out var pid);
         string name;
         try { using var p = System.Diagnostics.Process.GetProcessById((int)pid); name = p.ProcessName; }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { name = "?"; }
-        return $"{Native.ClassNameOf(hwnd)} ({name})";
+        return $"{windowClass ?? Native.ClassNameOf(hwnd)} ({name})";
     }
 
     private Func<uint, bool>? _isOurProcess;
@@ -567,37 +541,51 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     }
 
     /// <summary>
-    /// Focus went elsewhere: hide, unless the window that took it belongs to a program Hotline started (a CLI opening a
-    /// console on its first run). That isn't the user clicking away: keep the panel and take focus back.
-    /// </summary>
-    /// <summary>
     /// Another program's window took the foreground. After a take-back right after opening, WinUI can stop sending
     /// Deactivated, so the panel would stay open over the app the user clicked; the hook sees every change.
     /// </summary>
-    private void OnForegroundChanged(nint window)
-    {
-        if (!PopupBlurPolicy.HookConsidersBlur(_open, Environment.TickCount64 - _shownAtMs) || !AppWindow.IsVisible) return;
-        if (!_settings.HideOnBlur || _modal != 0 || Pinned) return;
-        _log.Info($"focus went to {Describe(window)} (seen by the foreground hook)");
-        ConsiderBlur(retried: false);
-    }
+    private void OnForegroundChanged(nint _) => ConsiderBlur(BlurSource.ForegroundHook);
 
-    private void ConsiderBlur(bool retried)
+    private void ConsiderBlur(BlurSource source)
     {
+        if (!_open) return;
+        // The hook can arrive after focus moved again. Decide using the live foreground.
         var fg = Native.GetForegroundWindow();
-        switch (PopupBlurPolicy.Consider(AppWindow.IsVisible, _settings.HideOnBlur, _modal, Pinned, fg, Hwnd, retried, () => IsOurConsole(fg)))
+        var windowClass = fg == 0 ? "" : Native.ClassNameOf(fg);
+        var state = new PopupBlurState(_open, AppWindow.IsVisible, _settings.HideOnBlur, _modal, Pinned, _geometry.HasSessionSpot,
+            Environment.TickCount64 - _shownAtMs, _reclaimed, _shows);
+        var action = PopupBlurPolicy.Consider(source, state, fg, Hwnd, windowClass,
+            () => KeepOnKeyPress?.Invoke() == true, () => IsOurConsole(fg, windowClass));
+        if (source == BlurSource.Deactivated)
+            _log.Info($"deactivated: focus went to {Describe(fg, windowClass)} (pinned={Pinned})");
+        else if (source == BlurSource.ForegroundHook && action != BlurAction.Keep)
+            _log.Info($"focus went to {Describe(fg, windowClass)} (seen by the foreground hook)");
+
+        switch (action)
         {
+            case BlurAction.HideForKeyPress:
+                _log.Info("Copilot key pressed while the panel is open: closing now");
+                HidePopup();
+                break;
+            case BlurAction.WatchClickAway:
+                WatchClickAway();
+                break;
+            case BlurAction.ReclaimAfterShow:
+                _reclaimed++;
+                _log.Info("lost focus right after opening; taking it back");
+                DispatcherQueue.TryEnqueue(() => TakeFocusBack(retry: true));
+                break;
             case BlurAction.Retry:
                 // Mid-switch there may be no foreground window yet: look again in a moment.
                 var timer = DispatcherQueue.CreateTimer();
                 timer.Interval = TimeSpan.FromMilliseconds(PopupBlurPolicy.RetryMs);
                 timer.IsRepeating = false;
-                timer.Tick += (_, _) => ConsiderBlur(retried: true);
+                timer.Tick += (_, _) => ConsiderBlur(BlurSource.Retry);
                 timer.Start();
                 break;
             case BlurAction.Reclaim:
                 _consoleReclaimLaunch = Hotline.Core.Processes.ProcessLaunches.Last; // once per launch: never a tug of war
-                _log.Info($"a window from a program Hotline started ({Native.ClassNameOf(fg)}) took focus; keeping the panel");
+                _log.Info($"a window from a program Hotline started ({windowClass}) took focus; keeping the panel");
                 if (!Native.ForceForeground(Hwnd)) _log.Error("could not take focus back");
                 break;
             case BlurAction.Hide:
@@ -607,8 +595,8 @@ public sealed partial class PopupWindow : Window, IPlacementSource
     }
 
     /// <summary>A console of a program Hotline started (see <see cref="PopupBlurPolicy.IsOurConsole"/>).</summary>
-    private bool IsOurConsole(nint window) =>
-        PopupBlurPolicy.IsOurConsole(Native.ClassNameOf(window), () =>
+    private bool IsOurConsole(nint window, string windowClass) =>
+        PopupBlurPolicy.IsOurConsole(windowClass, () =>
         {
             Native.GetWindowThreadProcessId(window, out var pid);
             return IsOurProcess?.Invoke(pid) == true;

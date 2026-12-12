@@ -1069,4 +1069,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Guide_Usage_Title" xml:space="preserve"><value>用量限制</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>用量环显示当前 AI 的套餐还剩多少：Claude Code 和 Codex 的 5 小时与每周限制、agy 的模型组，以及 API 密钥的请求和令牌限制。在“设置 › 窗口 › 按钮行”中添加；Ctrl+Shift+L 显示数字。每次回答都会免费报告这些数字。对于 Claude Code、Codex 和 agy，打开数字时若读数超过两分钟，还会询问 CLI；这不消耗模型轮次，面板隐藏时不会检查任何内容。“刷新”会再次询问。
 本地模型、Gemini API 以及不报告限制的服务器不显示用量环。“设置 › 聊天和记录 › 检查用量限制”可关闭自动检查。不在栏中时，Hotline 不会为它读取或检查任何内容。</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>聊天在转移前已更改。请重新打开并选择“继续在”。</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>副本还没有 API 密钥：请在副本的设置中添加。</value></data>
 </root>

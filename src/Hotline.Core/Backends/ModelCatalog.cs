@@ -97,20 +97,21 @@ public sealed class ModelCatalog(HttpClient http, ISecretStore secrets, Func<Con
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
             // Never followed: the key headers would go along to wherever it points.
             if (Api.ApiCommon.RedirectTarget(response, target) is { } moved)
-                throw new ModelListException(L.F(Strings.Api_Redirected, p.Name, moved));
+                throw new ModelListException(L.F(Strings.Api_Redirected, p.Name, Api.ApiCommon.RedactApiKey(moved, key)));
             if (response.StatusCode is System.Net.HttpStatusCode.Unauthorized or System.Net.HttpStatusCode.Forbidden)
                 throw new ModelListException(L.F(Strings.Models_KeyRejected, p.Name));
             if (!response.IsSuccessStatusCode)
             {
                 var detail = Api.ApiCommon.ErrorMessage((await Api.ApiCommon.ReadCappedAsync(response.Content, Api.ApiCommon.MaxErrorBodyBytes, limit.Token)).Text);
-                throw new ModelListException(L.F(Strings.Models_HttpError, p.Name, $"{(int)response.StatusCode} {response.ReasonPhrase}") + (detail is { Length: > 0 } ? $" {detail}" : ""));
+                var status = Api.ApiCommon.RedactApiKey($"{(int)response.StatusCode} {response.ReasonPhrase}", key);
+                throw new ModelListException(L.F(Strings.Models_HttpError, p.Name, status) + (detail is { Length: > 0 } ? $" {Api.ApiCommon.RedactApiKey(detail, key)}" : ""));
             }
             var (body, truncated) = await Api.ApiCommon.ReadCappedAsync(response.Content, MaxBodyBytes, limit.Token);
             return truncated ? throw new ModelListException(L.F(Strings.Api_TooLarge, p.Name)) : body;
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException)
         {
-            throw new ModelListException(L.F(Strings.Api_Unreachable, endpoint, ex.Message));
+            throw new ModelListException(L.F(Strings.Api_Unreachable, endpoint, Api.ApiCommon.RedactApiKey(ex.Message, key)));
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {

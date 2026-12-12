@@ -138,18 +138,21 @@ public static partial class CliTranscripts
     public static string Unwrap(string sent)
     {
         var text = sent.ReplaceLineEndings("\n");
-        var newMessage = text.LastIndexOf("\nNew message:\n", StringComparison.Ordinal);
-        if (newMessage >= 0) text = text[(newMessage + "\nNew message:\n".Length)..];
+        const string marker = "\nNew message:\n";
+        var newMessage = AttachedFileText.LastIndexOutsideFiles(text, marker);
+        if (newMessage >= 0) text = text[(newMessage + marker.Length)..];
         else if (text.StartsWith("Instructions for this conversation:\n", StringComparison.Ordinal))
         {
             var end = text.IndexOf("\n\n", StringComparison.Ordinal);
             text = end < 0 ? "" : text[(end + 2)..];
         }
+        var files = new List<string>();
+        text = AttachedFileText.Strip(text, files.Add);
         var attached = new List<string>();
         foreach (Match m in AttachedImages().Matches(text))
             attached.AddRange(m.Groups[1].Value.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => Path.GetFileName(l.TrimStart('-', ' ').Trim())));
         text = AttachedImages().Replace(text, "");
-        text = AttachedFileText.Strip(text, attached.Add).Trim();
+        attached.AddRange(files);
         // Hotline's stand-in for "attachments only" isn't something the user typed.
         text = string.Join("\n", text.Split('\n').Where(l => l.Trim() is not ("Please look at the attached file(s)." or "Please look at the attachment(s)."))).Trim();
         return string.Join("\n", new[] { text }.Concat(attached.Select(a => $"[attached: {a}]")).Where(s => s.Length > 0));
@@ -181,13 +184,13 @@ public static partial class CliTranscripts
         const string agyStart = "Conversation so far (for context):\n", agyEnd = "\n\nNew message:\n";
         int start, end;
         if ((start = text.IndexOf(claudeStart, StringComparison.Ordinal)) >= 0
-            && (end = text.LastIndexOf(claudeEnd, StringComparison.Ordinal)) > start)
+            && (end = AttachedFileText.LastIndexOutsideFiles(text, claudeEnd)) > start)
         {
             foreach (Match m in ReplayedTurn().Matches(text[(start + claudeStart.Length)..end]))
                 turns.Add((m.Groups[1].Value == "user" ? ChatRole.User : ChatRole.Assistant, m.Groups[2].Value.Trim()));
         }
         else if ((start = text.IndexOf(agyStart, StringComparison.Ordinal)) >= 0
-            && (end = text.LastIndexOf(agyEnd, StringComparison.Ordinal)) > start)
+            && (end = AttachedFileText.LastIndexOutsideFiles(text, agyEnd)) > start)
         {
             foreach (var line in text[(start + agyStart.Length)..end].Split('\n'))
             {

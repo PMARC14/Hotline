@@ -1069,4 +1069,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Guide_Usage_Title" xml:space="preserve"><value>Usage limits</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>The usage ring shows how much of the current AI's plan is left: Claude Code's and Codex's 5-hour and weekly limits, agy's model groups, and an API key's request and token limits. Add it in Settings › Window › Button rows; Ctrl+Shift+L shows the numbers. Answers report them as they come, at no cost. For Claude Code, Codex and agy, opening the numbers also asks the CLI when the reading is over two minutes old; that uses no model turn, and nothing is checked while the panel is hidden. Refresh asks again.
 Local models, the Gemini API and servers that report no limits don't show the ring. Settings › Chat and history › Check usage limits turns the automatic checks off. Off the bar it reads and checks nothing.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>The chat changed before it could move. Open it again and choose Continue in.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>The copy has no API key yet: add it in the copy's settings.</value></data>
 </root>

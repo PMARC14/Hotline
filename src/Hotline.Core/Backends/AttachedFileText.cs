@@ -18,6 +18,24 @@ public static partial class AttachedFileText
     /// <summary>Removes every wrapped file from <paramref name="text"/> (line endings already "\n"), handing each name on.</summary>
     public static string Strip(string text, Action<string> name) => Wrapped().Replace(text, m => { name(m.Groups[1].Value); return ""; });
 
+    /// <summary>Looks for a transcript marker outside wrapped files and returns its offset in the original text.</summary>
+    internal static int LastIndexOutsideFiles(string text, string marker)
+    {
+        var last = text.LastIndexOf(marker, StringComparison.Ordinal);
+        if (last < 0) return -1;
+
+        var outside = -1;
+        var start = 0;
+        foreach (Match file in Wrapped().Matches(text))
+        {
+            if (last < file.Index) break;
+            var beforeFile = text.AsSpan(start, file.Index - start).LastIndexOf(marker, StringComparison.Ordinal);
+            if (beforeFile >= 0) outside = start + beforeFile;
+            start = file.Groups["separator"].Index;
+        }
+        return last >= start ? last : outside;
+    }
+
     private static int LongestBacktickRun(string s)
     {
         int longest = 0, run = 0;
@@ -30,6 +48,6 @@ public static partial class AttachedFileText
     }
 
     // The closing fence is the opening one (backreference), on its own line.
-    [GeneratedRegex(@"Attached file ([^\n]+):\n(`{3,})\n[\s\S]*?\n\2\n\n?")]
+    [GeneratedRegex(@"Attached file ([^\n]+):\n(`{3,})\n[\s\S]*?\n\2(?<separator>\n\n?)")]
     private static partial Regex Wrapped();
 }

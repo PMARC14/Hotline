@@ -1069,4 +1069,6 @@ print(round(circle_area(2), 2))  # 12.57
   <data name="Guide_Usage_Title" xml:space="preserve"><value>Limites de uso</value></data>
   <data name="Guide_Usage_Body" xml:space="preserve"><value>O anel de uso mostra quanto resta do plano da IA atual: os limites de 5 horas e semanais do Claude Code e do Codex, os grupos de modelos do agy e os limites de solicitações e tokens de uma chave de API. Adicione-o em Configurações › Janela › Linhas de botões; Ctrl+Shift+L mostra os números. As respostas os informam conforme chegam, sem custo. Para Claude Code, Codex e agy, abrir os números também pergunta à CLI quando a leitura tem mais de dois minutos; isso não usa turno do modelo, e nada é verificado enquanto o painel está oculto. Atualizar pergunta de novo.
 Modelos locais, a API do Gemini e servidores que não informam limites não mostram o anel. Configurações › Chat e histórico › Verificar limites de uso desativa as verificações automáticas. Fora da barra, o Hotline não lê nem verifica nada para ele.</value></data>
+  <data name="Continue_ChatChanged" xml:space="preserve"><value>O chat mudou antes de poder ser movido. Abra-o de novo e escolha Continuar em.</value></data>
+  <data name="Conn_KeyNotCopied" xml:space="preserve"><value>A cópia ainda não tem chave de API: adicione-a nas configurações da cópia.</value></data>
 </root>
