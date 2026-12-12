@@ -22,15 +22,19 @@ public static class ConnectionEditor
         return profile;
     }
 
-    public static ConnectionProfile Duplicate(ChatSettings chat, string id)
+    public static ConnectionProfile Duplicate(ChatSettings chat, string id, IEnumerable<string>? reservedIds = null)
     {
         var source = Find(chat, id);
         var copy = new ConnectionProfile
         {
-            Id = UniqueId(chat, source.Id), Type = source.Type, Name = UniqueName(chat, source.Name + " (copy)"),
+            Id = UniqueId(chat, source.Id, reservedIds), Type = source.Type, Name = UniqueName(chat, source.Name + " (copy)"),
             Model = source.Model, Effort = source.Effort, Endpoint = source.Endpoint, CliPath = source.CliPath,
             Agent = source.Agent, ExtraArgs = source.ExtraArgs is null ? null : [.. source.ExtraArgs], Args = source.Args is null ? null : [.. source.Args], KeepCliSessions = source.KeepCliSessions, KeepInHotline = source.KeepInHotline, AutoUpdate = source.AutoUpdate, MaxTokens = source.MaxTokens, ContextWindow = source.ContextWindow, Temperature = source.Temperature, Images = source.Images, RefusalFallback = source.RefusalFallback, Tools = source.Tools, // ApproveAllTools is never copied: it needs its own confirmation
             WorkingDirectory = source.WorkingDirectory, Prompt = source.Prompt,
+            ContinueIn = source.ContinueIn?.Select(target => target with
+            {
+                ExtensionData = target.ExtensionData is { } data ? new(data, data.Comparer) : null,
+            }).ToList(),
         };
         chat.Connections.Insert(chat.Connections.IndexOf(source) + 1, copy);
         return copy;
@@ -72,10 +76,11 @@ public static class ConnectionEditor
         return slug.Length == 0 ? "connection" : slug;
     }
 
-    private static string UniqueId(ChatSettings chat, string baseId)
+    private static string UniqueId(ChatSettings chat, string baseId, IEnumerable<string>? reservedIds = null)
     {
+        var used = chat.Connections.Select(b => b.Id).Concat(reservedIds ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var id = baseId;
-        for (var i = 2; chat.Connections.Any(b => b.Id.Equals(id, StringComparison.OrdinalIgnoreCase)); i++) id = $"{baseId}-{i}";
+        for (var i = 2; used.Contains(id); i++) id = $"{baseId}-{i}";
         return id;
     }
 

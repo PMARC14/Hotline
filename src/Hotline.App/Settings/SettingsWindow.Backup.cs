@@ -194,7 +194,7 @@ public sealed partial class SettingsWindow
                         r.Written.Contains("mcp.json") ? SettingsPackage.ServersNeedingSecrets(plan, _secrets) : []);
                 });
                 _log.Info($"settings imported: {result.Written.Count} files, {result.Skipped.Count} skipped" + (result.Error is null ? "" : ", refused"));
-                foreach (var s in result.Skipped.Take(20)) _log.Info($"import skipped {SettingsPackage.LogName(s.Path)}: {s.Reason}");
+                foreach (var s in result.Skipped.Take(20)) _log.Info($"import skipped: {s.Reason}");
                 if (result.Error is { } error)
                 {
                     ShowStatus(status, InfoBarSeverity.Error, L.F(Strings.Backup_ImportFailed, error));

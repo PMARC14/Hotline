@@ -98,7 +98,7 @@ public sealed partial class SettingsWindow
         {
             try
             {
-                _selectedConnection = ConnectionLifecycle.Duplicate(change => _settings.Update(change), _secrets, _selectedConnection!);
+                _selectedConnection = ConnectionLifecycle.Duplicate(change => _settings.Update(change), _secrets, _selectedConnection!, DataDirectory);
                 ShowPage("Connections");
             }
             catch (Exception ex) { Fail("duplicating a connection failed", ex); }
