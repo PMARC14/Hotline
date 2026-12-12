@@ -1,6 +1,6 @@
 # Design: plugins (1.1, item X)
 
-Status: defined with the owner 2026-12-09; slice 1 (Core manifest and host) is #93, the rest not built. The usage meter is
+**Built** — Core supports `meters` and `text` plugins, both demonstrated by `hello`. The usage meter is
 built in, not a plugin ([design-usage-meter.md](design-usage-meter.md)); plugin meters show in its notice.
 
 **Contents:** [What a plugin is](#what-a-plugin-is) | [What plugins do](#what-plugins-do) | [Useful for](#useful-for) |

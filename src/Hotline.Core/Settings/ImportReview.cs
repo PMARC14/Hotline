@@ -48,6 +48,7 @@ internal static class ImportReview
         {
             var (settings, legacy, _) = SettingsStore.ParseSettings(PackageValidator.DecodeUtf8(settingsBytes), new ReadProblems());
             if (settings is not null) AppendRules(blocks, settings.Tools.Approvals);
+            if (settings?.Plugins?.Enabled is { Count: > 0 } plugins) AppendPlugins(blocks, rootDirectory, plugins);
             if (settings?.Chat?.ContinueIn is { } shared)
                 AppendContinueTargets(blocks, "settings.json › chat.continueIn", shared);
             if (legacy is not null)
@@ -121,6 +122,16 @@ internal static class ImportReview
         || p.Args is { Count: > 0 }
         || !string.IsNullOrWhiteSpace(p.WorkingDirectory)
         || (p.ContinueIn is { } list && list.Any(IsExecutableContinueTarget));
+
+    /// <summary>Plugins the import turns on: each runs a program (shown as its folder has it, or "not installed").</summary>
+    private static void AppendPlugins(List<string> blocks, string rootDirectory, IReadOnlyList<string> enabled)
+    {
+        var installed = Plugins.PluginCatalog.Find(Path.Combine(rootDirectory, "plugins"), enabled).ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
+        blocks.Add("settings.json › plugins.enabled\n" + string.Join("\n", enabled.Select(id =>
+            installed.TryGetValue(id, out var p) && p.Manifest is { } m
+                ? $"  {id}: {m.Command} {string.Join(' ', m.Args)}".TrimEnd()
+                : $"  {id}: (not installed)")));
+    }
 
     private static void AppendContinueTargets(List<string> blocks, string prefix, IReadOnlyList<ContinueTarget> targets)
     {
