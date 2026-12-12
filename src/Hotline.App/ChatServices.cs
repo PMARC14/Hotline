@@ -16,11 +16,13 @@ internal sealed class ChatServices
     public BackendCache Backends { get; }
     public HistoryStore? History { get; }
     public ChatController Chat { get; }
+    public LocalServers LocalServers { get; }
     public string ScratchDirectory { get; }
 
     public ChatServices(string dataDir, string privateDir, string home, PopupWindow popup, HotlineSettings settings,
         PromptLibrary prompts, ISecretStore secrets, KillOnCloseJob job, FileLog log, Func<MemoryStore, HotlineToolHost> createTools)
     {
+        LocalServers = new LocalServers(LocalServers.CreateHttpClient(), secrets);
         // Chat-only CLI chats run in folders named "Hotline": Claude Code and Codex list sessions by folder, agy names its
         // project after it (Plan 9). The older folders held only the agent file and temporary attachments.
         foreach (var old in new[] { "agy-workspace", "claude-workspace" })

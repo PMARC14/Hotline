@@ -10,12 +10,25 @@ public static class ConnectionEditor
     public static ConnectionProfile Add(ChatSettings chat, BackendType type)
     {
         var info = ConnectionTypes.Of(type);
+        return Add(chat, type, info.DefaultName, info.DefaultEndpoint);
+    }
+
+    public static ConnectionProfile Add(ChatSettings chat, LocalServer server) =>
+        Add(chat, BackendType.Local, server.Name, server.Endpoint.AbsoluteUri);
+
+    public static ConnectionProfile? FindLocal(ChatSettings chat, LocalServer server) =>
+        chat.Connections.FirstOrDefault(p => p.Type == BackendType.Local &&
+            LocalServers.LoopbackEndpoint(Api.ApiCommon.Endpoint(p))?.AbsoluteUri == server.Endpoint.AbsoluteUri);
+
+    private static ConnectionProfile Add(ChatSettings chat, BackendType type, string name, string? endpoint)
+    {
+        var slug = Slug(name);
         var profile = new ConnectionProfile
         {
-            Id = UniqueId(chat, Slug(info.DefaultName)),
+            Id = UniqueId(chat, slug[..Math.Min(slug.Length, 58)]), // Allow a numeric suffix within the 64-character id limit.
             Type = type,
-            Name = UniqueName(chat, info.DefaultName),
-            Endpoint = info.DefaultEndpoint,
+            Name = UniqueName(chat, name),
+            Endpoint = endpoint,
             Agent = type == BackendType.Antigravity ? AgyProtocol.DefaultAgent : null,
         };
         chat.Connections.Add(profile);

@@ -421,6 +421,9 @@
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} が API キーを拒否しました。</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} の応答: {1}。</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>{0} に接続できません: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>{0} の LM Studio への接続が拒否されました。LM Studio で「Developer › Start server」を選択してください。</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>{0} の llama.cpp への接続が拒否されました。llama-server -m model.gguf -c 16384 でサーバーを起動してください。</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>{0} への接続が拒否されました。ローカルモデルサーバーを起動し、このアドレスで接続を待ち受けていることを確認してください。</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} が時間内に応答しませんでした。</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>[設定] › [AI 接続] で {0} の API キーを追加してください。</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>{0} のエンドポイントは有効な http(s) アドレスではありません: {1}</value></data>
@@ -616,8 +619,8 @@
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex はこの回答を完了できませんでした。</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex が再接続しています…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Hotline の接続方法を選択</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Hotline で使う AI を選んでください。選ぶまでは何も送信・実行されません。</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>この PC には Claude Code も Codex も Antigravity もインストールされていません。いずれかをインストールしてサインインするか、API キーを使ってください。</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Hotline で使う AI を選択してください。</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Claude Code、Codex、Antigravity のいずれかをインストールしてサインインするか、ローカルモデルサーバーを起動するか、API キーを使用してください。</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>この PC にインストールされていません: {0}。インストールしてサインインし、ここで使ってください。</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>{0} を使う</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>API キーを使う…</value></data>
@@ -829,6 +832,10 @@
   <data name="Guide_Connections_Title" xml:space="preserve"><value>AI の選択</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>ボタン行でエフォート、モデル、プロバイダーを選択します。
 設定 › AI 接続 でこれらを追加できます: この PC にインストールされている Claude Code、Codex、Antigravity (独自のサインインを使用)、API キー (Anthropic、Gemini、OpenAI 互換)、またはローカル モデル サーバー。[テスト] でキーとモデルを確認できます。</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>ローカルモデルを実行する</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>LM Studio では、モデルをダウンロードして「Developer › Start server」を選択します。llama.cpp では、使用する GGUF モデルファイルを指定して llama-server -m model.gguf -c 16384 を実行します。
+初回起動カードで稼働中のサーバーを選ぶか、「設定 › AI 接続 › 接続を追加」で LM Studio または llama.cpp を選びます。ボタン行でモデルを選択します。
+コンテキストメーターはローカルサーバーからウィンドウサイズを取得できます。サイズを手動で指定するには、接続ファイルに contextWindow を設定します。</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>画面、ファイル、選択したテキスト</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ ボタンでファイル、直前に開いていたウィンドウ、画面全体、またはドラッグした領域を添付できます。画像やファイルを貼り付けたりドラッグ&amp;ドロップしたりすることも可能です。
 元のアプリで選択していたテキストは自動的に引き継がれます。画像を認識できないモデルには、代わりにスクリーンショット内のテキストが渡されます。</value></data>

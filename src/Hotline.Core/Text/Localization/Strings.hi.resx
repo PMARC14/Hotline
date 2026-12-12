@@ -421,6 +421,9 @@
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} ने API कुंजी अस्वीकार कर दी।</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} ने उत्तर दिया: {1}।</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>{0} तक नहीं पहुँच सके: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>{0} पर LM Studio से कनेक्शन अस्वीकार कर दिया गया। LM Studio में Developer › Start server चुनें।</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>{0} पर llama.cpp से कनेक्शन अस्वीकार कर दिया गया। सर्वर को llama-server -m model.gguf -c 16384 कमांड से शुरू करें।</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>{0} पर कनेक्शन अस्वीकार कर दिया गया। स्थानीय मॉडल सर्वर शुरू करें और जाँचें कि वह इस पते पर कनेक्शन स्वीकार कर रहा है।</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} ने समय पर उत्तर नहीं दिया।</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>सेटिंग्स › AI कनेक्शन में {0} के लिए API कुंजी जोड़ें।</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>{0} का एंडपॉइंट मान्य http(s) पता नहीं है: {1}</value></data>
@@ -616,8 +619,8 @@
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex यह उत्तर पूरा नहीं कर सका।</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex फिर से कनेक्ट हो रहा है…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>चुनें कि Hotline कैसे कनेक्ट हो</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>वह AI चुनें जिसे Hotline उपयोग करे। आपके चुनने तक कुछ भी भेजा या चलाया नहीं जाता।</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>इस PC पर Claude Code, Codex या Antigravity इंस्टॉल नहीं है। इनमें से एक इंस्टॉल करके साइन इन करें, या API कुंजी का उपयोग करें।</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>वह AI चुनें जिसका उपयोग Hotline करेगा।</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Claude Code, Codex या Antigravity इंस्टॉल करके साइन इन करें, स्थानीय मॉडल सर्वर शुरू करें या API कुंजी इस्तेमाल करें।</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>इस PC पर इंस्टॉल नहीं है: {0}। यहाँ इसका उपयोग करने के लिए इसे इंस्टॉल करें और साइन इन करें।</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>{0} का उपयोग करें</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>API कुंजी का उपयोग करें…</value></data>
@@ -829,6 +832,10 @@
   <data name="Guide_Connections_Title" xml:space="preserve"><value>AI चुनना</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>बटन पंक्ति में एफ़र्ट, मॉडल और प्रदाता चुनें।
 सेटिंग्स › AI कनेक्शन इन्हें जोड़ता है: इस PC पर इंस्टॉल किए गए Claude Code, Codex या Antigravity (वे अपने स्वयं के साइन-इन का उपयोग करते हैं), एक API कुंजी (Anthropic, Gemini, OpenAI-संगत) या कोई स्थानीय मॉडल सर्वर। टेस्ट किसी कुंजी और मॉडल की जाँच करता है।</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>स्थानीय मॉडल चलाना</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>LM Studio में एक मॉडल डाउनलोड करें और Developer › Start server चुनें। llama.cpp के लिए अपनी GGUF मॉडल फ़ाइल के साथ llama-server -m model.gguf -c 16384 कमांड चलाएँ।
+पहली बार दिखने वाले कार्ड पर चालू सर्वर चुनें, या सेटिंग्स › AI कनेक्शन › कनेक्शन जोड़ें में LM Studio या llama.cpp चुनें। बटन की पंक्ति से एक मॉडल चुनें।
+संदर्भ मीटर स्थानीय सर्वर से संदर्भ विंडो का आकार जान सकता है। आकार खुद तय करने के लिए कनेक्शन फ़ाइल में contextWindow सेट करें।</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>स्क्रीन, फ़ाइलें और चयनित टेक्स्ट</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ बटन फ़ाइलें, वह विंडो जिसमें आप काम कर रहे थे, पूरी स्क्रीन या आपके द्वारा खींचा गया क्षेत्र संलग्न करता है। आप छवियों और फ़ाइलों को पेस्ट या ड्रॉप भी कर सकते हैं।
 आप जिस ऐप से आए थे, उसमें चुना गया टेक्स्ट अपने आप यहाँ आ जाता है। जो मॉडल छवियां नहीं देख सकते, उन्हें इसके बजाय स्क्रीनशॉट का टेक्स्ट मिलता है।</value></data>

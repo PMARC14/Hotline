@@ -421,6 +421,9 @@ Zabroń:
   <data name="Models_KeyRejected" xml:space="preserve"><value>{0} odrzucił klucz API.</value></data>
   <data name="Models_HttpError" xml:space="preserve"><value>{0} odpowiedział: {1}.</value></data>
   <data name="Api_Unreachable" xml:space="preserve"><value>Nie można połączyć się z {0}: {1}</value></data>
+  <data name="Local_StartStudio" xml:space="preserve"><value>Odrzucono połączenie z LM Studio pod adresem {0}. W LM Studio wybierz Developer › Start server.</value></data>
+  <data name="Local_StartLlama" xml:space="preserve"><value>Odrzucono połączenie z llama.cpp pod adresem {0}. Uruchom serwer poleceniem llama-server -m model.gguf -c 16384.</value></data>
+  <data name="Local_StartServer" xml:space="preserve"><value>Odrzucono połączenie pod adresem {0}. Uruchom lokalny serwer modeli i sprawdź, czy nasłuchuje pod tym adresem.</value></data>
   <data name="Api_Timeout" xml:space="preserve"><value>{0} nie odpowiedział na czas.</value></data>
   <data name="Api_NeedKey" xml:space="preserve"><value>Dodaj klucz API dla {0} w Ustawienia › Połączenia AI.</value></data>
   <data name="Api_BadEndpoint" xml:space="preserve"><value>Punkt końcowy dla {0} nie jest prawidłowym adresem http(s): {1}</value></data>
@@ -616,8 +619,8 @@ Zabroń:
   <data name="Codex_TurnFailed" xml:space="preserve"><value>Codex nie mógł dokończyć tej odpowiedzi.</value></data>
   <data name="Codex_Reconnecting" xml:space="preserve"><value>Codex ponownie się łączy…</value></data>
   <data name="Choose_Title" xml:space="preserve"><value>Wybierz, jak Hotline ma się łączyć</value></data>
-  <data name="Choose_Body" xml:space="preserve"><value>Wybierz AI, której ma używać Hotline. Do tego czasu nic nie jest wysyłane ani uruchamiane.</value></data>
-  <data name="Choose_NoneFound" xml:space="preserve"><value>Na tym komputerze nie ma Claude Code, Codex ani Antigravity. Zainstaluj jedno z nich i zaloguj się albo użyj klucza API.</value></data>
+  <data name="Choose_Body" xml:space="preserve"><value>Wybierz AI, której ma używać Hotline.</value></data>
+  <data name="Choose_NoneFound" xml:space="preserve"><value>Zainstaluj Claude Code, Codex lub Antigravity i zaloguj się, uruchom lokalny serwer modeli albo użyj klucza API.</value></data>
   <data name="Choose_NotInstalled" xml:space="preserve"><value>Nie zainstalowano na tym komputerze: {0}. Zainstaluj i zaloguj się, aby używać go tutaj.</value></data>
   <data name="Choose_Use" xml:space="preserve"><value>Użyj {0}</value></data>
   <data name="Choose_ApiKey" xml:space="preserve"><value>Użyj klucza API…</value></data>
@@ -829,6 +832,10 @@ Panel otwiera się na monitorze, na którym pracujesz, gotowy do pisania. Klawis
   <data name="Guide_Connections_Title" xml:space="preserve"><value>Wybór AI</value></data>
   <data name="Guide_Connections_Body" xml:space="preserve"><value>Wybierz poziom wysiłku, model i dostawcę w rzędzie przycisków.
 Ustawienia › Połączenia AI pozwala je dodać: Claude Code, Codex lub Antigravity zainstalowane na tym komputerze (używają własnego logowania), klucz API (Anthropic, Gemini, zgodny z OpenAI) lub lokalny serwer modeli. Test sprawdza klucz i model.</value></data>
+  <data name="Guide_Local_Title" xml:space="preserve"><value>Uruchamianie lokalnego modelu</value></data>
+  <data name="Guide_Local_Body" xml:space="preserve"><value>W LM Studio pobierz model i wybierz Developer › Start server. Aby uruchomić llama.cpp, użyj polecenia llama-server -m model.gguf -c 16384 ze swoim plikiem modelu GGUF.
+Wybierz uruchomiony serwer na karcie startowej lub wybierz LM Studio albo llama.cpp w menu Ustawienia › Połączenia AI › Dodaj połączenie. Wybierz model na pasku przycisków.
+Wskaźnik kontekstu może odczytać rozmiar okna z lokalnego serwera. Aby podać własny rozmiar, ustaw contextWindow w pliku połączenia.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Ekrany, pliki i zaznaczony tekst</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Przycisk + dołącza pliki, aktywne okno, cały ekran lub zaznaczony przeciągnięciem obszar. Możesz też wklejać lub upuszczać obrazy i pliki.
 Tekst zaznaczony w aplikacji, z której przechodzisz, dołącza się samoczynnie. Modele, które nie widzą obrazów, otrzymują w zamian tekst ze zrzutu ekranu.</value></data>

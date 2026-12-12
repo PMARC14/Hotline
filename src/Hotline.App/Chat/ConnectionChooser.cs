@@ -10,14 +10,15 @@ namespace Hotline.App.Chat;
 
 /// <summary>
 /// First run (chat.defaultBackend empty): instead of starting a CLI nobody chose, the panel opens on a card listing the
-/// connections that can work on this PC (installed Claude Code / Antigravity / Codex) plus API keys, and a link to the Copilot
-/// key setting. Nothing is sent and no CLI runs until one is picked. The card comes back on each open (and on a send)
+/// connections that can work on this PC (installed CLIs and responding loopback model servers) plus API keys, and a link
+/// to the Copilot key setting. No chat is sent until a connection is picked. The card comes back on each open (and on a send)
 /// until then; choosing in the toolbar or in Settings works too.
 /// </summary>
 internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, SettingsService settings, Action<string> select,
-    Action<string> openConnectionSettings, FileLog log)
+    Action<string> openConnectionSettings, LocalServers localServers, FileLog log)
 {
     private const string Tag = "choose-connection";
+    private int _showVersion;
 
     public static bool Chosen(HotlineSettings s) => !string.IsNullOrEmpty(s.Chat.DefaultBackend);
 
@@ -25,6 +26,7 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
     {
         notices.Sticky.Add(Tag);
         popup.Shown += () => { if (!Chosen(settings.Current)) Show(); };
+        popup.Hidden += () => _showVersion++;
         if (popup.IsShown && !Chosen(settings.Current)) Show(); // already open when this was set up
         settings.Changed += () => popup.DispatcherQueue.TryEnqueue(() => { if (Chosen(settings.Current)) notices.Remove(Tag); });
     }
@@ -34,10 +36,13 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
 
     private async Task ShowAsync()
     {
+        var version = ++_showVersion;
+        var servers = localServers.DiscoverAsync(settings.Current.Chat.LocalServers, log.Info);
         List<BackendType> installed;
         try { installed = await Task.Run(Installed); }
         catch (Exception ex) { log.Error("looking for installed CLIs failed", ex); installed = []; }
-        if (Chosen(settings.Current)) return; // picked meanwhile
+        var local = await servers;
+        if (version != _showVersion || Chosen(settings.Current)) return;
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
         var missing = new List<string>();
         foreach (var (type, isInstalled) in ConnectionChoices.Plan(installed))
@@ -45,9 +50,21 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
             var name = ConnectionTypes.Of(type).DisplayName;
             var button = new Button { Content = L.F(Strings.Choose_Use, name), IsEnabled = isInstalled };
             if (!isInstalled) missing.Add(name);
-            else if (buttons.Children.All(b => b is Button { IsEnabled: false }) && Application.Current.Resources.TryGetValue("AccentButtonStyle", out var style) && style is Style s)
-                button.Style = s; // the first one that can be picked
             button.Click += (_, _) => Pick(type);
+            AddButton(button);
+        }
+        foreach (var server in local)
+        {
+            var button = new Button { Content = L.F(Strings.Choose_Use, server.Name) };
+            button.Click += (_, _) => Pick(BackendType.Local, server);
+            AddButton(button);
+        }
+
+        void AddButton(Button button)
+        {
+            if (button.IsEnabled && buttons.Children.All(b => b is Button { IsEnabled: false }) &&
+                Application.Current.Resources.TryGetValue("AccentButtonStyle", out var style) && style is Style s)
+                button.Style = s;
             buttons.Children.Add(button);
         }
         // An API key: pick the service, and Settings opens on that new connection for its key.
@@ -70,10 +87,11 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
             Content = buttons, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, VerticalScrollMode = ScrollMode.Disabled,
         });
-        if (missing.Count > 0 && installed.Count > 0) // with none installed, Choose_NoneFound already says so
+        var found = installed.Count > 0 || local.Count > 0;
+        if (missing.Count > 0 && found) // Choose_NoneFound already covers this when nothing was found
             panel.Children.Add(new TextBlock { Text = L.F(Strings.Choose_NotInstalled, string.Join(", ", missing)), TextWrapping = TextWrapping.Wrap, Opacity = 0.7 });
         panel.Children.Add(copilotKey);
-        notices.ShowTagged(Tag, Strings.Choose_Title, installed.Count > 0 ? Strings.Choose_Body : Strings.Choose_NoneFound,
+        notices.ShowTagged(Tag, Strings.Choose_Title, found ? Strings.Choose_Body : Strings.Choose_NoneFound,
             InfoBarSeverity.Informational, panel);
     }
 
@@ -94,10 +112,11 @@ internal sealed class ConnectionChooser(PopupWindow popup, NoticeArea notices, S
         return found;
     }
 
-    private string Pick(BackendType type)
+    private string Pick(BackendType type, LocalServer? server = null)
     {
-        var id = settings.Current.Chat.Connections.FirstOrDefault(b => b.Type == type)?.Id;
-        if (id is null) settings.Update(s => id = ConnectionEditor.Add(s.Chat, type).Id);
+        var chat = settings.Current.Chat;
+        var id = server is null ? chat.Connections.FirstOrDefault(b => b.Type == type)?.Id : ConnectionEditor.FindLocal(chat, server)?.Id;
+        if (id is null) settings.Update(s => id = (server is null ? ConnectionEditor.Add(s.Chat, type) : ConnectionEditor.Add(s.Chat, server)).Id);
         log.Info($"first connection chosen: {type}");
         notices.Remove(Tag);
         select(id!);

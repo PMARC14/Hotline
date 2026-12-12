@@ -111,7 +111,8 @@ public sealed class ModelCatalog(HttpClient http, ISecretStore secrets, Func<Con
         }
         catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidOperationException)
         {
-            throw new ModelListException(L.F(Strings.Api_Unreachable, endpoint, Api.ApiCommon.RedactApiKey(ex.Message, key)));
+            var help = ex is HttpRequestException transport ? LocalServers.RefusedMessage(p, transport) : null;
+            throw new ModelListException(help ?? L.F(Strings.Api_Unreachable, endpoint, Api.ApiCommon.RedactApiKey(ex.Message, key)));
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {

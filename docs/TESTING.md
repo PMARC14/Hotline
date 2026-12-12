@@ -120,16 +120,25 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       `nul`); the panel stays open behind it; the `.md` file has a heading per message with time and connection.
 - [ ] **F1 context meter**: Settings › Window › Button rows: drag **Context used** onto the bar. Its ring fills as the chat
       grows (amber from 80 %, red from 95 %); hover shows "N of M tokens" and its shortcut; **Ctrl+Shift+U** shows the same
-      in a notice. A local connection (LM Studio, llama.cpp) without `contextWindow` shows tokens only; set `contextWindow` and it shows a ring.
+      in a notice. With a running LM Studio or llama.cpp connection, leave `contextWindow` unset and verify the ring shows
+      the server's window. Set a different `contextWindow` in the connection file and verify the tooltip uses that value.
 
 - [ ] **D2 support bundle**: Settings › Advanced › **Create support bundle…**, save it, **Open folder**. Open the zip:
       `report.txt` and `hotline.log` only; search both for your user name, PC name, email and an API key: none appear
       (paths read `%USERPROFILE%`). Break a connection file (e.g. `"tools": 7`): its problem line in `report.txt` reads
       `[file].json`, never the file's name. Create a bundle and close Settings before it finishes: no error.
-- [ ] **D2 first run**: rename `chat.defaultConnection` to `""` (backup first) and open the panel: the card lists the CLIs;
+- [ ] **D2 first run**: set `chat.defaultConnection` to `""` (backup first) and open the panel: the card lists the CLIs;
       **Use an API key…** › Anthropic adds a Claude API connection and opens it in Settings for the key (also when Settings
       was already open on another connection). Send with no
       connection chosen: the card shows instead of an error. Restore the file.
+- [ ] **I local models**. Back up settings and connection files. In Settings › AI connections › **Add connection**, choose **LM Studio** and
+      **llama.cpp**. Verify each fills the name and endpoint (`http://127.0.0.1:1234/v1` or `http://127.0.0.1:8080/v1`) and is
+      a Local model connection. Stop each server and try both **Test connection** and sending a chat. Verify the error names
+      **Developer › Start server** for LM Studio and `llama-server -m model.gguf -c 16384` for llama.cpp. Restart and retry the chat.
+- [ ] **I local discovery**. Clear `chat.defaultConnection` and reopen the panel with both servers stopped, then with one and
+      both running. The chooser offers only responding local servers and picking one reuses a Local connection with the same
+      URL. Put an additional running server URL in `chat.localServers` and verify it is offered. Put a non-loopback URL and
+      `http://localhost:11434/v1` in the same list. Verify the log reports both ignored entries. Restore settings and connections.
 - [ ] **D2 accessibility pass** (Narrator on, Ctrl+Win+Enter): a notice is read when it appears (a warning interrupts);
       "Answer ready" is read when an answer finishes, never the streaming text, and not when the panel is behind another app
       (the toast says it); a tool-approval bar is read; the support bundle's Saved or failed banner is read; every bar button, ✎, Regenerate, More,

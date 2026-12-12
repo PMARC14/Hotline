@@ -95,7 +95,7 @@ public partial class App : Application
         var backends = new BackendLifetime(services.Backends, () => _presenter?.IsBusy == true, log);
         InitializeChatPanel(dataDir, store, state, settings, services, backends);
         _models = ChatServices.CreateModelCatalog(job, _secrets!);
-        InitializeProviderBar(services.Chat, backends);
+        InitializeProviderBar(services.Chat, backends, services.LocalServers);
         backends.WatchChanges(services.Chat, _settingsService, _presenter!, _providerBar!);
 
         var selfTests = new SelfTestLinks(_presenter!, () => _settingsHost, () => _toolHost, () => _odrPath, DataDirectory, log);
@@ -116,7 +116,7 @@ public partial class App : Application
         ChatServices services, BackendLifetime backends)
     {
         var chat = services.Chat;
-        _presenter = new ChatPresenter(_popup!, chat, new AttachmentTray(new AttachmentLimits()), settings, store, _log!, dataDir, state)
+        _presenter = new ChatPresenter(_popup!, chat, new AttachmentTray(new AttachmentLimits()), settings, store, _log!, dataDir, state, services.LocalServers)
         {
             UpdateSettings = change => _settingsService!.Update(change, UpdateSource.Automatic),
         };
@@ -136,13 +136,13 @@ public partial class App : Application
         catch (Exception ex) { _log!.Error("chat panel failed to initialize", ex); }
     }
 
-    private void InitializeProviderBar(ChatController chat, BackendLifetime backends)
+    private void InitializeProviderBar(ChatController chat, BackendLifetime backends, LocalServers localServers)
     {
         _providerBar = new ProviderBar(_popup!, _settingsService!, chat, backends.InvalidateBackend, _models!, _prompts!, _presenter!.Notice, _log!);
         chat.Event += e => { if (e is ConversationResumed) _providerBar.Refresh(); }; // a CLI chat brings its connection back
         try { _providerBar.Initialize(); } catch (Exception ex) { _log!.Error("provider bar failed to initialize", ex); }
         var chooser = new Chat.ConnectionChooser(_popup!, _presenter!.Notices, _settingsService!, _providerBar.Select,
-            id => { _popup!.HidePopup(); _settingsHost?.Show("Connections", id); }, _log!);
+            id => { _popup!.HidePopup(); _settingsHost?.Show("Connections", id); }, localServers, _log!);
         chooser.Initialize();
         _presenter.ConnectionMissing = chooser.Show;
     }

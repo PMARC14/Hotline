@@ -83,7 +83,7 @@ internal sealed class ChatPresenter
     internal ContinueIn? ContinueIn { get => _recent.ContinueIn; set => _recent.ContinueIn = value; }
 
     public ChatPresenter(PopupWindow popup, ChatController chat, AttachmentTray tray, HotlineSettings settings, SettingsStore store, FileLog log,
-        string dataDirectory, StateStore state)
+        string dataDirectory, StateStore state, LocalServers localServers)
     {
         (_popup, _chat, _settings, _store, _log, _dataDirectory, _state) = (popup, chat, settings, store, log, dataDirectory, state);
         _theme = new PanelTheme(settings, OpenLink);
@@ -106,7 +106,7 @@ internal sealed class ChatPresenter
         _support = new SupportNote(popup, _notices, settings, state);
         _notifier = new AnswerNotifier(popup, settings, log);
         _exporter = new ChatExporter(popup, chat, settings, _notices, log, CurrentChatTitle);
-        _meter = new ContextMeterView(popup, chat, settings, _notices);
+        _meter = new ContextMeterView(popup, chat, settings, _notices, localServers, _tasks);
         _usage = new UsageMeterView(popup, chat, _notices, () => _settings.Chat.UsageRing);
         _recent.ExportRequested = id => _tasks.Run("export a chat", () => _exporter.ExportAsync(id));
         _customButtons = new ToolbarCustomActions(_composer, actions, () => _attachments.Items.Count > 0, _notices, () => _tasks.Run("send", () => SendAsync(plain: true)), log);
