@@ -120,6 +120,22 @@ public class ModelCatalogTests
     }
 
     [Fact]
+    public async Task The_plain_http_refusal_is_localized()
+    {
+        var (catalog, _, secrets, _) = New(_ => Json("""{"data":[]}"""));
+        secrets.Set(SecretKeys.ApiKey("oa"), "sk");
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de");
+            var ex = await Assert.ThrowsAsync<ModelListException>(() => catalog.GetAsync(
+                new ConnectionProfile { Id = "oa", Name = "X", Type = BackendType.OpenAiCompatible, Endpoint = "http://example.com/v1" }, false, default));
+            Assert.Contains("unverschlüsseltes", ex.Message);
+        }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
+    }
+
+    [Fact]
     public async Task Key_is_never_sent_over_plain_http_to_another_host()
     {
         var (catalog, http, secrets, _) = New(_ => Json("""{"data":[]}"""));
