@@ -329,27 +329,38 @@ public sealed class CodexTests : TempDirTest
     }
 
     [Fact]
-    public async Task Pdfs_are_saved_under_their_own_name_for_the_turn_and_named_in_the_prompt()
+    public async Task Codex_cannot_read_pdfs_so_it_refuses_them_and_saves_none()
     {
-        string? path = null;
-        _factory.Create = () => new FakeLineProcess
-        {
-            ExitWhenInputCompletes = true,
-            Respond = line =>
-            {
-                path = line.Split('\n').Single(l => l.StartsWith("- ", StringComparison.Ordinal))[2..];
-                Assert.Equal("%PDF-1.7"u8.ToArray(), File.ReadAllBytes(path));
-                return Answer("A plan.");
-            },
-        };
+        Script(_ => Answer("ok"));
+        Assert.False(New().Capabilities.Documents);
         var pdf = new Attachment("d1", "plan.pdf", AttachmentKind.Document, "application/pdf", "%PDF-1.7"u8.ToArray());
-        Assert.True(New().Capabilities.Documents);
-        Assert.Equal("A plan.", await Collect(New().StreamAsync([U("u1", "summarize", pdf)], default)));
-        Assert.Equal("plan.pdf", Path.GetFileName(path));
-        Assert.StartsWith(Path.Combine(_dir, "attachments"), path);
-        Assert.DoesNotContain("--image", _factory.Started[0].Args);
-        Assert.False(File.Exists(path));
-        Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
+        await Collect(New().StreamAsync([U("u1", "summarize", pdf)], default));
+        Assert.DoesNotContain("plan.pdf", Assert.Single(_factory.Started[0].Process.Written));
+        Assert.False(Directory.Exists(Path.Combine(_dir, "attachments")));
+    }
+
+    [Fact]
+    public async Task A_failed_turn_logs_its_category_never_the_provider_text()
+    {
+        Script(_ => [ThreadStarted, TurnStarted, """{"type":"turn.failed","error":{"message":"bad request: opaque-credential-9f8e7d6c5b4a3210 rejected"}}"""]);
+        await Assert.ThrowsAsync<BackendException>(() => Collect(New().StreamAsync([U("u1", "hi")], default)));
+        var log = File.ReadAllText(Path.Combine(_dir, "h.log"));
+        Assert.DoesNotContain("opaque-credential", log);
+        Assert.Contains("codex turn failed: Failed", log);
+    }
+
+    [Fact]
+    public async Task A_failed_resume_logs_no_stderr_text()
+    {
+        _factory.Create = () => _factory.Started.Count == 1
+            ? new FakeLineProcess { ExitWhenInputCompletes = true, StandardErrorTail = "Error: thread/resume failed: opaque-credential-9f8e7d6c5b4a3210" }
+            : new FakeLineProcess { ExitWhenInputCompletes = true, Respond = _ => Answer("ok") };
+        var b = New(profile: new ConnectionProfile { Id = "cx", Name = "Codex", Type = BackendType.Codex, KeepCliSessions = true });
+        b.Resume = await SessionOf(b.StreamAsync([U("u1", "first")], default));
+        await Collect(b.StreamAsync([U("u1", "first"), A("a1", "ok"), U("u2", "second")], default));
+        var log = File.ReadAllText(Path.Combine(_dir, "h.log"));
+        Assert.DoesNotContain("opaque-credential", log);
+        Assert.Contains("codex resume failed", log);
     }
 
     [Fact]

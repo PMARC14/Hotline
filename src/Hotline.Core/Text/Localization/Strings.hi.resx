@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>डिफ़ॉल्ट प्रॉम्प्ट</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>नया प्रॉम्प्ट</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>प्रॉम्प्ट फ़ोल्डर खोलें</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>प्रॉम्प्ट "{0}" हटाएँ? एक प्रति बैकअप फ़ोल्डर में रखी जाती है।</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>कनेक्शन जोड़ें</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>डुप्लिकेट बनाएँ</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>निकालें</value></data>

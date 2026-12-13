@@ -25,14 +25,18 @@ public sealed class SafeFile(IFileSystem? fileSystem = null)
         {
             var original = ReadExisting(path);
             var originalHash = original is null ? "" : Hash(original);
+            var unbacked = false; // an explicit unbacked upgrade: the displaced original itself becomes the only copy
             if (expectedHash is not null && expectedHash != originalHash) return SafeFileResult.ChangedOnDisk;
             if (original is not null)
             {
                 if (JsonFile.CheckVersion(original, version, out _) is { } blocked) return blocked;
                 if (original.AsSpan().SequenceEqual(bytes)) return SafeFileResult.Unchanged;
-                if (!string.Equals(originalHash, lastWrittenHash, StringComparison.OrdinalIgnoreCase) &&
-                    !backupSet.TryBackup(path) && !(allowUnbackedUpgrade && backupSet.Reason == BackupReason.Upgrade))
-                    return MatchesOriginal(path, originalHash) ? SafeFileResult.BackupFailed : SafeFileResult.ChangedOnDisk;
+                if (!string.Equals(originalHash, lastWrittenHash, StringComparison.OrdinalIgnoreCase) && !backupSet.TryBackup(path))
+                {
+                    if (!(allowUnbackedUpgrade && backupSet.Reason == BackupReason.Upgrade))
+                        return MatchesOriginal(path, originalHash) ? SafeFileResult.BackupFailed : SafeFileResult.ChangedOnDisk;
+                    unbacked = true;
+                }
             }
             _files.CreateDirectory(Path.GetDirectoryName(path)!);
             bool Publish(string stagingDirectory, string? displaced) =>
@@ -45,7 +49,7 @@ public sealed class SafeFile(IFileSystem? fileSystem = null)
             try
             {
                 return backupSet.PublishReplacement(path, original, displaced =>
-                    published = Publish(Path.GetDirectoryName(displaced)!, displaced));
+                    published = Publish(Path.GetDirectoryName(displaced)!, displaced), keepDisplaced: unbacked);
             }
             catch (Exception ex) when (!published && ex is (IOException or UnauthorizedAccessException))
             {

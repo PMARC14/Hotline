@@ -64,7 +64,20 @@ public sealed class BackupSet
         }
     }
 
-    internal SafeFileResult PublishReplacement(string path, byte[] original, Func<string, bool> publish)
+    /// <summary>
+    /// Deletes a user-editable file (a prompt, a quick action) only once a copy is in a new backup set under
+    /// <paramref name="root"/>. When the copy fails the file stays and an <see cref="IOException"/> says so.
+    /// </summary>
+    public static void DeleteWithBackup(string root, string path)
+    {
+        if (!File.Exists(path)) return;
+        if (!new BackupSet(root, BackupReason.Save).TryBackup(path))
+            throw new IOException("The file was not deleted because it could not be backed up first.");
+        File.Delete(path);
+    }
+
+    /// <param name="keepDisplaced">The original was not copied first: the displaced file stays in the set as its only copy.</param>
+    internal SafeFileResult PublishReplacement(string path, byte[] original, Func<string, bool> publish, bool keepDisplaced = false)
     {
         lock (Gate)
         {
@@ -102,7 +115,11 @@ public sealed class BackupSet
                     _files.WriteDurable(destination, previous!);
                     TryDeleteFile(previousCopy);
                 }
-                if (previous is null) TryDeleteFile(destination);
+                if (previous is null)
+                {
+                    if (keepDisplaced) _copied.Add(path);
+                    else TryDeleteFile(destination);
+                }
                 return SafeFileResult.Written;
             }
             finally

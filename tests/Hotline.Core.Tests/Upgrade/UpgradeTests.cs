@@ -85,6 +85,26 @@ public sealed class UpgradeTests : TempDirTest
         Assert.Equal(1, Read("settings.json")["version"]!.GetValue<int>());
     }
 
+    [Fact]
+    public void A_renamed_connection_whose_original_could_not_be_backed_up_is_kept_and_retried()
+    {
+        const string original = """{"id":"renamed","type":"local"}""";
+        Put("connections/source.json", original);
+        _files.Fail = c => c.Operation == "CopyFile" && c.Path == PathOf("connections/source.json");
+        var result = PreFreezeUpgrade.Run(_dir, _files, State, _secrets);
+        Assert.Contains("connections/source.json", result.Failed);
+        Assert.Equal(Encoding.UTF8.GetBytes(original), _files.Files[PathOf("connections/source.json")]);
+        Assert.False(_files.Files.ContainsKey(PathOf("connections/renamed.json")));
+
+        _files.Fail = null;
+        var retry = PreFreezeUpgrade.Run(_dir, _files, State, _secrets);
+        Assert.Empty(retry.Failed);
+        Assert.True(_files.Files.ContainsKey(PathOf("connections/renamed.json")));
+        Assert.False(_files.Files.ContainsKey(PathOf("connections/source.json")));
+        Assert.Equal(Encoding.UTF8.GetBytes(original),
+            _files.Files.Single(f => f.Key.StartsWith(Path.Combine(_dir, "backups")) && f.Key.EndsWith("source.json")).Value);
+    }
+
     [Theory]
     [InlineData("CON", "_CON")]
     [InlineData("bad id", "bad_id")]

@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Varsayılan istem</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Yeni istem</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>İstemler klasörünü aç</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>"{0}" istemi silinsin mi? Bir kopyası yedekler klasöründe saklanır.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Bağlantı ekle</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Çoğalt</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Kaldır</value></data>

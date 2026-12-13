@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>기본 프롬프트</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>새 프롬프트</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>프롬프트 폴더 열기</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>프롬프트 "{0}"을(를) 삭제할까요? 사본은 백업 폴더에 보관됩니다.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>연결 추가</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>복제</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>제거</value></data>
