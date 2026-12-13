@@ -371,6 +371,54 @@ public sealed class SettingsServiceTests : TempDirTest
 
         Assert.Same(replacement, store.BaselineFor(service.Current).Snapshot.Files[path]);
     }
+
+    [Theory]
+    [InlineData("\"https://private.example/v1\"")]
+    [InlineData(null)]
+    public void Reload_carries_a_wrong_type_endpoint_into_the_live_profile_and_clears_it_on_repair(string? endpoint)
+    {
+        var service = New(out var store);
+        var path = store.ConnectionPath("private");
+        string File_(string? value) => "{\"version\":1,\"type\":\"openAiCompatible\",\"name\":\"Private\""
+                                       + (value is null ? "" : ",\"endpoint\":" + value) + "}";
+        File.WriteAllText(path, File_(endpoint));
+        service.Reload(store.TryRead()!);
+        var live = service.Current.Chat.Connections.Single(p => p.Id == "private");
+        Assert.False(live.EndpointHasWrongType);
+
+        File.WriteAllText(path, File_("42"));
+        service.Reload(store.TryRead()!);
+        Assert.Same(live, service.Current.Chat.Connections.Single(p => p.Id == "private"));
+        Assert.True(live.EndpointHasWrongType);
+
+        File.WriteAllText(path, File_(endpoint));
+        service.Reload(store.TryRead()!);
+        Assert.False(live.EndpointHasWrongType);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hand_revoked_approveAllTools_survives_the_save_after_a_failed_one(bool reloadFirst)
+    {
+        var service = New(out var store);
+        var path = store.ConnectionPath("codex");
+        File.WriteAllText(path, """{"version":1,"type":"codex","name":"Codex","tools":"inherit","approveAllTools":true}""");
+        service.Reload(store.TryRead()!);
+        Assert.True(service.Current.Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools);
+
+        File.AppendAllText(store.FilePath, " "); // hand edit requires a backup
+        _files.BeforeCopy = source => { if (source == store.FilePath) throw new IOException("blocked"); };
+        Assert.NotEmpty(service.Update(s => s.Window.FontSize = 24));
+        File.WriteAllText(path, """{"version":1,"type":"codex","name":"Codex","tools":"inherit","approveAllTools":false}""");
+        if (reloadFirst) Assert.False(service.Reload(store.TryRead()!));
+        _files.BeforeCopy = null;
+        Assert.Empty(service.Update(s => s.Window.HideOnBlur = false));
+
+        Assert.False(service.Current.Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools);
+        Assert.False(store.Load().Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools);
+        Assert.Equal(24, store.Load().Window.FontSize);
+    }
 }
 
 internal static class TestExtensions

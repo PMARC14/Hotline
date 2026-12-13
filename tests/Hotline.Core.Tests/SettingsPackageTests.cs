@@ -1111,6 +1111,23 @@ public sealed class SettingsPackageTests : TempDirTest
     }
 
     [Theory]
+    [InlineData("https://gateway.example/Team", "https://gateway.example/team", true)]
+    [InlineData("https://gateway.example/v1?tenant=A", "https://gateway.example/v1?tenant=a", true)]
+    [InlineData("https://GATEWAY.example/Team", "https://gateway.example/Team/", false)]
+    [InlineData("HTTPS://gateway.example/Team", "https://gateway.example/Team", false)]
+    public void PrepareImport_EndpointPathCaseChange_RequiresConfirmation(string existing, string incoming, bool review)
+    {
+        const string path = "connections/api.json";
+        Put(Target, path, $$"""{"version":1,"type":"openAiCompatible","endpoint":"{{existing}}"}""");
+        using var zip = Zip([E(path, $$"""{"version":1,"type":"openAiCompatible","endpoint":"{{incoming}}"}""")]);
+
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections], _secrets);
+
+        Assert.Equal(review, plan.RequiresExecutionConfirmation);
+        if (review) Assert.Contains(path, plan.ExecutionReview, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("{broken")]
     public void Import_SavedApiKeyWithNoReadablePreviousEndpoint_RequiresConfirmation(string? previous)

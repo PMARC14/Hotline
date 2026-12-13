@@ -59,6 +59,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         var baseline = store.BaselineFor(fromDisk);
         if (_unsaved && !force)
         {
+            RevokeApprovals(fromDisk);
             PublishPluginEnablement(EnabledPlugins.Intersect(fromDisk.Plugins.Enabled, StringComparer.OrdinalIgnoreCase));
             RemoveUnpublishedPlugins();
             if (_automatic.Count > 0) SaveCurrent(_automaticRemoved, baseline, writeVersion);
@@ -67,7 +68,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         if (force) { _unsaved = false; _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear(); }
         var options = new System.Text.Json.JsonSerializerOptions { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
         string Snapshot(HotlineSettings s) => System.Text.Json.JsonSerializer.Serialize(new
-            { Settings = s, Connections = s.Chat.Connections.Select(p => new { p.Id, Profile = p }) }, options);
+            { Settings = s, Connections = s.Chat.Connections.Select(p => new { p.Id, p.EndpointHasWrongType, Profile = p }) }, options);
         var previous = Snapshot(Current);
         if (_automatic.Count == 0 && Snapshot(fromDisk) == previous)
         {
@@ -75,7 +76,8 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
             PublishPluginEnablement(fromDisk.Plugins.Enabled);
             return false;
         }
-        var before = Current.Chat.Connections.ToDictionary(b => b.Id, b => System.Text.Json.JsonSerializer.Serialize(b, options), StringComparer.OrdinalIgnoreCase);
+        string Connection(ConnectionProfile b) => System.Text.Json.JsonSerializer.Serialize(new { b.EndpointHasWrongType, Profile = b }, options);
+        var before = Current.Chat.Connections.ToDictionary(b => b.Id, Connection, StringComparer.OrdinalIgnoreCase);
         CopyInto(fromDisk.Activation, Current.Activation);
         CopyInto(fromDisk.Diagnostics, Current.Diagnostics);
         CopyInto(fromDisk.Window, Current.Window);
@@ -93,7 +95,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         }
         if (Snapshot(Current) == previous) return false;
         var changed = before.Where(kv => Current.Chat.Connections.FirstOrDefault(b => b.Id.Equals(kv.Key, StringComparison.OrdinalIgnoreCase)) is not { } now
-                                         || System.Text.Json.JsonSerializer.Serialize(now, options) != kv.Value)
+                                         || Connection(now) != kv.Value)
             .Select(kv => kv.Key).ToList();
         Changed?.Invoke();
         if (changed.Count > 0) ConnectionsChanged?.Invoke(changed);
@@ -110,7 +112,12 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         var merged = new List<ConnectionProfile>();
         foreach (var profile in from.Connections)
         {
-            if (existing.TryGetValue(profile.Id, out var live)) { CopyInto(profile, live); merged.Add(live); }
+            if (existing.TryGetValue(profile.Id, out var live))
+            {
+                CopyInto(profile, live);
+                live.EndpointHasWrongType = profile.EndpointHasWrongType; // internal: CopyInto copies public properties only
+                merged.Add(live);
+            }
             else merged.Add(profile);
         }
         var backends = to.Connections;
@@ -174,6 +181,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         var writeVersion = store.WriteVersionFor(Current);
         var baseline = store.BaselineFor(fromDisk);
         if (fromDisk is not null && !_unsaved) Reload(fromDisk);
+        else if (fromDisk is not null) RevokeApprovals(fromDisk);
         var before = Current.Chat.Connections.Select(b => b.Id).ToList();
         change(Current);
         SettingsStore.Normalize(Current);
@@ -217,6 +225,17 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
             SaveFailed?.Invoke(problems);
         }
         return problems;
+    }
+
+    /// <summary>
+    /// While memory is ahead of the disk (a failed save), a hand edit that turns approveAllTools off still applies at once, so
+    /// the next save can't write the old <c>true</c> back over it.
+    /// </summary>
+    private void RevokeApprovals(HotlineSettings fromDisk)
+    {
+        foreach (var live in Current.Chat.Connections.Where(p => p.ApproveAllTools))
+            if (fromDisk.Chat.Connections.FirstOrDefault(p => p.Id.Equals(live.Id, StringComparison.OrdinalIgnoreCase)) is { ApproveAllTools: false })
+                live.ApproveAllTools = false;
     }
 
     private void RevokeDisabledPlugins() =>
