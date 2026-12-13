@@ -2,9 +2,11 @@
 
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
-**State (2026-12-09):** `main` has everything to #102 (1.0 road items 1–3 except I, review fixes, Copilot key focus fixes,
-real-input checks); stable v0.6.4; prerelease **v0.7.23** is the 0.7 Store build. Next: the 0.7 Store update (listing ready in all 17 languages), then 1.0 (items I and U) and 1.1 plugins first ([Roadmap](#roadmap)). Open PR:
-#93 (1.1 plugins). The laptop is the development PC again.
+**State (2026-12-12):** `main` has everything to #115: the 1.0 items (U usage meter #105, I local models #111), the
+structural refactor (#110), 1.1 plugins (X, #112), Office text (H, #113), `hotline ask` (L, #115) and the 1.0 readiness
+review fixes (#114, Neon verdict "ready after the blockers", blocker fixed). Stable v0.6.4; prerelease v0.7.23 is the last
+0.7 Store build. Next: the owner's hand checks and 1.0 decisions ([Owner to do](#owner-to-do)). No open PRs. The laptop is
+the development PC.
 
 Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copilot key, translations),
 [configuration.md](configuration.md) (every file and setting, file rules), [TESTING.md](TESTING.md) (tests and hand checks),
@@ -21,14 +23,9 @@ Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copi
 | Item | Value |
 |---|---|
 | Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases (v0.7.23 is the 0.7 Store build); **Actions › Promote** makes one stable |
-| Branch | `main` (`version.txt` 0.7, 3,529 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
+| Branch | `main` (`version.txt` 0.7, 4,014 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next: the 0.7.N.0 update ([Release › Store update](#store-update)), then 1.0 |
 | Test PCs | Desktop: Windows 11 26H2 (build 26300), no NPU (no Click to Do), two monitors (3840x2160 at 150 % main, 1440x2560 at 100 % portrait); v0.7.15 installed, its settings.json still has `window.anchor.monitor: "active"`. Laptop (development PC since 2026-12-08, build 26300.9974): Copilot key, Click to Do shows no app actions at all (not even Paint's or Photos') while Settings › Apps › Actions lists Hotline's six, a Windows-side problem to recheck after Windows updates; local dev-signed builds (the release `Hotline.cer` isn't trusted there yet), agy 1.5.25, "Start with Windows" on (leave it) |
-
-| Open PR | What | Status |
-|---|---|---|
-| #105 `feat/usage-meter` | 1.0 item U: usage meter (design-usage-meter.md), Opus review fixed | Local CI 3×; owner hand check (TESTING.md › Usage meter) before merging |
-| #93 `feat/plugins-core` | Plugins slice 1 (1.1, X): `plugins.enabled`, one-shot host in a per-request job, `samples/plugins/hello` | Neon security review fixed; checks green on 2026-12-02 (rerun before merging); merge after the 0.7 Store update so the bundle carries no 1.1 code |
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a
 one-time upgrade. Reviews: 2026-11-22 Sol, Argon, Astra and Neon; 2026-11-29 Astra (whole codebase, twice), Sonnet and agy
@@ -36,26 +33,32 @@ Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91 (
 
 ## Owner to do
 
-1. **Actions › Promote** v0.7.23 (hand-checked 2026-12-09; optional leftovers in [TESTING.md](TESTING.md) › Not yet checked by hand).
-2. The 0.7 Store update: [Release › Store update](#store-update).
-3. Back up `certs/release/` off the laptop: it is the only readable copy of the release certificate (the GitHub secrets
+0. If still wanted before 1.0: **Actions › Promote** v0.7.23 and the 0.7 Store update ([Release › Store update](#store-update));
+   that tag predates the 1.1 code, so its bundle carries none.
+1. Hand checks in [TESTING.md](TESTING.md): usage meter, local models (needs LM Studio or llama.cpp, [Item I plan](#item-i-plan-built-in-111-kept-for-its-setup-notes)),
+   Settings › Plugins and the samples, Office attachments, and [Terminal alias](TESTING.md#terminal-alias) (`hotline ask`
+   from an installed build). The real-input check passed 20/20 on the #115 build (2026-12-12).
+2. 1.0 decisions: `version.txt` 1.0 and the What's new sentences (one per 1.0 feature, retranslated in 17 languages). `main`
+   now also carries the 1.1 features X, H and L, so a 1.0 bundle built from it includes them.
+3. **Actions › Promote** the 1.0 prerelease, then the Store update ([Release › Store update](#store-update)).
+4. Back up `certs/release/` off the laptop: it is the only readable copy of the release certificate (the GitHub secrets
    can't be read back).
-4. Set up LM Studio or llama.cpp ([Roadmap › Item I plan](#item-i-plan)) so item I can be built and tested.
-5. Merge #93 after the Store update.
+5. PDF attachments: decide on passing PDFs to the API backends natively (Claude, Gemini, OpenAI-compatible), with no new
+   dependency; CLIs would get the file on disk, local servers a warning.
 
 ## Roadmap
 
 | Milestone | Contents | Gate |
 |---|---|---|
 | **0.7 Store update** (now, v0.7.23) | Everything to #102: S1 file formats, E1 security, P1 memory, F1 chat basics, D2 support and accessibility, multi-monitor, mouse default, spoken answers | Owner hand check and promote; Store bundle; certification |
-| **1.0** | **I** local-model presets; **U** usage meter, built in ([design-usage-meter.md](design-usage-meter.md): the active connection's limits from each answer, on-demand checks, `usage` bar item); What's new gains a sentence for each (retranslate the changed sentences); `version.txt` 1.0 | Owner hand check, promote, Store update |
-| **1.1** (additive, free under the format rules) | **X** plugins, first in 1.1 ([design-x-plugins.md](design-x-plugins.md): `meters` and `text` capabilities, Settings › Plugins, the service-status demo; slice 1 is #93); **N** profiles, sync, themes; **K** read-aloud; **L** [`hotline ask` CLI](design-ask-cli.md), MSIX console host built, [installed-alias checks pending](TESTING.md#terminal-alias); **J** web search and MCP gallery; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview if untested) | Per feature |
-| **1.1 · H** | Word, Excel, and PowerPoint files attach as plain text. PDF text extraction awaits a dependency decision. | Office attachment hand check in [TESTING.md](TESTING.md#chat-attachments-voice-tools-and-stability) |
+| **1.0** (built: U #105, I #111) | **I** local-model presets; **U** usage meter, built in ([design-usage-meter.md](design-usage-meter.md): the active connection's limits from each answer, on-demand checks, `usage` bar item); What's new gains a sentence for each (retranslate the changed sentences); `version.txt` 1.0 | Owner hand check, promote, Store update |
+| **1.1** (additive, free under the format rules; built: X #112, L #115) | **X** plugins, first in 1.1 ([design-x-plugins.md](design-x-plugins.md): `meters` and `text` capabilities, Settings › Plugins, the service-status demo; merged in #112); **N** profiles, sync, themes; **K** read-aloud; **L** [`hotline ask` CLI](design-ask-cli.md), MSIX console host built, [installed-alias checks pending](TESTING.md#terminal-alias); **J** web search and MCP gallery; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview if untested) | Per feature |
+| **1.1 · H** (#113) | Word, Excel, and PowerPoint files attach as plain text. PDF: see [Owner to do](#owner-to-do) item 5. | Office attachment hand check in [TESTING.md](TESTING.md#chat-attachments-voice-tools-and-stability) |
 | **Maintenance** | Refactor step 5 ([Refactor plan](#refactor-plan)); older hand checks (mixed scaling, Click to Do on a Copilot+ PC) | — |
 
 Formats are settled since S1: a compatible change is free, a breaking one needs a version bump and a conversion.
 
-### Item I plan
+### Item I plan (built in #111; kept for its setup notes)
 
 The "Local model" type defaults to `http://127.0.0.1:8080/v1`, lists models from `/v1/models` and has no first-run help.
 1. Presets in Settings › Add: "LM Studio" (`127.0.0.1:1234/v1`) and "llama.cpp" (`127.0.0.1:8080/v1`), filling name and
