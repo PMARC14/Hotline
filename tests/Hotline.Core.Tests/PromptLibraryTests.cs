@@ -24,6 +24,29 @@ public sealed class PromptLibraryTests : TempDirTest
         Assert.Equal("my edits", lib.Read("default"));
     }
 
+    private IEnumerable<string> BackedUp(string name) =>
+        Directory.Exists(Path.Combine(_dir, "backups")) ? Directory.EnumerateFiles(Path.Combine(_dir, "backups"), name + ".md", SearchOption.AllDirectories) : [];
+
+    [Fact]
+    public void Delete_keeps_a_copy_in_a_backup_set()
+    {
+        var lib = NewLib();
+        File.WriteAllText(lib.PathFor("mine"), "my careful prompt");
+        Assert.True(lib.Delete("mine"));
+        Assert.False(File.Exists(lib.PathFor("mine")));
+        Assert.Equal("my careful prompt", File.ReadAllText(Assert.Single(BackedUp("mine"))));
+    }
+
+    [Fact]
+    public void Delete_leaves_the_prompt_when_it_cannot_be_backed_up()
+    {
+        var lib = NewLib();
+        File.WriteAllText(lib.PathFor("mine"), "my careful prompt");
+        File.WriteAllText(Path.Combine(_dir, "backups"), "not a folder"); // the backup folder can't be created
+        Assert.Throws<IOException>(() => lib.Delete("mine"));
+        Assert.Equal("my careful prompt", File.ReadAllText(lib.PathFor("mine")));
+    }
+
     [Fact]
     public void List_puts_default_first_then_alphabetical()
     {

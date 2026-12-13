@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>既定のプロンプト</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>新しいプロンプト</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>プロンプト フォルダーを開く</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>プロンプト「{0}」を削除しますか? コピーはバックアップフォルダーに残ります。</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>接続を追加</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>複製</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>削除</value></data>

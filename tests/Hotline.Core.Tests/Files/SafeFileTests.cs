@@ -196,4 +196,15 @@ public sealed class SafeFileTests
         Assert.Equal(expected, writer.Replace(path, Bytes("{\"version\":1,\"x\":1}"), backup, 1, allowUnbackedUpgrade: allow));
         Assert.True(backup.HasFailures);
     }
+
+    [Fact]
+    public void An_unbacked_upgrade_keeps_the_displaced_original_as_the_backup()
+    {
+        var (fs, writer, _, path) = Setup("{\"version\":1,\"mine\":true}");
+        var backup = new BackupSet(Root, BackupReason.Upgrade, fs);
+        fs.Fail = c => c.Operation == nameof(IFileSystem.CopyFile);
+        Assert.Equal(SafeFileResult.Written, writer.Replace(path, Bytes("{\"version\":1,\"x\":1}"), backup, 1, allowUnbackedUpgrade: true));
+        Assert.True(backup.HasFailures);
+        Assert.Equal(Bytes("{\"version\":1,\"mine\":true}"), fs.Files[Path.Combine(backup.DirectoryPath!, "settings.json")]);
+    }
 }

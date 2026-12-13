@@ -181,7 +181,13 @@ public static class PreFreezeUpgrade
             { Retry(); continue; }
             if (!path.Equals(target, StringComparison.OrdinalIgnoreCase))
             {
-                try { files.DeleteFile(path); changed = true; }
+                try
+                {
+                    // Never delete the old file unless its bytes are in the backup set.
+                    if (!backup.TryBackup(path)) throw new IOException("The original connection file could not be backed up.");
+                    files.DeleteFile(path);
+                    changed = true;
+                }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     Retry();

@@ -135,8 +135,9 @@ internal sealed class PersistentCliSession(ConnectionProfile profile, FileLog lo
             }
             if (parser.Error is { } error)
             {
-                log.Error($"{logName} turn failed: {error}");
-                throw mapError(error);
+                var mapped = mapError(error);
+                log.Error($"{logName} turn failed: {mapped.Kind} ({error.Length} chars of provider output not logged)");
+                throw mapped;
             }
             break;
         }

@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>默认提示词</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>新建提示词</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>打开提示词文件夹</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>删除提示词“{0}”?副本会保留在备份文件夹中。</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>添加连接</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>复制</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>移除</value></data>

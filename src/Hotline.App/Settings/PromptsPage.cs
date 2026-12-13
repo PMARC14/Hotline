@@ -1,5 +1,6 @@
 using Hotline.App.Chat;
 using Hotline.Core.Chat;
+using Hotline.Core.Text.Localization;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml;
 
@@ -30,9 +31,11 @@ internal sealed class PromptsPage(SettingsPageContext context, PromptLibrary pro
             if (name != PromptLibrary.DefaultName)
             {
                 var delete = new Button { Content = Strings.Common_Delete };
-                delete.Click += (_, _) =>
+                delete.Click += async (_, _) =>
                 {
-                    prompts.Delete(name);
+                    if (!await context.ConfirmAsync(L.F(Strings.Prompts_DeleteConfirm, name), null, Strings.Common_Delete)) return;
+                    try { prompts.Delete(name); } // through a backup set: a failed backup keeps the file
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { context.Fail("deleting a prompt failed", ex); return; }
                     if (chat.DefaultPrompt == name) context.Settings.Update(s => s.Chat.DefaultPrompt = PromptLibrary.DefaultName);
                     context.ShowPage("Prompts");
                 };

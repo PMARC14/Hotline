@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Standardprompt</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Neuer Prompt</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Prompt-Ordner öffnen</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Prompt „{0}“ löschen? Eine Kopie bleibt im Ordner „backups“ erhalten.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Verbindung hinzufügen</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Duplizieren</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Entfernen</value></data>

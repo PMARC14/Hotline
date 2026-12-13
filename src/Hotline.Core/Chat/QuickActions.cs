@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Hotline.Core.Files;
 
 namespace Hotline.Core.Chat;
 
@@ -65,6 +66,7 @@ public sealed partial class QuickActions(string directory)
     {
         System.IO.Directory.CreateDirectory(directory);
         var written = 0;
+        var backup = new BackupSet(Path.GetDirectoryName(Path.GetFullPath(directory))!, BackupReason.Save);
         foreach (var (name, text) in Defaults)
         {
             var path = PathFor(name);
@@ -74,6 +76,7 @@ public sealed partial class QuickActions(string directory)
                 try { current = File.ReadAllText(path).Trim().ReplaceLineEndings("\n"); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
                 if (current == text || !PreviousDefaults.TryGetValue(name, out var old) || !old.Contains(current)) continue;
+                if (!backup.TryBackup(path)) continue; // never replace a file without a copy
             }
             try
             {
@@ -163,7 +166,7 @@ public sealed partial class QuickActions(string directory)
     public bool Delete(string name)
     {
         if (!SafeName().IsMatch(name) || !File.Exists(PathFor(name))) return false;
-        File.Delete(PathFor(name));
+        BackupSet.DeleteWithBackup(Path.GetDirectoryName(Path.GetFullPath(directory))!, PathFor(name)); // IOException: the file stays
         return true;
     }
 

@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Prompt default</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Prompt baru</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Buka folder prompt</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Hapus prompt "{0}"? Salinannya disimpan di folder cadangan.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Tambah koneksi</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Duplikat</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Hapus</value></data>

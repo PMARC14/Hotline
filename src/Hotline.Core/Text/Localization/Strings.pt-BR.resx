@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Prompt padrão</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Novo prompt</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Abrir a pasta de prompts</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Excluir o prompt "{0}"? Uma cópia fica na pasta de backups.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Adicionar conexão</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Duplicar</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Remover</value></data>

@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Standaardprompt</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Nieuwe prompt</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Map met prompts openen</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Prompt "{0}" verwijderen? Een kopie blijft bewaard in de back-upmap.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Verbinding toevoegen</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Dupliceren</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Verwijderen</value></data>

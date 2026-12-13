@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Hotline.Core.Files;
 
 namespace Hotline.Core.Chat;
 
@@ -68,10 +69,12 @@ public sealed partial class PromptLibrary(string directory)
         return name;
     }
 
+    /// <summary>Removes a custom prompt through a backup set (the data folder's backups). False when it can't be removed
+    /// (the default, an unsafe name, missing); an IOException when the backup or the delete failed and the file stays.</summary>
     public bool Delete(string name)
     {
         if (IsDefault(name) || !IsValidName(name) || !File.Exists(PathFor(name))) return false;
-        File.Delete(PathFor(name));
+        BackupSet.DeleteWithBackup(Path.GetDirectoryName(Path.GetFullPath(directory))!, PathFor(name));
         return true;
     }
 

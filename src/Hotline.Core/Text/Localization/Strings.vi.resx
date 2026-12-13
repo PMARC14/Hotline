@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Lời nhắc mặc định</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Lời nhắc mới</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Mở thư mục lời nhắc</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Xóa prompt "{0}"? Một bản sao được giữ trong thư mục sao lưu.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Thêm kết nối</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Nhân bản</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Gỡ bỏ</value></data>
