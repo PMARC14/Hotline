@@ -465,6 +465,7 @@ Negar:
   <data name="Chat_Editing" xml:space="preserve"><value>Editando sua mensagem: enviar substitui a mensagem e tudo o que vem depois.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>O Hotline não manteve {0}: anexe novamente se a resposta precisar.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Envie ou limpe a caixa de mensagem primeiro e depois edite.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Esta edição tem alterações não enviadas. Envie ou cancele primeiro.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Essa mensagem não faz parte do chat (a resposta dela falhou): use Tentar de novo ou envie-a novamente.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Não foi possível substituir essa mensagem: o chat mudou enquanto isso.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>O backend "{0}" ainda não está disponível.</value></data>

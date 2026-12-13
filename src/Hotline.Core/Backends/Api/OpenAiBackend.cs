@@ -110,6 +110,9 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
             // A text answer that hit the token limit is kept, and says so (Gemini's MAX_TOKENS does the same).
             if ((calls.Count == 0 || offered.Count == 0) && finish is "length")
                 yield return ChatDelta.StatusNote(L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finish));
+            // A filtered text answer is incomplete: the reply stops where the filter cut it.
+            if ((calls.Count == 0 || offered.Count == 0) && finish is "content_filter")
+                yield return new ChatDelta("", Status: L.F(Strings.Api_StoppedAnswer, ApiCommon.Name(profile), finish), CutOff: true);
             if (calls.Count == 0 || offered.Count == 0)
                 yield break;
             // Never run tool calls from a cut-off stream: their arguments may be incomplete.

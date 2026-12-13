@@ -225,7 +225,7 @@ internal sealed class UsageMeterView(PopupWindow popup, ChatController chat, Not
         var local = at.ToLocalTime();
         var today = now.ToLocalTime().Date;
         return local.Date == today ? local.ToString("t", CultureInfo.CurrentCulture)
-            : Math.Abs((local.Date - today).TotalDays) < 7 ? local.ToString("ddd t", CultureInfo.CurrentCulture)
+            : Math.Abs((local.Date - today).TotalDays) < 7 ? local.ToString("ddd", CultureInfo.CurrentCulture) + " " + local.ToString("t", CultureInfo.CurrentCulture)
             : local.ToString("g", CultureInfo.CurrentCulture);
     }
 }

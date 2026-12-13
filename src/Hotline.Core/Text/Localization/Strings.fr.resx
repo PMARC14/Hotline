@@ -465,6 +465,7 @@ Refuser :
   <data name="Chat_Editing" xml:space="preserve"><value>Modification de votre message : l'envoi le remplace ainsi que tout ce qui suit.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline n'a pas conservé {0} : joignez-le à nouveau si la réponse en a besoin.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Envoyez ou videz d'abord la zone de message, puis modifiez.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Cette modification contient des changements non envoyés. Envoyez-la ou annulez-la d'abord.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Ce message ne fait pas partie de la conversation (sa réponse a échoué) : utilisez Réessayer ou renvoyez-le.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Impossible de remplacer ce message : la conversation a changé entre-temps.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Le backend « {0} » n'est pas encore disponible.</value></data>

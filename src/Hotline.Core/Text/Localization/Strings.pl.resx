@@ -465,6 +465,7 @@ Zabroń:
   <data name="Chat_Editing" xml:space="preserve"><value>Edytujesz wiadomość: wysłanie zastąpi ją oraz wszystko po niej.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline nie zachował {0}: dołącz ponownie, jeśli odpowiedź tego wymaga.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Najpierw wyślij lub wyczyść pole wiadomości, a potem edytuj.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Ta edycja ma niewysłane zmiany. Najpierw ją wyślij lub anuluj.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Ta wiadomość nie jest częścią czatu (jej odpowiedź się nie powiodła): użyj Ponów lub wyślij ją ponownie.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Nie udało się zastąpić tej wiadomości: czat zmienił się w międzyczasie.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Zaplecze „{0}” nie jest jeszcze dostępne.</value></data>

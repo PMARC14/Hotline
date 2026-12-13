@@ -465,6 +465,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>내 메시지 편집 중: 보내면 이 메시지와 그 이후 내용이 모두 바뀝니다.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline이 {0}을(를) 보관하지 않았습니다: 답변에 필요하면 다시 첨부하세요.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>먼저 메시지 상자를 보내거나 비운 다음 편집하세요.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>이 편집에 보내지 않은 변경 사항이 있습니다. 먼저 보내거나 취소하세요.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>해당 메시지는 채팅에 포함되지 않습니다(답변 실패): '다시 시도'를 사용하거나 다시 보내세요.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>해당 메시지를 바꿀 수 없습니다: 그사이에 채팅이 변경되었습니다.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>'{0}' 백엔드는 아직 사용할 수 없습니다.</value></data>

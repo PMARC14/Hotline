@@ -21,6 +21,30 @@ public sealed class DraftPolicyTests
     }
 
     [Theory]
+    [InlineData("question", 1, "question", 1, false)]
+    [InlineData("question", 1, "question, shorter", 1, true)]
+    [InlineData("question", 0, "question", 1, true)]
+    [InlineData("question", 2, "question", 1, true)]
+    public void An_edit_is_dirty_once_its_text_or_files_differ_from_where_it_began(
+        string began, int beganFiles, string text, int files, bool dirty)
+    {
+        var draft = new DraftPolicy();
+        draft.BeginEdit("m1", began, beganFiles);
+
+        Assert.Equal(dirty, draft.IsEditDirty(text, files));
+    }
+
+    [Fact]
+    public void Without_an_edit_nothing_is_a_dirty_edit()
+    {
+        var draft = new DraftPolicy();
+        Assert.False(draft.IsEditDirty("typed", 1));
+        draft.BeginEdit("m1", "a", 0);
+        draft.EditTarget = null;
+        Assert.False(draft.IsEditDirty("typed", 1));
+    }
+
+    [Theory]
     [InlineData(true, "original", "original", "original", true)]
     [InlineData(true, "original", "other", "original", false)]
     [InlineData(true, "original", null, "original", false)]

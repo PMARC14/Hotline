@@ -465,6 +465,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>正在編輯您的訊息：傳送後將取代該訊息及之後的所有內容。</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline 未保留 {0}：若回答需要該檔案，請重新附加。</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>請先傳送或清除訊息方塊，再進行編輯。</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>此編輯包含尚未傳送的變更。請先傳送或取消。</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>該訊息不屬於此聊天（其回答失敗）：請使用「重試」，或重新傳送。</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>無法取代該訊息：聊天內容在此期間已變更。</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>後端「{0}」尚無法使用。</value></data>

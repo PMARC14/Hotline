@@ -465,6 +465,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>Редагування вашого повідомлення: надсилання замінить його та все після нього.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline не зберіг {0}: вкладіть знову, якщо це потрібно для відповіді.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Спочатку надішліть або очистьте поле повідомлення, а потім редагуйте.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>У цьому редагуванні є невідправлені зміни. Спочатку надішліть або скасуйте його.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Це повідомлення не входить до чату (відповідь на нього не вдалася): скористайтеся «Повторити» або надішліть його знову.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Не вдалося замінити це повідомлення: чат тим часом змінився.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Серверна частина «{0}» ще недоступна.</value></data>

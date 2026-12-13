@@ -465,6 +465,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>आपका संदेश संपादित हो रहा है: भेजने पर यह और इसके बाद की हर चीज़ बदल जाएगी।</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline ने {0} को नहीं रखा: यदि उत्तर को इसकी आवश्यकता हो, तो इसे फिर से संलग्न करें।</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>पहले संदेश बॉक्स को भेजें या साफ़ करें, फिर संपादित करें।</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>इस संपादन में बिना भेजे बदलाव हैं। पहले इसे भेजें या रद्द करें।</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>वह संदेश चैट का हिस्सा नहीं है (उसका उत्तर विफल रहा): «फिर से प्रयास करें» का उपयोग करें, या उसे फिर से भेजें।</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>उस संदेश को बदला नहीं जा सका: इस बीच चैट बदल गई।</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>'{0}' बैकएंड अभी उपलब्ध नहीं है।</value></data>

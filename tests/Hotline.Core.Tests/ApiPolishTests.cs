@@ -214,6 +214,16 @@ public sealed class ApiPolishTests : TempDirTest
         Assert.Contains(status, s => s.Contains("length", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public async Task OpenAi_content_filtered_text_answer_is_flagged_cut_off()
+    {
+        var handler = new Handler(_ => Sse(OpenAiChunk("Partial answer."), """{"choices":[{"delta":{},"finish_reason":"content_filter"}]}""", "[DONE]"));
+        var deltas = new List<ChatDelta>();
+        await foreach (var d in OpenAi(handler).StreamAsync([User("hi")], default)) deltas.Add(d);
+        Assert.Equal("Partial answer.", string.Concat(deltas.Select(d => d.Text)));
+        Assert.Contains(deltas, d => d.CutOff);
+    }
+
     [Theory]
     [InlineData("openai_done")]
     [InlineData("openai_stop")]

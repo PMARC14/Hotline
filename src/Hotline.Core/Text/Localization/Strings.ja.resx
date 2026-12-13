@@ -465,6 +465,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>メッセージを編集中: 送信すると、そのメッセージとそれ以降がすべて置き換わります。</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline は {0} を保持していません。回答に必要な場合はもう一度添付してください。</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>先にメッセージ ボックスを送信するか空にしてから編集してください。</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>この編集には未送信の変更があります。先に送信するか取り消してください。</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>そのメッセージはチャットに含まれていません (回答に失敗しました)。「再試行」を使うか、もう一度送信してください。</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>そのメッセージを置き換えられませんでした: チャットが途中で変更されました。</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>バックエンド「{0}」はまだ利用できません。</value></data>

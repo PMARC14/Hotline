@@ -465,6 +465,7 @@ Nega:
   <data name="Chat_Editing" xml:space="preserve"><value>Modifica del messaggio: l'invio sostituirà questo messaggio e tutto ciò che segue.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline non ha conservato {0}: allegalo di nuovo se serve per la risposta.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Invia o svuota prima la casella di messaggio, poi modifica.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Questa modifica contiene cambiamenti non inviati. Invia o annulla prima.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Quel messaggio non fa parte della chat (la sua risposta non è riuscita): usa Riprova o invialo di nuovo.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Impossibile sostituire quel messaggio: la chat è cambiata nel frattempo.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Il backend «{0}» non è ancora disponibile.</value></data>

@@ -465,6 +465,7 @@ Denegar:
   <data name="Chat_Editing" xml:space="preserve"><value>Editando tu mensaje: al enviarlo se reemplaza ese mensaje y todo lo que sigue.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline no conservó {0}: vuelve a adjuntarlo si la respuesta lo necesita.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Envía o vacía primero el cuadro de mensaje y luego edita.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Esta edición tiene cambios sin enviar. Envíala o cancélala primero.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Ese mensaje no forma parte del chat (su respuesta falló): usa Reintentar o envíalo de nuevo.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>No se pudo reemplazar ese mensaje: el chat cambió entretanto.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>El backend «{0}» aún no está disponible.</value></data>

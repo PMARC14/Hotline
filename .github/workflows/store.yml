@@ -1,6 +1,6 @@
 # Builds the Microsoft Store package (unsigned x64 + ARM64 .msixbundle; the Store signs it) and, once set up,
 # submits it to Partner Center with the Microsoft Store Developer CLI (msstore). Deliberate releases only:
-#   - "Run workflow" with a version, e.g. 0.2.60 (the package version becomes 0.2.60.0), or
+#   - "Run workflow" with a version, e.g. 0.2.60 (packages the existing tag v0.2.60; the package version becomes 0.2.60.0), or
 #   - pushing a tag vX.Y.Z by hand.
 # A pull request that changes this workflow or the build script only test-builds the package (never submits).
 # Every run uploads the package as a workflow artifact, so it can also be uploaded in Partner Center by hand.
@@ -49,6 +49,19 @@ jobs:
         shell: bash # Git Bash on the Windows runner; the scripts are bash (scripts/*.sh)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A manual run packages the tag of the version typed in, never whatever the branch it was started on holds.
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/v{0}', inputs.version) || github.ref }}
+
+      - name: Check the source is the requested release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          [[ $INPUT_VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version '$INPUT_VERSION' must look like 1.2.3"; exit 1; }
+          tag_sha=$(git rev-parse "refs/tags/v$INPUT_VERSION^{commit}")
+          [ "$(git rev-parse HEAD)" = "$tag_sha" ] || { echo "::error::The checkout is not the commit of tag v$INPUT_VERSION"; exit 1; }
+          echo "Packaging tag v$INPUT_VERSION at $tag_sha"
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
@@ -65,7 +78,7 @@ jobs:
           REF_NAME: ${{ github.ref_name }}
         run: |
           case $EVENT in
-            workflow_dispatch) v=$INPUT_VERSION ;; # the version typed in, even when run on a tag
+            workflow_dispatch) v=$INPUT_VERSION ;; # the version typed in; the checkout above is its tag
             pull_request) v="$(tr -d '\r\n' < version.txt)"; [[ $v =~ ^[0-9]+\.[0-9]+$ ]] && v="$v.0" ;; # test build only
             *) v=${REF_NAME#v} ;; # pushed tag vX.Y.Z
           esac

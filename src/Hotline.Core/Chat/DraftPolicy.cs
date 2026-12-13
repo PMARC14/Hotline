@@ -10,6 +10,19 @@ public sealed class DraftPolicy
     public bool Preparing { get; set; }
     public string? EditTarget { get; set; }
     public bool IsEditing => EditTarget is not null;
+    private string _editText = "";
+    private int _editFiles;
+
+    /// <summary>Starts editing <paramref name="target"/> with the box showing <paramref name="text"/> and <paramref name="files"/> files.</summary>
+    public void BeginEdit(string target, string text, int files)
+    {
+        EditTarget = target;
+        _editText = text;
+        _editFiles = files;
+    }
+
+    /// <summary>The edit has changes that replacing or discarding it would lose.</summary>
+    public bool IsEditDirty(string text, int files) => IsEditing && (text != _editText || files != _editFiles);
 
     public bool HasDraft(string text, bool hasAttachments, bool voiceActive) =>
         AppActionRouting.HasDraft(text, hasAttachments, voiceActive, Preparing, IsEditing);
