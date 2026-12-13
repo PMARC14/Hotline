@@ -186,10 +186,10 @@ Claude Code, Codex, the Antigravity CLI or an AI API requires your own account w
 
 ## What's new in this version
 
-<!-- 0.7 Store update (2026-12-09), about 1,120 of 1,500 characters. For 1.0: add a sentence for local-model presets (item I)
-and retranslate the changed sentences. -->
+<!-- 1.0 Store update (2026-12-13), about 1,020 of 1,500 characters; German and French run about 30 % longer.
+The first five sentences are new in 1.0 (items I, U, H, L, X); the rest condenses the 0.7 text. -->
 
-Edit and resend a message, regenerate an answer, and search, pin and export chats as Markdown. A meter shows how full the model's context is. The first run helps you pick an AI you already have or add an API key. It opens on the monitor under your mouse; move, resize and pin it, across monitors with different scaling. Arrange the button rows in Settings, add your own buttons and a More menu, and give every bar command a shortcut. Continue a chat in a terminal, Open WebUI, llama.cpp or LM Studio. Settings > Backup exports and imports your setup, never API keys. Settings > Advanced makes a support bundle for bug reports, with names, paths and keys removed. Narrator and other screen readers now read notices and each finished answer (Ctrl+Shift+A reads it again). Safer: API keys go only over https or to this PC, "Always allow" for MCP tools can be revoked, server secrets can live in Credential Locker, and every file Hotline replaces is backed up first. This update moves settings and button rows to a new, lasting file format once; your connections are kept and the old files are saved in the backups folder.
+Local models: one-click LM Studio and llama.cpp presets; Hotline finds servers running on this PC and reads their context size. An optional usage meter shows your 5-hour and weekly limits for Claude Code, Codex and agy, or an API's rate limits. Attach Word, Excel and PowerPoint files as text. Ask from any terminal with hotline ask. Optional plugins add meters or text; each stays off until you enable it. Also new: edit and resend messages, regenerate answers, and search, pin and export chats as Markdown. A meter shows how full the model's context is. The first run helps you pick an AI you already have. Arrange the button rows, add your own buttons and give every command a shortcut. Settings > Backup saves your setup without API keys, and screen readers read each finished answer. Safer: API keys go only over https or to this PC, and every file Hotline replaces is backed up first. Settings move to a new, lasting file format once; your connections are kept and the old files are saved in the backups folder.
 
 ## Product features (up to 20; 200 characters each)
 
