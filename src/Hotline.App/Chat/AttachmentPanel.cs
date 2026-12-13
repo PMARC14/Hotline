@@ -28,6 +28,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     private static readonly PdfPageRenderer PdfRenderer = new();
     private bool _regionCaptureOpen;
     private bool _ocrMissingNoted;
+    private readonly List<string> _preparedNotes = [];
     private CancellationTokenSource _draftPluginRequests = new();
 
     public IReadOnlyList<Attachment> Items => tray.Items;
@@ -367,17 +368,26 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
 
     // ---- OCR before sending ---------------------------------------------------------------------
 
+    /// <summary>Notes from the last preparation for a send that goes ahead ("Sent the first 10 of 37 pages …").</summary>
+    public void ShowPreparedNotes()
+    {
+        foreach (var note in _preparedNotes) notices.Show(note, InfoBarSeverity.Informational);
+        _preparedNotes.Clear();
+    }
+
     /// <summary>Prepare detached attachments from the send snapshot: a PDF's pages for a connection that can't read PDFs, then
     /// screenshot text. Null stops the send and retains the tray.</summary>
     public async Task<IReadOnlyList<Attachment>?> PrepareForSendAsync(IReadOnlyList<Attachment> snapshot, BackendCapabilities? capabilities)
     {
         var takesImages = DraftPolicy.TakesImages(capabilities);
+        _preparedNotes.Clear();
         // Unchanged for a connection that reads PDFs; a retry's old pages are dropped when none can be made now.
         var pdf = await PdfPagePlan.PrepareAsync(snapshot, capabilities, settings.Chat.Ocr, PdfRenderer,
             () => OcrReader.TryCreateEngine() is { } ocr ? new PageTextReader(ocr, log) : null,
             settings.Chat.MaxImagePixels, Limits, CancellationToken.None);
         foreach (var notice in pdf.Notices)
-            notices.Show(notice.Text, notice.Warning ? InfoBarSeverity.Warning : InfoBarSeverity.Informational);
+            if (notice.Warning) notices.Show(notice.Text, InfoBarSeverity.Warning);
+            else _preparedNotes.Add(notice.Text);
         if (pdf.OcrMissing)
         {
             if (!_ocrMissingNoted || !takesImages) notices.Show(Strings.Attach_NoOcr, InfoBarSeverity.Warning);

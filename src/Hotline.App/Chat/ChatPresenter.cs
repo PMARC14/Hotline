@@ -426,6 +426,7 @@ internal sealed class ChatPresenter
                 _notices.Show(reason!, InfoBarSeverity.Warning); // draft stays in the box
                 return null;
             }
+            _attachments.ShowPreparedNotes();
             return prepared;
         }
         finally { _draft.Preparing = false; }

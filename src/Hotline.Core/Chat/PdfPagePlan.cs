@@ -37,6 +37,7 @@ public static class PdfPagePlan
     public readonly record struct Notice(string Text, bool Warning);
 
     /// <param name="Attachments">What to send; null refuses the send (the notices say why).</param>
+    /// <param name="Notices">Warnings to show now; the others (pages left out) only once the send goes ahead.</param>
     /// <param name="OcrMissing">Page text was wanted but Windows has no OCR engine (the caller says so, as for screenshots).</param>
     public sealed record Result(IReadOnlyList<Attachment>? Attachments, IReadOnlyList<Notice> Notices, bool OcrMissing = false);
 
@@ -71,7 +72,8 @@ public static class PdfPagePlan
         Result Refuse(string? notice = null)
         {
             if (notice is not null) notices.Add(new(notice, Warning: true));
-            return new(null, notices, ocrMissing);
+            return new(null, notices.Where(n => n.Warning).ToArray(), ocrMissing); // nothing was sent
+
         }
 
         var prepared = new List<Attachment>(snapshot.Count);

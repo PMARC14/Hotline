@@ -162,6 +162,22 @@ public sealed class PdfPagesTests : TempDirTest
     }
 
     [Fact]
+    public async Task A_refused_send_never_says_pages_were_sent()
+    {
+        var renderer = new SequenceRenderer(new FakeRenderer(37), new FakeRenderer(2) { Fail = true });
+        var result = await Prepare([Doc("long.pdf"), Doc("locked.pdf")], Sees, OcrMode.Auto, renderer);
+        Assert.Null(result.Attachments);
+        Assert.Equal(L.F(Strings.Attach_Unreadable, "locked.pdf"), Assert.Single(result.Notices).Text);
+    }
+
+    private sealed class SequenceRenderer(params IPdfPageRenderer[] renderers) : IPdfPageRenderer
+    {
+        private int _next;
+        public Task<PdfPages> RenderAsync(byte[] pdf, int maxPages, int maxPixels, CancellationToken ct) =>
+            renderers[_next++].RenderAsync(pdf, maxPages, maxPixels, ct);
+    }
+
+    [Fact]
     public async Task Without_an_ocr_engine_a_text_only_connection_is_refused_and_an_image_connection_keeps_the_images()
     {
         var textOnly = await Prepare([Doc()], TextOnly, OcrMode.Auto, new FakeRenderer(2), ocr: null);
