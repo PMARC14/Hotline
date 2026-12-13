@@ -11,7 +11,8 @@ public enum ConnectionField { None = 0, Endpoint = 1, ApiKey = 2, CliPath = 4, A
 /// <param name="DescriptionKey">Resource key of the one-line description (shown as <see cref="Description"/>).</param>
 public sealed record ConnectionTypeInfo(
     BackendType Type, string DisplayNameKey, string DefaultName, ConnectionField Fields, string? DefaultEndpoint,
-    IReadOnlyList<string> EffortLevels, bool ApiKeyOptional, string DescriptionKey, bool EffortInModelId = false, bool ImagesByDefault = true)
+    IReadOnlyList<string> EffortLevels, bool ApiKeyOptional, string DescriptionKey, bool EffortInModelId = false, bool ImagesByDefault = true,
+    bool TakesDocuments = true)
 {
     public string DisplayName => L.Get(DisplayNameKey);
     public string Description => L.Get(DescriptionKey);
@@ -40,7 +41,7 @@ public static class ConnectionTypes
             ["low", "medium", "high"], false, nameof(Strings.Type_OpenAi_Desc)),
         // Local servers (llama.cpp, LM Studio, vLLM) take reasoning_effort for reasoning models; it's only sent when chosen.
         new(BackendType.Local, nameof(Strings.Type_Local), "Local model", Api | ConnectionField.Temperature, "http://127.0.0.1:8080/v1",
-            ["low", "medium", "high"], true, nameof(Strings.Type_Local_Desc), ImagesByDefault: false),
+            ["low", "medium", "high"], true, nameof(Strings.Type_Local_Desc), ImagesByDefault: false, TakesDocuments: false),
     ];
 
     /// <summary>The type's info. A hand-edited file can hold a number that is no type (it can't be used: BackendFactory.IsAvailable); it reads as OpenAI-compatible instead of throwing.</summary>
@@ -58,4 +59,7 @@ public static class ConnectionTypes
 
     /// <summary>Whether this connection's model reads images: its "images" setting, else the type's default.</summary>
     public static bool TakesImages(ConnectionProfile p) => p.Images ?? Of(p.Type).ImagesByDefault;
+
+    /// <summary>Whether this connection reads PDF attachments. Local servers rarely do: they refuse the send with a notice.</summary>
+    public static bool TakesDocuments(ConnectionProfile p) => Of(p.Type).TakesDocuments;
 }

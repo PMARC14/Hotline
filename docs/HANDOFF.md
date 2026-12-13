@@ -36,24 +36,22 @@ Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91 (
 0. If still wanted before 1.0: **Actions › Promote** v0.7.23 and the 0.7 Store update ([Release › Store update](#store-update));
    that tag predates the 1.1 code, so its bundle carries none.
 1. Hand checks in [TESTING.md](TESTING.md): usage meter, local models (needs LM Studio or llama.cpp, [Item I plan](#item-i-plan-built-in-111-kept-for-its-setup-notes)),
-   Settings › Plugins and the samples, Office attachments, and [Terminal alias](TESTING.md#terminal-alias) (`hotline ask`
+   Settings › Plugins and the samples, Office and PDF attachments (one PDF each with Claude Code, Codex and agy: not yet tried with the real CLIs), and [Terminal alias](TESTING.md#terminal-alias) (`hotline ask`
    from an installed build). The real-input check passed 20/20 on the #115 build (2026-12-12).
-2. 1.0 decisions: `version.txt` 1.0 and the What's new sentences (one per 1.0 feature, retranslated in 17 languages). `main`
+2. 1.0 decisions: `version.txt` 1.0 (the What's new text is ready in all 17 languages, #117; a native-speaker read is optional). `main`
    now also carries the 1.1 features X, H and L, so a 1.0 bundle built from it includes them.
 3. **Actions › Promote** the 1.0 prerelease, then the Store update ([Release › Store update](#store-update)).
 4. Back up `certs/release/` off the laptop: it is the only readable copy of the release certificate (the GitHub secrets
    can't be read back).
-5. PDF attachments: decide on passing PDFs to the API backends natively (Claude, Gemini, OpenAI-compatible), with no new
-   dependency; CLIs would get the file on disk, local servers a warning.
 
 ## Roadmap
 
 | Milestone | Contents | Gate |
 |---|---|---|
 | **0.7 Store update** (now, v0.7.23) | Everything to #102: S1 file formats, E1 security, P1 memory, F1 chat basics, D2 support and accessibility, multi-monitor, mouse default, spoken answers | Owner hand check and promote; Store bundle; certification |
-| **1.0** (built: U #105, I #111) | **I** local-model presets; **U** usage meter, built in ([design-usage-meter.md](design-usage-meter.md): the active connection's limits from each answer, on-demand checks, `usage` bar item); What's new gains a sentence for each (retranslate the changed sentences); `version.txt` 1.0 | Owner hand check, promote, Store update |
+| **1.0** (built: U #105, I #111) | **I** local-model presets; **U** usage meter, built in ([design-usage-meter.md](design-usage-meter.md): the active connection's limits from each answer, on-demand checks, `usage` bar item); What's new written in all 17 languages (#117); `version.txt` 1.0 | Owner hand check, promote, Store update |
 | **1.1** (additive, free under the format rules; built: X #112, L #115) | **X** plugins, first in 1.1 ([design-x-plugins.md](design-x-plugins.md): `meters` and `text` capabilities, Settings › Plugins, the service-status demo; merged in #112); **N** profiles, sync, themes; **K** read-aloud; **L** [`hotline ask` CLI](design-ask-cli.md), MSIX console host built, [installed-alias checks pending](TESTING.md#terminal-alias); **J** web search and MCP gallery; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview if untested) | Per feature |
-| **1.1 · H** (#113) | Word, Excel, and PowerPoint files attach as plain text. PDF: see [Owner to do](#owner-to-do) item 5. | Office attachment hand check in [TESTING.md](TESTING.md#chat-attachments-voice-tools-and-stability) |
+| **1.1 · H** (#113, PDF #118) | Word, Excel, and PowerPoint files attach as plain text. PDFs go whole (no extraction): native document input on the Claude, Gemini, and OpenAI-compatible APIs, a saved file for agy and Codex, an inline document block for Claude Code; local servers refuse them. | Office attachment hand check in [TESTING.md](TESTING.md#chat-attachments-voice-tools-and-stability) |
 | **Maintenance** | Refactor step 5 ([Refactor plan](#refactor-plan)); older hand checks (mixed scaling, Click to Do on a Copilot+ PC) | — |
 
 Formats are settled since S1: a compatible change is free, a breaking one needs a version bump and a conversion.
@@ -252,6 +250,11 @@ secret scrubbing, the single-`RichTextBlock` transcript.
   use `ProcessLaunches.Start` and stay outside it on purpose. Every Hotline launch holds `ProcessLaunches.Gate`, so none
   inherits a child's pipe; a library calling `Process.Start` on its own would bypass it (none does today).
 - **Context meter:** pinning reads and writes the small record on the UI thread.
+- **PDF attachments (deferred review findings, 2026-12-13):** CLI follow-up turns can't reopen an earlier turn's PDF (Codex
+  deletes it after the turn; fresh Claude Code and agy sessions don't replay attachments; same as images). OpenAI-compatible
+  connections always advertise PDFs; providers that need file uploads (DeepSeek) return their own error, and a per-connection
+  `documents` override like `images` would fix it. Claude Code transcripts with a PDF over about 12 MB exceed the 16 MB
+  history reader and reopen empty (same as large images).
 - **Windows AI:** code to the stable `LanguageModel` surface, never a model name; hidden unless probed supported.
 
 ## Glossary

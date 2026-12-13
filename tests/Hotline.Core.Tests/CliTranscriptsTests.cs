@@ -85,6 +85,21 @@ public sealed class CliTranscriptsTests : IDisposable
         Assert.All(entries, e => Assert.Equal("claude", e.BackendId));
     }
 
+    [Fact]
+    public void Claude_code_pdf_blocks_reopen_as_named_documents()
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(_home, ".claude", "projects", "C--pdf")).FullName;
+        File.WriteAllLines(Path.Combine(dir, "s2.jsonl"),
+        [
+            """{"type":"user","message":{"role":"user","content":[{"type":"text","text":"summarize"},{"type":"document","title":"plan.pdf","source":{"type":"base64","media_type":"application/pdf","data":"JVBERg=="}}]}}""",
+            """{"type":"user","message":{"role":"user","content":[{"type":"text","text":"again"},{"type":"document","source":{}}]}}""",
+        ]);
+        var entries = CliTranscripts.Read(BackendType.ClaudeCode, "s2", _home, "claude")!;
+        Assert.Equal(["U: summarize\n[attached: plan.pdf]", "U: again\n[attached: document.pdf]"], Show(entries));
+        Assert.Equal(AttachmentKind.Document, Assert.Single(entries[0].Attachments).Kind);
+        Assert.DoesNotContain("JVBERg", string.Join("", Show(entries)));
+    }
+
     // ---- read limits ------------------------------------------------------------------------------
 
     [Fact]

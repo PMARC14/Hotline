@@ -168,6 +168,22 @@ public sealed class ClaudeCodeTests : TempDirTest
     }
 
     [Fact]
+    public async Task Pdfs_are_sent_inline_as_base64_document_blocks()
+    {
+        // Chat only runs Claude Code with no tools (--tools ""), so a saved path could not be opened: the PDF goes inline.
+        _factory.Create = () => new FakeLineProcess { Respond = _ => Answer("A plan.") };
+        var pdf = new Attachment("d1", "plan.pdf", AttachmentKind.Document, "application/pdf", "%PDF-1.7"u8.ToArray());
+        Assert.True(New().Capabilities.Documents);
+        await Collect(New().StreamAsync([U("1", "summarize", pdf)], default));
+        var content = Content(_factory.Started[0].Process, 0);
+        var doc = content.EnumerateArray().Single(c => c.GetProperty("type").GetString() == "document");
+        Assert.Equal("base64", doc.GetProperty("source").GetProperty("type").GetString());
+        Assert.Equal("application/pdf", doc.GetProperty("source").GetProperty("media_type").GetString());
+        Assert.Equal(Convert.ToBase64String("%PDF-1.7"u8.ToArray()), doc.GetProperty("source").GetProperty("data").GetString());
+        Assert.Equal("plan.pdf", doc.GetProperty("title").GetString());
+    }
+
+    [Fact]
     public async Task Restarted_session_replays_the_conversation_as_context()
     {
         _factory.Create = () => new FakeLineProcess { Respond = _ => Answer("ok") };

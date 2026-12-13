@@ -459,6 +459,7 @@
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} 中的文本</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} 无法读取图像。</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} 无法读取文件。</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} 无法读取 PDF 文件。</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>此聊天较早的消息保存在 CLI 自己的历史记录中，因此 Hotline 无法更改它们。请开始新聊天以换一种方式提问。</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline 未保留 {0}。请编辑消息并重新附加。</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>正在编辑你的消息：发送后将替换该消息及其后面的所有内容。</value></data>

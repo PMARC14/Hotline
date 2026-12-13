@@ -459,6 +459,7 @@ Tolak:
   <data name="Attach_TextIn" xml:space="preserve"><value>Teks dalam {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} tidak dapat membaca gambar.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} tidak dapat membaca file.</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} tidak dapat membaca file PDF.</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Pesan sebelumnya dari obrolan ini ada di riwayat CLI itu sendiri, jadi Hotline tidak dapat mengubahnya. Mulai obrolan baru untuk bertanya dengan cara lain.</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline tidak menyimpan {0}. Edit pesan dan lampirkan lagi.</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>Mengedit pesan Anda: mengirimnya akan menggantikan pesan tersebut dan semua setelahnya.</value></data>

@@ -86,6 +86,22 @@ public sealed class AnthropicBackendTests : TempDirTest
     }
 
     [Fact]
+    public async Task Pdfs_go_as_base64_document_blocks_with_the_file_name_as_title()
+    {
+        var (b, handler) = New(Claude(), _ => Stream(texts: ["ok"]));
+        Assert.True(b.Capabilities.Documents);
+        var pdf = new Attachment("d", "plan.pdf", AttachmentKind.Document, "application/pdf", [37, 80, 68, 70]);
+        await Collect(b.StreamAsync([U("1", "summarize", pdf), A("2", "ok"), U("3", "more")], default));
+        var messages = JsonDocument.Parse(handler.Seen[0].Body).RootElement.GetProperty("messages");
+        var doc = messages[0].GetProperty("content").EnumerateArray().Single(c => c.GetProperty("type").GetString() == "document");
+        Assert.Equal("base64", doc.GetProperty("source").GetProperty("type").GetString());
+        Assert.Equal("application/pdf", doc.GetProperty("source").GetProperty("media_type").GetString());
+        Assert.Equal(Convert.ToBase64String(new byte[] { 37, 80, 68, 70 }), doc.GetProperty("source").GetProperty("data").GetString());
+        Assert.Equal("plan.pdf", doc.GetProperty("title").GetString());
+        Assert.DoesNotContain("document", messages[1].GetProperty("content").ToString());
+    }
+
+    [Fact]
     public async Task Effort_goes_in_output_config_and_fallback_only_for_supported_models()
     {
         var (b, handler) = New(Claude("claude-haiku-4-5", "low"), _ => Stream(texts: ["ok"]));

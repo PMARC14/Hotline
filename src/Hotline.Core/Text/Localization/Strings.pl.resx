@@ -459,6 +459,7 @@ Zabroń:
   <data name="Attach_TextIn" xml:space="preserve"><value>Tekst w {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} nie potrafi czytać obrazów.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} nie potrafi czytać plików.</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} nie potrafi czytać plików PDF.</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Wcześniejsze wiadomości tego czatu znajdują się we własnej historii CLI, więc Hotline nie może ich zmienić. Rozpocznij nowy czat, aby zapytać inaczej.</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline nie zachował {0}. Edytuj wiadomość i dołącz plik ponownie.</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>Edytujesz wiadomość: wysłanie zastąpi ją oraz wszystko po niej.</value></data>

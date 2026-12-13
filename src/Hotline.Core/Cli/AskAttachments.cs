@@ -38,14 +38,17 @@ internal static class AskAttachments
         }
         var name = Path.GetFileName(fullPath);
         if (AttachmentFactory.IsImage(name, mimeType: null))
-            throw new AttachmentRejectedException("Ask accepts UTF-8 text files. Image attachments require the Hotline app.");
+            throw new AttachmentRejectedException("Ask accepts UTF-8 text and PDF files. Image attachments require the Hotline app.");
 
         ct.ThrowIfCancellationRequested();
+        // A PDF goes whole (up to the document limit); anything else is read as text. One byte past a limit lets it say so.
+        var pdf = AttachmentFactory.IsDocument(name, mimeType: null);
         await using var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.Asynchronous);
-        var data = new byte[(int)Limits.MaxTextBytes + 1];
+        var limit = pdf ? Limits.MaxDocumentBytes : Limits.MaxTextBytes;
+        var data = new byte[(int)Math.Min(stream.Length, limit) + 1];
         var count = await stream.ReadAtLeastAsync(data, data.Length, false, ct);
         Array.Resize(ref data, count);
-        return AttachmentFactory.FromBytes(name, "text/plain", data, Limits);
+        return AttachmentFactory.FromBytes(name, pdf ? AttachmentFactory.PdfMime : "text/plain", data, Limits);
     }
 
     private static async Task<Attachment?> ReadStdinAsync(TextReader stdin, AskOutput output, CancellationToken ct)

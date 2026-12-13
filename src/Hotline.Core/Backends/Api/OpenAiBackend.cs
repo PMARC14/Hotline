@@ -21,7 +21,8 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
 {
     public string Id => profile.Id;
     public string DisplayName => profile.Name;
-    public BackendCapabilities Capabilities => new(Images: ConnectionTypes.TakesImages(profile), TextFiles: true);
+    public BackendCapabilities Capabilities => new(Images: ConnectionTypes.TakesImages(profile), TextFiles: true,
+        Documents: ConnectionTypes.TakesDocuments(profile));
 
     private sealed class PendingCall
     {
@@ -186,17 +187,24 @@ public sealed class OpenAiBackend(ConnectionProfile profile, HttpClient http, IS
         foreach (var m in ApiRequestPolicy.PrepareConversation(conversation))
         {
             var text = m.Text;
-            if (m.Images.Count == 0)
+            if (m.Images.Count == 0 && m.Documents.Count == 0)
             {
                 messages.Add(new JsonObject { ["role"] = m.Role == ChatRole.User ? "user" : "assistant", ["content"] = text });
                 continue;
             }
-            var parts = new JsonArray { new JsonObject { ["type"] = "text", ["text"] = text.Length > 0 ? text : "Please look at the attached image(s)." } };
+            var parts = new JsonArray { new JsonObject { ["type"] = "text", ["text"] = text.Length > 0 ? text : "Please look at the attachment(s)." } };
             foreach (var image in m.Images)
                 parts.Add(new JsonObject
                 {
                     ["type"] = "image_url",
                     ["image_url"] = new JsonObject { ["url"] = $"data:{image.MimeType};base64,{image.Base64}" },
+                });
+            // Chat Completions file part (a PDF as a data URL).
+            foreach (var document in m.Documents)
+                parts.Add(new JsonObject
+                {
+                    ["type"] = "file",
+                    ["file"] = new JsonObject { ["filename"] = document.Name, ["file_data"] = $"data:{document.MimeType};base64,{document.Base64}" },
                 });
             messages.Add(new JsonObject { ["role"] = "user", ["content"] = parts });
         }

@@ -329,6 +329,30 @@ public sealed class CodexTests : TempDirTest
     }
 
     [Fact]
+    public async Task Pdfs_are_saved_under_their_own_name_for_the_turn_and_named_in_the_prompt()
+    {
+        string? path = null;
+        _factory.Create = () => new FakeLineProcess
+        {
+            ExitWhenInputCompletes = true,
+            Respond = line =>
+            {
+                path = line.Split('\n').Single(l => l.StartsWith("- ", StringComparison.Ordinal))[2..];
+                Assert.Equal("%PDF-1.7"u8.ToArray(), File.ReadAllBytes(path));
+                return Answer("A plan.");
+            },
+        };
+        var pdf = new Attachment("d1", "plan.pdf", AttachmentKind.Document, "application/pdf", "%PDF-1.7"u8.ToArray());
+        Assert.True(New().Capabilities.Documents);
+        Assert.Equal("A plan.", await Collect(New().StreamAsync([U("u1", "summarize", pdf)], default)));
+        Assert.Equal("plan.pdf", Path.GetFileName(path));
+        Assert.StartsWith(Path.Combine(_dir, "attachments"), path);
+        Assert.DoesNotContain("--image", _factory.Started[0].Args);
+        Assert.False(File.Exists(path));
+        Assert.False(Directory.Exists(Path.GetDirectoryName(path)));
+    }
+
+    [Fact]
     public async Task Failures_map_to_friendly_errors()
     {
         Script(_ => [ThreadStarted, TurnStarted, """{"type":"turn.failed","error":{"message":"You've hit your usage limit. Try again later."}}"""]);

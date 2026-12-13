@@ -46,6 +46,24 @@ public sealed class AskRunnerTests : TempDirTest
     }
 
     [Fact]
+    public async Task Attaches_a_pdf_file_whole_and_refuses_it_on_a_backend_without_pdf_support()
+    {
+        var path = Path.Combine(Directory.CreateDirectory(_dir).FullName, "plan.pdf");
+        var data = new byte[300 * 1024]; // larger than the text limit
+        "%PDF-1.7"u8.CopyTo(data);
+        File.WriteAllBytes(path, data);
+        var backend = new FakeBackend(new ChatDelta("answer")) { Capabilities = new(true, true, Documents: true) };
+        Assert.Equal(0, await RunAsync(backend, ["ask", "--file", path, "summarize"]));
+        var attachment = Assert.Single(Assert.Single(Assert.Single(backend.Calls)).Attachments);
+        Assert.Equal(AttachmentKind.Document, attachment.Kind);
+        Assert.Equal(data, attachment.Data);
+
+        var local = new FakeBackend(new ChatDelta("answer")) { Capabilities = new(true, true, Documents: false) };
+        Assert.Equal(1, await RunAsync(local, ["ask", "--file", path, "summarize"]));
+        Assert.Empty(local.Calls);
+    }
+
+    [Fact]
     public async Task Attaches_redirected_stdin_without_trimming_and_leaves_the_prompt_separate()
     {
         var backend = new FakeBackend(new ChatDelta("answer"));

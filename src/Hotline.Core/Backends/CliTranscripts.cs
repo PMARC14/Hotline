@@ -169,7 +169,9 @@ public static partial class CliTranscripts
         while (lines.Count > 0 && AttachedLine().Match(lines[^1]) is { Success: true } m)
         {
             var name = m.Groups[1].Value;
-            files.Insert(0, new HistoryStore.AttachmentInfo(name, name == "image" ? AttachmentKind.Image : AttachmentKind.Text, ""));
+            var kind = name == "image" ? AttachmentKind.Image
+                : name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? AttachmentKind.Document : AttachmentKind.Text;
+            files.Insert(0, new HistoryStore.AttachmentInfo(name, kind, ""));
             lines.RemoveAt(lines.Count - 1);
         }
         return files.Count == 0 ? (text, []) : (string.Join("\n", lines).Trim(), files);
@@ -248,7 +250,7 @@ public static partial class CliTranscripts
     [GeneratedRegex(@"^[A-Za-z0-9_\-]{1,128}$")]
     private static partial Regex SafeId();
 
-    [GeneratedRegex(@"Attached images \([^\n]*\):\n((?:- [^\n]*\n?)+)\n?")]
+    [GeneratedRegex(@"Attached (?:images|PDF files) \([^\n]*\):\n((?:- [^\n]*\n?)+)\n?")]
     private static partial Regex AttachedImages();
 
     [GeneratedRegex(@"^\[attached: (.+)\]$")]

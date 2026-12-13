@@ -21,7 +21,8 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
 {
     public string Id => profile.Id;
     public string DisplayName => profile.Name;
-    public BackendCapabilities Capabilities => new(Images: ConnectionTypes.TakesImages(profile), TextFiles: true);
+    public BackendCapabilities Capabilities => new(Images: ConnectionTypes.TakesImages(profile), TextFiles: true,
+        Documents: ConnectionTypes.TakesDocuments(profile));
 
     public async IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, [EnumeratorCancellation] CancellationToken ct)
     {
@@ -187,6 +188,8 @@ public sealed partial class GeminiBackend(ConnectionProfile profile, HttpClient 
             var parts = new JsonArray { new JsonObject { ["text"] = m.Text.Length > 0 ? m.Text : "(no text)" } };
             foreach (var image in m.Images)
                 parts.Add(new JsonObject { ["inlineData"] = new JsonObject { ["mimeType"] = image.MimeType, ["data"] = image.Base64 } });
+            foreach (var document in m.Documents)
+                parts.Add(new JsonObject { ["inlineData"] = new JsonObject { ["mimeType"] = document.MimeType, ["data"] = document.Base64 } });
             contents.Add(new JsonObject { ["role"] = m.Role == ChatRole.User ? "user" : "model", ["parts"] = parts });
         }
         return contents;

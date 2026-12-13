@@ -9,13 +9,20 @@ public sealed record TokenUsage(int Tokens, int? Window);
 /// <summary>
 /// The context meter: how full the model's context window is. A backend's own count (the last turn's usage) is used while
 /// the chat is as it was then; otherwise, and for backends that report nothing, an estimate from the messages
-/// (about four characters a token, a fixed cost per image) that leaves out the backend's own instructions and tools.
+/// (about four characters a token, a fixed cost per image, a PDF by its size) that leaves out the backend's own instructions and tools.
 /// The window: what the backend reports, else the connection's <c>contextWindow</c>, else a guess from the model name.
 /// </summary>
 public static class ContextMeter
 {
     /// <summary>The estimate's cost of one image (a large picture on Claude is about 1,600 tokens).</summary>
     public const int ImageTokens = 1_600;
+
+    /// <summary>
+    /// The most one PDF adds to the estimate. A PDF counts a token per three bytes up to this: a text page is about 1,500–3,000
+    /// tokens on Claude, and a large file is mostly pictures and fonts, so its size alone overstates it badly. A page count
+    /// would be closer but needs parsing the file; the backend's own count replaces the estimate after the answer anyway.
+    /// </summary>
+    public const int MaxDocumentTokens = 100_000;
 
     public enum Level { Ok, High, Full }
 
@@ -30,17 +37,23 @@ public static class ContextMeter
         public Level LevelOf => Fraction switch { >= 0.95 => Level.Full, >= 0.8 => Level.High, _ => Level.Ok };
     }
 
-    public static int Estimate(IEnumerable<ChatMessage> messages)
+    /// <param name="capabilities">The active backend's; a PDF counts only when it reads PDFs (the send path drops it
+    /// otherwise). Null counts them: nothing is known yet.</param>
+    public static int Estimate(IEnumerable<ChatMessage> messages, BackendCapabilities? capabilities = null)
     {
-        long chars = 0, images = 0;
+        long chars = 0, images = 0, documents = 0;
         foreach (var m in messages)
         {
             chars += m.Text.Length;
             foreach (var a in m.Attachments)
-                if (a.Kind == AttachmentKind.Image) images++;
-                else chars += a.Data.Length; // UTF-8 bytes: close enough to characters for an estimate
+                switch (a.Kind)
+                {
+                    case AttachmentKind.Image: images++; break;
+                    case AttachmentKind.Document: if (capabilities is { Documents: false }) break; documents += Math.Min(a.Data.LongLength / 3, MaxDocumentTokens); break;
+                    default: chars += a.Data.Length; break; // UTF-8 bytes: close enough to characters for an estimate
+                }
         }
-        return (int)Math.Min(int.MaxValue, (chars + 3) / 4 + images * ImageTokens);
+        return (int)Math.Min(int.MaxValue, (chars + 3) / 4 + images * ImageTokens + documents);
     }
 
     public static int? WindowFor(string? model, int? configured, int? reported)
@@ -57,21 +70,22 @@ public static class ContextMeter
         return null;
     }
 
+    /// <param name="capabilities">See <see cref="Estimate"/>.</param>
     /// <param name="last">The controller's <see cref="ChatController.LastUsage"/>.</param>
     /// <param name="window">The window for the chat's connection when nothing was reported (<see cref="WindowFor"/>).</param>
     /// <param name="model">The model chosen now. After a switch, the count stays (the same chat, counted by another model, so
     /// an estimate) but the reported window was the old model's: <paramref name="window"/> is used instead. Picking by name
     /// the model the default already was also counts as a switch (Hotline can't tell); the next answer reports again.</param>
-    public static Reading Read(IReadOnlyList<ChatMessage> messages, Report? last, string backendId, int? window, string? model = null)
+    public static Reading Read(IReadOnlyList<ChatMessage> messages, Report? last, string backendId, int? window, string? model = null, BackendCapabilities? capabilities = null)
     {
         if (last is not null && string.Equals(last.BackendId, backendId, StringComparison.OrdinalIgnoreCase) && last.MessageCount <= messages.Count)
         {
-            var added = last.MessageCount == messages.Count ? 0 : Estimate(messages.Skip(last.MessageCount));
+            var added = last.MessageCount == messages.Count ? 0 : Estimate(messages.Skip(last.MessageCount), capabilities);
             var switched = !string.Equals(NoBlank(last.Model), NoBlank(model), StringComparison.OrdinalIgnoreCase);
             var reported = switched ? null : last.Usage.Window;
             return new Reading(last.Usage.Tokens + added, reported is > 0 ? reported : window, Estimated: added > 0 || switched);
         }
-        return new Reading(Estimate(messages), window, Estimated: true);
+        return new Reading(Estimate(messages, capabilities), window, Estimated: true);
     }
 
     private static string? NoBlank(string? model) => string.IsNullOrWhiteSpace(model) ? null : model.Trim();

@@ -459,6 +459,7 @@ Nega:
   <data name="Attach_TextIn" xml:space="preserve"><value>Testo in {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} non può leggere le immagini.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} non può leggere i file.</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} non può leggere i file PDF.</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>I messaggi precedenti di questa chat sono nella cronologia propria della CLI, quindi Hotline non può modificarli. Inizia una nuova chat per chiedere in modo diverso.</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline non ha conservato {0}. Modifica il messaggio e allegalo di nuovo.</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>Modifica del messaggio: l'invio sostituirà questo messaggio e tutto ciò che segue.</value></data>

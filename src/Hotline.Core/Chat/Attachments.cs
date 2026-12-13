@@ -3,7 +3,9 @@ using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Chat;
 
-public sealed record AttachmentLimits(int MaxCount = 10, long MaxImageBytes = 20 * 1024 * 1024, long MaxTextBytes = 200 * 1024);
+/// <param name="MaxDocumentBytes">The largest PDF sent whole (APIs cap a request near 20–32 MB, base64 included).</param>
+public sealed record AttachmentLimits(int MaxCount = 10, long MaxImageBytes = 20 * 1024 * 1024, long MaxTextBytes = 200 * 1024,
+    long MaxDocumentBytes = 20 * 1024 * 1024);
 
 public sealed class AttachmentRejectedException(string reason) : Exception(reason);
 
@@ -25,10 +27,17 @@ public static class AttachmentFactory
 
     public const ulong MaxBitmapInputBytes = 256UL * 1024 * 1024;
 
+    public const string PdfMime = "application/pdf";
+
     /// <summary>The largest file read from disk for an attachment, checked before reading it: an image may be large (it is
-    /// shrunk to the limit afterwards), anything else may be at most the image limit.</summary>
+    /// shrunk to the limit afterwards), a PDF at most the document limit, anything else at most the image limit.</summary>
     public static ulong MaxInputBytes(string name, string? mime, AttachmentLimits limits) =>
-        IsImage(name, mime) ? MaxBitmapInputBytes : (ulong)limits.MaxImageBytes;
+        IsImage(name, mime) ? MaxBitmapInputBytes : IsDocument(name, mime) ? (ulong)limits.MaxDocumentBytes : (ulong)limits.MaxImageBytes;
+
+    /// <summary>A PDF by its extension or mime type (its bytes are checked when it is attached).</summary>
+    public static bool IsDocument(string name, string? mimeType) =>
+        Path.GetExtension(name).Equals(".pdf", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(mimeType, PdfMime, StringComparison.OrdinalIgnoreCase);
 
     public static void RequireBitmapSize(ulong size)
     {
@@ -39,7 +48,7 @@ public static class AttachmentFactory
     public static bool IsImage(string name, string? mimeType)
     {
         var ext = Path.GetExtension(name);
-        return !OfficeText.Supports(ext) && !OfficeText.IsLegacy(ext)
+        return !OfficeText.Supports(ext) && !OfficeText.IsLegacy(ext) && !IsDocument(name, mimeType)
             && (ImageTypes.ContainsKey(ext) || (mimeType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ?? false));
     }
 
@@ -64,6 +73,16 @@ public static class AttachmentFactory
                 ? Strings.Attach_OfficeLimits : Strings.Attach_Unreadable, name));
         }
         if (OfficeText.IsLegacy(ext)) throw new AttachmentRejectedException(L.F(Strings.Attach_Unsupported, name));
+
+        if (IsDocument(name, mimeType))
+        {
+            if (data.LongLength > limits.MaxDocumentBytes)
+                throw new AttachmentRejectedException(L.F(Strings.Attach_LargerMb, name, limits.MaxDocumentBytes / (1024 * 1024)));
+            // Sent whole, so it must really be a PDF: a renamed file would only fail at the model.
+            if (!data.AsSpan().StartsWith("%PDF-"u8))
+                throw new AttachmentRejectedException(L.F(Strings.Attach_Unreadable, name));
+            return new Attachment(Ids.New(), name, AttachmentKind.Document, PdfMime, data);
+        }
 
         var isImageMime = mimeType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) ?? false;
         if (ImageTypes.TryGetValue(ext, out var imageMime) || isImageMime)
@@ -164,6 +183,14 @@ public sealed class AttachmentTray(AttachmentLimits limits)
     {
         if (_items.Count >= limits.MaxCount)
             throw new AttachmentRejectedException(L.F(Strings.Attach_TooMany, limits.MaxCount));
+        if (attachment.Kind == AttachmentKind.Document)
+        {
+            var used = _items.Where(a => a.Kind == AttachmentKind.Document).Sum(a => a.Data.LongLength);
+            if (used + attachment.Data.LongLength > limits.MaxDocumentBytes)
+                // The room left for this PDF, in MB (the limit is for the draft's PDFs together).
+                throw new AttachmentRejectedException(L.F(Strings.Attach_LargerMb, attachment.Name,
+                    Math.Max(0, limits.MaxDocumentBytes - used) / (1024 * 1024)));
+        }
         _items.Add(attachment);
     }
 

@@ -58,6 +58,19 @@ public sealed class GeminiBackendTests : TempDirTest
     }
 
     [Fact]
+    public async Task Pdfs_go_as_inline_data_parts()
+    {
+        var (b, handler) = New(Gemini(), _ => Sse(Part("ok")));
+        Assert.True(b.Capabilities.Documents);
+        var pdf = new Attachment("d", "plan.pdf", AttachmentKind.Document, "application/pdf", [37, 80, 68, 70]);
+        await Collect(b.StreamAsync([new("1", ChatRole.User, "summarize", [pdf], Now)], default));
+        var parts = JsonDocument.Parse(handler.Seen[0].Body).RootElement.GetProperty("contents")[0].GetProperty("parts");
+        var inline = parts[1].GetProperty("inlineData");
+        Assert.Equal("application/pdf", inline.GetProperty("mimeType").GetString());
+        Assert.Equal(Convert.ToBase64String(new byte[] { 37, 80, 68, 70 }), inline.GetProperty("data").GetString());
+    }
+
+    [Fact]
     public async Task Streams_generate_content_with_roles_system_and_images_and_skips_thoughts()
     {
         var (b, handler) = New(Gemini(), _ => Sse(Part("thinking…", thought: true), Part("Hel"), Part("lo")));

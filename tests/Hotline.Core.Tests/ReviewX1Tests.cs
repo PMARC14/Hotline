@@ -203,8 +203,8 @@ public sealed class ReviewX1Tests : TempDirTest
     {
         var clock = new ManualTimeProvider();
         var ws = new AgyWorkspace(_dir, clock);
-        ws.SaveImages("busy", [new Attachment("1", "a.png", AttachmentKind.Image, "image/png", [1])]);
-        ws.SaveImages("free", [new Attachment("2", "a.png", AttachmentKind.Image, "image/png", [1])]);
+        ws.SaveAttachments("busy", [new Attachment("1", "a.png", AttachmentKind.Image, "image/png", [1])]);
+        ws.SaveAttachments("free", [new Attachment("2", "a.png", AttachmentKind.Image, "image/png", [1])]);
         foreach (var name in new[] { "busy", "free" }) Directory.SetLastWriteTimeUtc(System.IO.Path.Combine(_dir, "attachments", name), clock.GetUtcNow().UtcDateTime.AddDays(-3));
         using var held = new FileStream(System.IO.Path.Combine(_dir, "attachments", "busy", "a.png"), FileMode.Open, FileAccess.Read, FileShare.None);
         Assert.Equal(1, ws.PruneAttachments(TimeSpan.FromDays(1)));
@@ -218,7 +218,7 @@ public sealed class ReviewX1Tests : TempDirTest
     public void Windows_device_names_are_not_used_as_attachment_names(string name)
     {
         var ws = new AgyWorkspace(_dir, new ManualTimeProvider());
-        var paths = ws.SaveImages("m", [new Attachment("1", name, AttachmentKind.Image, "image/png", [1])]);
+        var paths = ws.SaveAttachments("m", [new Attachment("1", name, AttachmentKind.Image, "image/png", [1])]);
         Assert.True(File.Exists(System.IO.Path.Combine(_dir, paths[0])));
     }
 }

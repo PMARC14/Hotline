@@ -24,7 +24,7 @@ public sealed class AgyBackend(ConnectionProfile profile, Func<string?> locateEx
 
     public string Id => profile.Id;
     public string DisplayName => profile.Name;
-    public BackendCapabilities Capabilities { get; } = new(Images: true, TextFiles: true);
+    public BackendCapabilities Capabilities { get; } = new(Images: true, TextFiles: true, Documents: true);
     public CliSession? Resume { get => _session.Resume; set => _session.Resume = value; }
 
     public IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, CancellationToken ct) =>
@@ -36,14 +36,19 @@ public sealed class AgyBackend(ConnectionProfile profile, Func<string?> locateEx
 
     private PersistentCliSession.UserLine PrepareUserLine(ChatMessage user)
     {
-        var images = workspace.SaveImages(user.Id, user.Attachments.Where(a => a.Kind == AttachmentKind.Image).ToList());
+        var imageCount = user.Attachments.Count(a => a.Kind == AttachmentKind.Image);
+        // One folder per message, images first: names stay unique across both.
+        var saved = workspace.SaveAttachments(user.Id, [.. user.Attachments.Where(a => a.Kind == AttachmentKind.Image),
+            .. user.Attachments.Where(a => a.Kind == AttachmentKind.Document)]);
         var texts = user.Attachments.Where(a => a.Kind == AttachmentKind.Text).Select(a => (a.Name, a.AsText())).ToList();
         var inheritMode = profile.Tools == ToolMode.Inherit;
         // agy runs in the home folder (or the user's own), so the added workspace's files go by full path.
-        images = images.Select(p => Path.Combine(workspace.Root, p.Replace('/', Path.DirectorySeparatorChar))).ToList();
+        var paths = saved.Select(p => Path.Combine(workspace.Root, p.Replace('/', Path.DirectorySeparatorChar))).ToList();
+        var images = paths.Take(imageCount).ToList();
+        var documents = paths.Skip(imageCount).ToList();
         // Inherit mode has no agent file in use: the prompt rides in the message, including after an edit on resume.
         return (replay, prompt) => AgyProtocol.UserLine(AgyProtocol.ComposePrompt(user.Text, images, texts, replay,
-            inheritMode ? prompt : null));
+            inheritMode ? prompt : null, documents));
     }
 
     private PersistentCliSession.Launch Launch(string exe, string prompt, CliSession? resume)

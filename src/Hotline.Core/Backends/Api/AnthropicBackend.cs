@@ -30,7 +30,8 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
 
     public string Id => profile.Id;
     public string DisplayName => profile.Name;
-    public BackendCapabilities Capabilities => new(Images: ConnectionTypes.TakesImages(profile), TextFiles: true);
+    public BackendCapabilities Capabilities => new(Images: ConnectionTypes.TakesImages(profile), TextFiles: true,
+        Documents: ConnectionTypes.TakesDocuments(profile));
 
     public async IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, [EnumeratorCancellation] CancellationToken ct)
     {
@@ -200,6 +201,12 @@ public sealed class AnthropicBackend(ConnectionProfile profile, HttpClient http,
                 blocks.Add(new BetaImageBlockParam
                 {
                     Source = new BetaBase64ImageSource { Data = image.Base64, MediaType = image.MimeType },
+                });
+            foreach (var document in m.Documents)
+                blocks.Add(new BetaRequestDocumentBlock
+                {
+                    Source = new BetaBase64PdfSource { Data = document.Base64 },
+                    Title = document.Name,
                 });
             messages.Add(new BetaMessageParam { Role = m.Role == ChatRole.User ? Role.User : Role.Assistant, Content = blocks });
         }
