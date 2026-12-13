@@ -332,7 +332,7 @@ internal sealed class ChatPresenter
     private async Task SendAsync(bool plain, StagedAction? staged = null)
     {
         if (_chat.IsBusy) return; // stopping is the Stop button's or the stop shortcut's job, never a send's
-        if (_draft.Preparing) return; // a second Enter/click while OCR runs
+        if (_draft.Preparing) return; // a second Enter/click while OCR or PDF pages run
         if (_voice.Active)
         {
             if (staged is null) await _voice.FinishAndSendAsync(); // it sends once the dictation is final
@@ -413,7 +413,7 @@ internal sealed class ChatPresenter
         _draft.Preparing = true;
         try
         {
-            var prepared = await _attachments.PrepareForSendAsync(snapshot, DraftPolicy.TakesImages(_chat.CurrentCapabilities));
+            var prepared = await _attachments.PrepareForSendAsync(snapshot, _chat.CurrentCapabilities);
             if (prepared is not null) await transcriptRestore; // show restored messages before appending the new turn
             switch (DraftPolicy.CheckPreparation(destination, _chat.DestinationVersion, prepared is not null, _chat.IsBusy))
             {

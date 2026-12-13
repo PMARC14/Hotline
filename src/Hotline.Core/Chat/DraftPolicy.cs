@@ -44,12 +44,16 @@ public sealed class DraftPolicy
         if (backend is null) return true; // SendAsync reports the missing backend
         if (!backend.Capabilities.Images && attachments.Any(a => a.Kind == AttachmentKind.Image))
             reason = L.F(Strings.Chat_NoImages, backend.DisplayName);
-        else if (!backend.Capabilities.Documents && attachments.Any(a => a.Kind == AttachmentKind.Document))
+        else if (!backend.Capabilities.Documents && attachments.Any(a => a.Kind == AttachmentKind.Document && !HasUsablePages(a, backend.Capabilities)))
             reason = L.F(Strings.Chat_NoDocuments, backend.DisplayName);
         else if (!backend.Capabilities.TextFiles && attachments.Any(a => a.Kind == AttachmentKind.Text))
             reason = L.F(Strings.Chat_NoFiles, backend.DisplayName);
         return reason is null;
     }
+
+    /// <summary>A PDF that was turned into pages this connection takes (images, or their OCR text).</summary>
+    internal static bool HasUsablePages(Attachment document, BackendCapabilities capabilities) =>
+        document.Pages is { } pages && pages.Any(p => p.Kind == AttachmentKind.Image ? capabilities.Images : capabilities.TextFiles);
 
     public static PreparationResult CheckPreparation(long destination, long currentDestination, bool prepared, bool busy)
     {

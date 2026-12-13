@@ -458,6 +458,7 @@ Deny:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Selected text from {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>You can attach up to {0} files.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Text in {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Sent the first {0} of {1} pages of {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} can't read images.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} can't read files.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} can't read PDF files.</value></data>
@@ -842,7 +843,7 @@ Pick the running server on the first-run card, or open Settings › AI connectio
 The context meter can read the window size from the local server. Set contextWindow in the connection file to specify the size yourself.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Screens, files and selected text</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>The + button attaches files, the window you were in, the whole screen or a region you drag out. You can also paste or drop images and files.
-Text you had selected in the app you came from comes along by itself. Models that can't see images get the text in the screenshot instead.</value></data>
+Text you had selected in the app you came from comes along by itself. Models that can't see images get the text in the screenshot instead. Models that can't read PDFs get up to 10 pages as images, or their text.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Voice</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Set the long press to Voice input (Settings › General), hold the key and talk; let go to stop. Settings › Chat and history decides whether it sends right away.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Quick actions and prompts</value></data>

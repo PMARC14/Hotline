@@ -80,7 +80,7 @@ scripts/install.sh    # builds, signs, installs, and starts Hotline in the tray
 ## Quick start
 
 - **Message box**: `Enter` sends, `Shift+Enter` adds a new line, `Ctrl+↑` in an empty box reopens the last chat, `Esc` stops a streaming answer or hides the panel, `Ctrl+N` starts a new chat.
-- **Quick actions & attachments**: type `/` for actions, use `+` or `Ctrl+V` for files and captures, click `📌` to keep the panel open while dragging files in, or click `✕` to remove an attached selection chip. Word (`.docx`), Excel (`.xlsx`), and PowerPoint (`.pptx`) files attach as plain text under their original filenames. Text over 200 KiB ends with a `[truncated]` line. PDFs (up to 20 MB) go to the model whole: the Claude, Gemini, and OpenAI-compatible APIs read them natively, CLI connections get them as files, and a connection that can't read PDFs (local servers) refuses the send with a notice.
+- **Quick actions & attachments**: type `/` for actions, use `+` or `Ctrl+V` for files and captures, click `📌` to keep the panel open while dragging files in, or click `✕` to remove an attached selection chip. Word (`.docx`), Excel (`.xlsx`), and PowerPoint (`.pptx`) files attach as plain text under their original filenames. Text over 200 KiB ends with a `[truncated]` line. PDFs (up to 20 MB) go to the model whole: the Claude, Gemini, and OpenAI-compatible APIs read them natively, CLI connections get them as files, and a connection that can't read PDFs (local servers, Codex) gets the first 10 pages as images, or their OCR text for a text-only model (`chat.ocr`); with OCR off, a text-only model refuses the PDF with a notice.
 
 | Connection | Requirements |
 |---|---|
@@ -96,7 +96,7 @@ All settings, files, `agy` permissions, and MCP options are in **[docs/configura
 
 With the MSIX installed, run `hotline ask "Explain this error"` in Git Bash, PowerShell, or cmd.
 It uses your default API or local connection. Use `--connection "Name"` to choose another and
-`--file report.txt` to attach a UTF-8 text file (or `--file plan.pdf` for a PDF). Redirected UTF-8 input is also attached to the prompt.
+`--file report.txt` to attach a UTF-8 text file (or `--file plan.pdf` for a PDF; a local connection that takes images gets its first 10 pages as images, a text-only one refuses it because `ask` has no OCR). Redirected UTF-8 input is also attached to the prompt.
 Use `--json` for structured output and `hotline ask --help` for all options. The command works with
 the GUI open or closed and saves no chat history.
 

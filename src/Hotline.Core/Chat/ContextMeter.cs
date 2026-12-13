@@ -37,15 +37,15 @@ public static class ContextMeter
         public Level LevelOf => Fraction switch { >= 0.95 => Level.Full, >= 0.8 => Level.High, _ => Level.Ok };
     }
 
-    /// <param name="capabilities">The active backend's; a PDF counts only when it reads PDFs (the send path drops it
-    /// otherwise). Null counts them: nothing is known yet.</param>
+    /// <param name="capabilities">The active backend's; a PDF counts only when it reads PDFs; otherwise its pages
+    /// count, if it was sent as pages (the send path drops it otherwise). Null counts them: nothing is known yet.</param>
     public static int Estimate(IEnumerable<ChatMessage> messages, BackendCapabilities? capabilities = null)
     {
         long chars = 0, images = 0, documents = 0;
         foreach (var m in messages)
         {
             chars += m.Text.Length;
-            foreach (var a in m.Attachments)
+            foreach (var a in capabilities is null ? m.Attachments : m.Attachments.SelectMany(x => PdfPagePlan.AsSent(x, capabilities)))
                 switch (a.Kind)
                 {
                     case AttachmentKind.Image: images++; break;

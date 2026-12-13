@@ -458,6 +458,7 @@
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>{0} で選択したテキスト</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>添付できるファイルは {0} 個までです。</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} 内のテキスト</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>{2} の全 {1} ページのうち最初の {0} ページを送信しました。</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} は画像を読めません。</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} はファイルを読めません。</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} は PDF ファイルを読めません。</value></data>
@@ -841,7 +842,7 @@
 コンテキストメーターはローカルサーバーからウィンドウサイズを取得できます。サイズを手動で指定するには、接続ファイルに contextWindow を設定します。</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>画面、ファイル、選択したテキスト</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ ボタンでファイル、直前に開いていたウィンドウ、画面全体、またはドラッグした領域を添付できます。画像やファイルを貼り付けたりドラッグ&amp;ドロップしたりすることも可能です。
-元のアプリで選択していたテキストは自動的に引き継がれます。画像を認識できないモデルには、代わりにスクリーンショット内のテキストが渡されます。</value></data>
+元のアプリで選択していたテキストは自動的に引き継がれます。画像を認識できないモデルには、代わりにスクリーンショット内のテキストが渡されます。PDF を読めないモデルには、最大 10 ページが画像またはそのテキストとして送られます。</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>音声</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>長押しを音声入力に設定し (設定 › 全般)、キーを押しながら話します。離すと停止します。設定 › チャットと履歴 で、すぐに送信するかどうかを指定できます。</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>クイック アクションとプロンプト</value></data>

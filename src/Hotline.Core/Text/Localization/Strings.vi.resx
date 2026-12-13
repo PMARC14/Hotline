@@ -458,6 +458,7 @@ Từ chối:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Văn bản đã chọn từ {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Bạn có thể đính kèm tối đa {0} tệp.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Văn bản trong {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Đã gửi {0} trang đầu trong số {1} trang của {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} không đọc được ảnh.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} không đọc được tệp.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} không đọc được tệp PDF.</value></data>
@@ -841,7 +842,7 @@ Chọn máy chủ đang chạy trên thẻ lần đầu sử dụng hoặc chọ
 Chỉ báo ngữ cảnh có thể đọc kích thước cửa sổ ngữ cảnh từ máy chủ cục bộ. Để tự đặt kích thước, hãy chỉnh contextWindow trong tệp kết nối.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Màn hình, tệp và văn bản đã chọn</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Nút + dùng để đính kèm tệp, cửa sổ bạn vừa làm việc, toàn bộ màn hình hoặc một vùng kéo chọn. Bạn cũng có thể dán hoặc thả hình ảnh và tệp vào.
-Văn bản bạn đã chọn trong ứng dụng trước đó sẽ tự động được đưa vào. Các mô hình không hỗ trợ hình ảnh sẽ nhận văn bản trích xuất từ ảnh chụp màn hình.</value></data>
+Văn bản bạn đã chọn trong ứng dụng trước đó sẽ tự động được đưa vào. Các mô hình không hỗ trợ hình ảnh sẽ nhận văn bản trích xuất từ ảnh chụp màn hình. Mô hình không đọc được PDF sẽ nhận tối đa 10 trang dưới dạng hình ảnh hoặc văn bản của chúng.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Giọng nói</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Thiết lập thao tác nhấn giữ thành Nhập bằng giọng nói (Cài đặt › Chung), giữ phím và nói; thả tay để dừng. Cài đặt › Trò chuyện và lịch sử quyết định xem tin nhắn có được gửi ngay hay không.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Tác vụ nhanh và lời nhắc</value></data>

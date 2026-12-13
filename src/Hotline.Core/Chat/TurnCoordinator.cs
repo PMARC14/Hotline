@@ -314,8 +314,8 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
 
         return _messages.Select(message =>
         {
-            if (message.Attachments.All(Accepts)) return message;
-            var attachments = message.Attachments.Where(Accepts).ToArray();
+            if (message.Attachments.All(a => Accepts(a) && (a.Pages is null || capabilities.Documents))) return message;
+            var attachments = message.Attachments.SelectMany(a => PdfPagePlan.AsSent(a, capabilities)).Where(Accepts).ToArray();
             var text = message.Text.Length == 0 && attachments.Length == 0 ? "[attachment omitted]" : message.Text;
             return message with { Text = text, Attachments = attachments };
         }).ToArray();

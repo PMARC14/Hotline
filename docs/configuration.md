@@ -179,6 +179,12 @@ Settings › AI connections › **Add connection** offers **LM Studio** (`http:/
 - In LM Studio, download a model and choose **Developer › Start server**. For llama.cpp, run `llama-server -m model.gguf -c 16384` with your GGUF model file.
 - The first-run chooser checks the preset URLs and any `chat.localServers` URLs with up to four simultaneous probes and one 500 ms deadline. Refreshing or closing the chooser cancels the previous scan. For example, use `"localServers": ["http://localhost:9000/v1", "http://[::1]:9001/v1"]`. A bare origin in this list gets `/v1` appended. The chooser reuses a connection only when its API base matches, including the path.
 - Discovery accepts `127.0.0.1`, `localhost`, and `[::1]`. Hotline logs a count of skipped URLs, including other hosts, invalid URLs, and port `11434`. For these loopback connections, discovery, model listing, and chat connect directly to loopback with proxies and redirects disabled.
+- PDFs: a local server can't read them, so Hotline renders the first 10 pages with Windows' built-in PDF renderer (about 150 DPI,
+  fit within `chat.maxImagePixels`, named `<pdf> p1.png` and so on) and sends them like screenshots: as images to a model with
+  `images` on, as OCR text to a text-only model when `chat.ocr` is `auto` or `always`. With `chat.ocr` off, a text-only model
+  refuses the PDF. A longer PDF sends its first 10 pages with a notice; an encrypted or damaged one is refused as unreadable. The
+  chat and history keep the PDF; edits and retries render it again for the connection in use. `hotline ask` sends page images
+  only (it has no OCR).
 - When `contextWindow` is omitted, the context meter can read the window from llama.cpp `/props` or LM Studio `/api/v0/models` on loopback. The request keeps any configured service prefix. An API base of `/private/v1` uses `/private/props` or `/private/api/v0/models`. Hotline prefers the loaded model's context in LM Studio, caches successful readings per connection, and checks again when the model or endpoint changes. A failed lookup leaves chat available.
 
 ## Chats with a CLI (agy, Claude Code, Codex)

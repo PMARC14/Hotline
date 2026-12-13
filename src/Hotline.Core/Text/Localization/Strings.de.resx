@@ -458,6 +458,7 @@ Verweigern:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Markierter Text aus {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Du kannst bis zu {0} Dateien anhängen.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Text in {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Die ersten {0} von {1} Seiten von {2} wurden gesendet.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} kann keine Bilder lesen.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} kann keine Dateien lesen.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} kann keine PDF-Dateien lesen.</value></data>
@@ -841,7 +842,7 @@ Wähle den laufenden Server auf der Startkarte. Du kannst auch unter Einstellung
 Die Kontextanzeige kann die Fenstergröße vom lokalen Server abfragen. Trage contextWindow in die Verbindungsdatei ein, um die Größe selbst festzulegen.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Bildschirme, Dateien und markierter Text</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Über die +-Schaltfläche können Sie Dateien, das aktive Fenster, den gesamten Bildschirm oder einen ausgewählten Bereich anfügen. Sie können Bilder und Dateien auch einfügen oder hineinziehen.
-Text, den Sie in der vorherigen App markiert hatten, wird automatisch übernommen. Modelle, die keine Bilder verarbeiten können, erhalten stattdessen den Text aus dem Screenshot.</value></data>
+Text, den Sie in der vorherigen App markiert hatten, wird automatisch übernommen. Modelle, die keine Bilder verarbeiten können, erhalten stattdessen den Text aus dem Screenshot. Modelle, die keine PDFs lesen können, bekommen bis zu 10 Seiten als Bilder oder deren Text.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Sprache</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Legen Sie für langes Drücken die Spracheingabe fest (Einstellungen › Allgemein), halten Sie die Taste gedrückt und sprechen Sie; lassen Sie los, um zu beenden. Einstellungen › Chat und Verlauf legt fest, ob die Nachricht sofort gesendet wird.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Schnellaktionen und Prompts</value></data>

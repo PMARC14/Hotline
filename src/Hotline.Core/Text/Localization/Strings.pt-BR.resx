@@ -458,6 +458,7 @@ Negar:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Texto selecionado de {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Você pode anexar até {0} arquivos.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Texto em {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Foram enviadas as primeiras {0} de {1} páginas de {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} não consegue ler imagens.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} não consegue ler arquivos.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} não consegue ler arquivos PDF.</value></data>
@@ -841,7 +842,7 @@ Selecione o servidor em execução no cartão inicial ou escolha LM Studio ou ll
 O medidor de contexto pode consultar o tamanho da janela no servidor local. Para definir o tamanho manualmente, use contextWindow no arquivo da conexão.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Telas, arquivos e texto selecionado</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>O botão + anexa arquivos, a janela em que você estava, a tela inteira ou uma região selecionada por você. Você também pode colar ou soltar imagens e arquivos.
-O texto que você havia selecionado no aplicativo de origem é incluído automaticamente. Modelos que não veem imagens recebem o texto da captura de tela.</value></data>
+O texto que você havia selecionado no aplicativo de origem é incluído automaticamente. Modelos que não veem imagens recebem o texto da captura de tela. Modelos que não leem PDF recebem até 10 páginas como imagens ou o texto delas.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Voz</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Defina o toque longo como Entrada de voz (Configurações › Geral), mantenha a tecla pressionada e fale; solte para parar. Configurações › Chat e histórico decide se o envio é feito na hora.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Ações rápidas e prompts</value></data>

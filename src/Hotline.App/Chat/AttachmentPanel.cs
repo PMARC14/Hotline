@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Hotline.App.Capture;
+using Hotline.WindowsInterop;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Plugins;
@@ -24,6 +25,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
     AttachmentVisuals visuals, PanelTheme theme, UiTasks tasks, FileLog log, PluginSession plugins, Func<long> destinationVersion)
 {
     private static readonly AttachmentLimits Limits = new();
+    private static readonly PdfPageRenderer PdfRenderer = new();
     private bool _regionCaptureOpen;
     private bool _ocrMissingNoted;
     private CancellationTokenSource _draftPluginRequests = new();
@@ -365,9 +367,26 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
 
     // ---- OCR before sending ---------------------------------------------------------------------
 
-    /// <summary>Prepare detached attachments from the send snapshot. Null stops the send and retains the tray.</summary>
-    public async Task<IReadOnlyList<Attachment>?> PrepareForSendAsync(IReadOnlyList<Attachment> snapshot, bool takesImages)
+    /// <summary>Prepare detached attachments from the send snapshot: a PDF's pages for a connection that can't read PDFs, then
+    /// screenshot text. Null stops the send and retains the tray.</summary>
+    public async Task<IReadOnlyList<Attachment>?> PrepareForSendAsync(IReadOnlyList<Attachment> snapshot, BackendCapabilities? capabilities)
     {
+        var takesImages = DraftPolicy.TakesImages(capabilities);
+        // Unchanged for a connection that reads PDFs; a retry's old pages are dropped when none can be made now.
+        var pdf = await PdfPagePlan.PrepareAsync(snapshot, capabilities, settings.Chat.Ocr, PdfRenderer,
+            () => OcrReader.TryCreateEngine() is { } ocr ? new PageTextReader(ocr, log) : null,
+            settings.Chat.MaxImagePixels, Limits, CancellationToken.None);
+        foreach (var notice in pdf.Notices)
+            notices.Show(notice.Text, notice.Warning ? InfoBarSeverity.Warning : InfoBarSeverity.Informational);
+        if (pdf.OcrMissing)
+        {
+            if (!_ocrMissingNoted || !takesImages) notices.Show(Strings.Attach_NoOcr, InfoBarSeverity.Warning);
+            _ocrMissingNoted = true;
+        }
+        if (pdf.Attachments is null) return null;
+        if (pdf.Attachments.Sum(a => a.Pages?.Count ?? 0) is > 0 and var pages)
+            log.Info($"PDF pages: {pages} page attachment(s) for a connection that can't read PDFs");
+        snapshot = pdf.Attachments;
         var images = snapshot.Where(a => a.Kind == AttachmentKind.Image).ToList();
         var (run, keepImages) = OcrPlan.Decide(settings.Chat.Ocr, takesImages);
         if (images.Count == 0 || !run) return snapshot;
@@ -406,5 +425,18 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
             log.Info($"OCR: {text.Length} chars from an attached image ({(keepImages ? "with" : "instead of")} the image)");
         }
         return prepared.TakeAll();
+    }
+
+    private sealed class PageTextReader(Windows.Media.Ocr.OcrEngine engine, FileLog log) : IImageTextReader
+    {
+        public async Task<string?> ReadAsync(byte[] image, CancellationToken ct)
+        {
+            try { return await OcrReader.RecognizeAsync(engine, image); }
+            catch (Exception ex) when (ex is ArgumentException or COMException)
+            {
+                log.Error("OCR of a PDF page failed");
+                return null;
+            }
+        }
     }
 }

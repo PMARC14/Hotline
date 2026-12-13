@@ -458,6 +458,7 @@
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Виділений текст із {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Можна вкласти щонайбільше {0} файлів.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Текст у {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Надіслано перші {0} з {1} сторінок файлу {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} не може читати зображення.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} не може читати файли.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} не може читати PDF-файли.</value></data>
@@ -841,7 +842,7 @@
 Індикатор контексту може отримати розмір вікна з локального сервера. Щоб указати розмір самостійно, задайте contextWindow у файлі підключення.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Екрани, файли та виділений текст</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Кнопка «+» вкладає файли, вікно, у якому ви працювали, весь екран або виділену область. Також можна вставляти або перетягувати зображення та файли.
-Текст, виділений у попередній програмі, додається автоматично. Моделі, які не розпізнають зображення, замість цього отримують текст зі знімка екрана.</value></data>
+Текст, виділений у попередній програмі, додається автоматично. Моделі, які не розпізнають зображення, замість цього отримують текст зі знімка екрана. Моделі, які не читають PDF, отримують до 10 сторінок як зображення або їхній текст.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Голос</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Установіть для тривалого натискання дію «Голосове введення» (Параметри › Загальні), утримуйте клавішу та говоріть; відпустіть, щоб зупинити. Параметри › Чат та історія визначає, чи надсилати повідомлення одразу.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Швидкі дії та підказки</value></data>

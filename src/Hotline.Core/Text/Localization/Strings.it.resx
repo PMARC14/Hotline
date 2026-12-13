@@ -458,6 +458,7 @@ Nega:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Testo selezionato da {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Puoi allegare fino a {0} file.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Testo in {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Inviate le prime {0} di {1} pagine di {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} non può leggere le immagini.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} non può leggere i file.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} non può leggere i file PDF.</value></data>
@@ -841,7 +842,7 @@ Scegli il server in esecuzione nella scheda iniziale oppure seleziona LM Studio 
 L’indicatore di contesto può leggere la dimensione della finestra dal server locale. Per impostare la dimensione manualmente, usa contextWindow nel file di connessione.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Schermate, file e testo selezionato</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Il pulsante + allega file, la finestra attiva, l'intero schermo o un'area ritagliata. Puoi anche incollare o trascinare immagini e file.
-Il testo selezionato nell'app da cui provieni viene incluso automaticamente. I modelli che non supportano le immagini ricevono invece il testo nello screenshot.</value></data>
+Il testo selezionato nell'app da cui provieni viene incluso automaticamente. I modelli che non supportano le immagini ricevono invece il testo nello screenshot. I modelli che non leggono i PDF ricevono fino a 10 pagine come immagini o il loro testo.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Voce</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Imposta la pressione prolungata su Input vocale (Impostazioni › Generale), tieni premuto il tasto e parla; rilascialo per fermarti. Impostazioni › Chat e cronologia stabilisce se inviare subito il messaggio.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Azioni rapide e prompt</value></data>

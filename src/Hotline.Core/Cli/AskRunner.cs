@@ -8,7 +8,9 @@ using Hotline.Core.Settings;
 
 namespace Hotline.Core.Cli;
 
-public sealed class AskRunner(Func<ConnectionProfile, IChatBackend?> createBackend)
+/// <param name="pdfPages">Renders a PDF's pages for a connection that can't read PDFs but takes images (no OCR in ask: a text-only
+/// connection refuses PDFs). Null refuses PDFs for every connection that can't read them.</param>
+public sealed class AskRunner(Func<ConnectionProfile, IChatBackend?> createBackend, IPdfPageRenderer? pdfPages = null)
 {
     public const int Success = 0, Error = 1, UsageError = 2, Cancelled = 3, NoConnection = 4;
 
@@ -62,7 +64,7 @@ public sealed class AskRunner(Func<ConnectionProfile, IChatBackend?> createBacke
 
             var attachments = await AskAttachments.ReadAsync(arguments.Files, stdin, output, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            var answer = await RunTurnAsync(profile, arguments, attachments, output, cancellationToken);
+            var answer = await RunTurnAsync(profile, arguments, settings, attachments, output, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (answer is not null)
             {
@@ -96,12 +98,21 @@ public sealed class AskRunner(Func<ConnectionProfile, IChatBackend?> createBacke
         }
     }
 
-    private async Task<string?> RunTurnAsync(ConnectionProfile profile, AskArguments arguments, IReadOnlyList<Attachment> attachments,
-        AskOutput output, CancellationToken ct)
+    private async Task<string?> RunTurnAsync(ConnectionProfile profile, AskArguments arguments, ChatSettings settings,
+        IReadOnlyList<Attachment> attachments, AskOutput output, CancellationToken ct)
     {
         await using var backend = createBackend(profile) ?? throw new BackendException(BackendErrorKind.Unsupported, "This connection type is unavailable.");
+        if (pdfPages is not null)
+        {
+            var pages = await PdfPagePlan.PrepareAsync(attachments, backend.Capabilities, OcrMode.Off, pdfPages, () => null,
+                settings.MaxImagePixels, new AttachmentLimits(), ct);
+            foreach (var notice in pages.Notices.Where(n => !n.Warning || pages.Attachments is not null))
+                await output.WriteErrorAsync(notice.Text, newline: true, ct);
+            attachments = pages.Attachments ?? throw new AttachmentRejectedException(pages.Notices.LastOrDefault().Text ?? "The PDF couldn't be read.");
+        }
         if (!DraftPolicy.CanAccept(attachments, backend, out var reason))
             throw new AttachmentRejectedException(reason!);
+        attachments = attachments.SelectMany(a => PdfPagePlan.AsSent(a, backend.Capabilities)).ToArray();
 
         ChatMessage[] messages = [new(Ids.New(), ChatRole.User, arguments.Prompt, attachments, DateTimeOffset.UtcNow, profile.Id)];
         var answer = arguments.Json || arguments.NoStream ? new StringBuilder() : null;

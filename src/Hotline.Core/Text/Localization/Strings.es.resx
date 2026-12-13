@@ -458,6 +458,7 @@ Denegar:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Texto seleccionado de {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Puedes adjuntar hasta {0} archivos.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Texto en {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Se enviaron las primeras {0} de {1} páginas de {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} no puede leer imágenes.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} no puede leer archivos.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} no puede leer archivos PDF.</value></data>
@@ -841,7 +842,7 @@ Elige el servidor en funcionamiento en la tarjeta de inicio o selecciona LM Stud
 El medidor de contexto puede consultar el tamaño de la ventana en el servidor local. Para indicar el tamaño manualmente, configura contextWindow en el archivo de conexión.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Pantallas, archivos y texto seleccionado</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>El botón + adjunta archivos, la ventana en la que estabas, la pantalla completa o un área que selecciones arrastrando. También puedes pegar o soltar imágenes y archivos.
-El texto que tenías seleccionado en la app de origen se incluye automáticamente. Los modelos que no admiten imágenes reciben el texto de la captura de pantalla en su lugar.</value></data>
+El texto que tenías seleccionado en la app de origen se incluye automáticamente. Los modelos que no admiten imágenes reciben el texto de la captura de pantalla en su lugar. Los modelos que no pueden leer PDF reciben hasta 10 páginas como imágenes o su texto.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Voz</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Asigna la pulsación larga a Entrada de voz (Configuración › General), mantén presionada la tecla y habla; suéltala para parar. Configuración › Chat e historial decide si se envía de inmediato.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Acciones rápidas y prompts</value></data>

@@ -54,7 +54,7 @@ try
         WinRT.ComWrappersSupport.InitializeComWrappers();
         return BackendFactory.Create(profile, http, new PasswordVaultSecretStore(log),
             p => prompts.ReadForChat(p.Prompt, chat.DefaultPrompt, memory), log);
-    });
+    }, new PdfPageRenderer()); // renders after the backend is made, so COM wrappers are set up by then
     var stdin = AskConsoleInput.IsRedirected() ? new RedirectedInput() : null;
     return await runner.RunAsync(arguments, chat, stdin, Console.Out, Console.Error, cancellation.Token);
 }

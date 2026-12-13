@@ -458,6 +458,7 @@
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>來自 {0} 的選取文字</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>最多可以附加 {0} 個檔案。</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} 中的文字</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>已傳送 {2} 共 {1} 頁中的前 {0} 頁。</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} 無法讀取影像。</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} 無法讀取檔案。</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} 無法讀取 PDF 檔案。</value></data>
@@ -841,7 +842,7 @@
 內容視窗用量指示器可從本機伺服器讀取視窗大小。若要手動指定大小，請在連線檔中設定 contextWindow。</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>螢幕、檔案與選取文字</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ 按鈕可附加檔案、您剛剛所在的視窗、整個螢幕或拖曳選取的區域。您也可以直接貼上或拖放影像與檔案。
-在原本應用程式中選取的文字會自動一併帶入。無法檢視影像的模型會改為接收螢幕擷取畫面中的文字。</value></data>
+在原本應用程式中選取的文字會自動一併帶入。無法檢視影像的模型會改為接收螢幕擷取畫面中的文字。無法讀取 PDF 的模型會收到最多 10 頁的圖片或其文字。</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>語音</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>將長按設定為語音輸入（設定 › 一般），按住按鍵即可說話；放開即可停止。設定 › 聊天與記錄可決定是否立即傳送。</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>快速動作與提示詞</value></data>

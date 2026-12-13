@@ -458,6 +458,7 @@ Weigeren:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Geselecteerde tekst uit {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Je kunt maximaal {0} bestanden bijvoegen.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Tekst in {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>De eerste {0} van {1} pagina's van {2} zijn verstuurd.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} kan geen afbeeldingen lezen.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} kan geen bestanden lezen.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} kan geen pdf-bestanden lezen.</value></data>
@@ -841,7 +842,7 @@ Kies de actieve server op de welkomstkaart of selecteer LM Studio of llama.cpp o
 De contextmeter kan de venstergrootte bij de lokale server opvragen. Stel contextWindow in het verbindingsbestand in om de grootte zelf op te geven.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Schermen, bestanden en geselecteerde tekst</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>De +-knop voegt bestanden toe, het venster waarin je was, het hele scherm of een gebied dat je sleept. Je kunt ook afbeeldingen en bestanden plakken of neerzetten.
-Tekst die je had geselecteerd in de app waar je vandaan kwam, gaat vanzelf mee. Modellen die geen afbeeldingen kunnen zien, krijgen in plaats daarvan de tekst in de schermopname.</value></data>
+Tekst die je had geselecteerd in de app waar je vandaan kwam, gaat vanzelf mee. Modellen die geen afbeeldingen kunnen zien, krijgen in plaats daarvan de tekst in de schermopname. Modellen die geen pdf's kunnen lezen, krijgen tot 10 pagina's als afbeeldingen of hun tekst.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Spraak</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Stel lang indrukken in op Spraakinvoer (Instellingen › Algemeen), houd de toets ingedrukt en praat; laat los om te stoppen. Instellingen › Chat en geschiedenis bepaalt of dit meteen wordt verzonden.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Snelle acties en prompts</value></data>
