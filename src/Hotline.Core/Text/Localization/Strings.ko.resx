@@ -459,6 +459,7 @@
   <data name="Attach_TextIn" xml:space="preserve"><value>{0}의 텍스트</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0}은(는) 이미지를 읽을 수 없습니다.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0}은(는) 파일을 읽을 수 없습니다.</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0}은(는) PDF 파일을 읽을 수 없습니다.</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>이 채팅의 이전 메시지는 CLI 자체 기록에 있어 Hotline에서 바꿀 수 없습니다. 다르게 질문하려면 새 채팅을 시작하세요.</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline이 {0}을(를) 보관하지 않았습니다. 메시지를 편집해 다시 첨부하세요.</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>내 메시지 편집 중: 보내면 이 메시지와 그 이후 내용이 모두 바뀝니다.</value></data>

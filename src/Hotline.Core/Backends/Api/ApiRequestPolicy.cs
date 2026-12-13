@@ -46,7 +46,12 @@ internal static class ApiRequestPolicy
     {
         public string Base64 => Convert.ToBase64String(Data);
     }
-    public readonly record struct Message(ChatRole Role, string Text, IReadOnlyList<Image> Images);
+    /// <summary>A PDF sent whole (Base64 only when the provider builds its request).</summary>
+    public readonly record struct Document(string Name, string MimeType, byte[] Data)
+    {
+        public string Base64 => Convert.ToBase64String(Data);
+    }
+    public readonly record struct Message(ChatRole Role, string Text, IReadOnlyList<Image> Images, IReadOnlyList<Document> Documents);
 
     public static IEnumerable<Message> PrepareConversation(IReadOnlyList<ChatMessage> conversation)
     {
@@ -57,7 +62,11 @@ internal static class ApiRequestPolicy
                 ? message.Attachments.Where(a => a.Kind == AttachmentKind.Image)
                     .Select(a => new Image(a.MimeType, a.Data)).ToArray()
                 : [];
-            yield return new Message(message.Role, text, images);
+            Document[] documents = message.Role == ChatRole.User
+                ? message.Attachments.Where(a => a.Kind == AttachmentKind.Document)
+                    .Select(a => new Document(a.Name, a.MimeType, a.Data)).ToArray()
+                : [];
+            yield return new Message(message.Role, text, images, documents);
         }
     }
 

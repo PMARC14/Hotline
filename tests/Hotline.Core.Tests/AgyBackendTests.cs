@@ -166,6 +166,24 @@ public sealed class AgyBackendTests : TempDirTest
     }
 
     [Fact]
+    public async Task Pdfs_are_saved_in_the_message_folder_and_named_in_the_prompt()
+    {
+        _factory.Create = () => new FakeLineProcess { Respond = _ => Answer("ok") };
+        var img = new Attachment("a1", "report.png", AttachmentKind.Image, "image/png", [1]);
+        var pdf = new Attachment("a2", @"C:\docs\report.pdf", AttachmentKind.Document, "application/pdf", "%PDF-1.7"u8.ToArray());
+        Assert.True(New().Capabilities.Documents);
+        await Collect(New().StreamAsync([U("m1", "summarize", img, pdf)], default));
+
+        var saved = Path.Combine(_dir, "ws", "attachments", "m1", "report.pdf");
+        Assert.Equal("%PDF-1.7"u8.ToArray(), File.ReadAllBytes(saved));
+        var prompt = PromptOf(_factory.Started[0].Process.Written[0]);
+        Assert.Contains("Attached PDF files", prompt);
+        Assert.Contains("- " + saved, prompt);
+        Assert.Contains(Path.Combine(_dir, "ws", "attachments", "m1", "report.png"), prompt);
+        Assert.Contains("PDF", AgyWorkspace.AgentMarkdownFor("x"));
+    }
+
+    [Fact]
     public async Task Dispose_stops_process()
     {
         _factory.Create = () => new FakeLineProcess { Respond = _ => Answer("ok") };

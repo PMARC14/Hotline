@@ -459,6 +459,7 @@
   <data name="Attach_TextIn" xml:space="preserve"><value>Текст у {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} не може читати зображення.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} не може читати файли.</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} не може читати PDF-файли.</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Попередні повідомлення цього чату зберігаються у власній історії CLI, тому Hotline не може їх змінити. Почніть новий чат, щоб запитати інакше.</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline не зберіг {0}. Відредагуйте повідомлення та вкладіть знову.</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>Редагування вашого повідомлення: надсилання замінить його та все після нього.</value></data>

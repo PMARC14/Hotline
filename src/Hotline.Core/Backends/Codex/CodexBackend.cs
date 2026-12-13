@@ -24,7 +24,7 @@ public sealed class CodexBackend(ConnectionProfile profile, Func<string?> locate
 
     public string Id => profile.Id;
     public string DisplayName => profile.Name;
-    public BackendCapabilities Capabilities { get; } = new(Images: true, TextFiles: true);
+    public BackendCapabilities Capabilities { get; } = new(Images: true, TextFiles: true, Documents: true);
 
     public async IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, [EnumeratorCancellation] CancellationToken ct)
     {
@@ -56,6 +56,8 @@ public sealed class CodexBackend(ConnectionProfile profile, Func<string?> locate
         Directory.CreateDirectory(cwd);
         string? reported = null;
         var images = new List<string>();
+        string? documentsDir = null;
+        IReadOnlyList<string> documents = [];
         try
         {
             foreach (var image in user.Attachments.Where(a => a.Kind == AttachmentKind.Image))
@@ -65,9 +67,16 @@ public sealed class CodexBackend(ConnectionProfile profile, Func<string?> locate
                 images.Add(path); // before writing: a cancelled write still gets cleaned up
                 await File.WriteAllBytesAsync(path, image.Data, ct);
             }
+            var pdfs = user.Attachments.Where(a => a.Kind == AttachmentKind.Document).ToList();
+            if (pdfs.Count > 0)
+            {
+                // A folder per turn keeps each PDF's own name (the model sees it); removed with the images afterwards.
+                documentsDir = Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", Guid.NewGuid().ToString("N"));
+                documents = AttachmentFiles.Save(documentsDir, pdfs);
+            }
             var texts = user.Attachments.Where(a => a.Kind == AttachmentKind.Text).Select(a => (a.Name, a.AsText())).ToList();
         attempt:
-            var text = CodexProtocol.ComposeText(user.Text, texts, resume is null ? prior : []);
+            var text = CodexProtocol.ComposeText(user.Text, texts, resume is null ? prior : [], documents);
             var args = CodexProtocol.BuildArgs(profile, prompt, resume, images);
             CliCommandLine.RequireFits(exe, args, profile.Name);
 
@@ -147,6 +156,9 @@ public sealed class CodexBackend(ConnectionProfile profile, Func<string?> locate
             await StopAsync(); // also when the caller stops reading early: no codex left running, images released
             foreach (var path in images)
                 try { File.Delete(path); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* still open: never replace the turn's own error */ }
+            if (documentsDir is not null)
+                try { Directory.Delete(documentsDir, recursive: true); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* still open: never replace the turn's own error */ }
         }
     }
 

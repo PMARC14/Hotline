@@ -459,6 +459,7 @@ Reddet:
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} içindeki metin</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} görüntüleri okuyamaz.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} dosyaları okuyamaz.</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} PDF dosyalarını okuyamaz.</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Bu sohbetin önceki iletileri CLI'ın kendi geçmişindedir, bu nedenle Hotline bunları değiştiremez. Farklı sormak için yeni bir sohbet başlatın.</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline {0} dosyasını saklamadı. İletiyi düzenleyip yeniden ekleyin.</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>İletiniz düzenleniyor: göndermek bu iletiyi ve sonrasındaki her şeyi değiştirir.</value></data>

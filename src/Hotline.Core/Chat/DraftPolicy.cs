@@ -31,6 +31,8 @@ public sealed class DraftPolicy
         if (backend is null) return true; // SendAsync reports the missing backend
         if (!backend.Capabilities.Images && attachments.Any(a => a.Kind == AttachmentKind.Image))
             reason = L.F(Strings.Chat_NoImages, backend.DisplayName);
+        else if (!backend.Capabilities.Documents && attachments.Any(a => a.Kind == AttachmentKind.Document))
+            reason = L.F(Strings.Chat_NoDocuments, backend.DisplayName);
         else if (!backend.Capabilities.TextFiles && attachments.Any(a => a.Kind == AttachmentKind.Text))
             reason = L.F(Strings.Chat_NoFiles, backend.DisplayName);
         return reason is null;

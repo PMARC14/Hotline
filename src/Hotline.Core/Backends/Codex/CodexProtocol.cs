@@ -104,8 +104,10 @@ public static class CodexProtocol
     }
 
     /// <summary>The text sent on stdin: replayed context when the session is fresh, attached text files, the message.</summary>
-    public static string ComposeText(string text, IReadOnlyList<(string Name, string Content)> textFiles, IReadOnlyList<ChatMessage> priorContext) =>
-        ClaudeCode.ClaudeCodeProtocol.ComposeText(text, textFiles, priorContext);
+    /// <param name="documentPaths">PDFs saved for the turn: codex takes only images as files, so its own tools open them.</param>
+    public static string ComposeText(string text, IReadOnlyList<(string Name, string Content)> textFiles, IReadOnlyList<ChatMessage> priorContext,
+        IReadOnlyList<string>? documentPaths = null) =>
+        ClaudeCode.ClaudeCodeProtocol.ComposeText(text, textFiles, priorContext, documentPaths);
 }
 
 public static class CodexLocator

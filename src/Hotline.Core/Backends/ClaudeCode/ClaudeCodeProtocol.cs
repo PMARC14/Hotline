@@ -72,16 +72,20 @@ public static class ClaudeCodeProtocol
         }
     }
 
-    /// <summary>One user turn: text (with replayed context when the session is fresh) plus inline images.</summary>
-    public static string UserLine(string text, IReadOnlyList<Attachment> images)
+    /// <summary>One user turn: text (with replayed context when the session is fresh) plus inline images and PDFs.</summary>
+    public static string UserLine(string text, IReadOnlyList<Attachment> attachments)
     {
         var content = new List<object> { new { type = "text", text } };
-        foreach (var image in images)
-            content.Add(new { type = "image", source = new { type = "base64", media_type = image.MimeType, data = Convert.ToBase64String(image.Data) } });
+        foreach (var a in attachments)
+            content.Add(a.Kind == AttachmentKind.Document
+                ? (object)new { type = "document", source = new { type = "base64", media_type = a.MimeType, data = Convert.ToBase64String(a.Data) }, title = a.Name }
+                : new { type = "image", source = new { type = "base64", media_type = a.MimeType, data = Convert.ToBase64String(a.Data) } });
         return JsonSerializer.Serialize(new { type = "user", message = new { role = "user", content } });
     }
 
-    public static string ComposeText(string text, IReadOnlyList<(string Name, string Content)> textFiles, IReadOnlyList<ChatMessage> priorContext)
+    /// <param name="documentPaths">PDFs saved on disk for a CLI that opens them itself (Codex).</param>
+    public static string ComposeText(string text, IReadOnlyList<(string Name, string Content)> textFiles, IReadOnlyList<ChatMessage> priorContext,
+        IReadOnlyList<string>? documentPaths = null)
     {
         var sb = new StringBuilder();
         if (priorContext.Count > 0)
@@ -91,6 +95,7 @@ public static class ClaudeCodeProtocol
                 sb.Append("<turn role=\"").Append(m.Role == ChatRole.User ? "user" : "assistant").Append("\">\n").Append(m.Text).Append("\n</turn>\n");
             sb.Append("</previous_conversation>\n\nNew message:\n");
         }
+        sb.Append(AttachmentFiles.DocumentsBlock(documentPaths ?? []));
         foreach (var (name, content) in textFiles)
             sb.Append(AttachedFileText.Wrap(name, content));
         sb.Append(text.Length > 0 ? text : "Please look at the attachment(s).");

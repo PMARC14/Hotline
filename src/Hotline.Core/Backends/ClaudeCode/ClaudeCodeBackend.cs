@@ -11,7 +11,7 @@ namespace Hotline.Core.Backends.ClaudeCode;
 /// per conversation. With keepCliSessions the session is kept in Claude Code's history and a restarted one resumes it
 /// (--resume, in the folder it began in). If the session is lost and can't be resumed (cancel, crash, new chat,
 /// unknown ID, prompt change without kept sessions) the next turn starts a fresh process and replays the
-/// conversation as text. Images go inline as base64 content blocks.
+/// conversation as text. Images and PDFs go inline as base64 content blocks.
 /// </summary>
 public sealed class ClaudeCodeBackend(ConnectionProfile profile, Func<string?> locateExe, ILineProcessFactory processes,
     FileLog log, Func<ConnectionProfile, string> systemPrompt, string homeDirectory) : IChatBackend, ICliSessionBackend
@@ -22,7 +22,7 @@ public sealed class ClaudeCodeBackend(ConnectionProfile profile, Func<string?> l
 
     public string Id => profile.Id;
     public string DisplayName => profile.Name;
-    public BackendCapabilities Capabilities { get; } = new(Images: true, TextFiles: true);
+    public BackendCapabilities Capabilities { get; } = new(Images: true, TextFiles: true, Documents: true);
     public CliSession? Resume { get => _session.Resume; set => _session.Resume = value; }
 
     public IAsyncEnumerable<ChatDelta> StreamAsync(IReadOnlyList<ChatMessage> conversation, CancellationToken ct) =>
@@ -34,7 +34,8 @@ public sealed class ClaudeCodeBackend(ConnectionProfile profile, Func<string?> l
 
     private static PersistentCliSession.UserLine PrepareUserLine(ChatMessage user)
     {
-        var images = user.Attachments.Where(a => a.Kind == AttachmentKind.Image).ToList();
+        // PDFs go inline like images: chat only runs with no tools (--tools ""), so a saved file couldn't be opened.
+        var images = user.Attachments.Where(a => a.Kind is AttachmentKind.Image or AttachmentKind.Document).ToList();
         var texts = user.Attachments.Where(a => a.Kind == AttachmentKind.Text).Select(a => (a.Name, a.AsText())).ToList();
         return (replay, _) => ClaudeCodeProtocol.UserLine(ClaudeCodeProtocol.ComposeText(user.Text, texts, replay), images);
     }

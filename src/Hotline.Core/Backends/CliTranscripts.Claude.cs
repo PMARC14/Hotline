@@ -28,6 +28,7 @@ public static partial class CliTranscripts
                 {
                     "text" => Str(b, "text") ?? "",
                     "image" => "[attached: image]",
+                    "document" => $"[attached: {(Str(b, "title") is { Length: > 0 } title ? title.ReplaceLineEndings(" ") : "document.pdf")}]",
                     _ => "",
                 }).Where(s => s.Length > 0));
             }

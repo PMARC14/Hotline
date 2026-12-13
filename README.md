@@ -80,7 +80,7 @@ scripts/install.sh    # builds, signs, installs, and starts Hotline in the tray
 ## Quick start
 
 - **Message box**: `Enter` sends, `Shift+Enter` adds a new line, `Ctrl+↑` in an empty box reopens the last chat, `Esc` stops a streaming answer or hides the panel, `Ctrl+N` starts a new chat.
-- **Quick actions & attachments**: type `/` for actions, use `+` or `Ctrl+V` for files and captures, click `📌` to keep the panel open while dragging files in, or click `✕` to remove an attached selection chip. Word (`.docx`), Excel (`.xlsx`), and PowerPoint (`.pptx`) files attach as plain text under their original filenames. Text over 200 KiB ends with a `[truncated]` line.
+- **Quick actions & attachments**: type `/` for actions, use `+` or `Ctrl+V` for files and captures, click `📌` to keep the panel open while dragging files in, or click `✕` to remove an attached selection chip. Word (`.docx`), Excel (`.xlsx`), and PowerPoint (`.pptx`) files attach as plain text under their original filenames. Text over 200 KiB ends with a `[truncated]` line. PDFs (up to 20 MB) go to the model whole: the Claude, Gemini, and OpenAI-compatible APIs read them natively, CLI connections get them as files, and a connection that can't read PDFs (local servers) refuses the send with a notice.
 
 | Connection | Requirements |
 |---|---|

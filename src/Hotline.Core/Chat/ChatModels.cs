@@ -5,7 +5,8 @@ namespace Hotline.Core.Chat;
 
 public enum ChatRole { User, Assistant }
 
-public enum AttachmentKind { Image, Text }
+/// <summary>Document: a PDF sent whole (API backends read it natively; CLIs get it on disk).</summary>
+public enum AttachmentKind { Image, Text, Document }
 
 public sealed record Attachment(string Id, string Name, AttachmentKind Kind, string MimeType, byte[] Data)
 {
@@ -46,7 +47,8 @@ public sealed class BackendException(BackendErrorKind kind, string message, Exce
     public BackendErrorKind Kind { get; } = kind;
 }
 
-public sealed record BackendCapabilities(bool Images, bool TextFiles);
+/// <param name="Documents">Reads PDF attachments (off unless a backend says so).</param>
+public sealed record BackendCapabilities(bool Images, bool TextFiles, bool Documents = false);
 
 public interface IChatBackend : IAsyncDisposable
 {

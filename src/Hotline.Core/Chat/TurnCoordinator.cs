@@ -300,8 +300,13 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
 
     private IReadOnlyList<ChatMessage> OutgoingConversation(BackendCapabilities capabilities)
     {
-        bool Accepts(Attachment attachment) => attachment.Kind == AttachmentKind.Image ? capabilities.Images : capabilities.TextFiles;
-        if (capabilities.Images && capabilities.TextFiles) return _messages.ToArray();
+        bool Accepts(Attachment attachment) => attachment.Kind switch
+        {
+            AttachmentKind.Image => capabilities.Images,
+            AttachmentKind.Document => capabilities.Documents,
+            _ => capabilities.TextFiles,
+        };
+        if (capabilities.Images && capabilities.TextFiles && capabilities.Documents) return _messages.ToArray();
 
         return _messages.Select(message =>
         {

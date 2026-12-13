@@ -459,6 +459,7 @@ Refuser :
   <data name="Attach_TextIn" xml:space="preserve"><value>Texte dans {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} ne peut pas lire les images.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} ne peut pas lire les fichiers.</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} ne peut pas lire les fichiers PDF.</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Les messages précédents de cette conversation se trouvent dans l'historique propre à la CLI, Hotline ne peut donc pas les modifier. Démarrez une nouvelle conversation pour poser votre question autrement.</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline n'a pas conservé {0}. Modifiez le message et joignez-le à nouveau.</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>Modification de votre message : l'envoi le remplace ainsi que tout ce qui suit.</value></data>

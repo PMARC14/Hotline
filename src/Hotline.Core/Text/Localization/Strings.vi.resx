@@ -459,6 +459,7 @@ Từ chối:
   <data name="Attach_TextIn" xml:space="preserve"><value>Văn bản trong {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} không đọc được ảnh.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} không đọc được tệp.</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} không đọc được tệp PDF.</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Các tin nhắn trước đó của cuộc trò chuyện này nằm trong lịch sử riêng của CLI nên Hotline không thể thay đổi. Hãy bắt đầu cuộc trò chuyện mới để hỏi khác đi.</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline không giữ lại {0}. Hãy sửa tin nhắn và đính kèm lại.</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>Đang sửa tin nhắn của bạn: gửi đi sẽ thay thế tin nhắn đó và mọi thứ sau nó.</value></data>

@@ -84,6 +84,30 @@ public sealed class OpenAiBackendTests : TempDirTest
     }
 
     [Fact]
+    public async Task Pdfs_go_as_file_parts_with_a_data_url_on_openai_compatible_connections()
+    {
+        var (b, handler, secrets) = New(new ConnectionProfile { Id = "oa", Name = "OpenAI", Type = BackendType.OpenAiCompatible, Model = "gpt-x" },
+            (_, _) => Sse(Chunk("ok"), "[DONE]"));
+        secrets.Set(SecretKeys.ApiKey("oa"), "sk-test");
+        Assert.True(b.Capabilities.Documents);
+        var pdf = new Attachment("d", "plan.pdf", AttachmentKind.Document, "application/pdf", [37, 80, 68, 70]);
+        await Collect(b.StreamAsync([U("1", "summarize", pdf)], default));
+        var content = JsonDocument.Parse(handler.Seen[0].Body).RootElement.GetProperty("messages")[1].GetProperty("content");
+        Assert.Equal("summarize", content[0].GetProperty("text").GetString());
+        Assert.Equal("file", content[1].GetProperty("type").GetString());
+        var file = content[1].GetProperty("file");
+        Assert.Equal("plan.pdf", file.GetProperty("filename").GetString());
+        Assert.Equal("data:application/pdf;base64," + Convert.ToBase64String(new byte[] { 37, 80, 68, 70 }), file.GetProperty("file_data").GetString());
+    }
+
+    [Fact]
+    public void Local_servers_dont_take_pdfs()
+    {
+        var (b, _, _) = New(new ConnectionProfile { Id = "l", Type = BackendType.Local }, (_, _) => Sse("[DONE]"));
+        Assert.False(b.Capabilities.Documents);
+    }
+
+    [Fact]
     public void Preparing_a_message_defers_image_encoding_until_the_provider_uses_it()
     {
         var bytes = new byte[256 * 1024];

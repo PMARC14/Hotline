@@ -17,7 +17,7 @@ public static class AgyProtocol
 
     public static string ComposePrompt(
         string text, IReadOnlyList<string> imagePaths, IReadOnlyList<(string Name, string Content)> textFiles,
-        IReadOnlyList<ChatMessage> priorContext, string? instructions = null)
+        IReadOnlyList<ChatMessage> priorContext, string? instructions = null, IReadOnlyList<string>? documentPaths = null)
     {
         var sb = new StringBuilder();
         if (!string.IsNullOrWhiteSpace(instructions))
@@ -37,6 +37,7 @@ public static class AgyProtocol
             foreach (var p in imagePaths) sb.Append("- ").AppendLine(p);
             sb.AppendLine();
         }
+        sb.Append(AttachmentFiles.DocumentsBlock(documentPaths ?? []));
         foreach (var (name, content) in textFiles)
             sb.Append(AttachedFileText.Wrap(name, content));
         sb.Append(text.Length > 0 ? text : "Please look at the attached file(s).");

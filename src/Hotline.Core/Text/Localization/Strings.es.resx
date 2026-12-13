@@ -459,6 +459,7 @@ Denegar:
   <data name="Attach_TextIn" xml:space="preserve"><value>Texto en {0}</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} no puede leer imágenes.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} no puede leer archivos.</value></data>
+  <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} no puede leer archivos PDF.</value></data>
   <data name="Chat_RewindRecordOnly" xml:space="preserve"><value>Los mensajes anteriores de este chat están en el historial propio de la CLI, así que Hotline no puede cambiarlos. Empieza un chat nuevo para preguntar de otra forma.</value></data>
   <data name="Chat_RegenerateMissingFiles" xml:space="preserve"><value>Hotline no conservó {0}. Edita el mensaje y vuelve a adjuntarlo.</value></data>
   <data name="Chat_Editing" xml:space="preserve"><value>Editando tu mensaje: al enviarlo se reemplaza ese mensaje y todo lo que sigue.</value></data>
