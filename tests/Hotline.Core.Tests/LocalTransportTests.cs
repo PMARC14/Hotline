@@ -140,7 +140,9 @@ public sealed class LocalTransportTests : TempDirTest
     {
         using var http = LocalServers.CreateHttpClient();
         await Assert.ThrowsAsync<HttpRequestException>(() => http.GetAsync("http://127.0.0.1:11434/v1/models", TestContext.Current.CancellationToken));
-        await Assert.ThrowsAsync<HttpRequestException>(() => http.GetAsync("http://loopback:8080/v1/models", TestContext.Current.CancellationToken));
+        // A name that isn't loopback must be refused before any connection (System.Uri itself maps "loopback" to the loopback
+        // address, so that name proves nothing; this one must not depend on what listens on this PC).
+        await Assert.ThrowsAsync<HttpRequestException>(() => http.GetAsync("http://model-server.invalid:8080/v1/models", TestContext.Current.CancellationToken));
     }
 
     [Fact]
