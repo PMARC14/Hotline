@@ -249,6 +249,11 @@ secret scrubbing, the single-`RichTextBlock` transcript.
   use `ProcessLaunches.Start` and stay outside it on purpose. Every Hotline launch holds `ProcessLaunches.Gate`, so none
   inherits a child's pipe; a library calling `Process.Start` on its own would bypass it (none does today).
 - **Context meter:** pinning reads and writes the small record on the UI thread.
+- **PDF attachments (deferred review findings, 2026-12-13):** CLI follow-up turns can't reopen an earlier turn's PDF (Codex
+  deletes it after the turn; fresh Claude Code and agy sessions don't replay attachments; same as images). OpenAI-compatible
+  connections always advertise PDFs; providers that need file uploads (DeepSeek) return their own error, and a per-connection
+  `documents` override like `images` would fix it. Claude Code transcripts with a PDF over about 12 MB exceed the 16 MB
+  history reader and reopen empty (same as large images).
 - **Windows AI:** code to the stable `LanguageModel` surface, never a model name; hidden unless probed supported.
 
 ## Glossary

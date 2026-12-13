@@ -46,19 +46,6 @@ public sealed class AgyWorkspace(string root, TimeProvider clock)
             .Select(p => $"attachments/{safeId}/{Path.GetFileName(p)}").ToList();
     }
 
-    public int PruneAttachments(TimeSpan olderThan)
-    {
-        if (!Directory.Exists(AttachmentsDir)) return 0;
-        var cutoff = clock.GetUtcNow().UtcDateTime - olderThan;
-        var removed = 0;
-        foreach (var dir in Directory.EnumerateDirectories(AttachmentsDir))
-        {
-            if (Directory.GetLastWriteTimeUtc(dir) >= cutoff) continue;
-            // A folder agy still has open can't be deleted yet: leave it for the next prune.
-            try { Directory.Delete(dir, recursive: true); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
-            removed++;
-        }
-        return removed;
-    }
+    public int PruneAttachments(TimeSpan olderThan) =>
+        AttachmentFiles.PruneFolders(AttachmentsDir, olderThan, clock.GetUtcNow().UtcDateTime);
 }

@@ -41,6 +41,9 @@ internal sealed class ChatServices
         settingsService.EnabledPluginsChanged += () => Plugins.SetEnabled(settingsService.EnabledPlugins);
         var agyWorkspace = new AgyWorkspace(Path.Combine(scratchDir, "agy", "Hotline"), TimeProvider.System);
         try { agyWorkspace.PruneAttachments(TimeSpan.FromDays(1)); } catch (IOException ex) { log.Error("attachment prune failed", ex); }
+        // Codex's per-turn PDF folders are deleted after each turn; a crash or locked file can leave one behind.
+        try { Hotline.Core.Backends.AttachmentFiles.PruneFolders(Path.Combine(scratchDir, "codex", "attachments"), TimeSpan.FromDays(1), DateTime.UtcNow); }
+        catch (IOException ex) { log.Error("codex attachment prune failed", ex); }
         var memory = new MemoryStore(Path.Combine(dataDir, "memory.md"));
         try { memory.EnsureFile(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log.Error("memory.md setup failed", ex); }
         var tools = createTools(memory);

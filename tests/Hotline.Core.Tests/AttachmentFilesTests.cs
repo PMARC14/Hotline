@@ -1,0 +1,66 @@
+using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+
+namespace Hotline.Core.Tests;
+
+/// <summary>Review fixes for saved CLI attachments (PDF branch): pruning, collisions, name bounds, device names.</summary>
+public sealed class AttachmentFilesTests : TempDirTest
+{
+    private static Attachment Doc(string name, byte b = 1) => new(Ids.New(), name, AttachmentKind.Document, "application/pdf", [b]);
+
+    [Fact]
+    public void PruneFolders_removes_folders_older_than_the_cutoff_and_keeps_new_ones()
+    {
+        var now = new DateTime(2026, 12, 13, 12, 0, 0, DateTimeKind.Utc);
+        Directory.CreateDirectory(Path.Combine(_dir, "old"));
+        Directory.CreateDirectory(Path.Combine(_dir, "new"));
+        Directory.SetLastWriteTimeUtc(Path.Combine(_dir, "old"), now.AddDays(-3));
+        Directory.SetLastWriteTimeUtc(Path.Combine(_dir, "new"), now.AddHours(-1));
+        Assert.Equal(1, AttachmentFiles.PruneFolders(_dir, TimeSpan.FromDays(1), now));
+        Assert.False(Directory.Exists(Path.Combine(_dir, "old")));
+        Assert.True(Directory.Exists(Path.Combine(_dir, "new")));
+        Assert.Equal(0, AttachmentFiles.PruneFolders(Path.Combine(_dir, "missing"), TimeSpan.FromDays(1), now));
+    }
+
+    [Fact]
+    public void Save_never_overwrites_an_existing_file_and_takes_the_next_suffix()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllBytes(Path.Combine(_dir, "a.pdf"), [9]);
+        File.WriteAllBytes(Path.Combine(_dir, "a-2.pdf"), [9]);
+        var paths = AttachmentFiles.Save(_dir, [Doc("a.pdf", 1)]);
+        Assert.Equal("a-3.pdf", Path.GetFileName(paths[0]));
+        Assert.Equal([9], File.ReadAllBytes(Path.Combine(_dir, "a.pdf")));
+        Assert.Equal([1], File.ReadAllBytes(paths[0]));
+    }
+
+    [Fact]
+    public void Save_bounds_long_names_to_120_characters_with_the_extension_and_suffix_kept()
+    {
+        var name = new string('x', 300) + ".pdf";
+        var paths = AttachmentFiles.Save(_dir, [Doc(name), Doc(name)]).Select(Path.GetFileName).ToList();
+        Assert.Equal(2, paths.Distinct().Count());
+        Assert.All(paths, p => { Assert.True(p!.Length <= 120); Assert.EndsWith(".pdf", p); });
+        Assert.EndsWith("-2.pdf", paths[1]);
+    }
+
+    [Fact]
+    public void Save_never_cuts_a_long_name_inside_a_surrogate_pair()
+    {
+        var name = new string('x', 115) + "\U0001F600\U0001F600.pdf"; // the pair straddles the cut for every suffix length
+        foreach (var p in AttachmentFiles.Save(_dir, [Doc(name), Doc(name), Doc(name)]).Select(Path.GetFileName))
+        {
+            Assert.True(p!.Length <= 120);
+            var stem = Path.GetFileNameWithoutExtension(p);
+            for (var i = 0; i < stem.Length; i++)
+                Assert.False(char.IsHighSurrogate(stem[i]) ^ (i + 1 < stem.Length && char.IsLowSurrogate(stem[i + 1])), $"lone surrogate in {p}");
+        }
+    }
+
+    [Theory]
+    [InlineData("COM¹.pdf")]
+    [InlineData("com².png")]
+    [InlineData("LPT³")]
+    public void Superscript_device_names_are_prefixed(string name) =>
+        Assert.StartsWith("_", AttachmentFiles.SafeFileName(name));
+}

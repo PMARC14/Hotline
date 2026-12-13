@@ -23,14 +23,58 @@ public static partial class AttachmentFiles
         foreach (var attachment in attachments)
         {
             var name = SafeName(attachment);
-            var unique = name;
-            for (var i = 2; !used.Add(unique); i++)
-                unique = $"{Path.GetFileNameWithoutExtension(name)}-{i}{Path.GetExtension(name)}";
-            var path = Path.Combine(dir, unique);
-            File.WriteAllBytes(path, attachment.Data);
-            paths.Add(path);
+            var stem = Path.GetFileNameWithoutExtension(name);
+            var ext = Path.GetExtension(name);
+            if (ext.Length > 16) ext = ext[..16]; // a pathological extension still leaves room for a stem
+            for (var i = 1; ; i++)
+            {
+                var unique = Fit(stem, i == 1 ? "" : $"-{i}", ext);
+                if (!used.Add(unique)) continue;
+                var path = Path.Combine(dir, unique);
+                try
+                {
+                    // CreateNew: never overwrite a file that is already there (an NTFS 8.3 short-name alias can collide
+                    // with a different long name); a taken name moves on to the next suffix.
+                    using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                    stream.Write(attachment.Data);
+                }
+                catch (IOException) when (File.Exists(path)) { continue; }
+                paths.Add(path);
+                break;
+            }
         }
         return paths;
+    }
+
+    /// <summary>Longest saved file name (characters), suffix and extension included.</summary>
+    public const int MaxNameLength = 120;
+
+    private static string Fit(string stem, string suffix, string ext)
+    {
+        var room = Math.Max(1, MaxNameLength - suffix.Length - ext.Length);
+        if (stem.Length > room)
+        {
+            var cut = char.IsHighSurrogate(stem[room - 1]) ? room - 1 : room;
+            stem = stem[..Math.Max(cut, 1)];
+        }
+        return stem + suffix + ext;
+    }
+
+    /// <summary>Deletes the sub-folders of <paramref name="dir"/> last written before now minus <paramref name="olderThan"/>;
+    /// returns how many went. A folder still open stays for the next prune.</summary>
+    public static int PruneFolders(string dir, TimeSpan olderThan, DateTime nowUtc)
+    {
+        if (!Directory.Exists(dir)) return 0;
+        var cutoff = nowUtc - olderThan;
+        var removed = 0;
+        foreach (var sub in Directory.EnumerateDirectories(dir))
+        {
+            if (Directory.GetLastWriteTimeUtc(sub) >= cutoff) continue;
+            try { Directory.Delete(sub, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+            removed++;
+        }
+        return removed;
     }
 
     /// <summary>The attachment's own file name made safe for Windows; a PDF always ends in .pdf (CLIs tell files by it).</summary>
@@ -65,6 +109,6 @@ public static partial class AttachmentFiles
         return DeviceName().IsMatch(cleaned) ? "_" + cleaned : cleaned;
     }
 
-    [GeneratedRegex(@"^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\..*)?$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(con|prn|aux|nul|(com|lpt)[0-9\u00B9\u00B2\u00B3])(\..*)?$", RegexOptions.IgnoreCase)]
     private static partial Regex DeviceName();
 }

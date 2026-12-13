@@ -183,6 +183,14 @@ public sealed class AttachmentTray(AttachmentLimits limits)
     {
         if (_items.Count >= limits.MaxCount)
             throw new AttachmentRejectedException(L.F(Strings.Attach_TooMany, limits.MaxCount));
+        if (attachment.Kind == AttachmentKind.Document)
+        {
+            var used = _items.Where(a => a.Kind == AttachmentKind.Document).Sum(a => a.Data.LongLength);
+            if (used + attachment.Data.LongLength > limits.MaxDocumentBytes)
+                // The room left for this PDF, in MB (the limit is for the draft's PDFs together).
+                throw new AttachmentRejectedException(L.F(Strings.Attach_LargerMb, attachment.Name,
+                    Math.Max(0, limits.MaxDocumentBytes - used) / (1024 * 1024)));
+        }
         _items.Add(attachment);
     }
 

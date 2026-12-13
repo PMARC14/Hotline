@@ -1,6 +1,7 @@
 using System.Text;
 using Hotline.Core.Backends;
 using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends.Api;
 using Hotline.Core.Backends.Codex;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
@@ -139,5 +140,41 @@ public sealed class PdfAttachmentTests : TempDirTest
         Assert.All(paths, p => Assert.EndsWith(".pdf", p));
         Assert.All(paths, p => Assert.True(File.Exists(p)));
         Assert.Equal("download.pdf", Path.GetFileName(paths[2]));
+    }
+
+    [Fact]
+    public void The_tray_refuses_a_pdf_that_takes_the_drafts_pdfs_over_the_document_limit()
+    {
+        var tray = new AttachmentTray(new AttachmentLimits(MaxDocumentBytes: 100));
+        tray.Add(Doc("a.pdf", new byte[60]));
+        tray.Add(new Attachment(Ids.New(), "pic.png", AttachmentKind.Image, "image/png", new byte[500])); // images don't count
+        var ex = Assert.Throws<AttachmentRejectedException>(() => tray.Add(Doc("b.pdf", new byte[50])));
+        Assert.Contains("b.pdf", ex.Message);
+        Assert.Equal(2, tray.Items.Count);
+        tray.Add(Doc("c.pdf", new byte[40]));
+    }
+
+    [Fact]
+    public void An_older_pdf_beyond_the_size_budget_is_not_resent_and_its_message_says_so()
+    {
+        var old = Doc("old.pdf", new byte[60]);
+        var recent = Doc("recent.pdf", new byte[60]);
+        ChatMessage[] chat = [TestMsg.U("1", "first", old), TestMsg.A("2", "ok"), TestMsg.U("3", "second", recent)];
+        var prepared = ApiRequestPolicy.PrepareConversation(chat, 100).ToList();
+        Assert.Empty(prepared[0].Documents);
+        Assert.Equal("first\n[PDF old.pdf not resent: earlier attachment]", prepared[0].Text);
+        Assert.Equal("recent.pdf", Assert.Single(prepared[2].Documents).Name);
+        Assert.Equal("second", prepared[2].Text);
+        Assert.Single(ApiRequestPolicy.PrepareConversation(chat, 1000).SelectMany(m => m.Documents), d => d.Name == "old.pdf");
+    }
+
+    [Fact]
+    public void The_context_meter_counts_pdfs_only_when_the_backend_reads_them()
+    {
+        var chat = new[] { TestMsg.U("1", "", Doc(data: new byte[3000])) };
+        Assert.Equal(1000, ContextMeter.Estimate(chat));
+        Assert.Equal(0, ContextMeter.Estimate(chat, new BackendCapabilities(true, true, Documents: false)));
+        Assert.Equal(1000, ContextMeter.Estimate(chat, new BackendCapabilities(true, true, Documents: true)));
+        Assert.Equal(0, ContextMeter.Read(chat, null, "b", null, capabilities: new BackendCapabilities(true, true)).Tokens);
     }
 }

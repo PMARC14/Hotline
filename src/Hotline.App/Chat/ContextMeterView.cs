@@ -49,7 +49,7 @@ internal sealed class ContextMeterView(PopupWindow popup, ChatController chat, H
             }
         }
         var reading = ContextMeter.Read(chat.Messages, chat.LastUsage, chat.BackendId,
-            ContextMeter.WindowFor(profile?.Model, profile?.ContextWindow, detected), profile?.Model);
+            ContextMeter.WindowFor(profile?.Model, profile?.ContextWindow, detected), profile?.Model, chat.CurrentCapabilities);
         _ring.Value = reading.Fraction is { } f ? Math.Clamp(f * 100, 0, 100) : 0;
         if (Brush(reading.LevelOf switch
             {

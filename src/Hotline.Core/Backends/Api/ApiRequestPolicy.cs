@@ -53,20 +53,38 @@ internal static class ApiRequestPolicy
     }
     public readonly record struct Message(ChatRole Role, string Text, IReadOnlyList<Image> Images, IReadOnlyList<Document> Documents);
 
-    public static IEnumerable<Message> PrepareConversation(IReadOnlyList<ChatMessage> conversation)
+    /// <summary>
+    /// The request's messages. PDFs are kept newest first while their running total stays within <paramref name="maxDocumentBytes"/>
+    /// (a request is capped near 20-32 MB); an older one is dropped and its message says so.
+    /// </summary>
+    public static IEnumerable<Message> PrepareConversation(IReadOnlyList<ChatMessage> conversation, long maxDocumentBytes = 20 * 1024 * 1024)
     {
-        foreach (var message in ApiCommon.Alternating(conversation))
+        var messages = ApiCommon.Alternating(conversation);
+        var dropped = new HashSet<Attachment>(ReferenceEqualityComparer.Instance);
+        long total = 0;
+        for (var i = messages.Count - 1; i >= 0; i--)
+        {
+            if (messages[i].Role != ChatRole.User) continue;
+            foreach (var doc in messages[i].Attachments.Where(a => a.Kind == AttachmentKind.Document).Reverse())
+            {
+                if (total + doc.Data.LongLength <= maxDocumentBytes) total += doc.Data.LongLength;
+                else dropped.Add(doc);
+            }
+        }
+        foreach (var message in messages)
         {
             var text = WithTextFiles(message);
             Image[] images = message.Role == ChatRole.User
                 ? message.Attachments.Where(a => a.Kind == AttachmentKind.Image)
                     .Select(a => new Image(a.MimeType, a.Data)).ToArray()
                 : [];
-            Document[] documents = message.Role == ChatRole.User
-                ? message.Attachments.Where(a => a.Kind == AttachmentKind.Document)
-                    .Select(a => new Document(a.Name, a.MimeType, a.Data)).ToArray()
+            var documents = message.Role == ChatRole.User
+                ? message.Attachments.Where(a => a.Kind == AttachmentKind.Document).ToArray()
                 : [];
-            yield return new Message(message.Role, text, images, documents);
+            foreach (var doc in documents.Where(dropped.Contains))
+                text += (text.Length > 0 ? "\n" : "") + $"[PDF {doc.Name} not resent: earlier attachment]";
+            yield return new Message(message.Role, text, images,
+                documents.Where(d => !dropped.Contains(d)).Select(a => new Document(a.Name, a.MimeType, a.Data)).ToArray());
         }
     }
 
