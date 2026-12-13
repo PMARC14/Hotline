@@ -466,6 +466,7 @@ Reddet:
   <data name="Chat_Editing" xml:space="preserve"><value>İletiniz düzenleniyor: göndermek bu iletiyi ve sonrasındaki her şeyi değiştirir.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline {0} dosyasını saklamadı: yanıtın ihtiyacı varsa yeniden ekleyin.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Önce ileti kutusunu gönderin veya temizleyin, ardından düzenleyin.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Bu düzenlemede gönderilmemiş değişiklikler var. Önce gönderin veya iptal edin.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Bu mesaj sohbetin parçası değil (yanıtı başarısız oldu): Yeniden dene'yi kullan veya tekrar gönder.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Bu ileti değiştirilemedi: sohbet bu sırada değişti.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>'{0}' arka ucu henüz kullanılamıyor.</value></data>

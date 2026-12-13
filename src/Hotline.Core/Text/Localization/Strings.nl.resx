@@ -466,6 +466,7 @@ Weigeren:
   <data name="Chat_Editing" xml:space="preserve"><value>Je bericht bewerken: verzenden vervangt dit bericht en alles erna.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline heeft {0} niet bewaard: voeg het opnieuw bij als het antwoord het nodig heeft.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Verzend of maak het berichtvak eerst leeg en bewerk daarna.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Deze bewerking heeft niet-verzonden wijzigingen. Verzend of annuleer ze eerst.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Dat bericht hoort niet bij de chat (het antwoord is mislukt): gebruik Opnieuw proberen of verzend het opnieuw.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Kon dat bericht niet vervangen: de chat is intussen veranderd.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>De backend '{0}' is nog niet beschikbaar.</value></data>

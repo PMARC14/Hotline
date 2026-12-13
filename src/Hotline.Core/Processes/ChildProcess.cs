@@ -64,15 +64,17 @@ public sealed class ChildProcess : IDisposable
     /// </summary>
     /// <param name="onStarted">Only on the Process.Start path, right after the start (it adds the process to a job). If it
     /// throws, the process is killed and the exception passes on.</param>
-    public static ChildProcess Start(ProcessStartInfo psi, KillOnCloseJob? job = null, Action<Process>? onStarted = null) =>
-        Start(psi, job, onStarted, forceSuspendedStart: false);
+    /// <param name="background">A silent helper (a plugin): not noted in <see cref="ProcessLaunches"/>, so a terminal the user
+    /// clicks soon after isn't taken for one it opened.</param>
+    public static ChildProcess Start(ProcessStartInfo psi, KillOnCloseJob? job = null, Action<Process>? onStarted = null, bool background = false) =>
+        Start(psi, job, onStarted, forceSuspendedStart: false, background);
 
     /// <param name="forceSuspendedStart">For tests: create suspended, add to the job, then resume (the path taken when
     /// Windows refuses the job list).</param>
-    internal static ChildProcess Start(ProcessStartInfo psi, KillOnCloseJob? job, Action<Process>? onStarted, bool forceSuspendedStart)
+    internal static ChildProcess Start(ProcessStartInfo psi, KillOnCloseJob? job, Action<Process>? onStarted, bool forceSuspendedStart, bool background = false)
     {
         if (!string.IsNullOrEmpty(psi.Arguments)) throw new ArgumentException("Use ArgumentList: Arguments is not passed on.", nameof(psi));
-        ProcessLaunches.Noted();
+        if (!background) ProcessLaunches.Noted();
         if (OperatingSystem.IsWindows() && job is { Handle: not 0 }) return StartInJob(psi, job.Handle, forceSuspendedStart);
         var wantsInput = psi.RedirectStandardInput;
         psi.UseShellExecute = false;

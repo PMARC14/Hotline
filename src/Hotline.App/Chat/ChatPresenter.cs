@@ -476,10 +476,11 @@ internal sealed class ChatPresenter
             _notices.Show(Strings.Chat_EditDraftFirst, InfoBarSeverity.Informational); // never throw away what's being written
             return;
         }
+        if (EditHasUnsentChanges()) return; // another ✎ must not replace an edit that was changed
         _attachments.TakeAll();
         foreach (var a in OcrPlan.AttachmentsForEdit(message.Attachments)) _attachments.Add(a);
         _composer.Text = message.Typed ?? message.Text;
-        _draft.EditTarget = message.Id;
+        _draft.BeginEdit(message.Id, _composer.Text, _attachments.Items.Count);
         var note = message.MissingAttachments.Count == 0 ? Strings.Chat_Editing
             : Strings.Chat_Editing + " " + L.F(Strings.Chat_EditingMissingFiles, string.Join(", ", message.MissingAttachments));
         _notices.ShowTagged(EditTag, null, note, InfoBarSeverity.Informational, closable: false, action: (Strings.Common_Cancel, CancelEdit));
@@ -504,6 +505,14 @@ internal sealed class ChatPresenter
         return true;
     }
 
+    /// <summary>An edit in progress was changed: replacing it (another edit, a regenerate) would lose that work.</summary>
+    private bool EditHasUnsentChanges()
+    {
+        if (!_draft.IsEditDirty(_composer.Text, _attachments.Items.Count)) return false;
+        _notices.Show(Strings.Chat_EditUnsent, InfoBarSeverity.Informational);
+        return true;
+    }
+
     private void CancelEdit()
     {
         if (!_chat.IsRewinding) ClearEdit();
@@ -521,6 +530,7 @@ internal sealed class ChatPresenter
     private void Regenerate(string answerId)
     {
         if (!CanChangeTurns() || !_chat.CanRegenerate(answerId, out var reason) && Refuse(reason)) return;
+        if (EditHasUnsentChanges()) return; // regenerating drops the edit
         _log.Info("chat regenerate");
         _tasks.Run("regenerate", async () =>
         {

@@ -466,6 +466,7 @@ Tolak:
   <data name="Chat_Editing" xml:space="preserve"><value>Mengedit pesan Anda: mengirimnya akan menggantikan pesan tersebut dan semua setelahnya.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline tidak menyimpan {0}: lampirkan lagi jika jawaban memerlukannya.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Kirim atau kosongkan kotak pesan terlebih dahulu, lalu edit.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Pengeditan ini memiliki perubahan yang belum dikirim. Kirim atau batalkan terlebih dahulu.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Pesan itu bukan bagian dari obrolan (jawabannya gagal): gunakan Coba lagi, atau kirim ulang.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Tidak dapat mengganti pesan itu: obrolan berubah sementara itu.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Backend '{0}' belum tersedia.</value></data>

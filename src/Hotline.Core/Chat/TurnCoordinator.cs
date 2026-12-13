@@ -182,6 +182,7 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
         bool OwnsTurn() => ReferenceEquals(_cts, cts);
         void Current(ChatEvent e) { if (OwnsTurn()) emit(e); }
         var reply = new StringBuilder();
+        var cutOff = false; // the backend flagged the answer as incomplete
         TokenUsage? usage = null;
         Usage.UsageReading? limits = null;
         IChatBackend? backend = null;
@@ -227,6 +228,7 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
                 if (!OwnsTurn()) return;
                 if (d.Status is { } status)
                 {
+                    cutOff |= d.CutOff;
                     Current(new AssistantStatus(assistantId, status));
                     continue;
                 }
@@ -249,17 +251,19 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
                     }
                     continue;
                 }
-                if (d.ResetBefore) reply.Clear();
+                if (d.ResetBefore) { reply.Clear(); cutOff = false; }
+                cutOff |= d.CutOff;
                 reply.Append(d.Text);
                 Current(new AssistantDelta(assistantId, d.Text, d.ResetBefore));
             }
             if (OwnsTurn())
             {
-                KeepAnswer(conversationId, user, assistantId, backend, reply.ToString(), completed: true);
+                // A cut-off answer keeps its text for the transcript but is not a finished answer (no copy, no "ready" notice).
+                KeepAnswer(conversationId, user, assistantId, backend, reply.ToString(), completed: !cutOff);
                 if (usage is not null) LastUsage = new ContextMeter.Report(usage, backend.Id, _messages.Count, model);
                 UsageMeter?.OnAnswer(backend.Id, limits);
             }
-            Current(new AssistantCompleted(assistantId));
+            Current(cutOff ? new AssistantCancelled(assistantId) : new AssistantCompleted(assistantId));
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested && backend is not null)
         {

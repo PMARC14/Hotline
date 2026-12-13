@@ -466,6 +466,7 @@ Verweigern:
   <data name="Chat_Editing" xml:space="preserve"><value>Nachricht wird bearbeitet: Beim Senden wird sie samt allem danach ersetzt.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline hat {0} nicht behalten: Hänge die Datei erneut an, falls die Antwort sie braucht.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Sende oder leere zuerst das Nachrichtenfeld und bearbeite dann.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Diese Bearbeitung hat nicht gesendete Änderungen. Sende oder verwirf sie zuerst.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Diese Nachricht gehört nicht zum Chat (ihre Antwort ist fehlgeschlagen): Nutze Wiederholen oder sende sie erneut.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Diese Nachricht konnte nicht ersetzt werden: Der Chat hat sich inzwischen geändert.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Das Backend „{0}“ ist noch nicht verfügbar.</value></data>

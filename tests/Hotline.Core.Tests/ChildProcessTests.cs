@@ -241,3 +241,32 @@ public sealed class ChildProcessTests : IDisposable
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)] private static extern nint CommandLineToArgvW(string line, out int count);
     [DllImport("kernel32.dll")] private static extern nint LocalFree(nint memory);
 }
+
+/// <summary>Launch notes are process-wide, so these run alone (see <see cref="TimingTests"/>).</summary>
+[Collection(nameof(TimingTests))]
+public sealed class BackgroundLaunchTests
+{
+    private static ProcessStartInfo Psi() =>
+        new("cmd.exe") { CreateNoWindow = true, RedirectStandardInput = true, ArgumentList = { "/d", "/c", "exit", "0" } };
+
+    [Fact]
+    public async Task A_background_launch_is_not_noted_for_console_reclaiming()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var before = ProcessLaunches.Last;
+        using var p = ChildProcess.Start(Psi(), background: true);
+        await p.WaitForExitAsync(new CancellationTokenSource(TimeSpan.FromSeconds(30)).Token);
+        Assert.Equal(before, ProcessLaunches.Last);
+    }
+
+    [Fact]
+    public async Task An_ordinary_launch_is_noted()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var before = ProcessLaunches.Last;
+        await Task.Delay(20, TestContext.Current.CancellationToken);
+        using var p = ChildProcess.Start(Psi());
+        await p.WaitForExitAsync(new CancellationTokenSource(TimeSpan.FromSeconds(30)).Token);
+        Assert.NotEqual(before, ProcessLaunches.Last);
+    }
+}

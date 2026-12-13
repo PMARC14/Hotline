@@ -466,6 +466,7 @@ Từ chối:
   <data name="Chat_Editing" xml:space="preserve"><value>Đang sửa tin nhắn của bạn: gửi đi sẽ thay thế tin nhắn đó và mọi thứ sau nó.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline không giữ lại {0}: hãy đính kèm lại nếu câu trả lời cần đến.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Hãy gửi hoặc xóa nội dung trong hộp tin nhắn trước, rồi mới sửa.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Bản chỉnh sửa này có thay đổi chưa gửi. Hãy gửi hoặc hủy nó trước.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Tin nhắn đó không thuộc cuộc trò chuyện (câu trả lời đã thất bại): hãy dùng Thử lại hoặc gửi lại.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Không thể thay thế tin nhắn đó: cuộc trò chuyện đã thay đổi trong lúc đó.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Backend '{0}' chưa khả dụng.</value></data>

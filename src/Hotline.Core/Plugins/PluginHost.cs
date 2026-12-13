@@ -153,7 +153,7 @@ public static partial class PluginHost
         if (OperatingSystem.IsWindows() && job.Handle == 0)
             return (null, new(PluginErrorKind.LaunchFailed, $"It could not get a process job"));
         ChildProcess process;
-        try { process = ChildProcess.Start(psi, job); }
+        try { process = ChildProcess.Start(psi, job, background: true); }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException or ArgumentException)
         {
             ct.ThrowIfCancellationRequested();
