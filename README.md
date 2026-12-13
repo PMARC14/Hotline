@@ -96,7 +96,7 @@ All settings, files, `agy` permissions, and MCP options are in **[docs/configura
 
 With the MSIX installed, run `hotline ask "Explain this error"` in Git Bash, PowerShell, or cmd.
 It uses your default API or local connection. Use `--connection "Name"` to choose another and
-`--file report.txt` to attach a UTF-8 text file. Redirected UTF-8 input is also attached to the prompt.
+`--file report.txt` to attach a UTF-8 text file (or `--file plan.pdf` for a PDF). Redirected UTF-8 input is also attached to the prompt.
 Use `--json` for structured output and `hotline ask --help` for all options. The command works with
 the GUI open or closed and saves no chat history.
 
