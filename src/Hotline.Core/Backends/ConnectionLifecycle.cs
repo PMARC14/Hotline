@@ -19,7 +19,7 @@ public static class ConnectionLifecycle
         ISecretStore secrets, string sourceId, string dataDirectory)
     {
         string? copyId = null;
-        var problems = update(s => copyId = ConnectionEditor.Duplicate(s.Chat, sourceId, ConnectionFileIds(dataDirectory)).Id);
+        var problems = update(s => copyId = ConnectionEditor.Duplicate(s.Chat, sourceId, ConnectionFileIds(dataDirectory), secrets).Id);
         if (copyId is null || secrets.Get(SecretKeys.ApiKey(sourceId)) is not { } key) return (copyId!, false);
         var destination = SecretKeys.ApiKey(copyId);
         if (problems.Count == 0 && secrets.TryGet(destination, out var existing) && existing is null)

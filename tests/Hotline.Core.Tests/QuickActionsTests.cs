@@ -13,6 +13,42 @@ public sealed class QuickActionsTests : TempDirTest
         return actions;
     }
 
+    private IEnumerable<string> BackedUp(string name) =>
+        Directory.Exists(Path.Combine(_dir, "backups")) ? Directory.EnumerateFiles(Path.Combine(_dir, "backups"), name + ".md", SearchOption.AllDirectories) : [];
+
+    [Fact]
+    public void Delete_keeps_a_copy_in_a_backup_set_and_leaves_the_file_when_that_fails()
+    {
+        var actions = Ready();
+        File.WriteAllText(actions.PathFor("mine"), "my careful action");
+        Assert.True(actions.Delete("mine"));
+        Assert.False(File.Exists(actions.PathFor("mine")));
+        Assert.Equal("my careful action", File.ReadAllText(Assert.Single(BackedUp("mine"))));
+
+        File.WriteAllText(actions.PathFor("other"), "other action");
+        Directory.Delete(Path.Combine(_dir, "backups"), recursive: true);
+        File.WriteAllText(Path.Combine(_dir, "backups"), "not a folder");
+        Assert.Throws<IOException>(() => actions.Delete("other"));
+        Assert.True(File.Exists(actions.PathFor("other")));
+    }
+
+    [Fact]
+    public void Restore_defaults_backs_up_an_old_default_before_replacing_it_and_skips_it_when_it_cannot()
+    {
+        var actions = Ready();
+        var old = QuickActions.PreviousDefaults["translate"][0];
+        File.WriteAllText(actions.PathFor("translate"), old + "\n");
+        actions.RestoreDefaults();
+        Assert.Equal(old, File.ReadAllText(Assert.Single(BackedUp("translate"))).Trim());
+        Assert.NotEqual(old, File.ReadAllText(actions.PathFor("translate")).Trim());
+
+        File.WriteAllText(actions.PathFor("explain"), QuickActions.PreviousDefaults["explain"][0] + "\n");
+        Directory.Delete(Path.Combine(_dir, "backups"), recursive: true);
+        File.WriteAllText(Path.Combine(_dir, "backups"), "not a folder");
+        actions.RestoreDefaults();
+        Assert.Equal(QuickActions.PreviousDefaults["explain"][0], File.ReadAllText(actions.PathFor("explain")).Trim());
+    }
+
     [Fact]
     public void First_run_writes_the_defaults_once()
     {

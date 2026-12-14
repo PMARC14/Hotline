@@ -36,7 +36,7 @@ public sealed class FlashBackendTests : TempDirTest
         public readonly List<DelayedProcess> Started = [];
         public readonly TaskCompletionSource SecondStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public bool FailStart;
-        public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null)
+        public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null, bool background = false)
         {
             if (FailStart) throw new InvalidOperationException("start returned false");
             var p = new DelayedProcess();

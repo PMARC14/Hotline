@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Hotline.Windows\PasswordVaultSecretStore.cs" Link="PasswordVaultSecretStore.cs" />
+    <Compile Include="..\Hotline.Windows\PdfPageRenderer.cs" Link="PdfPageRenderer.cs" />
     <ProjectReference Include="..\Hotline.Core\Hotline.Core.csproj" />
   </ItemGroup>
 </Project>

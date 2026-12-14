@@ -182,6 +182,7 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
         bool OwnsTurn() => ReferenceEquals(_cts, cts);
         void Current(ChatEvent e) { if (OwnsTurn()) emit(e); }
         var reply = new StringBuilder();
+        var cutOff = false; // the backend flagged the answer as incomplete
         TokenUsage? usage = null;
         Usage.UsageReading? limits = null;
         IChatBackend? backend = null;
@@ -209,6 +210,7 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
             }
 
             _messages.Add(user);
+            PdfPagePlan.TrimRetained(_messages); // older page images past the chat's budget are let go before they are replayed
             FailedQuestion = null;
             // A different connection's turns aren't in the old CLI session: replay the whole chat on returning.
             // A record-only chat must keep resuming: its earlier turns live only in that CLI, but detour turns
@@ -227,6 +229,7 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
                 if (!OwnsTurn()) return;
                 if (d.Status is { } status)
                 {
+                    cutOff |= d.CutOff;
                     Current(new AssistantStatus(assistantId, status));
                     continue;
                 }
@@ -249,17 +252,19 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
                     }
                     continue;
                 }
-                if (d.ResetBefore) reply.Clear();
+                if (d.ResetBefore) { reply.Clear(); cutOff = false; }
+                cutOff |= d.CutOff;
                 reply.Append(d.Text);
                 Current(new AssistantDelta(assistantId, d.Text, d.ResetBefore));
             }
             if (OwnsTurn())
             {
-                KeepAnswer(conversationId, user, assistantId, backend, reply.ToString(), completed: true);
+                // A cut-off answer keeps its text for the transcript but is not a finished answer (no copy, no "ready" notice).
+                KeepAnswer(conversationId, user, assistantId, backend, reply.ToString(), completed: !cutOff);
                 if (usage is not null) LastUsage = new ContextMeter.Report(usage, backend.Id, _messages.Count, model);
                 UsageMeter?.OnAnswer(backend.Id, limits);
             }
-            Current(new AssistantCompleted(assistantId));
+            Current(cutOff ? new AssistantCancelled(assistantId) : new AssistantCompleted(assistantId));
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested && backend is not null)
         {
@@ -298,24 +303,7 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
             history.TryMeta(conversationId, _messages, _session, _sessionBackendId ?? backend.Id, added);
     }
 
-    private IReadOnlyList<ChatMessage> OutgoingConversation(BackendCapabilities capabilities)
-    {
-        bool Accepts(Attachment attachment) => attachment.Kind switch
-        {
-            AttachmentKind.Image => capabilities.Images,
-            AttachmentKind.Document => capabilities.Documents,
-            _ => capabilities.TextFiles,
-        };
-        if (capabilities.Images && capabilities.TextFiles && capabilities.Documents) return _messages.ToArray();
-
-        return _messages.Select(message =>
-        {
-            if (message.Attachments.All(Accepts)) return message;
-            var attachments = message.Attachments.Where(Accepts).ToArray();
-            var text = message.Text.Length == 0 && attachments.Length == 0 ? "[attachment omitted]" : message.Text;
-            return message with { Text = text, Attachments = attachments };
-        }).ToArray();
-    }
+    private IReadOnlyList<ChatMessage> OutgoingConversation(BackendCapabilities capabilities) => PdfPagePlan.Outgoing(_messages, capabilities);
 
     private void Fail(ChatMessage user)
     {

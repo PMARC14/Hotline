@@ -1111,6 +1111,23 @@ public sealed class SettingsPackageTests : TempDirTest
     }
 
     [Theory]
+    [InlineData("https://gateway.example/Team", "https://gateway.example/team", true)]
+    [InlineData("https://gateway.example/v1?tenant=A", "https://gateway.example/v1?tenant=a", true)]
+    [InlineData("https://GATEWAY.example/Team", "https://gateway.example/Team/", false)]
+    [InlineData("HTTPS://gateway.example/Team", "https://gateway.example/Team", false)]
+    public void PrepareImport_EndpointPathCaseChange_RequiresConfirmation(string existing, string incoming, bool review)
+    {
+        const string path = "connections/api.json";
+        Put(Target, path, $$"""{"version":1,"type":"openAiCompatible","endpoint":"{{existing}}"}""");
+        using var zip = Zip([E(path, $$"""{"version":1,"type":"openAiCompatible","endpoint":"{{incoming}}"}""")]);
+
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections], _secrets);
+
+        Assert.Equal(review, plan.RequiresExecutionConfirmation);
+        if (review) Assert.Contains(path, plan.ExecutionReview, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("{broken")]
     public void Import_SavedApiKeyWithNoReadablePreviousEndpoint_RequiresConfirmation(string? previous)
@@ -1137,6 +1154,28 @@ public sealed class SettingsPackageTests : TempDirTest
         Assert.Null(SettingsPackage.Import(plan, Backups, executionConfirmed: true, Now).Error);
         Assert.Equal(incoming, File.ReadAllText(target));
         Assert.Equal("previous-api-key", secrets.Get(SecretKeys.ApiKey("api")));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("\"https://private.example/v1\"")]
+    public void Import_SavedApiKeyWithWrongTypeExistingEndpoint_RequiresConfirmation(string? incomingEndpoint)
+    {
+        // The existing file's endpoint is a number: it reads as "no endpoint", but its key was saved for a private address.
+        const string path = "connections/api.json";
+        Put(Target, path, """{"version":1,"type":"openAiCompatible","endpoint":42}""");
+        var incoming = "{\"version\":1,\"type\":\"openAiCompatible\""
+                       + (incomingEndpoint is null ? "" : ",\"endpoint\":" + incomingEndpoint) + "}";
+        var secrets = new InMemorySecretStore();
+        secrets.Set(SecretKeys.ApiKey("api"), "previous-api-key");
+        using var zip = Zip([E(path, incoming)]);
+
+        var plan = SettingsPackage.PrepareImport(Target, zip, [SettingsCategory.Connections], secrets);
+
+        Assert.True(plan.RequiresExecutionConfirmation);
+        Assert.Contains(path, plan.ExecutionReview, StringComparison.Ordinal);
+        Assert.Contains("previous endpoint unknown", plan.ExecutionReview, StringComparison.Ordinal);
+        Assert.NotNull(SettingsPackage.Import(plan, Backups, executionConfirmed: false, Now).Error);
     }
 
     [Fact]

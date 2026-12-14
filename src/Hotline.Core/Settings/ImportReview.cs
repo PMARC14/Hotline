@@ -207,10 +207,14 @@ internal static class ImportReview
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
-        if (current is not null)
+        // An endpoint of the wrong type reads as "none" (the public default) but its key was saved for an unknown address.
+        if (current is { EndpointHasWrongType: false })
         {
             static string Where(ConnectionProfile p) => $"{p.Type} {(p.Endpoint ?? "").Trim().TrimEnd('/')}".Trim();
-            return string.Equals(Where(current), Where(incoming), StringComparison.OrdinalIgnoreCase) ? null
+            // Scheme and host ignore case (Uri lowercases them); path and query are compared exactly: /Team and /team may differ.
+            static string Key(ConnectionProfile p) => (p.Endpoint ?? "").Trim().TrimEnd('/') is var e
+                && Uri.TryCreate(e, UriKind.Absolute, out var uri) ? $"{p.Type} {uri.AbsoluteUri.TrimEnd('/')}" : Where(p);
+            return string.Equals(Key(current), Key(incoming), StringComparison.Ordinal) ? null
                 : $"{path} ({incoming.Id})\n  endpoint: {Where(current)} -> {Where(incoming)}\n  the API key saved for this connection is sent to the new address";
         }
 

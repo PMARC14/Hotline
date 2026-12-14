@@ -17,6 +17,7 @@ From 1.0, a file written by any 1.x release loads in every later 1.x release wit
 | Unknown keys | Survive every save in place at every JSON level. Removed legacy fields remain untouched as unknown keys. |
 | Loading | Never writes to disk. Missing keys and `null` use embedded defaults (`Defaults/<family>.json`) in memory. |
 | Saving | Updates only keys whose values changed and preserves key order. Unchanged saves keep exact bytes; edited saves drop comments. |
+| Failed saves | A change Hotline couldn't save stays in effect and is saved with the next change. Hand edits made meanwhile apply live and are kept; where both changed one value, Hotline's change wins, except that a hand edit taking away a permission (`approveAllTools` off, `tools` to `chatOnly`, a stricter `tools.approvals` rule, `chat.memoryTool`, or a plugin taken out of `plugins.enabled`) applies at once, and a connection it changes restarts. The same holds for a change made while `settings.json` couldn't be read (such as **Always allow** for `remember`), which waits for the file. Importing a backup of `settings.json` or connections discards changes still waiting. |
 | `$schema` | Never written by Hotline; a hand-added `$schema` survives as an unknown key. |
 | Pixels | Every pixel setting is in scaled pixels (DIPs). Percentages use the monitor's work area. |
 
@@ -179,6 +180,17 @@ Settings › AI connections › **Add connection** offers **LM Studio** (`http:/
 - In LM Studio, download a model and choose **Developer › Start server**. For llama.cpp, run `llama-server -m model.gguf -c 16384` with your GGUF model file.
 - The first-run chooser checks the preset URLs and any `chat.localServers` URLs with up to four simultaneous probes and one 500 ms deadline. Refreshing or closing the chooser cancels the previous scan. For example, use `"localServers": ["http://localhost:9000/v1", "http://[::1]:9001/v1"]`. A bare origin in this list gets `/v1` appended. The chooser reuses a connection only when its API base matches, including the path.
 - Discovery accepts `127.0.0.1`, `localhost`, and `[::1]`. Hotline logs a count of skipped URLs, including other hosts, invalid URLs, and port `11434`. For these loopback connections, discovery, model listing, and chat connect directly to loopback with proxies and redirects disabled.
+- PDFs: a local server can't read them, so Hotline renders the first 10 pages with Windows' built-in PDF renderer (about 150 DPI,
+  fit within `chat.maxImagePixels`, named `<pdf> p1.png` and so on) and sends them like screenshots: as images to a model with
+  `images` on, as OCR text to a text-only model when `chat.ocr` is `auto` or `always`. With `chat.ocr` off, a text-only model
+  refuses the PDF. A longer PDF sends its first 10 pages with a notice; an encrypted or damaged one is refused as unreadable. The
+  chat and history keep the PDF; edits and retries render it again for the connection in use. `hotline ask` sends page images
+  only (it has no OCR).
+- PDF page limits: a page renders at no more than 16 megapixels whatever the display scale. One message's page images total at
+  most 20 MB, all its PDFs together; past that the remaining pages are left out with the same notice (a PDF with no room left is
+  refused). Images read only for OCR text don't count. The chat keeps at most 40 MB of page images for follow-ups; older ones are
+  let go (their OCR text stays), so those messages aren't resent with images and can't be regenerated on a connection that
+  needs them. Regenerate refuses, keeping the answer, when any page has nothing the current connection takes.
 - When `contextWindow` is omitted, the context meter can read the window from llama.cpp `/props` or LM Studio `/api/v0/models` on loopback. The request keeps any configured service prefix. An API base of `/private/v1` uses `/private/props` or `/private/api/v0/models`. Hotline prefers the loaded model's context in LM Studio, caches successful readings per connection, and checks again when the model or endpoint changes. A failed lookup leaves chat available.
 
 ## Chats with a CLI (agy, Claude Code, Codex)
@@ -309,7 +321,7 @@ Exports ticked categories (`settings.json`, `toolbar.json` + `icons\*.png`, `mcp
 
 Import validates filenames and content, leaves newer files untouched, creates one `import` [backup](#backups) folder before replacing files, and requires confirmation whenever executable config (MCP commands/`env`/`approvals`, CLI/tool-enabled connections, `args`/`extraArgs`/`cliPath`, or `Continue in` `app` commands) is included—masking `env` values and listing `allow` rules first.
 Import skips connection files with an `id` field in the body.
-Import also asks for confirmation when a connection changes endpoint or when it can reuse a saved API key whose previous endpoint is unknown. The review shows the destination.
+Import also asks for confirmation when a connection changes endpoint or when it can reuse a saved API key whose previous endpoint is unknown (missing, unreadable, or not text). The review shows the destination.
 
 ## Support bundle (Settings > Advanced)
 

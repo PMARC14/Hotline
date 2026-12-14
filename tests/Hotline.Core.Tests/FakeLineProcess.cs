@@ -49,10 +49,12 @@ public sealed class FakeLineProcessFactory : ILineProcessFactory
 {
     public List<(string Exe, IReadOnlyList<string> Args, string Cwd, FakeLineProcess Process)> Started { get; } = [];
     public List<IReadOnlyDictionary<string, string>?> Environments { get; } = [];
+    public List<bool> Backgrounds { get; } = [];
     public Func<FakeLineProcess>? Create { get; set; }
 
-    public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null)
+    public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null, bool background = false)
     {
+        Backgrounds.Add(background);
         var p = Create?.Invoke() ?? new FakeLineProcess();
         Started.Add((exe, args, workingDirectory, p));
         Environments.Add(environment);

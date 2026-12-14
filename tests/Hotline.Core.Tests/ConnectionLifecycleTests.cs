@@ -49,8 +49,36 @@ public sealed class ConnectionLifecycleTests : TempDirTest
         _secrets.Set(SecretKeys.ApiKey("work"), "sk-1");
         _secrets.Set(SecretKeys.ApiKey("work-2"), "sk-2");
         var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work", _dir);
-        Assert.Equal("work-2", copy);
-        Assert.Equal("sk-2", _secrets.Get(SecretKeys.ApiKey(copy)));
+        Assert.Equal("work-3", copy); // work-2's Locker entry belongs to someone else
+        Assert.Equal("sk-2", _secrets.Get(SecretKeys.ApiKey("work-2")));
+        Assert.Equal("sk-1", _secrets.Get(SecretKeys.ApiKey(copy)));
+    }
+
+    [Fact]
+    public void A_copy_of_a_keyless_connection_never_inherits_a_stale_key()
+    {
+        _secrets.Set(SecretKeys.ApiKey("work-2"), "stale"); // work-2.json was deleted by hand; its key stayed
+        var copy = ConnectionLifecycle.Duplicate(Update, _secrets, "work", _dir);
+        Assert.NotEqual("work-2", copy);
+        Assert.Null(_secrets.Get(SecretKeys.ApiKey(copy)));
+        Assert.Equal("stale", _secrets.Get(SecretKeys.ApiKey("work-2")));
+    }
+
+    [Fact]
+    public void A_connection_with_a_wrong_type_endpoint_is_not_duplicated()
+    {
+        var store = new SettingsStore(_dir);
+        Directory.CreateDirectory(store.ConnectionsDirectory);
+        File.WriteAllText(store.FilePath, """{"version":1}""");
+        File.WriteAllText(store.ConnectionPath("private"), """{"version":1,"type":"openAiCompatible","name":"Private","endpoint":42}""");
+        var settings = store.Load();
+        Assert.True(Assert.Single(settings.Chat.Connections).EndpointHasWrongType);
+        _secrets.Set(SecretKeys.ApiKey("private"), "sk-private");
+
+        Assert.Throws<InvalidOperationException>(() => ConnectionLifecycle.Duplicate(change => { change(settings); return []; }, _secrets, "private", _dir));
+
+        Assert.Single(settings.Chat.Connections);
+        Assert.Null(_secrets.Get(SecretKeys.ApiKey("private-2")));
     }
 
     [Fact]

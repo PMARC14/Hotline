@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Standardprompt</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Neuer Prompt</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Prompt-Ordner öffnen</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Prompt „{0}“ löschen? Eine Kopie bleibt im Ordner „backups“ erhalten.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Verbindung hinzufügen</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Duplizieren</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Entfernen</value></data>
@@ -457,6 +458,7 @@ Verweigern:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Markierter Text aus {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Du kannst bis zu {0} Dateien anhängen.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Text in {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Die ersten {0} von {1} Seiten von {2} wurden gesendet.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} kann keine Bilder lesen.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} kann keine Dateien lesen.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} kann keine PDF-Dateien lesen.</value></data>
@@ -465,6 +467,7 @@ Verweigern:
   <data name="Chat_Editing" xml:space="preserve"><value>Nachricht wird bearbeitet: Beim Senden wird sie samt allem danach ersetzt.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline hat {0} nicht behalten: Hänge die Datei erneut an, falls die Antwort sie braucht.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Sende oder leere zuerst das Nachrichtenfeld und bearbeite dann.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Diese Bearbeitung hat nicht gesendete Änderungen. Sende oder verwirf sie zuerst.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Diese Nachricht gehört nicht zum Chat (ihre Antwort ist fehlgeschlagen): Nutze Wiederholen oder sende sie erneut.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Diese Nachricht konnte nicht ersetzt werden: Der Chat hat sich inzwischen geändert.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Das Backend „{0}“ ist noch nicht verfügbar.</value></data>
@@ -839,7 +842,7 @@ Wähle den laufenden Server auf der Startkarte. Du kannst auch unter Einstellung
 Die Kontextanzeige kann die Fenstergröße vom lokalen Server abfragen. Trage contextWindow in die Verbindungsdatei ein, um die Größe selbst festzulegen.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Bildschirme, Dateien und markierter Text</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Über die +-Schaltfläche können Sie Dateien, das aktive Fenster, den gesamten Bildschirm oder einen ausgewählten Bereich anfügen. Sie können Bilder und Dateien auch einfügen oder hineinziehen.
-Text, den Sie in der vorherigen App markiert hatten, wird automatisch übernommen. Modelle, die keine Bilder verarbeiten können, erhalten stattdessen den Text aus dem Screenshot.</value></data>
+Text, den Sie in der vorherigen App markiert hatten, wird automatisch übernommen. Modelle, die keine Bilder verarbeiten können, erhalten stattdessen den Text aus dem Screenshot. Modelle, die keine PDFs lesen können, bekommen bis zu 10 Seiten als Bilder oder deren Text.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Sprache</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Legen Sie für langes Drücken die Spracheingabe fest (Einstellungen › Allgemein), halten Sie die Taste gedrückt und sprechen Sie; lassen Sie los, um zu beenden. Einstellungen › Chat und Verlauf legt fest, ob die Nachricht sofort gesendet wird.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Schnellaktionen und Prompts</value></data>

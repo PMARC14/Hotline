@@ -314,6 +314,26 @@ public sealed class ChatControllerTests : TempDirTest
         Assert.Equal(!cancelled, restored.Completed);
     }
 
+    [Fact]
+    public async Task Cut_off_answer_keeps_its_text_but_is_not_completed()
+    {
+        var history = new HistoryStore(Path.Combine(_dir, "history"), new ManualTimeProvider());
+        var c = New(new FakeBackend(new ChatDelta("half"), ChatDelta.CutOffNote("cut off")), history);
+        var id = c.ConversationId;
+        await c.SendAsync("question", []);
+
+        Assert.DoesNotContain(_events, e => e is AssistantCompleted);
+        Assert.Contains(_events, e => e is AssistantCancelled);
+        var kept = c.Messages.Last();
+        Assert.Equal("half", kept.Text);
+        Assert.False(kept.Completed);
+        Assert.False(c.IsBusy);
+
+        c.NewChat();
+        Assert.True(await c.ResumeAsync(id));
+        Assert.False(Assert.Single(_events.OfType<ConversationResumed>()).Messages.Last().Completed);
+    }
+
     [Theory]
     [InlineData("old answer", true)]
     [InlineData("", false)]

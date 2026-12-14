@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>डिफ़ॉल्ट प्रॉम्प्ट</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>नया प्रॉम्प्ट</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>प्रॉम्प्ट फ़ोल्डर खोलें</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>प्रॉम्प्ट "{0}" हटाएँ? एक प्रति बैकअप फ़ोल्डर में रखी जाती है।</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>कनेक्शन जोड़ें</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>डुप्लिकेट बनाएँ</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>निकालें</value></data>
@@ -457,6 +458,7 @@
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>{0} से चयनित टेक्स्ट</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>आप अधिकतम {0} फ़ाइलें संलग्न कर सकते हैं।</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} में टेक्स्ट</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>{2} के {1} में से पहले {0} पेज भेजे गए।</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} चित्र नहीं पढ़ सकता।</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} फ़ाइलें नहीं पढ़ सकता।</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} PDF फ़ाइलें नहीं पढ़ सकता।</value></data>
@@ -465,6 +467,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>आपका संदेश संपादित हो रहा है: भेजने पर यह और इसके बाद की हर चीज़ बदल जाएगी।</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline ने {0} को नहीं रखा: यदि उत्तर को इसकी आवश्यकता हो, तो इसे फिर से संलग्न करें।</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>पहले संदेश बॉक्स को भेजें या साफ़ करें, फिर संपादित करें।</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>इस संपादन में बिना भेजे बदलाव हैं। पहले इसे भेजें या रद्द करें।</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>वह संदेश चैट का हिस्सा नहीं है (उसका उत्तर विफल रहा): «फिर से प्रयास करें» का उपयोग करें, या उसे फिर से भेजें।</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>उस संदेश को बदला नहीं जा सका: इस बीच चैट बदल गई।</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>'{0}' बैकएंड अभी उपलब्ध नहीं है।</value></data>
@@ -839,7 +842,7 @@
 संदर्भ मीटर स्थानीय सर्वर से संदर्भ विंडो का आकार जान सकता है। आकार खुद तय करने के लिए कनेक्शन फ़ाइल में contextWindow सेट करें।</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>स्क्रीन, फ़ाइलें और चयनित टेक्स्ट</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ बटन फ़ाइलें, वह विंडो जिसमें आप काम कर रहे थे, पूरी स्क्रीन या आपके द्वारा खींचा गया क्षेत्र संलग्न करता है। आप छवियों और फ़ाइलों को पेस्ट या ड्रॉप भी कर सकते हैं।
-आप जिस ऐप से आए थे, उसमें चुना गया टेक्स्ट अपने आप यहाँ आ जाता है। जो मॉडल छवियां नहीं देख सकते, उन्हें इसके बजाय स्क्रीनशॉट का टेक्स्ट मिलता है।</value></data>
+आप जिस ऐप से आए थे, उसमें चुना गया टेक्स्ट अपने आप यहाँ आ जाता है। जो मॉडल छवियां नहीं देख सकते, उन्हें इसके बजाय स्क्रीनशॉट का टेक्स्ट मिलता है। जो मॉडल PDF नहीं पढ़ सकते, उन्हें अधिकतम 10 पेज इमेज के रूप में या उनका टेक्स्ट मिलता है।</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>वॉइस</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>लंबे समय तक दबाने को वॉइस इनपुट पर सेट करें (सेटिंग्स › सामान्य), कुंजी दबाए रखें और बोलें; रोकने के लिए छोड़ दें। सेटिंग्स › चैट और इतिहास तय करता है कि इसे तुरंत भेजा जाए या नहीं।</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>त्वरित क्रियाएँ और प्रॉम्प्ट</value></data>

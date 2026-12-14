@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Hotline.Core.Chat;
 using Hotline.Core.Settings;
+using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Backends;
 
@@ -102,7 +103,7 @@ public static partial class CliTranscripts
             if (text.Length == 0 && role == ChatRole.User && raw.Trim().Length > 0) text = "[attachment]";
             if (text.Length == 0) return;
             IReadOnlyList<HistoryStore.AttachmentInfo> files = [];
-            if (role == ChatRole.User) (text, files) = SplitAttached(text);
+            if (role == ChatRole.User) (text, files) = RestorePdfs(SplitAttached(text));
             var continuing = role == ChatRole.Assistant && _answer.Length > 0;
             _textChars += text.Length + (continuing ? 2 : 0);
             if (_textChars > MaxTextChars || (!continuing && _entries.Count >= MaxMessages))
@@ -175,6 +176,42 @@ public static partial class CliTranscripts
             lines.RemoveAt(lines.Count - 1);
         }
         return files.Count == 0 ? (text, []) : (string.Join("\n", lines).Trim(), files);
+    }
+
+    /// <summary>
+    /// A PDF Hotline sent as pages (to a connection that can't read PDFs) comes back as the PDF: the line naming it is
+    /// dropped, and its page images and page text become one PDF file again, as the chat showed it.
+    /// </summary>
+    private static (string Text, IReadOnlyList<HistoryStore.AttachmentInfo> Files) RestorePdfs((string Text, IReadOnlyList<HistoryStore.AttachmentInfo> Files) message)
+    {
+        var lines = message.Text.Split('\n').ToList();
+        if (!lines.Any(l => PdfPagePlan.TryReadPageLine(l, out _, out _, out _, out _))) return message;
+        var files = message.Files.ToList();
+        var kept = new List<string>();
+        foreach (var line in lines)
+        {
+            if (!PdfPagePlan.TryReadPageLine(line, out var pdf, out var pages, out var images, out var text)) { kept.Add(line); continue; }
+            var at = -1;
+            void Take(int index)
+            {
+                if (index < 0) return;
+                at = at < 0 ? index : Math.Min(at, index);
+                files[index] = null!; // removed below; indexes stay put meanwhile
+            }
+            for (var i = 0; images && i < pages; i++)
+                Take(files.FindIndex(f => f is { Kind: AttachmentKind.Image, Name: "image" }));
+            var stem = Path.GetFileNameWithoutExtension(pdf) is { Length: > 0 } s ? s : pdf;
+            for (var i = 1; text && i <= Math.Min(pages, PdfPagePlan.MaxPages); i++)
+            {
+                var name = L.F(Strings.Attach_TextIn, $"{stem} p{i}.png");
+                Take(files.FindIndex(f => f is { Kind: AttachmentKind.Text } && f.Name == name));
+            }
+            var restored = new HistoryStore.AttachmentInfo(pdf, AttachmentKind.Document, "application/pdf");
+            if (at < 0) files.Add(restored);
+            else files[at] = restored;
+            files.RemoveAll(f => f is null);
+        }
+        return (string.Join("\n", kept).Trim(), files);
     }
 
     /// <summary>The earlier turns Hotline replayed at the start of a fresh CLI session (Claude Code and Codex, or agy's wording).</summary>

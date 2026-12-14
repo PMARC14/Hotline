@@ -11,6 +11,9 @@ public enum AttachmentKind { Image, Text, Document }
 public sealed record Attachment(string Id, string Name, AttachmentKind Kind, string MimeType, byte[] Data)
 {
     public string? OcrSourceImageId { get; init; }
+    /// <summary>A PDF's pages for a connection that can't read PDFs: page images and/or their OCR text, made when it is sent
+    /// (<see cref="PdfPagePlan"/>). Only the outgoing request uses them; the chat shows and history keeps the PDF alone.</summary>
+    public IReadOnlyList<Attachment>? Pages { get; init; }
     public string AsText() => Encoding.UTF8.GetString(Data);
 }
 

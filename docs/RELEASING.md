@@ -35,7 +35,7 @@ Windows only lists packaged apps in the Copilot key picker, so Hotline ships as 
 
 Store updates are built in GitHub Actions and uploaded to Partner Center by hand (Store ID `9PMW5CR6G3BC`).
 
-1. **Build the bundle:** run **Actions › Store › Run workflow** (`.github/workflows/store.yml`) with a three-part version (e.g. `0.7.0` → Store package `0.7.0.0`) and **Submit** off, or push a `vX.Y.Z` tag. Download the `hotline-store-<version>.0` artifact (`HotlineAI_<version>.0_Store.msixbundle`).
+1. **Build the bundle:** run **Actions › Store › Run workflow** (`.github/workflows/store.yml`) with a three-part version of an existing release tag (e.g. `0.7.0` packages tag `v0.7.0` → Store package `0.7.0.0`; the run fails if the tag is missing) and **Submit** off, or push a `vX.Y.Z` tag. Download the `hotline-store-<version>.0` artifact (`HotlineAI_<version>.0_Store.msixbundle`).
    - Local equivalent (unsigned; the Store signs it):
      ```bash
      scripts/build-msix.sh --store --arch all --version 0.7.0.0 \

@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>既定のプロンプト</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>新しいプロンプト</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>プロンプト フォルダーを開く</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>プロンプト「{0}」を削除しますか? コピーはバックアップフォルダーに残ります。</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>接続を追加</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>複製</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>削除</value></data>
@@ -457,6 +458,7 @@
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>{0} で選択したテキスト</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>添付できるファイルは {0} 個までです。</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} 内のテキスト</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>{2} の全 {1} ページのうち最初の {0} ページを送信しました。</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} は画像を読めません。</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} はファイルを読めません。</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} は PDF ファイルを読めません。</value></data>
@@ -465,6 +467,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>メッセージを編集中: 送信すると、そのメッセージとそれ以降がすべて置き換わります。</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline は {0} を保持していません。回答に必要な場合はもう一度添付してください。</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>先にメッセージ ボックスを送信するか空にしてから編集してください。</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>この編集には未送信の変更があります。先に送信するか取り消してください。</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>そのメッセージはチャットに含まれていません (回答に失敗しました)。「再試行」を使うか、もう一度送信してください。</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>そのメッセージを置き換えられませんでした: チャットが途中で変更されました。</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>バックエンド「{0}」はまだ利用できません。</value></data>
@@ -839,7 +842,7 @@
 コンテキストメーターはローカルサーバーからウィンドウサイズを取得できます。サイズを手動で指定するには、接続ファイルに contextWindow を設定します。</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>画面、ファイル、選択したテキスト</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ ボタンでファイル、直前に開いていたウィンドウ、画面全体、またはドラッグした領域を添付できます。画像やファイルを貼り付けたりドラッグ&amp;ドロップしたりすることも可能です。
-元のアプリで選択していたテキストは自動的に引き継がれます。画像を認識できないモデルには、代わりにスクリーンショット内のテキストが渡されます。</value></data>
+元のアプリで選択していたテキストは自動的に引き継がれます。画像を認識できないモデルには、代わりにスクリーンショット内のテキストが渡されます。PDF を読めないモデルには、最大 10 ページが画像またはそのテキストとして送られます。</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>音声</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>長押しを音声入力に設定し (設定 › 全般)、キーを押しながら話します。離すと停止します。設定 › チャットと履歴 で、すぐに送信するかどうかを指定できます。</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>クイック アクションとプロンプト</value></data>

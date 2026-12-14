@@ -5,7 +5,7 @@ using Hotline.Core.Chat;
 namespace Hotline.Core.Backends;
 
 /// <summary>
-/// Attachments a CLI reads from disk (agy's images and PDFs, Codex's PDFs): saved under safe, unique names in a folder the
+/// Attachments a CLI reads from disk (agy's images and PDFs): saved under safe, unique names in a folder the
 /// caller owns and cleans up, and named in the prompt.
 /// </summary>
 public static partial class AttachmentFiles
@@ -14,8 +14,15 @@ public static partial class AttachmentFiles
     public const string DocumentsHeader = "Attached PDF files (saved on this PC; open them with your file tools):";
 
     /// <summary>Writes each attachment into <paramref name="dir"/> (created) and returns the full paths, in order.</summary>
-    public static IReadOnlyList<string> Save(string dir, IReadOnlyList<Attachment> attachments)
+    public static IReadOnlyList<string> Save(string dir, IReadOnlyList<Attachment> attachments) => Save(dir, attachments, null);
+
+    /// <summary>Most names tried for one attachment before giving up.</summary>
+    internal const int MaxNameAttempts = 1000;
+
+    /// <param name="create">Creates a new file or fails with an IOException if it exists (tests replace it).</param>
+    internal static IReadOnlyList<string> Save(string dir, IReadOnlyList<Attachment> attachments, Func<string, Stream>? create)
     {
+        create ??= p => new FileStream(p, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         if (attachments.Count == 0) return [];
         Directory.CreateDirectory(dir);
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -28,17 +35,28 @@ public static partial class AttachmentFiles
             if (ext.Length > 16) ext = ext[..16]; // a pathological extension still leaves room for a stem
             for (var i = 1; ; i++)
             {
+                if (i > MaxNameAttempts) throw new IOException($"No free file name for {name} in the attachments folder.");
                 var unique = Fit(stem, i == 1 ? "" : $"-{i}", ext);
                 if (!used.Add(unique)) continue;
                 var path = Path.Combine(dir, unique);
+                Stream stream;
                 try
                 {
                     // CreateNew: never overwrite a file that is already there (an NTFS 8.3 short-name alias can collide
-                    // with a different long name); a taken name moves on to the next suffix.
-                    using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-                    stream.Write(attachment.Data);
+                    // with a different long name); a taken name moves on to the next suffix. Only creation counts as a
+                    // collision: a failed write (disk full, quota) must surface, not look like a taken name.
+                    stream = create(path);
                 }
                 catch (IOException) when (File.Exists(path)) { continue; }
+                try
+                {
+                    using (stream) stream.Write(attachment.Data);
+                }
+                catch
+                {
+                    try { File.Delete(path); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                    throw;
+                }
                 paths.Add(path);
                 break;
             }
@@ -62,18 +80,54 @@ public static partial class AttachmentFiles
 
     /// <summary>Deletes the sub-folders of <paramref name="dir"/> last written before now minus <paramref name="olderThan"/>;
     /// returns how many went. A folder still open stays for the next prune.</summary>
-    public static int PruneFolders(string dir, TimeSpan olderThan, DateTime nowUtc)
+    public static int PruneFolders(string dir, TimeSpan olderThan, DateTime nowUtc) =>
+        PruneFolders(dir, olderThan, nowUtc, Directory.EnumerateDirectories, Directory.GetLastWriteTimeUtc);
+
+    /// <summary>Pruning is housekeeping: a folder that can't be listed, dated or deleted (access denied, in use) stays.</summary>
+    internal static int PruneFolders(string dir, TimeSpan olderThan, DateTime nowUtc,
+        Func<string, IEnumerable<string>> enumerate, Func<string, DateTime> lastWrite)
     {
-        if (!Directory.Exists(dir)) return 0;
         var cutoff = nowUtc - olderThan;
         var removed = 0;
-        foreach (var sub in Directory.EnumerateDirectories(dir))
+        try
         {
-            if (Directory.GetLastWriteTimeUtc(sub) >= cutoff) continue;
-            try { Directory.Delete(sub, recursive: true); }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
-            removed++;
+            if (!Directory.Exists(dir)) return 0;
+            foreach (var sub in enumerate(dir).ToList())
+            {
+                try
+                {
+                    if (lastWrite(sub) >= cutoff) continue;
+                    Directory.Delete(sub, recursive: true);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+                removed++;
+            }
         }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return removed;
+    }
+
+    /// <summary>Deletes the files directly in <paramref name="dir"/> last written before now minus <paramref name="olderThan"/>
+    /// (image copies a crashed turn left behind); returns how many went. A locked file stays for the next prune.</summary>
+    public static int PruneFiles(string dir, TimeSpan olderThan, DateTime nowUtc)
+    {
+        var cutoff = nowUtc - olderThan;
+        var removed = 0;
+        try
+        {
+            if (!Directory.Exists(dir)) return 0;
+            foreach (var file in Directory.EnumerateFiles(dir).ToList())
+            {
+                try
+                {
+                    if (File.GetLastWriteTimeUtc(file) >= cutoff) continue;
+                    File.Delete(file);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+                removed++;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         return removed;
     }
 

@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Prompt par défaut</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Nouveau prompt</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Ouvrir le dossier des prompts</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Supprimer le prompt « {0} » ? Une copie est conservée dans le dossier des sauvegardes.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Ajouter une connexion</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Dupliquer</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Retirer</value></data>
@@ -457,6 +458,7 @@ Refuser :
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Texte sélectionné dans {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Vous pouvez joindre jusqu'à {0} fichiers.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Texte dans {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Les {0} premières pages sur {1} de {2} ont été envoyées.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} ne peut pas lire les images.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} ne peut pas lire les fichiers.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} ne peut pas lire les fichiers PDF.</value></data>
@@ -465,6 +467,7 @@ Refuser :
   <data name="Chat_Editing" xml:space="preserve"><value>Modification de votre message : l'envoi le remplace ainsi que tout ce qui suit.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline n'a pas conservé {0} : joignez-le à nouveau si la réponse en a besoin.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Envoyez ou videz d'abord la zone de message, puis modifiez.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Cette modification contient des changements non envoyés. Envoyez-la ou annulez-la d'abord.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Ce message ne fait pas partie de la conversation (sa réponse a échoué) : utilisez Réessayer ou renvoyez-le.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Impossible de remplacer ce message : la conversation a changé entre-temps.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Le backend « {0} » n'est pas encore disponible.</value></data>
@@ -839,7 +842,7 @@ Choisissez le serveur démarré sur la carte de démarrage, ou sélectionnez LM 
 La jauge de contexte peut lire la taille de la fenêtre auprès du serveur local. Pour fixer cette taille vous-même, renseignez contextWindow dans le fichier de connexion.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Écrans, fichiers et texte sélectionné</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Le bouton + joint des fichiers, la fenêtre active, l'écran entier ou une zone délimitée par glissement. Vous pouvez aussi coller ou glisser-déposer des images et des fichiers.
-Le texte que vous aviez sélectionné dans l'application d'origine est inclus automatiquement. Les modèles qui ne gèrent pas les images reçoivent à la place le texte présent dans la capture d'écran.</value></data>
+Le texte que vous aviez sélectionné dans l'application d'origine est inclus automatiquement. Les modèles qui ne gèrent pas les images reçoivent à la place le texte présent dans la capture d'écran. Les modèles qui ne lisent pas les PDF reçoivent jusqu'à 10 pages sous forme d'images, ou leur texte.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Voix</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Attribuez l'appui long à Saisie vocale (Paramètres › Général), maintenez la touche enfoncée et parlez ; relâchez pour arrêter. Paramètres › Conversation et historique détermine si l'envoi se fait immédiatement.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Actions rapides et prompts</value></data>

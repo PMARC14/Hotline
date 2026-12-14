@@ -150,6 +150,7 @@ public static partial class SupportBundle
         log = McpRecord().Replace(log, "${head}mcp [server output]");
         log = ContinuedIn().Replace(log, "${head}continued in [target]");
         log = AgyStarted().Replace(log, "${head}agy started: [command line]");
+        log = CliErrorText().Replace(log, "${head}${what}: [CLI output removed]");
         log = OcrDone().Replace(log, "${head}OCR: ${n} chars from [file] (${how} the image)");
         return OcrFailed().Replace(log, "${head}OCR of [file] failed");
     }
@@ -166,6 +167,11 @@ public static partial class SupportBundle
 
     [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )continued in [^\r\n]*" + RecordContinuations, RegexOptions.Multiline)]
     private static partial Regex ContinuedIn();
+
+    // Older logs kept a CLI's raw error text after these; current ones keep a category and a length only.
+    [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )(?<what>\w+ turn failed|codex resume failed, starting a new session): (?!\w+ \(\d+ chars of (?:provider|CLI) output not logged\))[^\r\n]*" + RecordContinuations,
+        RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex CliErrorText();
 
     [GeneratedRegex(@"^(?<head>\S+ [A-Z]+ )agy started: [^\r\n]*", RegexOptions.Multiline)]
     private static partial Regex AgyStarted();

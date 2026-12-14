@@ -45,9 +45,12 @@ internal sealed class BackendLifetime(BackendCache backends, Func<bool> isBusy, 
     {
         string[] ids;
         lock (_pendingInvalidations) { ids = [.. _pendingInvalidations]; _pendingInvalidations.Clear(); }
-        foreach (var id in ids)
+        // Start every invalidation before awaiting any: each takes its backend out of the cache at once, so a send right
+        // after the answer can't reuse a process launched with permissions since revoked while another one shuts down.
+        var stopping = ids.Select(id => (id, task: backends.InvalidateAsync(id).AsTask())).ToList();
+        foreach (var (id, task) in stopping)
         {
-            try { await backends.InvalidateAsync(id); }
+            try { await task; }
             catch (Exception ex) { log.Error($"restarting backend {id} failed", ex); }
         }
     }

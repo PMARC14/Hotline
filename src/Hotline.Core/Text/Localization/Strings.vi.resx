@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Lời nhắc mặc định</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Lời nhắc mới</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Mở thư mục lời nhắc</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Xóa prompt "{0}"? Một bản sao được giữ trong thư mục sao lưu.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Thêm kết nối</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Nhân bản</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Gỡ bỏ</value></data>
@@ -457,6 +458,7 @@ Từ chối:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Văn bản đã chọn từ {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Bạn có thể đính kèm tối đa {0} tệp.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Văn bản trong {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Đã gửi {0} trang đầu trong số {1} trang của {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} không đọc được ảnh.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} không đọc được tệp.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} không đọc được tệp PDF.</value></data>
@@ -465,6 +467,7 @@ Từ chối:
   <data name="Chat_Editing" xml:space="preserve"><value>Đang sửa tin nhắn của bạn: gửi đi sẽ thay thế tin nhắn đó và mọi thứ sau nó.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline không giữ lại {0}: hãy đính kèm lại nếu câu trả lời cần đến.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Hãy gửi hoặc xóa nội dung trong hộp tin nhắn trước, rồi mới sửa.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Bản chỉnh sửa này có thay đổi chưa gửi. Hãy gửi hoặc hủy nó trước.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Tin nhắn đó không thuộc cuộc trò chuyện (câu trả lời đã thất bại): hãy dùng Thử lại hoặc gửi lại.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Không thể thay thế tin nhắn đó: cuộc trò chuyện đã thay đổi trong lúc đó.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Backend '{0}' chưa khả dụng.</value></data>
@@ -839,7 +842,7 @@ Chọn máy chủ đang chạy trên thẻ lần đầu sử dụng hoặc chọ
 Chỉ báo ngữ cảnh có thể đọc kích thước cửa sổ ngữ cảnh từ máy chủ cục bộ. Để tự đặt kích thước, hãy chỉnh contextWindow trong tệp kết nối.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Màn hình, tệp và văn bản đã chọn</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Nút + dùng để đính kèm tệp, cửa sổ bạn vừa làm việc, toàn bộ màn hình hoặc một vùng kéo chọn. Bạn cũng có thể dán hoặc thả hình ảnh và tệp vào.
-Văn bản bạn đã chọn trong ứng dụng trước đó sẽ tự động được đưa vào. Các mô hình không hỗ trợ hình ảnh sẽ nhận văn bản trích xuất từ ảnh chụp màn hình.</value></data>
+Văn bản bạn đã chọn trong ứng dụng trước đó sẽ tự động được đưa vào. Các mô hình không hỗ trợ hình ảnh sẽ nhận văn bản trích xuất từ ảnh chụp màn hình. Mô hình không đọc được PDF sẽ nhận tối đa 10 trang dưới dạng hình ảnh hoặc văn bản của chúng.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Giọng nói</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Thiết lập thao tác nhấn giữ thành Nhập bằng giọng nói (Cài đặt › Chung), giữ phím và nói; thả tay để dừng. Cài đặt › Trò chuyện và lịch sử quyết định xem tin nhắn có được gửi ngay hay không.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Tác vụ nhanh và lời nhắc</value></data>

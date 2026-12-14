@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Varsayılan istem</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Yeni istem</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>İstemler klasörünü aç</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>"{0}" istemi silinsin mi? Bir kopyası yedekler klasöründe saklanır.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Bağlantı ekle</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Çoğalt</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Kaldır</value></data>
@@ -457,6 +458,7 @@ Reddet:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>{0} uygulamasından seçili metin</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>En fazla {0} dosya ekleyebilirsiniz.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} içindeki metin</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>{2} belgesinin {1} sayfasından ilk {0} sayfa gönderildi.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} görüntüleri okuyamaz.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} dosyaları okuyamaz.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} PDF dosyalarını okuyamaz.</value></data>
@@ -465,6 +467,7 @@ Reddet:
   <data name="Chat_Editing" xml:space="preserve"><value>İletiniz düzenleniyor: göndermek bu iletiyi ve sonrasındaki her şeyi değiştirir.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline {0} dosyasını saklamadı: yanıtın ihtiyacı varsa yeniden ekleyin.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Önce ileti kutusunu gönderin veya temizleyin, ardından düzenleyin.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Bu düzenlemede gönderilmemiş değişiklikler var. Önce gönderin veya iptal edin.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Bu mesaj sohbetin parçası değil (yanıtı başarısız oldu): Yeniden dene'yi kullan veya tekrar gönder.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Bu ileti değiştirilemedi: sohbet bu sırada değişti.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>'{0}' arka ucu henüz kullanılamıyor.</value></data>
@@ -839,7 +842,7 @@ Başlangıç kartından çalışan sunucuyu seçin veya Ayarlar › Yapay zekâ 
 Bağlam göstergesi pencere boyutunu yerel sunucudan okuyabilir. Boyutu kendiniz belirtmek için bağlantı dosyasında contextWindow değerini ayarlayın.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Ekranlar, dosyalar ve seçilen metin</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ düğmesi dosyaları, içinde bulunduğunuz pencereyi, tüm ekranı veya sürükleyerek seçtiğiniz bir alanı ekler. Resimleri ve dosyaları yapıştırabilir veya sürükleyip bırakabilirsiniz.
-Geldiğiniz uygulamada seçtiğiniz metin kendiliğinden eklenir. Resimleri göremeyen modeller, bunun yerine ekran görüntüsündeki metni alır.</value></data>
+Geldiğiniz uygulamada seçtiğiniz metin kendiliğinden eklenir. Resimleri göremeyen modeller, bunun yerine ekran görüntüsündeki metni alır. PDF okuyamayan modeller en fazla 10 sayfayı görüntü olarak ya da metin olarak alır.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Ses</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Uzun basmayı Ses girişi (Ayarlar › Genel) olarak ayarlayın, tuşu basılı tutarak konuşun; durdurmak için bırakın. Ayarlar › Sohbet ve geçmiş, hemen gönderilip gönderilmeyeceğini belirler.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Hızlı eylemler ve istemler</value></data>

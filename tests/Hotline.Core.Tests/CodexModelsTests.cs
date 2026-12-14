@@ -33,6 +33,14 @@ public class CodexModelsTests
         new(f, _ => exe, () => cache, "1.2.3", timeout);
 
     [Fact]
+    public async Task App_server_listing_starts_as_a_background_helper()
+    {
+        var f = new FakeLineProcessFactory { Create = () => Server([[Model("gpt-a", "GPT A")]]) };
+        await Lister(f).ListAsync(Profile, default);
+        Assert.Equal([true], f.Backgrounds);
+    }
+
+    [Fact]
     public async Task App_server_lists_models_across_pages_skipping_hidden()
     {
         var f = new FakeLineProcessFactory { Create = () => Server([[Model("gpt-a", "GPT A", efforts: "low,max"), Model("h", "Hidden", hidden: true)], [Model("gpt-b", "GPT B")]]) };

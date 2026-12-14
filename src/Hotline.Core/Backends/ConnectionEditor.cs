@@ -1,6 +1,7 @@
 using System.Text;
 using Hotline.Core.Backends.Agy;
 using Hotline.Core.Settings;
+using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Backends;
 
@@ -17,7 +18,7 @@ public static class ConnectionEditor
         Add(chat, BackendType.Local, server.Name, server.Endpoint.AbsoluteUri, secrets);
 
     public static ConnectionProfile? FindLocal(ChatSettings chat, LocalServer server) =>
-        chat.Connections.FirstOrDefault(p => p.Type == BackendType.Local &&
+        chat.Connections.FirstOrDefault(p => p.Type == BackendType.Local && !p.EndpointHasWrongType &&
             LocalServers.LoopbackEndpoint(Api.ApiCommon.Endpoint(p))?.AbsoluteUri == server.Endpoint.AbsoluteUri);
 
     private static ConnectionProfile Add(ChatSettings chat, BackendType type, string name, string? endpoint, ISecretStore? secrets)
@@ -35,12 +36,16 @@ public static class ConnectionEditor
         return profile;
     }
 
-    public static ConnectionProfile Duplicate(ChatSettings chat, string id, IEnumerable<string>? reservedIds = null)
+    /// <param name="secrets">When given, an id whose Credential Locker entry holds a key (or can't be read) is skipped, as in Add.</param>
+    public static ConnectionProfile Duplicate(ChatSettings chat, string id, IEnumerable<string>? reservedIds = null, ISecretStore? secrets = null)
     {
         var source = Find(chat, id);
+        // The copy would lose the invalid value and fall back to the type's default (public) endpoint with the source's key.
+        if (source.EndpointHasWrongType)
+            throw new InvalidOperationException(L.F(Strings.Api_BadEndpoint, Api.ApiCommon.Name(source), "(not text)"));
         var copy = new ConnectionProfile
         {
-            Id = UniqueId(chat, source.Id, reservedIds), Type = source.Type, Name = UniqueName(chat, source.Name + " (copy)"),
+            Id = UniqueId(chat, source.Id, reservedIds, secrets), Type = source.Type, Name = UniqueName(chat, source.Name + " (copy)"),
             Model = source.Model, Effort = source.Effort, Endpoint = source.Endpoint, CliPath = source.CliPath,
             Agent = source.Agent, ExtraArgs = source.ExtraArgs is null ? null : [.. source.ExtraArgs], Args = source.Args is null ? null : [.. source.Args], KeepCliSessions = source.KeepCliSessions, KeepInHotline = source.KeepInHotline, AutoUpdate = source.AutoUpdate, MaxTokens = source.MaxTokens, ContextWindow = source.ContextWindow, Temperature = source.Temperature, Images = source.Images, RefusalFallback = source.RefusalFallback, Tools = source.Tools, // ApproveAllTools is never copied: it needs its own confirmation
             WorkingDirectory = source.WorkingDirectory, Prompt = source.Prompt,

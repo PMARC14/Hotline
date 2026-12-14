@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Prompt default</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Prompt baru</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Buka folder prompt</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Hapus prompt "{0}"? Salinannya disimpan di folder cadangan.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Tambah koneksi</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Duplikat</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Hapus</value></data>
@@ -457,6 +458,7 @@ Tolak:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Teks yang dipilih dari {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Anda dapat melampirkan hingga {0} file.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Teks dalam {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Mengirim {0} halaman pertama dari {1} halaman {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} tidak dapat membaca gambar.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} tidak dapat membaca file.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} tidak dapat membaca file PDF.</value></data>
@@ -465,6 +467,7 @@ Tolak:
   <data name="Chat_Editing" xml:space="preserve"><value>Mengedit pesan Anda: mengirimnya akan menggantikan pesan tersebut dan semua setelahnya.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline tidak menyimpan {0}: lampirkan lagi jika jawaban memerlukannya.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Kirim atau kosongkan kotak pesan terlebih dahulu, lalu edit.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Pengeditan ini memiliki perubahan yang belum dikirim. Kirim atau batalkan terlebih dahulu.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Pesan itu bukan bagian dari obrolan (jawabannya gagal): gunakan Coba lagi, atau kirim ulang.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Tidak dapat mengganti pesan itu: obrolan berubah sementara itu.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Backend '{0}' belum tersedia.</value></data>
@@ -839,7 +842,7 @@ Pilih server yang sedang berjalan di kartu awal, atau pilih LM Studio atau llama
 Meter konteks dapat membaca ukuran jendela dari server lokal. Untuk menentukan ukurannya sendiri, atur contextWindow di berkas koneksi.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Layar, file, dan teks terpilih</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Tombol + melampirkan file, jendela tempat Anda berada sebelumnya, seluruh layar, atau area yang Anda pilih dengan menyeret. Anda juga dapat menempelkan atau menjatuhkan gambar dan file.
-Teks yang Anda pilih di aplikasi sebelumnya akan otomatis disertakan. Model yang tidak dapat melihat gambar akan menerima teks dalam tangkapan layar sebagai gantinya.</value></data>
+Teks yang Anda pilih di aplikasi sebelumnya akan otomatis disertakan. Model yang tidak dapat melihat gambar akan menerima teks dalam tangkapan layar sebagai gantinya. Model yang tidak dapat membaca PDF menerima hingga 10 halaman sebagai gambar, atau teksnya.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Suara</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Atur tekan lama ke Input suara (Pengaturan › Umum), tahan tombol dan bicaralah; lepaskan untuk berhenti. Pengaturan › Obrolan dan riwayat menentukan apakah pesan langsung dikirim.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Tindakan cepat dan prompt</value></data>

@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Prompt domyślny</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Nowy prompt</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Otwórz folder promptów</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Usunąć prompt „{0}”? Kopia zostanie zachowana w folderze kopii zapasowych.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Dodaj połączenie</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Duplikuj</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Usuń</value></data>
@@ -457,6 +458,7 @@ Zabroń:
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Zaznaczony tekst z {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Możesz dołączyć maksymalnie {0} plików.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Tekst w {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Wysłano pierwsze {0} z {1} stron pliku {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} nie potrafi czytać obrazów.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} nie potrafi czytać plików.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} nie potrafi czytać plików PDF.</value></data>
@@ -465,6 +467,7 @@ Zabroń:
   <data name="Chat_Editing" xml:space="preserve"><value>Edytujesz wiadomość: wysłanie zastąpi ją oraz wszystko po niej.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline nie zachował {0}: dołącz ponownie, jeśli odpowiedź tego wymaga.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Najpierw wyślij lub wyczyść pole wiadomości, a potem edytuj.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>Ta edycja ma niewysłane zmiany. Najpierw ją wyślij lub anuluj.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Ta wiadomość nie jest częścią czatu (jej odpowiedź się nie powiodła): użyj Ponów lub wyślij ją ponownie.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Nie udało się zastąpić tej wiadomości: czat zmienił się w międzyczasie.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Zaplecze „{0}” nie jest jeszcze dostępne.</value></data>
@@ -839,7 +842,7 @@ Wybierz uruchomiony serwer na karcie startowej lub wybierz LM Studio albo llama.
 Wskaźnik kontekstu może odczytać rozmiar okna z lokalnego serwera. Aby podać własny rozmiar, ustaw contextWindow w pliku połączenia.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Ekrany, pliki i zaznaczony tekst</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Przycisk + dołącza pliki, aktywne okno, cały ekran lub zaznaczony przeciągnięciem obszar. Możesz też wklejać lub upuszczać obrazy i pliki.
-Tekst zaznaczony w aplikacji, z której przechodzisz, dołącza się samoczynnie. Modele, które nie widzą obrazów, otrzymują w zamian tekst ze zrzutu ekranu.</value></data>
+Tekst zaznaczony w aplikacji, z której przechodzisz, dołącza się samoczynnie. Modele, które nie widzą obrazów, otrzymują w zamian tekst ze zrzutu ekranu. Modele, które nie czytają plików PDF, dostają do 10 stron jako obrazy lub ich tekst.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Głos</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Ustaw długie naciśnięcie na Wprowadzanie głosowe (Ustawienia › Ogólne), przytrzymaj klawisz i mów; puść, aby zakończyć. Ustawienia › Czat i historia decyduje, czy wiadomość jest wysyłana od razu.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Szybkie akcje i monity</value></data>

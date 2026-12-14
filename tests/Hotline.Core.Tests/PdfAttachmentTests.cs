@@ -173,8 +173,9 @@ public sealed class PdfAttachmentTests : TempDirTest
     {
         var chat = new[] { TestMsg.U("1", "", Doc(data: new byte[3000])) };
         Assert.Equal(1000, ContextMeter.Estimate(chat));
-        Assert.Equal(0, ContextMeter.Estimate(chat, new BackendCapabilities(true, true, Documents: false)));
+        var omitted = ("[attachment omitted]".Length + 3) / 4; // what the send path sends instead
+        Assert.Equal(omitted, ContextMeter.Estimate(chat, new BackendCapabilities(true, true, Documents: false)));
         Assert.Equal(1000, ContextMeter.Estimate(chat, new BackendCapabilities(true, true, Documents: true)));
-        Assert.Equal(0, ContextMeter.Read(chat, null, "b", null, capabilities: new BackendCapabilities(true, true)).Tokens);
+        Assert.Equal(omitted, ContextMeter.Read(chat, null, "b", null, capabilities: new BackendCapabilities(true, true)).Tokens);
     }
 }

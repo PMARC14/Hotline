@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>默认提示词</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>新建提示词</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>打开提示词文件夹</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>删除提示词“{0}”?副本会保留在备份文件夹中。</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>添加连接</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>复制</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>移除</value></data>
@@ -457,6 +458,7 @@
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>来自 {0} 的所选文本</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>最多可以附加 {0} 个文件。</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} 中的文本</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>已发送 {2} 共 {1} 页中的前 {0} 页。</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} 无法读取图像。</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} 无法读取文件。</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} 无法读取 PDF 文件。</value></data>
@@ -465,6 +467,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>正在编辑你的消息：发送后将替换该消息及其后面的所有内容。</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline 未保留 {0}：如果回答需要，请重新附加。</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>请先发送或清空消息框，然后再编辑。</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>此编辑包含尚未发送的更改。请先发送或取消。</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>该消息不属于此聊天（其回答失败）：请使用“重试”，或重新发送。</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>无法替换该消息：聊天在此期间已发生变化。</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>后端“{0}”暂不可用。</value></data>
@@ -839,7 +842,7 @@
 上下文用量指示器可以从本地服务器读取窗口大小。要手动指定大小，请在连接文件中设置 contextWindow。</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>屏幕、文件与选中文本</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ 按钮可附加文件、当前所在窗口、整个屏幕或拖选的区域。你也可以直接粘贴或拖放图片与文件。
-在原应用中选中的文本会自动一并附带。无法查看图像的模型将改为接收屏幕截图中的文本。</value></data>
+在原应用中选中的文本会自动一并附带。无法查看图像的模型将改为接收屏幕截图中的文本。无法读取 PDF 的模型会收到最多 10 页的图片或其文字。</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>语音</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>将长按操作设为语音输入（设置 › 常规），按住按键即可说话，松开即停止。设置 › 聊天和记录可决定是否立即发送。</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>快捷操作与提示词</value></data>

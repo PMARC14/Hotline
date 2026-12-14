@@ -65,4 +65,24 @@ public sealed class EndpointWrongTypeTests : TempDirTest
         Assert.Empty(handler.Requests);
         Assert.Equal(0, secrets.Reads);
     }
+    [Fact]
+    public async Task Local_context_window_probe_neither_requests_nor_reads_the_key()
+    {
+        var profile = LoadProfile("local");
+        var secrets = new CountingSecrets();
+        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK));
+        using var http = new HttpClient(handler);
+
+        Assert.Null(await new LocalServers(http, secrets).ContextWindowAsync(profile));
+        Assert.Empty(handler.Requests);
+        Assert.Equal(0, secrets.Reads);
+    }
+
+    [Fact]
+    public void A_discovered_server_at_the_default_endpoint_is_not_matched_to_a_wrong_type_connection()
+    {
+        var profile = LoadProfile("local");
+        var fallback = LocalServers.LoopbackEndpoint(Hotline.Core.Backends.Api.ApiCommon.Endpoint(new ConnectionProfile { Type = BackendType.Local }))!;
+        Assert.Null(ConnectionEditor.FindLocal(new ChatSettings { Connections = [profile] }, new LocalServer("Default", fallback)));
+    }
 }

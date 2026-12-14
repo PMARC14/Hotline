@@ -36,6 +36,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\Hotline.Windows\PasswordVaultSecretStore.cs" Link="Chat\PasswordVaultSecretStore.cs" />
+    <Compile Include="..\Hotline.Windows\PdfPageRenderer.cs" Link="Chat\PdfPageRenderer.cs" />
     <ProjectReference Include="..\Hotline.Core\Hotline.Core.csproj" />
     <ProjectReference Include="..\Hotline.Cli\Hotline.Cli.csproj" ReferenceOutputAssembly="false" Private="false"
                       OutputItemType="_HotlineCliAssembly" />

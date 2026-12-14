@@ -198,6 +198,10 @@ internal sealed class BackupPage(SettingsPageContext context, StateStore? state)
                     ShowStatus(status, InfoBarSeverity.Error, L.F(Strings.Backup_ImportFailed, error));
                     return;
                 }
+                // Edits a failed save left pending must not be replayed over the imported settings by the watcher's reload.
+                if (result.Written.Any(f => f.Equals(SettingsStore.FileName, StringComparison.OrdinalIgnoreCase)
+                        || f.StartsWith(SettingsStore.ConnectionsFolder + "/", StringComparison.OrdinalIgnoreCase)))
+                    context.Settings.TakeImported();
                 var lines = new List<string> { L.F(Strings.Backup_ImportDone, result.Written.Count, result.Skipped.Count) };
                 lines.AddRange(result.Skipped.Take(5).Select(s => L.F(Strings.Backup_ImportSkipped, SettingsPackage.LogName(s.Path) + " - " + s.Text)));
                 if (result.BackupFolder is { } backup) lines.Add(L.F(Strings.Backup_ImportBackupAt, backup));

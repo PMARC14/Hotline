@@ -43,6 +43,24 @@ public sealed class SupportBundlePrivacyTests : TempDirTest
     }
 
     [Fact]
+    public void Bundle_masks_older_cli_error_text_but_keeps_the_new_category_lines()
+    {
+        var log = WriteLog(l =>
+        {
+            l.Error("codex turn failed: Error: opaque-credential-9f8e7d6c5b4a3210\nsecond private line");
+            l.Error("claude turn failed: another opaque-secret");
+            l.Info("codex resume failed, starting a new session: private stderr");
+            l.Error("codex turn failed: RateLimited (40 chars of provider output not logged)");
+        });
+
+        var bundled = SupportBundle.LogForBundle(log);
+
+        Assert.DoesNotContain("opaque", bundled);
+        Assert.DoesNotContain("private", bundled);
+        Assert.Contains("codex turn failed: RateLimited (40 chars of provider output not logged)", bundled);
+    }
+
+    [Fact]
     public void Bundle_drops_orphaned_continuations_from_the_start_of_a_log_tail()
     {
         const string log = "    private continuation\n       at Stack.Frame()\r\n2026-12-09T10:00:05 INFO chat view ready\r\n";

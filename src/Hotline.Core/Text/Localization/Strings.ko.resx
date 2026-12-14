@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>기본 프롬프트</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>새 프롬프트</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>프롬프트 폴더 열기</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>프롬프트 "{0}"을(를) 삭제할까요? 사본은 백업 폴더에 보관됩니다.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>연결 추가</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>복제</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>제거</value></data>
@@ -457,6 +458,7 @@
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>{0}에서 선택한 텍스트</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>파일은 최대 {0}개까지 첨부할 수 있습니다.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0}의 텍스트</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>{2}의 {1}페이지 중 처음 {0}페이지를 보냈습니다.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0}은(는) 이미지를 읽을 수 없습니다.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0}은(는) 파일을 읽을 수 없습니다.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0}은(는) PDF 파일을 읽을 수 없습니다.</value></data>
@@ -465,6 +467,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>내 메시지 편집 중: 보내면 이 메시지와 그 이후 내용이 모두 바뀝니다.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline이 {0}을(를) 보관하지 않았습니다: 답변에 필요하면 다시 첨부하세요.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>먼저 메시지 상자를 보내거나 비운 다음 편집하세요.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>이 편집에 보내지 않은 변경 사항이 있습니다. 먼저 보내거나 취소하세요.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>해당 메시지는 채팅에 포함되지 않습니다(답변 실패): '다시 시도'를 사용하거나 다시 보내세요.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>해당 메시지를 바꿀 수 없습니다: 그사이에 채팅이 변경되었습니다.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>'{0}' 백엔드는 아직 사용할 수 없습니다.</value></data>
@@ -839,7 +842,7 @@
 컨텍스트 표시기는 로컬 서버에서 창 크기를 읽을 수 있습니다. 크기를 직접 지정하려면 연결 파일에서 contextWindow를 설정하세요.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>화면, 파일 및 선택한 텍스트</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>+ 단추로 파일, 작업 중이던 창, 전체 화면 또는 드래그한 영역을 첨부할 수 있습니다. 이미지와 파일을 붙여넣거나 끌어다 놓을 수도 있습니다.
-이전에 사용하던 앱에서 선택한 텍스트는 자동으로 함께 가져옵니다. 이미지를 볼 수 없는 모델은 스크린샷 대신 스크린샷의 텍스트를 받게 됩니다.</value></data>
+이전에 사용하던 앱에서 선택한 텍스트는 자동으로 함께 가져옵니다. 이미지를 볼 수 없는 모델은 스크린샷 대신 스크린샷의 텍스트를 받게 됩니다. PDF를 읽을 수 없는 모델에는 최대 10페이지가 이미지나 그 텍스트로 전달됩니다.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>음성</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>길게 누르기를 음성 입력으로 설정하고(설정 › 일반), 키를 누른 채 말한 뒤 손을 떼면 중지됩니다. 설정 › 채팅 및 기록에서 바로 전송할지 여부를 결정합니다.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>빠른 작업 및 프롬프트</value></data>

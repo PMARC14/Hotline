@@ -153,6 +153,34 @@ public sealed class CliTranscriptsTests : IDisposable
         Assert.Equal(["U: hello", "A: Hi", "U: again", "A: <div>html answer</div>"], Show(CliTranscripts.Read(BackendType.Codex, "t1", _home, "codex")));
     }
 
+    [Fact]
+    public void A_codex_chat_with_pdf_pages_reopens_with_the_pdf_not_its_page_images_or_page_text()
+    {
+        // What Hotline sends Codex for "summarize" with plan.pdf as two page images and their text (OCR always).
+        var p1 = new Attachment("i1", "plan p1.png", AttachmentKind.Image, "image/png", [1]);
+        var p2 = new Attachment("i2", "plan p2.png", AttachmentKind.Image, "image/png", [2]);
+        var pdf = new Attachment("d", "plan.pdf", AttachmentKind.Document, "application/pdf", [0])
+        {
+            Pages = [p1, OcrPlan.TextAttachment(p1, "one"), p2, OcrPlan.TextAttachment(p2, "two")],
+        };
+        var notes = new Attachment("n", "notes.txt", AttachmentKind.Text, "text/plain", "x"u8.ToArray());
+        var sent = Assert.Single(PdfPagePlan.Outgoing([TestMsg.U("u", "summarize", pdf, notes)], new BackendCapabilities(Images: true, TextFiles: true, Documents: false)));
+        var prompt = Hotline.Core.Backends.Codex.CodexProtocol.ComposeText(sent.Text,
+            [.. sent.Attachments.Where(a => a.Kind == AttachmentKind.Text).Select(a => (a.Name, a.AsText()))], []);
+        string Content(string type, string text) => System.Text.Json.JsonSerializer.Serialize(new { type, text });
+        var images = string.Join(",", Enumerable.Repeat("""{"type":"input_image","image_url":"data:image/png;base64,AA=="}""", 2));
+
+        var dir = Directory.CreateDirectory(Path.Combine(_home, ".codex", "sessions", "2026", "12", "13")).FullName;
+        File.WriteAllLines(Path.Combine(dir, "rollout-2026-12-13T10-00-00-t2.jsonl"),
+        [
+            $$$"""{"type":"response_item","payload":{"type":"message","role":"user","content":[{{{images}}},{{{Content("input_text", prompt)}}}]}}""",
+            """{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"A plan."}]}}""",
+        ]);
+        var entries = CliTranscripts.Read(BackendType.Codex, "t2", _home, "codex")!;
+        Assert.Equal(["U: summarize\n[attached: plan.pdf]\n[attached: notes.txt]", "A: A plan."], Show(entries));
+        Assert.Equal([("plan.pdf", AttachmentKind.Document), ("notes.txt", AttachmentKind.Text)], entries[0].Attachments.Select(a => (a.Name, a.Kind)));
+    }
+
     // ---- agy --------------------------------------------------------------------------------------
 
     private static byte[] Varint(ulong v)

@@ -161,6 +161,7 @@
   <data name="Prompts_Default" xml:space="preserve"><value>Промпт за замовчуванням</value></data>
   <data name="Prompts_New" xml:space="preserve"><value>Новий промпт</value></data>
   <data name="Prompts_OpenFolder" xml:space="preserve"><value>Відкрити папку промптів</value></data>
+  <data name="Prompts_DeleteConfirm" xml:space="preserve"><value>Видалити промпт «{0}»? Копія зберігається в папці резервних копій.</value></data>
   <data name="Conn_Add" xml:space="preserve"><value>Додати підключення</value></data>
   <data name="Conn_Duplicate" xml:space="preserve"><value>Дублювати</value></data>
   <data name="Common_Remove" xml:space="preserve"><value>Вилучити</value></data>
@@ -457,6 +458,7 @@
   <data name="Attach_SelectionFrom" xml:space="preserve"><value>Виділений текст із {0}</value></data>
   <data name="Attach_TooMany" xml:space="preserve"><value>Можна вкласти щонайбільше {0} файлів.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Текст у {0}</value></data>
+  <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Надіслано перші {0} з {1} сторінок файлу {2}.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} не може читати зображення.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} не може читати файли.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} не може читати PDF-файли.</value></data>
@@ -465,6 +467,7 @@
   <data name="Chat_Editing" xml:space="preserve"><value>Редагування вашого повідомлення: надсилання замінить його та все після нього.</value></data>
   <data name="Chat_EditingMissingFiles" xml:space="preserve"><value>Hotline не зберіг {0}: вкладіть знову, якщо це потрібно для відповіді.</value></data>
   <data name="Chat_EditDraftFirst" xml:space="preserve"><value>Спочатку надішліть або очистьте поле повідомлення, а потім редагуйте.</value></data>
+  <data name="Chat_EditUnsent" xml:space="preserve"><value>У цьому редагуванні є невідправлені зміни. Спочатку надішліть або скасуйте його.</value></data>
   <data name="Chat_EditGone" xml:space="preserve"><value>Це повідомлення не входить до чату (відповідь на нього не вдалася): скористайтеся «Повторити» або надішліть його знову.</value></data>
   <data name="Chat_EditFailed" xml:space="preserve"><value>Не вдалося замінити це повідомлення: чат тим часом змінився.</value></data>
   <data name="Chat_NoBackend" xml:space="preserve"><value>Серверна частина «{0}» ще недоступна.</value></data>
@@ -839,7 +842,7 @@
 Індикатор контексту може отримати розмір вікна з локального сервера. Щоб указати розмір самостійно, задайте contextWindow у файлі підключення.</value></data>
   <data name="Guide_Attach_Title" xml:space="preserve"><value>Екрани, файли та виділений текст</value></data>
   <data name="Guide_Attach_Body" xml:space="preserve"><value>Кнопка «+» вкладає файли, вікно, у якому ви працювали, весь екран або виділену область. Також можна вставляти або перетягувати зображення та файли.
-Текст, виділений у попередній програмі, додається автоматично. Моделі, які не розпізнають зображення, замість цього отримують текст зі знімка екрана.</value></data>
+Текст, виділений у попередній програмі, додається автоматично. Моделі, які не розпізнають зображення, замість цього отримують текст зі знімка екрана. Моделі, які не читають PDF, отримують до 10 сторінок як зображення або їхній текст.</value></data>
   <data name="Guide_Voice_Title" xml:space="preserve"><value>Голос</value></data>
   <data name="Guide_Voice_Body" xml:space="preserve"><value>Установіть для тривалого натискання дію «Голосове введення» (Параметри › Загальні), утримуйте клавішу та говоріть; відпустіть, щоб зупинити. Параметри › Чат та історія визначає, чи надсилати повідомлення одразу.</value></data>
   <data name="Guide_Actions_Title" xml:space="preserve"><value>Швидкі дії та підказки</value></data>
