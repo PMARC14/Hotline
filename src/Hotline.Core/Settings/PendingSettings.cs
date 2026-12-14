@@ -7,7 +7,7 @@ namespace Hotline.Core.Settings;
 /// <summary>
 /// Edits a failed save left in memory only, relative to the disk state they were made on. A later read replays them onto the
 /// fresh disk settings, so hand edits survive; where both changed one value the edit in memory wins, except permissions,
-/// where the more restrictive value wins at once.
+/// where the more restrictive value wins at once. A connection file the failed save did write counts at what it wrote.
 /// </summary>
 internal sealed class PendingSettings
 {
@@ -20,6 +20,9 @@ internal sealed class PendingSettings
     /// <summary>The state pending edits are measured from: what memory held before them, or the disk just read.</summary>
     internal static PendingSettings Capture(HotlineSettings settings) =>
         new(Model(settings), settings.Chat.Connections.ToDictionary(p => p.Id, Model, StringComparer.OrdinalIgnoreCase));
+
+    /// <summary>Records what a failed save wrote to a connection's file: only edits since then are pending for it.</summary>
+    internal void Written(string id, JsonElement model) => _connections[id] = JsonNode.Parse(model.GetRawText())!.AsObject();
 
     /// <summary>Fresh disk settings with the edits memory made since this base replayed onto them.</summary>
     internal HotlineSettings Replay(HotlineSettings memory, HotlineSettings disk)
@@ -38,7 +41,7 @@ internal sealed class PendingSettings
             profile.Id = live.Id;
             if (before is null && onDisk.EndpointHasWrongType) profile.Endpoint = null; // a hand-broken endpoint isn't replaced unseen
             profile.EndpointHasWrongType = onDisk.EndpointHasWrongType && profile.Endpoint == onDisk.Endpoint;
-            // Not in the base (a failed save wrote this file): every restrictive value on disk counts as a hand edit.
+            // Not in the base (the failed save did not write this file, so a hand made it): every restrictive value on disk counts as a hand edit.
             Restrict(profile, onDisk, before is null ? Unrestricted : Profile(before));
             connections.Add(profile);
         }

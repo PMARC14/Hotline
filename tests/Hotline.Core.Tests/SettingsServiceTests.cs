@@ -583,6 +583,57 @@ public sealed class SettingsServiceTests : TempDirTest
         Assert.False(saved.ApproveAllTools);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hand_edit_of_a_connection_only_a_failed_save_wrote_survives(bool reloadFirst)
+    {
+        var service = New(out var store);
+        BlockSettingsFile(store);
+        ConnectionProfile? added = null;
+        Assert.NotEmpty(service.Update(s => { added = Hotline.Core.Backends.ConnectionEditor.Add(s.Chat, BackendType.Codex); added.Model = "pending"; }));
+        var path = store.ConnectionPath(added!.Id);
+        Assert.True(File.Exists(path)); // the connection file was written; settings.json was not
+        EditFile(path, tree => tree["model"] = "hand");
+        if (reloadFirst)
+        {
+            service.Reload(store.TryRead()!);
+            Assert.Equal("hand", added.Model);
+        }
+        _files.BeforeCopy = null;
+        Assert.Empty(service.Update(s => s.Window.FontSize = 20));
+
+        Assert.Equal("hand", added.Model);
+        Assert.Equal("hand", store.Load().Chat.Connections.Single(p => p.Id == added.Id).Model);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hand_edit_of_a_connection_a_failed_save_rewrote_survives(bool reloadFirst)
+    {
+        var service = New(out var store);
+        ConnectionProfile? added = null;
+        Assert.Empty(service.Update(s => { added = Hotline.Core.Backends.ConnectionEditor.Add(s.Chat, BackendType.Codex); added.Model = "saved"; }));
+        BlockSettingsFile(store);
+        Assert.NotEmpty(service.Update(s => { added!.Model = "pending"; s.Window.FontSize = 24; }));
+        var path = store.ConnectionPath(added!.Id);
+        Assert.Equal("pending", store.TryRead()!.Chat.Connections.Single(p => p.Id == added.Id).Model); // written before settings.json failed
+        EditFile(path, tree => tree["model"] = "hand");
+        if (reloadFirst)
+        {
+            service.Reload(store.TryRead()!);
+            Assert.Equal("hand", added.Model);
+        }
+        _files.BeforeCopy = null;
+        Assert.Empty(service.Update(s => s.General.Language = "ja"));
+
+        Assert.Equal("hand", added.Model);
+        var saved = store.Load();
+        Assert.Equal("hand", saved.Chat.Connections.Single(p => p.Id == added.Id).Model);
+        Assert.Equal(24, saved.Window.FontSize); // the edit that really was pending still lands
+    }
+
     [Fact]
     public void A_wrong_type_endpoint_on_a_connection_only_a_failed_save_wrote_is_kept()
     {
@@ -681,6 +732,68 @@ public sealed class SettingsServiceTests : TempDirTest
         Assert.Equal(30, service.Current.Window.FontSize);
         Assert.Empty(service.Update(s => s.General.Language = "ja"));
         Assert.Equal(30, store.Load().Window.FontSize);
+    }
+
+    [Fact]
+    public void A_reload_during_an_import_does_not_replay_queued_automatic_edits_over_it()
+    {
+        var service = New(out var store);
+        Assert.Empty(service.Update(s => s.Window.FontSize = 20));
+        var valid = File.ReadAllText(store.FilePath);
+        File.WriteAllText(store.FilePath, "{");
+        Assert.NotEmpty(service.Update(s => s.Window.FontSize = 23, UpdateSource.Automatic));
+
+        service.BeginImport();
+        File.WriteAllText(store.FilePath, valid);
+        EditSettingsFile(store, tree => tree["window"]!["fontSize"] = 30); // what the import writes
+        Assert.False(service.Reload(store.TryRead()!)); // the file watcher fires while the import still runs
+        Assert.Equal(30, store.Load().Window.FontSize);
+
+        service.TakeImported();
+        Assert.Equal(30, service.Current.Window.FontSize);
+        Assert.Empty(service.Update(s => s.General.Language = "ja"));
+        Assert.Equal(30, store.Load().Window.FontSize);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_automatic_edit_during_an_import_waits_for_it(bool taken)
+    {
+        var service = New(out var store);
+        Assert.Empty(service.Update(s => s.Window.FontSize = 20));
+
+        service.BeginImport();
+        EditSettingsFile(store, tree => tree["window"]!["fontSize"] = 30); // what the import writes
+        Assert.NotEmpty(service.Update(s => s.Window.MaxWidth += 1, UpdateSource.Automatic));
+        Assert.Equal(30, store.Load().Window.FontSize);
+
+        var width = store.Load().Window.MaxWidth;
+        if (taken) service.TakeImported(); else service.EndImport();
+        Assert.Equal(30, service.Current.Window.FontSize);
+        Assert.Equal(30, store.Load().Window.FontSize);
+        Assert.Equal(taken ? width : width + 1, store.Load().Window.MaxWidth); // an import discards it; otherwise it replays
+    }
+
+    [Fact]
+    public void An_import_that_takes_no_settings_files_resumes_reloads_and_keeps_pending_edits()
+    {
+        var service = New(out var store);
+        BlockSettingsFile(store);
+        Assert.NotEmpty(service.Update(s => s.Window.FontSize = 24));
+        _files.BeforeCopy = null;
+
+        service.BeginImport();
+        EditSettingsFile(store, tree => tree["general"]!["language"] = "ja"); // a hand edit meanwhile
+        Assert.False(service.Reload(store.TryRead()!));
+        Assert.NotEqual("ja", service.Current.General.Language);
+
+        Assert.True(service.EndImport()); // refused, or wrote only other files: the deferred reload runs
+        Assert.Equal("ja", service.Current.General.Language);
+        Assert.Equal(24, service.Current.Window.FontSize);
+        Assert.Empty(service.Update(s => s.Window.MaxWidth += 1));
+        Assert.Equal(24, store.Load().Window.FontSize);
+        Assert.False(service.EndImport()); // once only
     }
 }
 

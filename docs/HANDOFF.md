@@ -240,10 +240,6 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 
 ## Deferred
 
-- **1.0 review leftovers (2026-12-13):** a connection file written only by a failed save treats all its fields as pending, so a
-  hand edit to a non-permission field on it is overwritten until the save succeeds (permissions are protected); the settings
-  watcher can replay queued automatic edits during a backup import (narrow window); Hotline's OCR uses `Windows.Media.Ocr`, not the
-  Windows AI `TextRecognizer` (NPU on Copilot+ PCs).
 - **Artifact Signing (unused):** that path in `release.yml` builds the inner packages unsigned and signs only the bundle; if
   it is ever turned on, sign the two `.msix` files before bundling and verify an install. The `.pfx` path signs both.
 - **Key links:** a plain `hotline://key` link only shows or toggles the panel (`KeyActionResolver.ForLink`, no selection,
