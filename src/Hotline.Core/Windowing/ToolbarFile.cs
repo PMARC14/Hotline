@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Files;
 using Hotline.Core.State;
 using Hotline.Core.Text.Localization;
@@ -23,7 +24,7 @@ public static class ToolbarFile
             var (bytes, hash) = ReadSnapshot(files, path);
             fingerprint = hash;
             if (bytes is null) return new(ToolbarModel.Defaults, null);
-            var warnings = new List<string>();
+            var warnings = new List<ConfigWarning>();
             var root = ToolbarModel.Parse(Encoding.UTF8.GetString(bytes), warnings);
             return root is JsonObject obj ? new(ToolbarModel.Resolve(obj, warnings), null) : Unreadable("the file isn't a JSON object");
         }

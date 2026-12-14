@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Hotline.Core.Activation;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 
@@ -81,12 +82,13 @@ public sealed class PanelShortcutsTests
     [InlineData("Shift+Space")]
     public void Toolbar_bindings_require_a_non_shift_modifier(string text)
     {
-        var warnings = new List<string>();
+        var warnings = new List<ConfigWarning>();
         Assert.Equal("Ctrl+P", PanelShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
         Assert.Single(warnings);
         var buttons = PanelShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
         Assert.Null(buttons[0].Shortcut);
         Assert.Equal(2, warnings.Count);
+        Assert.Equal([("shortcuts.invalid", "pin"), ("toolbar.shortcutInvalid", "mine")], warnings.Select(w => (w.Code, (string)w.Args.Single()!)));
         Assert.True(Hotkey.TryParseShortcut(text, out _)); // Stop retains its rule.
     }
 
@@ -105,12 +107,13 @@ public sealed class PanelShortcutsTests
     public void Toolbar_bindings_refuse_the_message_boxs_editing_keys(string text)
     {
         Assert.False(Hotkey.TryParseToolbarShortcut(text, out _));
-        var warnings = new List<string>();
+        var warnings = new List<ConfigWarning>();
         Assert.Equal("Ctrl+P", PanelShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
         Assert.Single(warnings);
         var buttons = PanelShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
         Assert.Null(buttons[0].Shortcut);
         Assert.Equal(2, warnings.Count);
+        Assert.Equal([("shortcuts.invalid", "pin"), ("toolbar.shortcutInvalid", "mine")], warnings.Select(w => (w.Code, (string)w.Args.Single()!)));
         Assert.True(Hotkey.TryParseShortcut(text, out var key));
         Assert.NotEqual(HotkeyCapture.Outcome.Bound, HotkeyCapture.Press(key.Modifiers, key.VirtualKey, panel: true).Outcome);
     }
@@ -125,9 +128,11 @@ public sealed class PanelShortcutsTests
     [Fact]
     public void Case_insensitive_duplicate_ids_use_last_value_with_warning()
     {
-        var warnings = new List<string>();
+        var warnings = new List<ConfigWarning>();
         var result = PanelShortcuts.Normalize([new("PIN", "Ctrl+K"), new("pin", "Ctrl+Q")], "Esc", warnings.Add);
         Assert.Equal("Ctrl+Q", result["pin"]);
-        Assert.Single(warnings);
+        var duplicate = Assert.Single(warnings);
+        Assert.Equal("shortcuts.duplicate", duplicate.Code);
+        Assert.Equal(["pin"], duplicate.Args);
     }
 }

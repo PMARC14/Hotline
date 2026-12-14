@@ -39,9 +39,12 @@ public sealed class ToolbarMoreMenuTests
         var m = Read("\"pin\", \"prompt\"", "\"more\"", "\"nobody\", \"effort\", \"more\", \"recent\", \"RECENT\", \"prompt\", 5, \"newChat\"");
         Assert.Equal(["recent", "newChat"], m.Menu);
         Assert.Equal(["pin", "prompt"], m.Items(Quadrant.BottomLeft)); // an item on the bar stays there
-        Assert.Contains(m.Warnings, w => w.Contains("nobody"));
-        Assert.Contains(m.Warnings, w => w.Contains("effort"));
-        Assert.Contains(m.Warnings, w => w.Contains("prompt"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.unknownMenu", "nobody"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.menuButtonsOnly", "effort"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.menuButtonsOnly", "more"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.menuTwice", "recent"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.menuOnBar", "prompt"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.notItemId", "menu", "5"));
         Assert.True(m.Warnings.Count >= 6, string.Join("; ", m.Warnings));
         AssertValid(m);
     }
@@ -51,7 +54,9 @@ public sealed class ToolbarMoreMenuTests
     {
         var m = Read("\"pin\"", "\"settings\"", "\"recent\", \"newChat\"");
         Assert.Empty(m.Menu);
-        Assert.Equal("menu items need a more button; they are ignored", Assert.Single(m.Warnings));
+        var warning = Assert.Single(m.Warnings);
+        Assert.Equal("toolbar.menuNoMore", warning.Code);
+        Assert.Equal("menu items need a more button; they are ignored", warning.Text());
     }
 
     [Fact]
@@ -59,7 +64,7 @@ public sealed class ToolbarMoreMenuTests
     {
         var bad = ToolbarModel.Resolve("""{ "version": 3, "bottom": { "left": ["pin", "more"] }, "menu": "recent" }""");
         Assert.Empty(bad.Menu);
-        Assert.Contains(bad.Warnings, w => w.Contains("menu"));
+        Assert.Contains(bad.Warnings, w => w.Is("toolbar.list", "menu"));
         var custom = ToolbarModel.Resolve("""
             { "version": 3, "bottom": { "left": ["pin", "more"], "center": [], "right": [] }, "menu": ["c1", "recent"],
               "buttons": { "c1": { "label": "One", "text": "1" } } }

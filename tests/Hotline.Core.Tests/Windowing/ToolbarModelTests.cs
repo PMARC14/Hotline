@@ -1,4 +1,6 @@
 using System.Text;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Text.Localization;
 using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Windowing;
@@ -88,7 +90,7 @@ public sealed class ToolbarModelTests
     {
         var m = Bottom("\"PIN\", \"newchat\", \"bogus\"");
         Assert.Equal(["pin", "newChat"], m.Items(Quadrant.BottomLeft));
-        Assert.Contains(m.Warnings, w => w.Contains("bogus"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.unknown", "bogus"));
     }
 
     [Fact]
@@ -160,8 +162,8 @@ public sealed class ToolbarModelTests
         var m = Bottom("\"pin\"", $$""", "style": { "width": {{width}} }, "overrides": { "pin": { "outline": true, "width": {{width}} } }""");
         Assert.Equal(1, m.Style.Width);
         Assert.Equal(new ButtonStyle(Outline: true), m.Overrides["pin"]);
-        Assert.Equal(1, m.Warnings.Count(w => w.Contains("style.width")));
-        Assert.Equal(1, m.Warnings.Count(w => w.Contains("overrides.pin.width")));
+        Assert.Equal(1, m.Warnings.Count(w => w.Is("toolbar.widthInvalid", "style.width")));
+        Assert.Equal(1, m.Warnings.Count(w => w.Is("toolbar.widthInvalid", "overrides.pin.width")));
         Assert.Equal(40, ToolbarPlan.Metrics(m, "pin").Width);
         Assert.Empty(ToolbarModel.Resolve(m.ToJson()).Warnings);
     }
@@ -170,8 +172,9 @@ public sealed class ToolbarModelTests
     public void An_old_dip_width_and_height_are_ignored_and_height_keeps_its_one_warning_per_file()
     {
         var m = Bottom("\"pin\", \"settings\"", """, "style": { "width": 30, "height": 20 }, "overrides": { "pin": { "width": 5, "height": 999 }, "settings": { "width": 999, "outline": true } }""");
-        Assert.DoesNotContain(m.Warnings, w => w.Contains("height"));
-        Assert.Equal(3, m.Warnings.Count(w => w.Contains("width"))); // style.width, pin.width and settings.width
+        Assert.DoesNotContain(m.Warnings, w => w.English.Contains("height") || w.Args.Any(a => $"{a}".Contains("height")));
+        Assert.Equal(["style.width", "overrides.pin.width", "overrides.settings.width"], m.Warnings.Where(w => w.Code == "toolbar.widthInvalid").Select(w => w.Args[0]));
+        Assert.Equal(3, m.Warnings.Count);
         Assert.False(m.Overrides.ContainsKey("pin"));
         Assert.Equal(new ButtonStyle(Outline: true), m.Overrides["settings"]);
         Assert.Equal(new ButtonMetrics(40, 36, 16), ToolbarPlan.Metrics(m, "pin"));
@@ -213,7 +216,7 @@ public sealed class ToolbarModelTests
         var m = Bottom("\"pin\", \"settings\"", """, "overrides": { "pin": { "width": 80, "size": "wide" }, "settings": { "size": "huge", "cells": 1.3 } }""");
         Assert.False(m.Overrides.ContainsKey("pin"));
         Assert.False(m.Overrides.ContainsKey("settings"));
-        Assert.Contains("overrides.pin.width", Assert.Single(m.Warnings));
+        Assert.True(Assert.Single(m.Warnings).Is("toolbar.widthInvalid", "overrides.pin.width"));
     }
 
     [Fact]
@@ -248,8 +251,8 @@ public sealed class ToolbarModelTests
     {
         var m = Bottom("\"pin\"", """, "style": { "width": "huge", "outline": "yes", "filled": true }""");
         Assert.Equal(new ButtonStyle(1, false, true, Fill: true), m.Style);
-        Assert.Contains(m.Warnings, w => w.Contains("outline"));
-        Assert.Contains(m.Warnings, w => w.Contains("huge"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.boolBad", "style.outline", "\"yes\""));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.widthInvalid", "style.width", "\"huge\""));
     }
 
     [Fact]
@@ -303,7 +306,7 @@ public sealed class ToolbarModelTests
         var m = Bottom("\"pin\"", $$""", "style": { "outline": true, "outlineColor": {{value}} }, "overrides": { "pin": { "outlineColor": {{value}} } }""");
         Assert.Null(m.Style.OutlineColor);
         Assert.False(m.Overrides.ContainsKey("pin"));
-        Assert.Equal(2, m.Warnings.Count(w => w.Contains("outlineColor")));
+        Assert.Equal(["style.outlineColor", "overrides.pin.outlineColor"], m.Warnings.Where(w => w.Code == "toolbar.colorBad").Select(w => w.Args[0]));
         Assert.True(m.Style.Outline);
     }
 
@@ -321,7 +324,7 @@ public sealed class ToolbarModelTests
         Assert.Equal(["pin", "settings"], Bottom($"\"pin\", \"{spacer}\", \"settings\"").Items(Quadrant.BottomLeft));
         var m = Bottom("\"pin\"", $$""", "buttons": { "{{spacer}}": { "label": "x", "text": "t" } }""");
         Assert.Empty(m.Buttons);
-        Assert.Contains(m.Warnings, w => w.Contains("spacer", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.buttonId", spacer));
     }
 
     [Fact]
@@ -417,8 +420,9 @@ public sealed class ToolbarModelTests
         Assert.Equal(new ButtonStyle(Outline: true, Filled: false, OutlineColor: "#ABCDEF"), m.Overrides["model"]);
         Assert.Equal(5, m.EffectiveSpan("model"));
         var w = Assert.Single(m.Warnings);
-        Assert.Contains("model", w);
-        Assert.Contains("\"span\"", w);
+        Assert.Equal(new ConfigWarning(nameof(Strings.BarW_PickerNoStyles), ["model"]), w);
+        Assert.Contains("model", w.English);
+        Assert.Contains("\"span\"", w.English); // the sentence names what a picker keeps
         // Written back with the look and the span, never a width.
         var again = ToolbarModel.Resolve(m.ToJson());
         Assert.Empty(again.Warnings);
@@ -447,7 +451,7 @@ public sealed class ToolbarModelTests
         var m = Bottom("\"pin\"", """, "overrides": { "model": { "filled": true, "span": 6 }, "effort": "no" }""");
         Assert.Equal(new ButtonStyle(Filled: true), m.Overrides["model"]);
         Assert.Equal(6, m.EffectiveSpan("model"));
-        Assert.Contains(m.Warnings, w => w.Contains("effort") && w.Contains("\"outlineColor\""));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.pickerSpanOnly", "effort") && w.English.Contains("\"outlineColor\""));
         Assert.Equal(m, ToolbarModel.Resolve(m.ToJson()));
     }
 
@@ -456,8 +460,8 @@ public sealed class ToolbarModelTests
     {
         var m = Bottom("\"model\"", """, "overrides": { "model": { "outline": "yes", "outlineColor": "red" } }""");
         Assert.False(m.Overrides.ContainsKey("model"));
-        Assert.Contains(m.Warnings, w => w.Contains("overrides.model.outline"));
-        Assert.Contains(m.Warnings, w => w.Contains("overrides.model.outlineColor"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.boolBad", "overrides.model.outline"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.colorBad", "overrides.model.outlineColor"));
     }
 
     [Fact]
@@ -473,7 +477,7 @@ public sealed class ToolbarModelTests
         Assert.Equal("y", Assert.Single(m.Buttons).Label);
         Assert.Equal(new ButtonStyle(Filled: true), m.Overrides["settings"]);
         Assert.Equal(2, m.Style.Width); // the rest of the file still applies
-        Assert.Contains(m.Warnings, w => w.Contains("Repeated key"));
+        Assert.Contains(m.Warnings, w => w.Code == "toolbar.repeated" && w.English.Contains("Repeated key"));
         Assert.Equal(m, ToolbarModel.Resolve(m.ToJson()));
     }
 
@@ -494,7 +498,7 @@ public sealed class ToolbarModelTests
     {
         var m = Bottom("\"b\"", $$""", "buttons": { "b": { "label": "x", "quickAction": {{System.Text.Json.JsonSerializer.Serialize(name)}} } }""");
         Assert.Empty(m.Buttons);
-        Assert.Contains(m.Warnings, w => w.Contains("quickAction"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.buttonAction", "b", 64) && w.English.Contains("quickAction"));
     }
 
     [Theory]
@@ -516,7 +520,10 @@ public sealed class ToolbarModelTests
     public void Unreadable_file_warning_is_short()
     {
         var m = ToolbarModel.Resolve("{ \"" + new string('k', 5000) + "\" nope");
-        Assert.True(Assert.Single(m.Warnings).Length < 300);
+        var warning = Assert.Single(m.Warnings);
+        Assert.Equal("toolbar.cantRead", warning.Code);
+        Assert.True(warning.English.Length < 300);
+        Assert.True(warning.LogText.Length < 300);
     }
 
     [Fact]
@@ -524,7 +531,7 @@ public sealed class ToolbarModelTests
     {
         var m = ToolbarModel.Resolve("""{ "version": 99, "bottom": { "left": ["pin"] }, "future": true }""");
         Assert.Equal(["pin"], m.Items(Quadrant.BottomLeft));
-        Assert.Contains(m.Warnings, w => w.Contains("99"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.version", "99", ToolbarModel.CurrentVersion));
     }
 
     [Fact]
@@ -532,7 +539,7 @@ public sealed class ToolbarModelTests
     {
         var m = ToolbarModel.Resolve("""{ "bottom": ["settings", "spacer", "pin"], "top": [] }""");
         Assert.Equal(ToolbarModel.Defaults with { Warnings = m.Warnings }, m);
-        Assert.Equal([Hotline.Core.Text.Localization.Strings.Bar_OldVersionUnsupported], m.Warnings);
+        Assert.Equal([ConfigWarning.Of(nameof(Strings.Bar_OldVersionUnsupported))], m.Warnings);
     }
 
     [Fact]
@@ -548,7 +555,7 @@ public sealed class ToolbarModelTests
     {
         var m = ToolbarModel.Resolve("""{ "version": 3, "top": ["effort"], "bottom": { "left": ["pin"], "right": [] } }""");
         Assert.Equal(["pin"], m.Items(Quadrant.BottomLeft));
-        Assert.DoesNotContain(Hotline.Core.Text.Localization.Strings.Bar_OldVersionUnsupported, m.Warnings);
+        Assert.DoesNotContain(m.Warnings, w => w.Code == "toolbar.oldVersionUnsupported");
     }
 
     [Fact]
@@ -636,7 +643,7 @@ public sealed class ToolbarModelTests
         var b = m.Buttons.Single();
         Assert.Null(b.IconFile);
         Assert.Equal("E8A5", b.Icon);
-        if (iconFile != "null") Assert.Contains(m.Warnings, w => w.Contains("iconFile"));
+        if (iconFile != "null") Assert.Contains(m.Warnings, w => w.Is("toolbar.buttonIconFile", "b1") || w.Is("toolbar.buttonText", "buttons.b1.iconFile"));
         Assert.Equal(m, ToolbarModel.Resolve(m.ToJson()));
     }
 

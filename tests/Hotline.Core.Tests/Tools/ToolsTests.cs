@@ -33,7 +33,7 @@ public sealed class ToolsTests : TempDirTest
         WriteMcp(json);
         var config = McpConfig.Load(McpPath);
         Assert.Null(config.Error);
-        Assert.Single(config.Warnings);
+        Assert.Equal("mcp.approvalsIgnored", Assert.Single(config.Warnings).Code);
         Assert.Single(config.Servers);
         Assert.Equal(json, File.ReadAllText(McpPath));
     }
@@ -92,7 +92,10 @@ public sealed class ToolsTests : TempDirTest
         Assert.Equal(["OK"], server.Env.Keys);
         Assert.Equal("plain", server.Env["OK"]);
         Assert.Equal(4, config.Warnings.Count);
-        Assert.DoesNotContain(config.Warnings, w => w.Contains("4242") || w.Contains("SECRET_VAL"));
+        Assert.All(config.Warnings, w => Assert.Equal("mcp.badEnvValue", w.Code));
+        Assert.Equal(["N", "T", "NIL", "OBJ"], config.Warnings.Select(w => w.Args[1]));
+        Assert.DoesNotContain(config.Warnings, w => w.English.Contains("4242") || w.English.Contains("SECRET_VAL")
+            || w.Args.Any(a => $"{a}".Contains("4242") || $"{a}".Contains("SECRET_VAL")));
     }
 
     [Fact]
@@ -206,6 +209,8 @@ public sealed class ToolsTests : TempDirTest
         Assert.Equal(ToolApproval.Allow, rules["a/ok"]);
         Assert.Equal(ToolApproval.Ask, rules["a/ask"]);
         Assert.Equal(3, warnings.Count);
+        Assert.All(warnings, w => Assert.Equal("mcp.badApproval", w.Code));
+        Assert.Equal(["a/x", "a/y", "a/z"], warnings.Select(w => w.Args.Single()));
     }
 
     // ---- secrets -------------------------------------------------------------------------------

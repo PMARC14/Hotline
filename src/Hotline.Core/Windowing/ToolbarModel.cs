@@ -3,7 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Hotline.Core.Activation;
-using Hotline.Core.Text.Localization;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 
 namespace Hotline.Core.Windowing;
@@ -44,7 +44,7 @@ public sealed partial record ToolbarModel(
     ButtonStyle Style,
     IReadOnlyDictionary<string, ButtonStyle> Overrides,
     IReadOnlyList<CustomButton> Buttons,
-    IReadOnlyList<string> Warnings)
+    IReadOnlyList<ConfigWarning> Warnings)
 {
     public const int CurrentVersion = 3;
     /// <summary>A picker is this many button widths wide, at least 1 and at most 8 (see <see cref="EffectiveSpan"/>).</summary>
@@ -63,8 +63,8 @@ public sealed partial record ToolbarModel(
     /// <summary>Whether <paramref name="cells"/> is one of <see cref="CellChoices"/>.</summary>
     public static bool IsCells(double cells) => CellChoices.Contains(cells);
 
-    /// <summary>A warning's text in the current language (<see cref="Resolve"/> stays pure: the text is the only thing that varies).</summary>
-    private static string W(string format, params object[] args) => L.F(format, args);
+    /// <summary>A warning: its resource key (<c>nameof(Strings.X)</c>) and values; the text is made when it is shown, in that moment's language.</summary>
+    private static ConfigWarning W(string resourceKey, params object?[] args) => ConfigWarning.Of(resourceKey, args);
 
     public static readonly IReadOnlyList<string> BuiltIn =
         ["pin", "captureWindow", "captureScreen", "captureRegion", "effort", "model", "provider", "prompt", "recent", "continueIn", "newChat", "settings", "more", "copyLastAnswer", "context", "readAnswer", "usage"];
@@ -91,12 +91,12 @@ public sealed partial record ToolbarModel(
 
     /// <summary>Raw explicit built-in overrides, including invalid values and unknown ids. Null means the key was absent.</summary>
     public JsonObject? Shortcuts { get; init; }
-    private IReadOnlyList<string> ShortcutWarnings { get; init; } = [];
+    private IReadOnlyList<ConfigWarning> ShortcutWarnings { get; init; } = [];
 
     public string ShortcutText(string id) => Shortcuts?.LastOrDefault(p => p.Key.Equals(id, StringComparison.OrdinalIgnoreCase)).Value
         is JsonValue v && v.TryGetValue<string>(out var text) ? text : PanelShortcuts.Defaults.GetValueOrDefault(id, "");
 
-    public Dictionary<string, string> EffectiveShortcuts(Action<string>? warn = null) =>
+    public Dictionary<string, string> EffectiveShortcuts(Action<ConfigWarning>? warn = null) =>
         PanelShortcuts.Normalize(Shortcuts?.Select(p => new KeyValuePair<string, string>(p.Key,
             p.Value is null ? null! : p.Value is JsonValue v && v.TryGetValue<string>(out var text) ? text : "\0")), warn, CustomKeys());
 

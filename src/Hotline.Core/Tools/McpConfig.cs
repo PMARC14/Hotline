@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Tools;
@@ -25,7 +26,7 @@ public sealed class McpConfig
     /// <summary>Set when the file couldn't be read; servers are then empty and the file is left untouched.</summary>
     public string? Error { get; init; }
     /// <summary>Problems in an otherwise readable file (e.g. ignored "approvals" key or skipped non-string env value).</summary>
-    public IReadOnlyList<string> Warnings { get; init; } = [];
+    public IReadOnlyList<ConfigWarning> Warnings { get; init; } = [];
 
     // A key twice in one object is an error anywhere in the file (not only where it's read, and never a crash).
     internal static readonly JsonDocumentOptions ReadOptions = new()
@@ -54,9 +55,9 @@ public sealed class McpConfig
         var root = JsonNode.Parse(json, documentOptions: ReadOptions) as JsonObject
             ?? throw new JsonException("mcp.json must be a JSON object");
         var servers = new List<McpServerConfig>();
-        var warnings = new List<string>();
+        var warnings = new List<ConfigWarning>();
         if (root.ContainsKey("approvals"))
-            warnings.Add(Strings.Mcp_ApprovalsIgnored);
+            warnings.Add(ConfigWarning.Of(nameof(Strings.Mcp_ApprovalsIgnored)));
 
         if (root["mcpServers"] is JsonObject list)
             foreach (var (name, node) in list)
@@ -69,7 +70,7 @@ public sealed class McpConfig
                     foreach (var (k, v) in e)
                     {
                         if (Text(v) is { } sv) env[k] = sv;
-                        else warnings.Add(L.F(Strings.Mcp_BadEnvValue, name, k));
+                        else warnings.Add(ConfigWarning.Of(nameof(Strings.Mcp_BadEnvValue), name, k));
                     }
                 var disabled = s["disabled"] is JsonValue d && d.TryGetValue<bool>(out var off) && off;
                 var trust = s["trustReadOnlyHints"] is JsonValue t && t.TryGetValue<bool>(out var on) && on;

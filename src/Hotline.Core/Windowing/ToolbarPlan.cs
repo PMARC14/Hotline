@@ -307,7 +307,7 @@ public static class ToolbarPlan
         if (error is not null) return (false, error);
         var ok = model.Warnings.Count == 0;
         var detail = ok ? Strings.Pc_ToolbarOk
-            : L.F(Strings.Pc_ToolbarWarnings, model.Warnings.Count, string.Join("; ", model.Warnings.Take(ReportedWarnings)));
+            : L.F(Strings.Pc_ToolbarWarnings, model.Warnings.Count, string.Join("; ", model.Warnings.Take(ReportedWarnings).Select(w => w.Text())));
         if (!Enum.GetValues<Quadrant>().Any(q => model.Items(q).Contains("settings")) && !model.Menu.Contains("settings")) detail += " " + Strings.Pc_ToolbarNoSettings;
         return (ok, detail);
     }

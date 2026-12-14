@@ -262,7 +262,7 @@ public sealed class FixtureTests
         Assert.True(toolbarDoc.TryGetProperty("items", out var itemsEl) && itemsEl.ValueKind == JsonValueKind.Object);
         var toolbar = ToolbarModel.Resolve(toolbarJson);
         Assert.Equal(ToolbarModel.Defaults, toolbar);
-        Assert.Single(toolbar.Warnings);
+        Assert.Equal("toolbar.oldVersionUnsupported", Assert.Single(toolbar.Warnings).Code);
 
         var mineJson = File.ReadAllText(Path.Combine(dir, "connections", "mine.json"));
         var mineDoc = ParseLenient(mineJson);
@@ -279,7 +279,7 @@ public sealed class FixtureTests
         Assert.Equal("allow", approvalsEl.GetProperty("files/read_file").GetString());
         Assert.Equal("ask", approvalsEl.GetProperty("files/write_file").GetString());
         var mcp = McpConfig.Parse(mcpJson);
-        Assert.Single(mcp.Warnings);
+        Assert.Equal("mcp.approvalsIgnored", Assert.Single(mcp.Warnings).Code);
         Assert.Single(mcp.Servers);
     }
 

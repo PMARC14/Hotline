@@ -84,7 +84,7 @@ internal sealed class SupportBundleControl(SettingsPageContext context, string l
             var placed = Enum.GetValues<Quadrant>().Sum(q => model.Items(q).Count);
             toolbar = $"{placed} items placed, {model.Menu.Count} in the menu, {model.Buttons.Count} custom buttons, {model.Warnings.Count} warnings"
                 + (load.Error is null ? "" : ", toolbar.json unreadable");
-            problems.AddRange(model.Warnings);
+            problems.AddRange(model.Warnings.Select(w => w.LogText)); // code and English, whatever the interface language
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { toolbar = "unreadable"; }
         return new SupportBundle.Facts(version, $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})",

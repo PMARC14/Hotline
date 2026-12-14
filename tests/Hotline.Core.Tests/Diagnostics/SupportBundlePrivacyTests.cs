@@ -1,3 +1,5 @@
+using Hotline.Core.Settings;
+using Hotline.Core.Windowing;
 using Hotline.Core.Diagnostics;
 
 namespace Hotline.Core.Tests.Diagnostics;
@@ -66,6 +68,20 @@ public sealed class SupportBundlePrivacyTests : TempDirTest
         const string log = "    private continuation\n       at Stack.Frame()\r\n2026-12-09T10:00:05 INFO chat view ready\r\n";
 
         Assert.Equal("2026-12-09T10:00:05 INFO chat view ready\r\n", SupportBundle.LogForBundle(log));
+    }
+
+    [Fact]
+    public void Report_never_holds_a_secret_shaped_value_of_a_toolbar_warning()
+    {
+        const string secret = "0123456789abcdef0123456789abcd";
+        var model = ToolbarModel.Resolve("{ \"version\": 3, \"style\": { \"width\": {\"token\":\"" + secret + "\"} } }");
+        Assert.NotEmpty(model.Warnings);
+        var facts = new SupportBundle.Facts("1", "Windows", ".NET", true, [.. model.Warnings.Select(w => w.LogText)], "bar");
+        Assert.DoesNotContain(secret, SupportBundle.Report(facts, new HotlineSettings()));
+        Assert.DoesNotContain(secret, string.Join("\n", model.Warnings.Select(w => w.LogText)));
+        // a plain problem string with the cut-off shape (no closing quote) is scrubbed by the report as well
+        var cut = new SupportBundle.Facts("1", "Windows", ".NET", true, ["style.width {\"token\":\"" + secret], "bar");
+        Assert.DoesNotContain(secret, SupportBundle.Report(cut, new HotlineSettings()));
     }
 
     private string WriteLog(Action<FileLog> write)
