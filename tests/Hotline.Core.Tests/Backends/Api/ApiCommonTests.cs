@@ -37,11 +37,12 @@ public sealed class ApiCommonTests
     }
 
     [Theory]
-    [InlineData("not a url")]                      // malformed
-    [InlineData("http://127.0.0.1.evil.com/v1")]   // lookalike loopback hosts
-    [InlineData("http://localhost.evil.com/v1")]
-    public void Unsafe_endpoints_are_refused_when_a_key_would_be_sent(string endpoint)
-        => Assert.Throws<BackendException>(() => Hotline.Core.Backends.Api.ApiCommon.RequireSafeTransport(new ConnectionProfile { Name = "X" }, endpoint, "key"));
+    [InlineData("not a url", "key")]                      // malformed
+    [InlineData("http://127.0.0.1.evil.com/v1", "key")]   // lookalike loopback hosts
+    [InlineData("http://localhost.evil.com/v1", "key")]
+    [InlineData("not a url", null)]                       // the endpoint is checked even without a key
+    public void Unsafe_endpoints_are_refused(string endpoint, string? key)
+        => Assert.Throws<BackendException>(() => ApiCommon.RequireSafeTransport(new ConnectionProfile { Name = "X" }, endpoint, key));
 
     [Theory]
     [InlineData("x")]

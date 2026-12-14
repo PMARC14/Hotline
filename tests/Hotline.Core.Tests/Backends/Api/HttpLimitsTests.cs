@@ -143,36 +143,4 @@ public sealed class HttpLimitsTests : TempDirTest
         await Assert.ThrowsAsync<ModelListException>(() => catalog.GetAsync(p, false, default));
         Assert.Empty(handler.Urls);
     }
-
-    [Fact]
-    public void Safe_transport_checks_the_endpoint_even_without_a_key()
-        => Assert.Throws<BackendException>(() => ApiCommon.RequireSafeTransport(new ConnectionProfile { Name = "X" }, "not a url", null));
-
-    [Fact]
-    public void Parsers_skip_entries_with_null_or_wrong_typed_fields()
-    {
-        Assert.Equal(["ok"], ModelListParsers.OpenAi("""{"data":[{"id":null},{"id":5},"x",null,{"id":"ok"}]}""").Select(m => m.Id));
-        var gemini = ModelListParsers.Gemini("""
-            {"models":[
-              {"name":null,"supportedGenerationMethods":["generateContent"]},
-              {"name":7,"supportedGenerationMethods":["generateContent"]},
-              {"name":"models/a","displayName":3,"supportedGenerationMethods":["generateContent"]},
-              {"name":"models/b","supportedGenerationMethods":null},
-              {"name":"models/c","supportedGenerationMethods":"generateContent"},
-              null]}
-            """);
-        Assert.Equal([new ModelInfo("a", "a")], gemini);
-        Assert.Equal([new ModelInfo("m", "m")], ModelListParsers.Anthropic("""{"data":[{"id":null},{"id":"m","display_name":null},{"display_name":"x"}]}"""));
-    }
-
-    [Fact]
-    public async Task Concurrent_lookups_share_the_cache_without_errors()
-    {
-        var handler = new Handler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":[{"id":"a"}]}""") });
-        using var client = new HttpClient(handler);
-        var catalog = new ModelCatalog(client, new InMemorySecretStore(), (_, _) => Task.FromResult(""), TimeProvider.System) { LoopbackHttp = client };
-        var tasks = Enumerable.Range(0, 200).Select(i => Task.Run(() => catalog.GetAsync(
-            new ConnectionProfile { Id = $"c{i % 20}", Name = "L", Type = BackendType.Local, Endpoint = "http://localhost:1/v1" }, i % 3 == 0, default)));
-        foreach (var models in await Task.WhenAll(tasks)) Assert.Equal("a", Assert.Single(models).Id);
-    }
 }

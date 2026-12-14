@@ -1,4 +1,10 @@
+using System.Net;
+using System.Text;
+using Hotline.Core.Backends.Api;
 using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests.Backends;
 
@@ -34,4 +40,21 @@ public class ModelListParsersTests
     [Fact]
     public void Malformed_json_is_a_model_list_error()
         => Assert.Throws<ModelListException>(() => ModelListParsers.OpenAi("<html>not json</html>"));
+
+    [Fact]
+    public void Parsers_skip_entries_with_null_or_wrong_typed_fields()
+    {
+        Assert.Equal(["ok"], ModelListParsers.OpenAi("""{"data":[{"id":null},{"id":5},"x",null,{"id":"ok"}]}""").Select(m => m.Id));
+        var gemini = ModelListParsers.Gemini("""
+            {"models":[
+              {"name":null,"supportedGenerationMethods":["generateContent"]},
+              {"name":7,"supportedGenerationMethods":["generateContent"]},
+              {"name":"models/a","displayName":3,"supportedGenerationMethods":["generateContent"]},
+              {"name":"models/b","supportedGenerationMethods":null},
+              {"name":"models/c","supportedGenerationMethods":"generateContent"},
+              null]}
+            """);
+        Assert.Equal([new ModelInfo("a", "a")], gemini);
+        Assert.Equal([new ModelInfo("m", "m")], ModelListParsers.Anthropic("""{"data":[{"id":null},{"id":"m","display_name":null},{"display_name":"x"}]}"""));
+    }
 }

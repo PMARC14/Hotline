@@ -64,11 +64,14 @@ public sealed class ToolbarModelTests
     [InlineData("[]")]
     [InlineData("null")]
     [InlineData("42")]
-    public void Unreadable_or_wrong_root_gives_the_defaults_with_a_warning(string json)
+    [InlineData("{}")]                                                    // old files: no version or an older one
+    [InlineData("{\"version\":1}")]
+    [InlineData("{\"version\":2,\"items\":{\"left\":[\"settings\"]}}")]
+    public void Unreadable_wrong_root_or_old_files_give_the_defaults_and_one_warning(string json)
     {
         var m = ToolbarModel.Resolve(json);
         Assert.Equal(ToolbarModel.Defaults, m);
-        Assert.NotEmpty(m.Warnings);
+        Assert.Single(m.Warnings);
     }
 
     [Fact]
@@ -637,17 +640,6 @@ public sealed class ToolbarModelTests
         Assert.Equal("E8A5", b.Icon);
         if (iconFile != "null") Assert.Contains(m.Warnings, w => w.Contains("iconFile"));
         Assert.Equal(m, ToolbarModel.Resolve(m.ToJson()));
-    }
-
-    [Theory]
-    [InlineData("{}")]
-    [InlineData("{\"version\":1}")]
-    [InlineData("{\"version\":2,\"items\":{\"left\":[\"settings\"]}}")]
-    public void Old_files_use_defaults_and_one_warning(string json)
-    {
-        var model = ToolbarModel.Resolve(json);
-        Assert.Equal(ToolbarModel.Defaults, model);
-        Assert.Single(model.Warnings);
     }
 
     [Theory]

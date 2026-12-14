@@ -152,7 +152,12 @@ public sealed class OpenAiBackendTests : TempDirTest
     public async Task Http_errors_map_to_kinds_with_the_servers_message(HttpStatusCode code, BackendErrorKind kind)
     {
         var (b, _, s) = New(new ConnectionProfile { Id = "oa", Name = "X", Type = BackendType.OpenAiCompatible, Model = "m" },
-            (_, _) => new HttpResponseMessage(code) { Content = new StringContent("""{"error":{"message":"model not found: m"}}""") });
+            (_, _) => new HttpResponseMessage(code)
+            {
+                Content = new StringContent("""{"error":{"message":"model not found: m"}}"""),
+                // Retried statuses are retried at once: the 2 s and 4 s back-off has its own test (ApiStreamingTests).
+                Headers = { RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.Zero) },
+            });
         s.Set(SecretKeys.ApiKey("oa"), "k");
         var ex = await Assert.ThrowsAsync<BackendException>(() => Collect(b.StreamAsync([U("1", "hi")], default)));
         Assert.Equal(kind, ex.Kind);

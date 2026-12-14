@@ -1,6 +1,10 @@
-using System.Net;
 using System.Net.Sockets;
+using System.Net;
+using System.Text;
+using Hotline.Core.Backends.Api;
 using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests.Backends;
@@ -198,5 +202,16 @@ public class ModelCatalogTests
         Assert.Equal("Connected: 0 models.", ModelCatalog.Describe([], null));
         Assert.StartsWith("This connection doesn't list models", ModelCatalog.Describe([], null, listsModels: false));
         Assert.StartsWith("Using gpt-5.5", ModelCatalog.Describe([], "gpt-5.5", listsModels: false));
+    }
+
+    [Fact]
+    public async Task Concurrent_lookups_share_the_cache_without_errors()
+    {
+        var handler = new RecordingHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":[{"id":"a"}]}""") });
+        using var client = new HttpClient(handler);
+        var catalog = new ModelCatalog(client, new InMemorySecretStore(), (_, _) => Task.FromResult(""), TimeProvider.System) { LoopbackHttp = client };
+        var tasks = Enumerable.Range(0, 200).Select(i => Task.Run(() => catalog.GetAsync(
+            new ConnectionProfile { Id = $"c{i % 20}", Name = "L", Type = BackendType.Local, Endpoint = "http://localhost:1/v1" }, i % 3 == 0, default)));
+        foreach (var models in await Task.WhenAll(tasks)) Assert.Equal("a", Assert.Single(models).Id);
     }
 }
