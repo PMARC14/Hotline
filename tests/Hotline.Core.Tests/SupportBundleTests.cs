@@ -10,9 +10,9 @@ namespace Hotline.Core.Tests;
 public sealed class SupportBundleTests : TempDirTest
 {
     private const string Canary = "CANARY-7f3a91";
-    private static readonly SupportBundle.Identity Me = new(@"C:\Users\Pat Q", "Pat Q", "DESKTOP-PQ1");
+    private static readonly SupportBundle.Identity Me = new(@"C:\Users\Sam Doe", "Sam Doe", "DESKTOP-SD1");
     private static readonly SupportBundle.Facts Facts = new("0.7.9", "Windows 11 Pro 10.0.26300", ".NET 10.0.1", Packaged: true,
-        ["settings.json: window.width is not a width (C:\\Users\\Pat Q\\.hotline\\settings.json)"], "bar: 9 items, 1 custom button");
+        ["settings.json: window.width is not a width (C:\\Users\\Sam Doe\\.hotline\\settings.json)"], "bar: 9 items, 1 custom button");
 
     private string Data => Path.Combine(_dir, ".hotline");
     private string LogPath => Path.Combine(Data, "logs", "hotline.log");
@@ -37,11 +37,11 @@ public sealed class SupportBundleTests : TempDirTest
     private static HotlineSettings Settings()
     {
         var s = new HotlineSettings();
-        s.Chat.Connections.Add(new ConnectionProfile { Id = "mine", Type = BackendType.OpenAiCompatible, Name = $"Pat's server {Canary}", Endpoint = $"https://{Canary}.example/v1", Model = "qwen3" });
-        s.Chat.Connections.Add(new ConnectionProfile { Id = "claude", Type = BackendType.ClaudeCode, Name = "Claude Code", Prompt = Canary, WorkingDirectory = @"C:\Users\Pat Q\work" });
+        s.Chat.Connections.Add(new ConnectionProfile { Id = "mine", Type = BackendType.OpenAiCompatible, Name = $"Sam's server {Canary}", Endpoint = $"https://{Canary}.example/v1", Model = "qwen3" });
+        s.Chat.Connections.Add(new ConnectionProfile { Id = "claude", Type = BackendType.ClaudeCode, Name = "Claude Code", Prompt = Canary, WorkingDirectory = @"C:\Users\Sam Doe\work" });
         s.Chat.DefaultBackend = "claude";
         s.Chat.DefaultPrompt = Canary;
-        s.Window.OpenSound = $@"C:\Users\Pat Q\{Canary}.wav";
+        s.Window.OpenSound = $@"C:\Users\Sam Doe\{Canary}.wav";
         return s;
     }
 
@@ -79,7 +79,7 @@ public sealed class SupportBundleTests : TempDirTest
         Assert.Contains("ClaudeCode (default)", report);
         Assert.Contains("window.growMode = ", report);
         Assert.DoesNotContain("openSound", report);
-        Assert.DoesNotContain("Pat", report);
+        Assert.DoesNotContain("Sam", report);
         Assert.Contains(@"%USERPROFILE%\.hotline\settings.json", report);
     }
 
@@ -91,23 +91,23 @@ public sealed class SupportBundleTests : TempDirTest
             "INFO google AIzaSyA1234567890abcdefghijklmnopqrstuv",
             "INFO header Authorization: Bearer abcdefghijklmnop.qrstuvwxyz",
             "INFO url https://host.example/v1?api_key=hunter2hunter2&x=1",
-            @"INFO file C:\Users\Pat Q\Documents\notes.txt and c:/users/pat q/AppData/x and C:\\Users\\Pat Q\\y",
-            "INFO mail pat.q@example.com from DESKTOP-PQ1 by Pat Q",
-            "INFO the path is fine; pathological too") + "\n");
+            @"INFO file C:\Users\Sam Doe\Documents\notes.txt and c:/users/sam doe/AppData/x and C:\\Users\\Sam Doe\\y",
+            "INFO mail sam.doe@example.com from DESKTOP-SD1 by Sam Doe",
+            "INFO the sample is fine; samples too") + "\n");
         var log = Bundle()["hotline.log"];
 
-        foreach (var secret in new[] { "sk-ant-api03", "AIzaSy", "abcdefghijklmnop.qrstuvwxyz", "hunter2", "pat.q@example.com", "DESKTOP-PQ1", "Pat Q", "pat q" })
+        foreach (var secret in new[] { "sk-ant-api03", "AIzaSy", "abcdefghijklmnop.qrstuvwxyz", "hunter2", "sam.doe@example.com", "DESKTOP-SD1", "Sam Doe", "sam doe" })
             Assert.DoesNotContain(secret, log, StringComparison.Ordinal);
         Assert.Contains(@"%USERPROFILE%\Documents\notes.txt", log);
         Assert.Contains("%USERPROFILE%/AppData/x", log);
-        Assert.Contains("the path is fine; pathological too", log); // a name is replaced as a word, never inside one
+        Assert.Contains("the sample is fine; samples too", log); // a name is replaced as a word, never inside one
     }
 
     [Fact]
     public void A_short_user_name_is_replaced_only_as_a_whole_word()
     {
-        Assert.Equal("[user] took the path to [user]'s house",
-            SupportBundle.Scrub("pat took the path to Pat's house", new SupportBundle.Identity(@"C:\Users\pat", "pat", "PC")));
+        Assert.Equal("[user] took the sample to [user]'s house",
+            SupportBundle.Scrub("sam took the sample to Sam's house", new SupportBundle.Identity(@"C:\Users\sam", "sam", "PC")));
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public sealed class SupportBundleTests : TempDirTest
     public void An_unknown_language_setting_is_not_copied()
     {
         var s = new HotlineSettings();
-        s.General.Language = "Pat's own";
+        s.General.Language = "Sam's own";
         var report = SupportBundle.Report(Facts, s);
         Assert.DoesNotContain("own", report);
         Assert.Contains("general.language = other", report);
@@ -201,7 +201,7 @@ public sealed class SupportBundleTests : TempDirTest
     public void Names_next_to_an_underscore_and_url_encoded_profiles_are_scrubbed()
     {
         Assert.Equal("[user]_work on [machine]_log at file:///%USERPROFILE%/notes.txt",
-            SupportBundle.Scrub("pat_work on PC1_log at file:///C:/Users/Pat%20Q/notes.txt", new SupportBundle.Identity(@"C:\Users\Pat Q", "pat", "PC1")));
+            SupportBundle.Scrub("sam_work on PC1_log at file:///C:/Users/Sam%20Doe/notes.txt", new SupportBundle.Identity(@"C:\Users\Sam Doe", "sam", "PC1")));
     }
 
     [Fact]
