@@ -2,9 +2,9 @@
 
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible, or local servers, configured by files in
-`%USERPROFILE%\.hotline`. **State (2026-12-14):** `version.txt` is 1.0 and `main` has everything to #121, so its pushes
-publish v1.0.N prereleases; v1.0.0 is out. Next: the owner's hand check of v1.0.0, **Actions › Promote**, then the 1.0
-Store update ([Owner to do](#owner-to-do)).
+`%USERPROFILE%\.hotline`. **State (2026-12-14):** `version.txt` is 1.0 and `main` has everything to #124, so its pushes
+publish v1.0.N prereleases; **v1.0.2** is the 1.0 candidate. Next: the owner's hand check of v1.0.2, **Actions › Promote**,
+then the 1.0 Store update ([Owner to do](#owner-to-do)). No open PRs.
 
 Working rules are in `CLAUDE.md`. Docs: [README](../README.md) (users), [configuration.md](configuration.md) (every file
 and setting), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](RELEASING.md) (versions, signing, Store),
@@ -19,17 +19,17 @@ and setting), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](R
 | Item | Value |
 |---|---|
 | Stable release | v0.7.23 (GitHub, promoted; also the 0.7 Store build). Pushes to `main` publish prereleases; **Actions › Promote** makes one stable |
-| Branch | `main` (`version.txt` 1.0; 4,156 Core tests green at #120). |
+| Branch | `main` (`version.txt` 1.0; 4,175 Core tests green at #124). |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; 0.7 is live; next is the 1.0.N.0 update |
-| 1.0 contents | Usage meter (#105; R3, R4), local models (#111; R5), plugins (#112; R2), Office text (#113), `hotline ask` (#115; R6), What's new in 17 languages (#117), PDFs (#118, #119; R7), Copilot+ PC OCR (#120); three adversarial review rounds, every confirmed finding fixed with a test |
+| 1.0 contents | Usage meter (#105; R3, R4), local models (#111; R5), plugins (#112; R2), Office text (#113), `hotline ask` (#115; R6), What's new in 17 languages (#117), PDFs (#118, #119; R7), Copilot+ PC OCR (#120), typed warning codes (#124); docs and tests reviewed and consolidated (#122, #123); four adversarial review rounds, every confirmed finding fixed with a test |
 | Test PCs | Desktop: Windows 11 build 26300, no NPU (no Click to Do), two monitors at different scales (150% landscape, 100% portrait). Laptop (development PC): Copilot key; Click to Do shows no app actions at all while **Settings › Apps › Actions** lists Hotline's six, a Windows-side problem to recheck after Windows updates; runs local dev-signed builds; **Start with Windows** on (leave it) |
 
 ## Owner to do
 
-1. Hand-check v1.0.0 from [TESTING.md › Hand checks](TESTING.md#hand-checks). Local models need LM Studio or llama.cpp
+1. Hand-check v1.0.2 from [TESTING.md › Hand checks](TESTING.md#hand-checks). Local models need LM Studio or llama.cpp
    ([configuration.md › Local models](configuration.md#local-models)); [Terminal alias](TESTING.md#terminal-alias) needs an
-   installed build. The real-input check passed 20/20 on the #115 and #119 builds.
-2. **Actions › Promote** v1.0.0 (or a later v1.0.N), then the Store update ([RELEASING.md › Microsoft Store](RELEASING.md#microsoft-store-manual-submission)).
+   installed build. The real-input check passed 20/20 on the #115 and #119 builds; rerun it on v1.0.2 if the owner agrees.
+2. **Actions › Promote** v1.0.2 (or a later v1.0.N), then the Store update ([RELEASING.md › Microsoft Store](RELEASING.md#microsoft-store-manual-submission)).
    The What's new text is ready in all 17 languages; a native-speaker read is optional.
 3. Back up `certs/release/` off the development PC: it is the only readable copy of the release certificate (the GitHub
    secrets can't be read back).
