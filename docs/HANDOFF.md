@@ -228,6 +228,10 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 - `Windows.Data.Pdf` renders `DestinationWidth`/`Height` in DIPs times the display scale (a 1212-wide request gave 2182 pixels
   at 180 %), in the CLI as in the app: `PdfPageRenderer` measures that scale with a 64×64 test render and divides it out
   before rendering, so no page raster exceeds the requested size (`PdfPagePlan.MaxPagePixels`, 16 MP).
+- Windows AI APIs need package identity, the `systemai:Capability systemAIModels` and `MaxVersionTested` 10.0.26226.0 or
+  later; without them `GetReadyState` returns `CapabilityMissing`. The MSIX tooling writes `MaxVersionTested` from the target
+  framework (10.0.26100.0) and ignores `AppxOSMaxVersionTestedReplaceManifestVersion`: the csproj's own `TargetDeviceFamily`
+  item sets it. Check the built `AppxManifest.xml`. `OcrReader` never calls `EnsureReadyAsync` (no silent model download).
 
 **The CLIs**
 - Histories: Claude Code `~/.claude/projects/<folder>/<session>.jsonl`; Codex `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`;

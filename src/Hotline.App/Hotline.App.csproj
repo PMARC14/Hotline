@@ -19,6 +19,8 @@
     <AppxBundle>Never</AppxBundle>
     <GenerateAppInstallerFile>false</GenerateAppInstallerFile>
     <AppxPackageSigningTimestampDigestAlgorithm>SHA256</AppxPackageSigningTimestampDigestAlgorithm>
+    <!-- The MSIX tooling writes MaxVersionTested from the target framework (10.0.26100.0); the item below sets it instead. -->
+    <AppxAddDefaultTargetDeviceFamilyItem>false</AppxAddDefaultTargetDeviceFamilyItem>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="Assets\**" />
@@ -28,6 +30,13 @@
     <Content Include="..\..\samples\plugins\**\*" Link="samples\plugins\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" />
     <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Windows AI (the systemAIModels capability) needs MaxVersionTested 10.0.26226.0 or later. -->
+    <TargetDeviceFamily Include="Windows.Desktop">
+      <TargetPlatformMinVersion>$(TargetPlatformMinVersion)</TargetPlatformMinVersion>
+      <TargetPlatformVersion>10.0.26226.0</TargetPlatformVersion>
+    </TargetDeviceFamily>
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.5.1" />
