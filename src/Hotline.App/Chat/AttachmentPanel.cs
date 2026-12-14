@@ -388,9 +388,14 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         List<string> notes, CancellationToken ct)
     {
         var takesImages = DraftPolicy.TakesImages(capabilities);
+        // The OCR engines are probed (once, off the UI thread) only when an image or PDF here may be read.
+        var pageReader = OcrPlan.Decide(settings.Chat.Ocr, takesImages).Run
+                         && snapshot.Any(a => a.Kind is AttachmentKind.Image or AttachmentKind.Document)
+            ? await OcrReader.TryCreateAsync(log, "a PDF page")
+            : null;
+        ct.ThrowIfCancellationRequested();
         // Unchanged for a connection that reads PDFs; a retry's old pages are dropped when none can be made now.
-        var pdf = await PdfPagePlan.PrepareAsync(snapshot, capabilities, settings.Chat.Ocr, PdfRenderer,
-            () => OcrReader.TryCreateEngine() is { } ocr ? new PageTextReader(ocr, log) : null,
+        var pdf = await PdfPagePlan.PrepareAsync(snapshot, capabilities, settings.Chat.Ocr, PdfRenderer, () => pageReader,
             settings.Chat.MaxImagePixels, Limits, ct);
         ct.ThrowIfCancellationRequested();
         foreach (var notice in pdf.Notices)
@@ -413,7 +418,7 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         var unread = images.Where(image => !recognized.Contains(image.Id)).ToArray();
         if (unread.Length == 0)
             return keepImages ? snapshot : snapshot.Where(a => a.Kind != AttachmentKind.Image).ToArray();
-        if (OcrReader.TryCreateEngine() is not { } engine)
+        if (await OcrReader.TryCreateAsync(log, "an attached image") is not { } reader)
         {
             if (!_ocrMissingNoted || !takesImages)
                 notices.Show(Strings.Attach_NoOcr, InfoBarSeverity.Warning);
@@ -426,11 +431,8 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
         foreach (var image in unread)
         {
             ct.ThrowIfCancellationRequested();
-            string text;
-            try { text = await OcrReader.RecognizeAsync(engine, image.Data); }
-            catch (Exception ex) when (ex is ArgumentException or COMException)
+            if (await reader.ReadAsync(image.Data, ct) is not { } text)
             {
-                log.Error("OCR of an attached image failed");
                 notices.Show(L.F(Strings.Attach_OcrFailed, image.Name), InfoBarSeverity.Warning);
                 if (!takesImages) return null;
                 continue;
@@ -445,18 +447,5 @@ internal sealed class AttachmentPanel(PopupWindow popup, AttachmentTray tray, Ho
             log.Info($"OCR: {text.Length} chars from an attached image ({(keepImages ? "with" : "instead of")} the image)");
         }
         return prepared.TakeAll();
-    }
-
-    private sealed class PageTextReader(Windows.Media.Ocr.OcrEngine engine, FileLog log) : IImageTextReader
-    {
-        public async Task<string?> ReadAsync(byte[] image, CancellationToken ct)
-        {
-            try { return await OcrReader.RecognizeAsync(engine, image); }
-            catch (Exception ex) when (ex is ArgumentException or COMException)
-            {
-                log.Error("OCR of a PDF page failed");
-                return null;
-            }
-        }
     }
 }

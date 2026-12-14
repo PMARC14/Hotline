@@ -228,6 +228,10 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 - `Windows.Data.Pdf` renders `DestinationWidth`/`Height` in DIPs times the display scale (a 1212-wide request gave 2182 pixels
   at 180 %), in the CLI as in the app: `PdfPageRenderer` measures that scale with a 64×64 test render and divides it out
   before rendering, so no page raster exceeds the requested size (`PdfPagePlan.MaxPagePixels`, 16 MP).
+- Windows AI APIs need package identity, the `systemai:Capability systemAIModels` and `MaxVersionTested` 10.0.26226.0 or
+  later; without them `GetReadyState` returns `CapabilityMissing`. The MSIX tooling writes `MaxVersionTested` from the target
+  framework (10.0.26100.0) and ignores `AppxOSMaxVersionTestedReplaceManifestVersion`: the csproj's own `TargetDeviceFamily`
+  item sets it. Check the built `AppxManifest.xml`. `OcrReader` never calls `EnsureReadyAsync` (no silent model download).
 
 **The CLIs**
 - Histories: Claude Code `~/.claude/projects/<folder>/<session>.jsonl`; Codex `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`;
@@ -243,8 +247,7 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 - **1.0 review leftovers (2026-12-13):** a connection file written only by a failed save treats all its fields as pending, so a
   hand edit to a non-permission field on it is overwritten until the save succeeds (permissions are protected); the settings
   watcher can replay queued automatic edits during a backup import (narrow window); the PDF page-budget refusal says "larger
-  than 20 MB" when the message's page budget is spent (needs a new string); Hotline's OCR uses `Windows.Media.Ocr`, not the
-  Windows AI `TextRecognizer` (NPU on Copilot+ PCs).
+  than 20 MB" when the message's page budget is spent (needs a new string).
 - **Artifact Signing (unused):** that path in `release.yml` builds the inner packages unsigned and signs only the bundle; if
   it is ever turned on, sign the two `.msix` files before bundling and verify an install. The `.pfx` path signs both.
 - **Key links:** a plain `hotline://key` link only shows or toggles the panel (`KeyActionResolver.ForLink`, no selection,

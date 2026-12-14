@@ -114,7 +114,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `chat.cliTranscripts` | `true` | Read CLI history for reopened record-only chats (file-only). Missing or oversized transcripts open empty and still resume in the CLI. |
 | `chat.maxImagePixels` | `2048` | Max longest edge (`256–8192`) for attached/captured images |
 | `chat.attachSelection` | `auto` | `auto` (UI Automation only, no clipboard), `clipboard` (adds restricted `Ctrl+C` fallback), or `off` |
-| `chat.ocr` | `auto` | Offline Windows OCR: `auto` (for non-vision models), `always` (alongside images), `off` |
+| `chat.ocr` | `auto` | Offline OCR (the Windows AI text recognizer on Copilot+ PCs when ready, else Windows OCR): `auto` (for non-vision models), `always` (alongside images), `off` |
 | `chat.voiceAutoSend` | `false` | Send dictated text automatically on key release |
 | `chat.memory` | `true` | Include `memory.md` in every chat's system prompt |
 | `chat.memoryTool` | `ask` | Allow API remember tool (`ask`, `allow`, `off`; requires `chat.memory`; OpenAI-style needs tools enabled) |

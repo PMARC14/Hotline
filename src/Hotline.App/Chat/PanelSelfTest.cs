@@ -570,12 +570,13 @@ internal sealed class PanelSelfTest(PopupWindow popup, TranscriptView transcript
     {
         try
         {
-            if (OcrReader.TryCreateEngine() is not { } engine) { log.Info("selftest ocr: no OCR language installed"); return; }
+            if (await OcrReader.TryCreateAsync(log, "the selftest transcript") is not { } reader)
+            { log.Info("selftest ocr: no OCR engine (no OCR language, no Windows AI text recognizer)"); return; }
             var rtb = new Microsoft.UI.Xaml.Media.Imaging.RenderTargetBitmap();
             await rtb.RenderAsync(popup.MessagesPanel);
             var pixels = (await rtb.GetPixelsAsync()).ToArray();
             var png = await Capture.ImageProcessor.EncodeBgraPngAsync(pixels, rtb.PixelWidth, rtb.PixelHeight, 4096);
-            var text = await OcrReader.RecognizeAsync(engine, png);
+            if (await reader.ReadAsync(png, CancellationToken.None) is not { } text) { log.Error("selftest ocr FAILED: no text read"); return; }
             log.Info($"selftest ocr: {(text.Contains("Heading", StringComparison.OrdinalIgnoreCase) ? "ok" : "MISSING heading")} ({text.Length} chars)");
         }
         catch (Exception ex) { log.Error("selftest ocr FAILED", ex); }
