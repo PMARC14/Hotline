@@ -24,6 +24,20 @@ powershell -File tests\smoke\smoke.ps1 -Install                           # buil
 settings, and quitting; and waits for `selftest complete: <n> checks, <m> failed`, failing on any `FAILED` line. It types
 and opens windows, so run it only on a test PC, never on the owner's PC (`CLAUDE.md`). It leaves Hotline in the tray.
 
+### Writing unit tests
+
+- Files and namespaces mirror `src/Hotline.Core` (`Chat/`, `Settings/`, `Backends/Api/`…); shared fakes and helpers live in
+  `Support/`. Name files and tests by behaviour, never by review round or PR.
+- Anything process-wide (unobserved-task events, launch notes, culture) filters by origin or joins the `TimingTests`
+  collection.
+- Speed bounds measure CPU time with `CpuTime.Of`, not a `Stopwatch`.
+- No test reaches a fixed port, including the presets 1234 and 8080: use port-0 listeners, and a fake or filtering handler
+  around `LocalServers.CreateHttpClient()`.
+- English resources come from the neutral resource set (`GetResourceSet` with the neutral culture), never en-US.
+- Before a PR that touches tests, run each changed class alone (`Hotline.Core.Tests.exe -class <name>`, from the real bin
+  folder) to catch order dependencies. When fixing a flaky test, remove the guarded production line once and confirm the
+  test fails.
+
 ### Real-input checks
 
 `tests/input/focus.ps1` sends the real Copilot key (LWin+LShift+F23) and mouse clicks to the installed Hotline, with a
