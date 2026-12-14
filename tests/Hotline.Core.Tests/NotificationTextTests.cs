@@ -42,9 +42,10 @@ public class NotificationTextTests
     [Fact]
     public void Spoken_stays_fast_on_huge_blank_runs_and_handles_no_room()
     {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        Assert.Equal("a b", NotificationText.Spoken("a" + new string('\n', 20_000) + "   \n" + "b", 2000, "(more)").Replace(".", ""));
-        Assert.True(watch.ElapsedMilliseconds < 1000);
+        var spoken = "";
+        var took = CpuTime.Of(() => spoken = NotificationText.Spoken("a" + new string('\n', 20_000) + "   \n" + "b", 2000, "(more)"));
+        Assert.Equal("a b", spoken.Replace(".", ""));
+        Assert.True(took < TimeSpan.FromSeconds(1), $"took {took}");
         Assert.Equal("", NotificationText.Spoken("anything", 0, "(more)"));
     }
 

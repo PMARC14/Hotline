@@ -66,9 +66,8 @@ public sealed class AttachedFileTextTests
     public void A_missing_closing_fence_in_a_large_message_is_quick()
     {
         var sent = string.Concat(Enumerable.Repeat("Attached file x:\n````\n" + new string('a', 2_000) + "\n", 500));
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        _ = CliTranscripts.Unwrap(sent);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(2), $"took {watch.Elapsed}");
+        var took = CpuTime.Of(() => _ = CliTranscripts.Unwrap(sent));
+        Assert.True(took < TimeSpan.FromSeconds(2), $"took {took}");
     }
 
     [Fact]

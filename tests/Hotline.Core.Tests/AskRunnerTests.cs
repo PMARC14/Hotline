@@ -503,32 +503,36 @@ public sealed class AskRunnerTests : TempDirTest
         TaskScheduler.UnobservedTaskException += OnUnobserved;
         try
         {
-            using var ct = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
-            var name = $"hotline-test-{Guid.NewGuid():N}";
-            var server = new NamedPipeServerStream(name, PipeDirection.Out, 1, PipeTransmissionMode.Byte,
-                PipeOptions.Asynchronous, 4096, 4096);
-            var client = new NamedPipeClientStream(".", name, PipeDirection.In);
-            await Task.WhenAll(server.WaitForConnectionAsync(ct.Token), client.ConnectAsync(ct.Token));
-            var writer = TextWriter.Synchronized(new StreamWriter(server, new UTF8Encoding(false), leaveOpen: true) { AutoFlush = true });
-            var run = Task.Run(() => new AskRunner(_ => new FakeBackend(new ChatDelta(new string('a', 1024 * 1024))))
-                .RunAsync(Parse("ask", "question"), _settings, null, writer, writer, ct.Token));
-            var token = TestContext.Current.CancellationToken;
-            await client.ReadExactlyAsync(new byte[1], token).AsTask().WaitAsync(TimeSpan.FromSeconds(5), token);
-            _ = ct.CancelAsync();
-            Assert.Equal(3, await run.WaitAsync(TimeSpan.FromSeconds(3), token));
+            using var writer = new BlockedWriter(failAfterRelease: true);
+            await CancelWhileAWriteIsBlockedAsync(writer);
 
-            // The blocked writer now fails, as it does when the reader goes away.
-            client.Dispose();
-            server.Dispose();
-            await Task.Delay(500, token);
-            for (var i = 0; i < 3; i++)
+            // The blocked write now fails, as it does when the reader of a full pipe goes away; nobody awaits it any more.
+            writer.Release();
+            for (var i = 0; i < 10; i++)
             {
+                await Task.Delay(50, TestContext.Current.CancellationToken);
                 GC.Collect();
                 GC.WaitForPendingFinalizers();
             }
-            Assert.DoesNotContain(unobserved, e => e.Flatten().InnerExceptions.Any(i => i is IOException or ObjectDisposedException));
+            // The event is process-wide: count only this runner's writes (their stack passes through AskOutput), not a task
+            // another test running in parallel left unobserved (an MCP session's "server shut down" once failed this test).
+            Assert.DoesNotContain(unobserved, e => e.Flatten().InnerExceptions.Any(i =>
+                i is IOException or ObjectDisposedException && i.ToString().Contains("Hotline.Core.Cli.AskOutput", StringComparison.Ordinal)));
         }
         finally { TaskScheduler.UnobservedTaskException -= OnUnobserved; }
+    }
+
+    // A separate frame, so nothing in the test above keeps the abandoned write task alive for the collector.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private async Task CancelWhileAWriteIsBlockedAsync(BlockedWriter writer)
+    {
+        using var ct = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        // Stderr is separate: a later write to the same writer would await the failed one and so observe it anyway.
+        var run = Task.Run(() => new AskRunner(_ => new FakeBackend(new ChatDelta("answer")))
+            .RunAsync(Parse("ask", "question"), _settings, null, writer, new StringWriter(), ct.Token));
+        await writer.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        _ = ct.CancelAsync();
+        Assert.Equal(3, await run.WaitAsync(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -550,7 +554,7 @@ public sealed class AskRunnerTests : TempDirTest
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "text/event-stream") });
     }
 
-    private sealed class BlockedWriter : TextWriter
+    private sealed class BlockedWriter(bool failAfterRelease = false) : TextWriter
     {
         private readonly ManualResetEventSlim _release = new();
         public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -558,7 +562,13 @@ public sealed class AskRunnerTests : TempDirTest
         public void Release() => _release.Set();
 
         // Like Console.Error on a full pipe: the call itself blocks the caller's thread.
-        private Task Block() { Entered.TrySetResult(); _release.Wait(); return Task.CompletedTask; }
+        // With failAfterRelease, a released write fails like one on a pipe whose reader went away.
+        private Task Block()
+        {
+            Entered.TrySetResult();
+            _release.Wait();
+            return failAfterRelease ? throw new IOException("The pipe has been ended.") : Task.CompletedTask;
+        }
         public override void Write(char value) => Block();
         public override Task WriteAsync(string? value) => Block();
         public override Task WriteAsync(ReadOnlyMemory<char> buffer, CancellationToken cancellationToken = default) => Block();

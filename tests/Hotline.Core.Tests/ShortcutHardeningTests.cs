@@ -101,7 +101,10 @@ public sealed class ShortcutHardeningTests : TempDirTest
     {
         foreach (var tag in Hotline.Core.Text.Localization.Languages.Supported)
         {
-            var resources = Hotline.Core.Text.Localization.Strings.ResourceManager.GetResourceSet(System.Globalization.CultureInfo.GetCultureInfo(tag), true, false)!;
+            // English is the neutral set: no en-US satellite exists, so without parents en-US is found only after another
+            // lookup has cached it (a run of this test alone got null).
+            var culture = tag == "en-US" ? System.Globalization.CultureInfo.InvariantCulture : System.Globalization.CultureInfo.GetCultureInfo(tag);
+            var resources = Hotline.Core.Text.Localization.Strings.ResourceManager.GetResourceSet(culture, true, false)!;
             foreach (var key in new[] { "Shortcuts_InvalidOrConflict", "Shortcuts_NeedsModifier", "Transcript_NothingToCopy" })
                 Assert.False(string.IsNullOrWhiteSpace(resources.GetString(key)), tag + ": " + key);
             foreach (var key in new[] { "Shortcuts_Invalid", "Shortcuts_Conflict", "Shortcuts_Unknown", "Shortcuts_Duplicate" })

@@ -87,9 +87,8 @@ public sealed class ReviewFixesTests : TempDirTest
     public void Malformed_html_parses_quickly()
     {
         var md = "<div>" + string.Concat(Enumerable.Repeat(" <p> \n", 3000)) + "<!-- never closed " + new string(' ', 5000) + "x";
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        MarkdownModel.Parse(md);
-        Assert.True(watch.ElapsedMilliseconds < 2000, $"{watch.ElapsedMilliseconds} ms");
+        var took = CpuTime.Of(() => MarkdownModel.Parse(md));
+        Assert.True(took < TimeSpan.FromSeconds(2), $"took {took}");
     }
 
     // #7 svg inside a one-line div

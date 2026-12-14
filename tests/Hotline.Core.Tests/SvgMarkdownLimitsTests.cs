@@ -152,9 +152,9 @@ public sealed class SvgMarkdownLimitsTests
     public void Many_unclosed_or_closed_svg_blocks_parse_in_linear_time(string snippet, int repeat, int expectedDrawings)
     {
         var md = string.Concat(Enumerable.Repeat(snippet, repeat));
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        var blocks = MarkdownModel.Parse(md);
-        Assert.True(watch.ElapsedMilliseconds < 2000, $"{watch.ElapsedMilliseconds} ms");
+        IReadOnlyList<MdBlock> blocks = [];
+        var took = CpuTime.Of(() => blocks = MarkdownModel.Parse(md));
+        Assert.True(took < TimeSpan.FromSeconds(2), $"took {took}");
         if (expectedDrawings > 0) Assert.Equal(expectedDrawings, blocks.OfType<MdSvg>().Count());
     }
 

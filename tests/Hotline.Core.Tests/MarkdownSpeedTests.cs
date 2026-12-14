@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Hotline.Core.Text;
 using Off = Hotline.Core.Text.MarkdownModel.ParsersOff;
 
@@ -14,12 +13,8 @@ public sealed class MarkdownSpeedTests
 {
     private static string R(string s, int n) => string.Concat(Enumerable.Repeat(s, n));
 
-    private static long Ms(string markdown)
-    {
-        var sw = Stopwatch.StartNew();
-        MarkdownModel.Parse(markdown);
-        return sw.ElapsedMilliseconds;
-    }
+    // CPU time of the parsing thread, not wall-clock time: a busy PC must not fail the bound (see CpuTime).
+    private static double Ms(string markdown) => CpuTime.Of(() => MarkdownModel.Parse(markdown)).TotalMilliseconds;
 
     public static TheoryData<string, string, Off> Adversarial => new()
     {
@@ -68,7 +63,7 @@ public sealed class MarkdownSpeedTests
     }
 }
 
-/// <summary>Tests that time themselves run alone, after the parallel ones: a 3 s limit is meant to catch a quadratic parse
-/// (minutes), not thousands of other tests sharing the CPU.</summary>
+/// <summary>Tests that must not share the process with others run alone, after the parallel ones: process-wide launch notes,
+/// and the parse-speed bounds (which also measure thread CPU time, so other work on the PC does not count).</summary>
 [CollectionDefinition(nameof(TimingTests), DisableParallelization = true)]
 public sealed class TimingTests;
