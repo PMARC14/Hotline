@@ -185,7 +185,8 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
     public Task<int?> ContextWindowAsync(ConnectionProfile profile)
     {
         if (profile.ContextWindow is { } configured) return Task.FromResult<int?>(configured);
-        if (profile.Type != BackendType.Local || LoopbackEndpoint(ApiCommon.Endpoint(profile)) is not { } endpoint)
+        // An endpoint of the wrong type must not fall back to the default port with the saved key.
+        if (profile.Type != BackendType.Local || profile.EndpointHasWrongType || LoopbackEndpoint(ApiCommon.Endpoint(profile)) is not { } endpoint)
             return Task.FromResult<int?>(null);
         var model = string.IsNullOrWhiteSpace(profile.Model) ? null : profile.Model.Trim();
         lock (_context)
@@ -265,7 +266,8 @@ public sealed class LocalServers(HttpClient http, ISecretStore? secrets = null)
 
     public static string? RefusedMessage(ConnectionProfile profile, HttpRequestException error)
     {
-        if (profile.Type != BackendType.Local || LoopbackEndpoint(ApiCommon.Endpoint(profile)) is not { } endpoint) return null;
+        // An endpoint of the wrong type must not fall back to the default port with the saved key.
+        if (profile.Type != BackendType.Local || profile.EndpointHasWrongType || LoopbackEndpoint(ApiCommon.Endpoint(profile)) is not { } endpoint) return null;
         var refused = false;
         for (Exception? cause = error; cause is not null; cause = cause.InnerException)
             if (cause is SocketException { SocketErrorCode: SocketError.ConnectionRefused }) { refused = true; break; }

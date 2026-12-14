@@ -533,6 +533,155 @@ public sealed class SettingsServiceTests : TempDirTest
         Assert.Equal(2, service.Current.Chat.Connections.Count);
         Assert.Equal(2, store.Load().Chat.Connections.Count);
     }
+
+    private void BlockSettingsFile(SettingsStore store)
+    {
+        File.AppendAllText(store.FilePath, " "); // hand edit requires a backup
+        _files.BeforeCopy = source => { if (source == store.FilePath) throw new IOException("blocked"); };
+    }
+
+    private static void EditFile(string path, Action<System.Text.Json.Nodes.JsonObject> edit)
+    {
+        var tree = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        edit(tree);
+        File.WriteAllText(path, tree.ToJsonString());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_hand_restriction_of_a_connection_only_a_failed_save_wrote_beats_its_pending_copy(bool reloadFirst)
+    {
+        var service = New(out var store);
+        BlockSettingsFile(store);
+        ConnectionProfile? added = null;
+        Assert.NotEmpty(service.Update(s =>
+        {
+            added = Hotline.Core.Backends.ConnectionEditor.Add(s.Chat, BackendType.Codex);
+            added.Tools = ToolMode.Inherit;
+            added.ApproveAllTools = true;
+        }));
+        var path = store.ConnectionPath(added!.Id);
+        Assert.True(File.Exists(path)); // the connection file was written; settings.json was not
+        EditFile(path, tree => { tree["tools"] = "chatOnly"; tree["approveAllTools"] = false; tree["model"] = "hand"; });
+        var changed = new List<string>();
+        service.ConnectionsChanged += ids => changed.AddRange(ids);
+        if (reloadFirst)
+        {
+            service.Reload(store.TryRead()!);
+            Assert.Equal(ToolMode.ChatOnly, added.Tools);
+            Assert.False(added.ApproveAllTools);
+            Assert.Contains(added.Id, changed);
+        }
+        _files.BeforeCopy = null;
+        Assert.Empty(service.Update(s => s.Window.FontSize = 20));
+
+        Assert.Equal(ToolMode.ChatOnly, added.Tools);
+        Assert.False(added.ApproveAllTools);
+        var saved = store.Load().Chat.Connections.Single(p => p.Id == added.Id);
+        Assert.Equal(ToolMode.ChatOnly, saved.Tools);
+        Assert.False(saved.ApproveAllTools);
+    }
+
+    [Fact]
+    public void A_wrong_type_endpoint_on_a_connection_only_a_failed_save_wrote_is_kept()
+    {
+        var service = New(out var store);
+        BlockSettingsFile(store);
+        ConnectionProfile? added = null;
+        Assert.NotEmpty(service.Update(s => added = Hotline.Core.Backends.ConnectionEditor.Add(s.Chat, BackendType.Local)));
+        Assert.NotNull(added!.Endpoint);
+        EditFile(store.ConnectionPath(added.Id), tree => tree["endpoint"] = 42);
+        service.Reload(store.TryRead()!);
+
+        Assert.True(added.EndpointHasWrongType);
+        Assert.Null(added.Endpoint);
+    }
+
+    [Fact]
+    public void A_plugin_disabled_by_hand_after_a_failed_save_stays_disabled()
+    {
+        var service = New(out var store);
+        Assert.Empty(service.Update(s => { s.Plugins.Enabled.Add("alpha"); s.Plugins.Enabled.Add("beta"); }));
+        BlockSettingsFile(store);
+        Assert.NotEmpty(service.Update(s => s.Plugins.Enabled.Remove("beta")));
+        EditSettingsFile(store, tree => tree["plugins"]!["enabled"] = new System.Text.Json.Nodes.JsonArray());
+        service.Reload(store.TryRead()!);
+
+        Assert.Empty(service.Current.Plugins.Enabled);
+        Assert.Empty(service.EnabledPlugins);
+        _files.BeforeCopy = null;
+        Assert.Empty(service.Update(s => s.Window.FontSize = 20));
+        Assert.Empty(store.Load().Plugins.Enabled);
+        Assert.Empty(service.EnabledPlugins);
+    }
+
+    [Fact]
+    public void A_queued_automatic_grant_does_not_override_a_memory_tool_revoked_by_hand()
+    {
+        var service = New(out var store);
+        Assert.Empty(service.Update(s => s.Chat.MemoryTool = MemoryToolMode.Ask));
+        var valid = File.ReadAllText(store.FilePath);
+        File.WriteAllText(store.FilePath, "{");
+        Assert.NotEmpty(service.Update(s => s.Chat.MemoryTool = MemoryToolMode.Allow, UpdateSource.Automatic));
+        Assert.Equal(MemoryToolMode.Allow, service.Current.Chat.MemoryTool);
+        File.WriteAllText(store.FilePath, valid);
+        EditSettingsFile(store, tree => tree["chat"]!["memoryTool"] = "off");
+        service.Reload(store.TryRead()!);
+
+        Assert.Equal(MemoryToolMode.Off, service.Current.Chat.MemoryTool);
+        Assert.Equal(MemoryToolMode.Off, store.Load().Chat.MemoryTool);
+    }
+
+    [Fact]
+    public void A_queued_automatic_grant_still_applies_when_the_hand_repair_left_the_value_alone()
+    {
+        var service = New(out var store);
+        Assert.Empty(service.Update(s => s.Chat.MemoryTool = MemoryToolMode.Ask));
+        var valid = File.ReadAllText(store.FilePath);
+        File.WriteAllText(store.FilePath, "{");
+        Assert.NotEmpty(service.Update(s => s.Chat.MemoryTool = MemoryToolMode.Allow, UpdateSource.Automatic));
+        File.WriteAllText(store.FilePath, valid);
+        service.Reload(store.TryRead()!);
+
+        Assert.Equal(MemoryToolMode.Allow, service.Current.Chat.MemoryTool);
+        Assert.Equal(MemoryToolMode.Allow, store.Load().Chat.MemoryTool);
+    }
+
+    [Fact]
+    public void Setting_an_endpoint_repairs_a_wrong_type_one_at_once()
+    {
+        var service = New(out var store);
+        File.WriteAllText(store.ConnectionPath("private"), """{"version":1,"type":"openAiCompatible","name":"Private","endpoint":42}""");
+        service.Reload(store.TryRead()!);
+        var profile = service.Current.Chat.Connections.Single(p => p.Id == "private");
+        Assert.True(profile.EndpointHasWrongType);
+
+        Assert.Empty(service.Update(_ => profile.Endpoint = "https://example.com/v1"));
+        Assert.False(profile.EndpointHasWrongType);
+        Assert.Equal("https://example.com/v1", store.Load().Chat.Connections.Single(p => p.Id == "private").Endpoint);
+
+        Assert.Empty(service.Update(s => s.Window.FontSize = 20)); // an unrelated edit leaves a still-broken one alone
+        File.WriteAllText(store.ConnectionPath("private"), """{"version":1,"type":"openAiCompatible","name":"Private","endpoint":42}""");
+        service.Reload(store.TryRead()!);
+        Assert.Empty(service.Update(_ => profile.Name = "Renamed"));
+        Assert.True(profile.EndpointHasWrongType);
+    }
+
+    [Fact]
+    public void Taking_in_imported_files_discards_edits_a_failed_save_left_pending()
+    {
+        var service = New(out var store);
+        BlockSettingsFile(store);
+        Assert.NotEmpty(service.Update(s => s.Window.FontSize = 24));
+        _files.BeforeCopy = null;
+        EditSettingsFile(store, tree => tree["window"]!["fontSize"] = 30); // what an import writes
+
+        service.TakeImported();
+        Assert.Equal(30, service.Current.Window.FontSize);
+        Assert.Empty(service.Update(s => s.General.Language = "ja"));
+        Assert.Equal(30, store.Load().Window.FontSize);
+    }
 }
 
 internal static class TestExtensions

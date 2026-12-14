@@ -47,6 +47,23 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     }
 
     /// <summary>
+    /// After Settings › Backup imported files: discards edits a failed save left pending (and queued automatic ones), so they
+    /// aren't replayed over the import, and takes the imported files in. When settings.json can't be read yet, the file
+    /// watcher's next reload takes them.
+    /// </summary>
+    public bool TakeImported()
+    {
+        DiscardPending();
+        return store.TryRead() is { } read && Reload(read, force: true);
+    }
+
+    private void DiscardPending()
+    {
+        _unsaved = false; _pendingBase = null; _automaticBase = null;
+        _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear();
+    }
+
+    /// <summary>
     /// Takes settings re-read from disk (the user edited settings.json) into the live objects other components hold.
     /// Returns false (and raises nothing) when nothing changed, e.g. for Hotline's own saves. Always called on the UI thread
     /// (the file watcher's timer, <see cref="Update"/> from Settings, <see cref="Reset"/>), which is why the live connection
@@ -59,7 +76,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     {
         var writeVersion = store.WriteVersionFor(Current);
         var baseline = store.BaselineFor(fromDisk);
-        if (force) { _unsaved = false; _pendingBase = null; _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear(); }
+        if (force) DiscardPending();
         var pending = _unsaved;
         if (pending)
         {
@@ -96,6 +113,8 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         {
             var before = PendingSettings.Capture(Current);
             foreach (var change in _automatic) ApplyAutomatic(change);
+            _automaticBase?.RestrictTo(Current, fromDisk); // a permission restricted by hand meanwhile beats a queued grant
+            SettingsStore.Normalize(Current);
             SaveCurrent(_automaticRemoved, baseline, writeVersion, before);
         }
         if (Snapshot(Current) == previous) return false;
@@ -149,6 +168,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
 
     private bool _unsaved; // the last save failed: memory holds edits the disk doesn't, measured from _pendingBase
     private PendingSettings? _pendingBase;
+    private PendingSettings? _automaticBase; // memory before the first queued automatic edit
     private readonly List<Action<HotlineSettings>> _automatic = [];
     private readonly HashSet<string> _automaticRemoved = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _pendingRemoved = new(StringComparer.OrdinalIgnoreCase); // removals not yet done on disk
@@ -175,6 +195,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         var fromDisk = store.TryRead(); // once: it re-reads every connection file
         if (fromDisk is null && source == UpdateSource.Automatic)
         {
+            _automaticBase ??= PendingSettings.Capture(Current);
             ApplyAutomatic(change);
             RevokeDisabledPlugins();
             RemoveUnpublishedPlugins();
@@ -189,8 +210,12 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         if (fromDisk is not null) Reload(fromDisk);
         var pendingBase = _unsaved ? null : PendingSettings.Capture(Current);
         var before = Current.Chat.Connections.Select(b => b.Id).ToList();
+        var endpoints = Current.Chat.Connections.Select(p => (Profile: p, p.Endpoint)).ToList();
         change(Current);
         SettingsStore.Normalize(Current);
+        // An endpoint set here replaces one of the wrong type at once, not only after the file watcher re-reads it.
+        foreach (var (profile, endpoint) in endpoints)
+            if (profile.EndpointHasWrongType && profile.Endpoint != endpoint) profile.EndpointHasWrongType = false;
         // Only a connection the change removed loses its file; one that merely isn't in memory yet is never deleted.
         var kept = Current.Chat.Connections.Select(b => b.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var removed = before.Where(id => !kept.Contains(id)).ToList();
@@ -217,7 +242,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
             if (!_unsaved)
             {
                 PublishPluginEnablement(Current.Plugins.Enabled);
-                _pendingBase = null;
+                _pendingBase = null; _automaticBase = null;
                 _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear();
             }
             foreach (var problem in problems) log.Info($"settings: {problem}");

@@ -18,7 +18,7 @@ public static class ConnectionEditor
         Add(chat, BackendType.Local, server.Name, server.Endpoint.AbsoluteUri, secrets);
 
     public static ConnectionProfile? FindLocal(ChatSettings chat, LocalServer server) =>
-        chat.Connections.FirstOrDefault(p => p.Type == BackendType.Local &&
+        chat.Connections.FirstOrDefault(p => p.Type == BackendType.Local && !p.EndpointHasWrongType &&
             LocalServers.LoopbackEndpoint(Api.ApiCommon.Endpoint(p))?.AbsoluteUri == server.Endpoint.AbsoluteUri);
 
     private static ConnectionProfile Add(ChatSettings chat, BackendType type, string name, string? endpoint, ISecretStore? secrets)

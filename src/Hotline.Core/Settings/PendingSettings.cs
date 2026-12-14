@@ -36,8 +36,10 @@ internal sealed class PendingSettings
             var profile = JsonSerializer.Deserialize<ConnectionProfile>(
                 JsonMerge.Apply(Model(onDisk), (JsonObject)(before ?? new JsonObject()).DeepClone(), Model(live)), SettingsStore.ConnectionOptions)!;
             profile.Id = live.Id;
+            if (before is null && onDisk.EndpointHasWrongType) profile.Endpoint = null; // a hand-broken endpoint isn't replaced unseen
             profile.EndpointHasWrongType = onDisk.EndpointHasWrongType && profile.Endpoint == onDisk.Endpoint;
-            if (before is not null) Restrict(profile, onDisk, Profile(before));
+            // Not in the base (a failed save wrote this file): every restrictive value on disk counts as a hand edit.
+            Restrict(profile, onDisk, before is null ? Unrestricted : Profile(before));
             connections.Add(profile);
         }
         // Added in memory and not yet on disk; one that was known but is gone from the disk was deleted by hand.
@@ -47,6 +49,21 @@ internal sealed class PendingSettings
         Restrict(merged, disk, JsonSerializer.Deserialize<HotlineSettings>(_settings, SettingsStore.Options)!);
         return SettingsStore.Normalize(merged);
     }
+
+    /// <summary>
+    /// Applies the permissions restricted on disk since this base to settings that were changed in place (queued automatic
+    /// edits re-run onto a fresh read).
+    /// </summary>
+    internal void RestrictTo(HotlineSettings merged, HotlineSettings disk)
+    {
+        var onDisk = disk.Chat.Connections.ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
+        foreach (var profile in merged.Chat.Connections)
+            if (onDisk.TryGetValue(profile.Id, out var read))
+                Restrict(profile, read, _connections.TryGetValue(profile.Id, out var before) ? Profile(before) : Unrestricted);
+        Restrict(merged, disk, JsonSerializer.Deserialize<HotlineSettings>(_settings, SettingsStore.Options)!);
+    }
+
+    private static readonly ConnectionProfile Unrestricted = new() { ApproveAllTools = true, Tools = ToolMode.Inherit };
 
     private static ConnectionProfile Profile(JsonObject model) =>
         JsonSerializer.Deserialize<ConnectionProfile>(model, SettingsStore.ConnectionOptions)!;
@@ -66,6 +83,9 @@ internal sealed class PendingSettings
     {
         if (disk.Chat.MemoryTool != before.Chat.MemoryTool && Rank(disk.Chat.MemoryTool) > Rank(merged.Chat.MemoryTool))
             merged.Chat.MemoryTool = disk.Chat.MemoryTool;
+        // A plugin disabled by hand stays disabled (arrays merge whole, so a pending list would bring it back).
+        merged.Plugins.Enabled.RemoveAll(id => before.Plugins.Enabled.Contains(id, StringComparer.OrdinalIgnoreCase)
+                                               && !disk.Plugins.Enabled.Contains(id, StringComparer.OrdinalIgnoreCase));
         var rules = merged.Tools.Approvals ??= [];
         foreach (var key in disk.Tools.Approvals.Keys.Union(before.Tools.Approvals?.Keys ?? Enumerable.Empty<string>()).ToArray())
         {
