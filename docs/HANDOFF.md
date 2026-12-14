@@ -19,7 +19,7 @@ and setting), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](R
 | Item | Value |
 |---|---|
 | Stable release | v0.7.23 (GitHub, promoted; also the 0.7 Store build). Pushes to `main` publish prereleases; **Actions › Promote** makes one stable |
-| Branch | `main` (`version.txt` 1.0; 4,156 Core tests green at #120). `personal/gemini-web` is the owner's own build: never merge it into `main`; merge `main` into it only when asked |
+| Branch | `main` (`version.txt` 1.0; 4,156 Core tests green at #120). |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; 0.7 is live; next is the 1.0.N.0 update |
 | 1.0 contents | Usage meter (#105; R3, R4), local models (#111; R5), plugins (#112; R2), Office text (#113), `hotline ask` (#115; R6), What's new in 17 languages (#117), PDFs (#118, #119; R7), Copilot+ PC OCR (#120); three adversarial review rounds, every confirmed finding fixed with a test |
 | Test PCs | Desktop: Windows 11 build 26300, no NPU (no Click to Do), two monitors at different scales (150% landscape, 100% portrait). Laptop (development PC): Copilot key; Click to Do shows no app actions at all while **Settings › Apps › Actions** lists Hotline's six, a Windows-side problem to recheck after Windows updates; runs local dev-signed builds; **Start with Windows** on (leave it) |
@@ -115,12 +115,12 @@ for this project (everything durable from it is in this file and `CLAUDE.md`).
 
 ## Working with agents
 
-- Reviews: Sonnet or agy Neon; Opus for deep ones (Win32 interop, security); Codex Astra only when the owner asks.
-  About a third of review findings turn out wrong: verify each against the code.
-- Translations: agy Hydrogen (medium), checked for placeholders and for UI names quoted the way each language's own
-  strings have them. Insert with `scripts/insert-translations.py <src/Hotline.Core/Text/Localization> <file.json…>`
+- Reviews: one adversarial review by another vendor's model for big or risky changes (one pass per PR series). About a
+  third of review findings turn out wrong: verify each against the code.
+- Translations: a model drafts them; check placeholders and that UI names are quoted the way each language's own strings
+  have them. Insert with `scripts/insert-translations.py <src/Hotline.Core/Text/Localization> <file.json…>`
   (`{lang: {key: text}}`; escapes `& < >`, checks `{0}`, keeps the English order, replaces existing keys).
-- agy read mode can't run git or shell commands: give it a diff file and file paths (briefs and diffs go in the
+- Read-only agents can't run git or shell commands: give them a diff file and file paths (briefs and diffs go in the
   git-ignored `docs/local/`), not pasted code (command lines cap near 32k; pasted keyboard-hook code tripped Defender).
   For pure text jobs, say "do not use any tools".
 - Agents never run tests inside their sandbox (crash dialogs). Agent worktrees need the repo path spelled with a capital
