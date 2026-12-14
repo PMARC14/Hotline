@@ -53,8 +53,27 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     /// </summary>
     public bool TakeImported()
     {
+        _importing = false;
         DiscardPending();
         return store.TryRead() is { } read && Reload(read, force: true);
+    }
+
+    /// <summary>
+    /// Settings › Backup is about to write imported files: until <see cref="TakeImported"/> or <see cref="EndImport"/>, a
+    /// reload (the file watcher's) is deferred, so edits a failed save left pending and queued automatic ones aren't replayed
+    /// over files the import is still writing.
+    /// </summary>
+    public void BeginImport() => _importing = true;
+
+    /// <summary>
+    /// After an import that was refused, failed or wrote no settings files: resumes reloads and runs the one deferred, keeping
+    /// pending edits. Returns false when nothing changed or the import was already taken in.
+    /// </summary>
+    public bool EndImport()
+    {
+        if (!_importing) return false;
+        _importing = false;
+        return store.TryRead() is { } read && Reload(read);
     }
 
     private void DiscardPending()
@@ -70,9 +89,15 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     /// list is changed in place. Pending automatic edits replay after a valid read. After a failed save the edits only in
     /// memory replay onto the fresh disk settings (see <see cref="PendingSettings"/>): hand edits are taken in, a pending edit
     /// wins a conflict except over a more restrictive permission, and a connection whose permissions changed is reported in
-    /// <see cref="ConnectionsChanged"/> at once. Reset uses force to discard pending edits and take the reset files.
+    /// <see cref="ConnectionsChanged"/> at once. Reset uses force to discard pending edits and take the reset files. Between
+    /// <see cref="BeginImport"/> and the import's end it returns false and changes nothing.
     /// </summary>
     public bool Reload(HotlineSettings fromDisk, bool force = false)
+    {
+        return (!_importing || force) && ReloadNow(fromDisk, force); // during an import: taken in by TakeImported or EndImport
+    }
+
+    private bool ReloadNow(HotlineSettings fromDisk, bool force = false)
     {
         var writeVersion = store.WriteVersionFor(Current);
         var baseline = store.BaselineFor(fromDisk);
@@ -166,6 +191,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         }
     }
 
+    private bool _importing; // a backup import is writing files: reloads wait for it
     private bool _unsaved; // the last save failed: memory holds edits the disk doesn't, measured from _pendingBase
     private PendingSettings? _pendingBase;
     private PendingSettings? _automaticBase; // memory before the first queued automatic edit
@@ -193,7 +219,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         // A hand edit saved moments ago (settings.json or a connection file) may not have been reloaded yet (the file watcher
         // debounces): take a fresh snapshot in first, so this save doesn't overwrite it or delete a file that was just added.
         var fromDisk = store.TryRead(); // once: it re-reads every connection file
-        if (fromDisk is null && source == UpdateSource.Automatic)
+        if ((fromDisk is null || _importing) && source == UpdateSource.Automatic) // an import's files are taken in first
         {
             _automaticBase ??= PendingSettings.Capture(Current);
             ApplyAutomatic(change);
@@ -207,7 +233,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         }
         var writeVersion = store.WriteVersionFor(Current);
         var baseline = store.BaselineFor(fromDisk);
-        if (fromDisk is not null) Reload(fromDisk);
+        if (fromDisk is not null) ReloadNow(fromDisk);
         var pendingBase = _unsaved ? null : PendingSettings.Capture(Current);
         var before = Current.Chat.Connections.Select(b => b.Id).ToList();
         var endpoints = Current.Chat.Connections.Select(p => (Profile: p, p.Endpoint)).ToList();
@@ -230,6 +256,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     {
         RevokeDisabledPlugins();
         IReadOnlyList<string> problems;
+        IReadOnlyDictionary<string, System.Text.Json.JsonElement> written = new Dictionary<string, System.Text.Json.JsonElement>();
         // A removal that failed is retried with every later save until it succeeds; a connection added back stays.
         var alive = Current.Chat.Connections.Select(b => b.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         _pendingRemoved.UnionWith(removed);
@@ -237,7 +264,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         try
         {
             // A file that differs from its last-written hash is backed up before replacement.
-            problems = store.Save(Current, baseline, _pendingRemoved, writeVersion);
+            problems = store.Save(Current, baseline, _pendingRemoved, out written, writeVersion);
             _unsaved = problems.Count > 0; // something was skipped: memory is ahead of the disk
             if (!_unsaved)
             {
@@ -256,6 +283,8 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         if (problems.Count > 0)
         {
             _pendingBase ??= pendingBase;
+            // A connection file this save did write holds no pending edit: a hand edit to it from now on is taken in.
+            foreach (var (id, model) in written) _pendingBase?.Written(id, model);
             RemoveUnpublishedPlugins();
             SaveFailed?.Invoke(problems);
         }

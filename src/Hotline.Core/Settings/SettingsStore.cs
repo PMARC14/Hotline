@@ -98,11 +98,13 @@ public sealed class SettingsStore
 
     public void Save(HotlineSettings settings, IEnumerable<string>? removed = null)
     {
-        lock (_gate) Save(settings, BaselineFor(settings), removed);
+        lock (_gate) Save(settings, BaselineFor(settings), removed, out _);
     }
 
+    /// <param name="writtenConnections">Connection id to the model its file now holds, for each connection file this save wrote
+    /// (or found already equal), also when another file then failed.</param>
     internal IReadOnlyList<string> Save(HotlineSettings settings, SettingsBaseline baseline, IEnumerable<string>? removed,
-        long? expectedWriteVersion = null)
+        out IReadOnlyDictionary<string, JsonElement> writtenConnections, long? expectedWriteVersion = null)
     {
         lock (_gate)
         {
@@ -114,6 +116,9 @@ public sealed class SettingsStore
             var changes = SettingsChangeSet.Create(settings, baseline, removed ?? _sources.Keys);
             var result = _writer.Write(changes, baseline, _sources, _latest.Snapshot.BrokenConnections, Clock);
             _writeProblems = result.Problems;
+            writtenConnections = result.Sources
+                .Where(source => result.Models.TryGetValue(source.Value, out var model) && model is not null)
+                .ToDictionary(source => source.Key, source => result.Models[source.Value]!.Value, StringComparer.OrdinalIgnoreCase);
             _sources = result.Sources;
             _latest = result.Advance(_latest);
             var writeVersion = tracked?.WriteVersion ?? 0;
