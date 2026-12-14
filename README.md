@@ -115,7 +115,6 @@ English is the source; the other 16 languages are machine-drafted, and right-to-
 
 - **Code:** `src/Hotline.Core` (UI-free logic, unit-tested), `src/Hotline.App` (WinUI 3), and `src/Hotline.Cli` (`hotline ask`).
 - **CI and releases:** pull requests and pushes to `main` build and test; code merges to `main` publish a prerelease ([RELEASING.md](docs/RELEASING.md)).
-- **Docs:** [TESTING.md](docs/TESTING.md) (tests and hand checks) and [HANDOFF.md](docs/HANDOFF.md) (development state).
 
 ## Support and license
 

@@ -406,7 +406,7 @@ answer to a screen reader), and `usage` (the [usage meter](#usage-meter)). The l
   (PNG ≤ 256 KB, 16–256 px), an optional `shortcut`, and one action:
   - `"quickAction": "<name>"` applies an action from `actions\`.
   - `"text": "..."` inserts up to 2,000 characters; add `"send": true` to send at once.
-  - `"plugin": "<id>"` attaches an enabled plugin's text ([Plugins](#plugins)).
+  - `"plugin": "<id>"` attaches the text of a plugin that is turned on ([Plugins](#plugins)).
 - **Reading and saving:** follows [File rules](#file-rules). Files below v3 use defaults with a warning; higher versions
   load read-only. An outside edit shows a reload notice in Settings.
 - **Defaults:** a file that lists an area keeps it as written, so a bar saved before an item joined the default gets it
@@ -530,7 +530,7 @@ API keys come from the same user's Credential Locker. Connections need HTTPS, or
 **Import** checks file names and content, leaves newer files untouched, skips connection files with an `id` in the body,
 and makes one `import` backup set before replacing files. It asks first when the backup holds programs or permissions:
 MCP commands, `env`, and `approvals` (`env` values masked, `allow` rules listed first); CLI or tool-enabled connections;
-`args`, `extraArgs`, or `cliPath`; Continue-in `app` commands; and enabled plugins. It also asks when a connection
+`args`, `extraArgs`, or `cliPath`; Continue-in `app` commands; and plugins it would turn on. It also asks when a connection
 changes endpoint, or when it would reuse a saved API key whose earlier endpoint is unknown, and shows the destination.
 
 ## Support bundle (Settings › Advanced)

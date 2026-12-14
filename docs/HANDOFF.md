@@ -3,7 +3,7 @@
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible, or local servers, configured by files in
 `%USERPROFILE%\.hotline`. **State (2026-12-14):** `version.txt` is 1.0 and `main` has everything to #121, so its pushes
-publish v1.0.N prereleases (v1.0.0 first). Next: the owner's hand check of v1.0.0, **Actions › Promote**, then the 1.0
+publish v1.0.N prereleases; v1.0.0 is out. Next: the owner's hand check of v1.0.0, **Actions › Promote**, then the 1.0
 Store update ([Owner to do](#owner-to-do)).
 
 Working rules are in `CLAUDE.md`. Docs: [README](../README.md) (users), [configuration.md](configuration.md) (every file
@@ -40,7 +40,7 @@ and setting), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](R
 |---|---|---|
 | **1.0** (built) | Everything in [State](#state) | Owner hand check, promote, Store update |
 | **1.1** (additive under the [file rules](configuration.md#file-rules)) | **N** profiles, sync, themes; **K** read-aloud; **J** web search and MCP gallery; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview while untested); `hotline ask` options left open (R6) | Per feature |
-| **Maintenance** | Typed warning codes; hand checks still open on hardware the owner lacks (mixed scaling, Click to Do on a Copilot+ PC) | — |
+| **Maintenance** | Typed warning codes; older hand checks still open (mixed scaling, Click to Do on a Copilot+ PC) | — |
 
 ## New PC
 
