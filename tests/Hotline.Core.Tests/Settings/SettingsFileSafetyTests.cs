@@ -4,8 +4,8 @@ using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests.Settings;
 
-/// <summary>Data safety of settings.json and the connection files (review round G3): backups, identity, races, reset, locked files.</summary>
-public sealed class SafetyG3Tests : TempDirTest
+/// <summary>Data safety of settings.json and the connection files: backups, identity, races, reset, locked files.</summary>
+public sealed class SettingsFileSafetyTests : TempDirTest
 {
     private readonly SettingsFileSystem _files = new();
 
@@ -27,7 +27,7 @@ public sealed class SafetyG3Tests : TempDirTest
 
     private const string HandEdited = """{ "version": 1,"id":"a","type":"local","name":"A"}""";
 
-    // ---- item 1: a backup exists before any replacement --------------------------------------------
+    // ---- a backup exists before any replacement ----
 
     [Fact]
     public void A_valid_hand_edited_connection_file_is_copied_to_a_bak_before_it_is_rewritten()
@@ -82,7 +82,7 @@ public sealed class SafetyG3Tests : TempDirTest
         Assert.DoesNotContain(texts, t => t.Contains("\"v0\"")); // the oldest went
     }
 
-    // ---- item 2: a connection file added just before a save survives -------------------------------
+    // ---- a connection file added just before a save survives ----
 
     [Fact]
     public void A_connection_file_added_externally_just_before_a_save_is_not_deleted()
@@ -124,7 +124,7 @@ public sealed class SafetyG3Tests : TempDirTest
         Assert.Contains("Edited", File.ReadAllText(Conn("a.json"))); // and now it is written (with its copy)
     }
 
-    // ---- item 3: a connection keeps its own file ---------------------------------------------------
+    // ---- a connection keeps its own file ----
 
     [Fact]
     public void A_file_named_differently_from_its_id_is_saved_back_to_itself_and_not_read_twice()
@@ -171,7 +171,7 @@ public sealed class SafetyG3Tests : TempDirTest
         Assert.NotEmpty(store.WriteProblems);
     }
 
-    // ---- item 6: Reset with a locked file ----------------------------------------------------------
+    // ---- Reset with a locked file ----
 
     [Fact]
     public void Reset_with_one_locked_connection_file_resets_the_rest_and_returns_the_removed_ids()
@@ -192,7 +192,7 @@ public sealed class SafetyG3Tests : TempDirTest
         Assert.Null(new SettingsStore(_dir, _files).Load().Window.FontSize); // settings.json was reset too
     }
 
-    // ---- item 9: window.layout was written and read nowhere ----------------------------------------
+    // ---- window.layout was written and read nowhere ----
 
     [Fact]
     public void An_unknown_window_layout_is_preserved_on_save()
@@ -207,7 +207,7 @@ public sealed class SafetyG3Tests : TempDirTest
         Assert.Contains("layout", File.ReadAllText(Main));
     }
 
-    // ---- item 7: a locked settings.json at start-up ------------------------------------------------
+    // ---- a locked settings.json at start-up ----
 
     [Fact]
     public void A_locked_settings_file_at_startup_still_loads_the_connections_and_reports_the_error()

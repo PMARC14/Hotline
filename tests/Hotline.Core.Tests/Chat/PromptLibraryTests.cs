@@ -106,4 +106,14 @@ public sealed class PromptLibraryTests : TempDirTest
     [InlineData("", false)]
     [InlineData("name\n", false)]
     public void Name_validation(string name, bool ok) => Assert.Equal(ok, PromptLibrary.IsValidName(name));
+
+    [Fact]
+    public void The_default_name_is_case_insensitive()
+    {
+        var lib = new PromptLibrary(_dir);
+        lib.EnsureDefault();
+        Assert.False(lib.Delete("Default")); // the same file on Windows
+        Assert.True(File.Exists(lib.PathFor("default")));
+        Assert.Equal(["default"], lib.List());
+    }
 }

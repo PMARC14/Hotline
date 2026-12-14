@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends;
 using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 
@@ -70,5 +72,63 @@ public sealed class PanelShortcutsTests
             Assert.True(row.Validate(""));
             Assert.True(row.ValidateFor(ToolbarModel.Defaults, ""));
         }
+    }
+
+    [Theory]
+    [InlineData("Space")]
+    [InlineData("Tab")]
+    [InlineData("A")]
+    [InlineData("Shift+A")]
+    [InlineData("Shift+Space")]
+    public void Toolbar_bindings_require_a_non_shift_modifier(string text)
+    {
+        var warnings = new List<string>();
+        Assert.Equal("Ctrl+P", PanelShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
+        Assert.Single(warnings);
+        var buttons = PanelShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
+        Assert.Null(buttons[0].Shortcut);
+        Assert.Equal(2, warnings.Count);
+        Assert.True(Hotkey.TryParseShortcut(text, out _)); // Stop retains its rule.
+    }
+
+    // The message box's editing and focus keys stay the message box's: a toolbar binding would steal them.
+    [Theory]
+    [InlineData("Ctrl+V")]
+    [InlineData("Ctrl+C")]
+    [InlineData("Ctrl+X")]
+    [InlineData("Ctrl+A")]
+    [InlineData("Ctrl+Z")]
+    [InlineData("Ctrl+Y")]
+    [InlineData("Ctrl+Shift+Z")]
+    [InlineData("Ctrl+Tab")]
+    [InlineData("Ctrl+Shift+Tab")]
+    [InlineData("Ctrl+Backspace")]
+    public void Toolbar_bindings_refuse_the_message_boxs_editing_keys(string text)
+    {
+        Assert.False(Hotkey.TryParseToolbarShortcut(text, out _));
+        var warnings = new List<string>();
+        Assert.Equal("Ctrl+P", PanelShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
+        Assert.Single(warnings);
+        var buttons = PanelShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
+        Assert.Null(buttons[0].Shortcut);
+        Assert.Equal(2, warnings.Count);
+        Assert.True(Hotkey.TryParseShortcut(text, out var key));
+        Assert.NotEqual(HotkeyCapture.Outcome.Bound, HotkeyCapture.Press(key.Modifiers, key.VirtualKey, panel: true).Outcome);
+    }
+
+    [Fact]
+    public void Every_default_toolbar_binding_is_allowed()
+    {
+        foreach (var (id, text) in PanelShortcuts.Defaults) Assert.True(PanelShortcuts.TryParse(id, text, out _), id + ": " + text);
+        Assert.True(Hotkey.TryParseToolbarShortcut("Ctrl+Shift+V", out _)); // only the exact editing combos are taken
+    }
+
+    [Fact]
+    public void Case_insensitive_duplicate_ids_use_last_value_with_warning()
+    {
+        var warnings = new List<string>();
+        var result = PanelShortcuts.Normalize([new("PIN", "Ctrl+K"), new("pin", "Ctrl+Q")], "Esc", warnings.Add);
+        Assert.Equal("Ctrl+Q", result["pin"]);
+        Assert.Single(warnings);
     }
 }

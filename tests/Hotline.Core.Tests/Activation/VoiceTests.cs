@@ -5,7 +5,7 @@ using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Tests.Activation;
 
-/// <summary>Plan 6 task 6: push-to-talk voice input.</summary>
+/// <summary>Push-to-talk voice input.</summary>
 public sealed class VoiceTests : TempDirTest
 {
 

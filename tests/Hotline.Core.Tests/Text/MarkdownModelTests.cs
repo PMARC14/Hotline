@@ -1,3 +1,7 @@
+using Hotline.Core.Backends.ClaudeCode;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Settings;
 using Hotline.Core.Text;
 
 namespace Hotline.Core.Tests.Text;
@@ -142,5 +146,12 @@ public class MarkdownModelTests
     {
         var blocks = MarkdownModel.Parse("<kbd>open\n\nnext para");
         Assert.Equal([T("next para")], Assert.IsType<MdParagraph>(blocks[1]).Inlines);
+    }
+
+    [Fact]
+    public void Svg_inside_a_one_line_div_is_still_an_image()
+    {
+        var blocks = MarkdownModel.Parse("""<div align="center"><svg viewBox="0 0 1 1"><circle r="1"/></svg></div>""");
+        Assert.IsType<MdSvg>(Assert.Single(blocks));
     }
 }

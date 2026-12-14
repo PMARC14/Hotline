@@ -1,4 +1,5 @@
 using Hotline.Core.Settings;
+using Hotline.Core.Text;
 
 namespace Hotline.Core.Tests.Settings;
 
@@ -87,5 +88,18 @@ public class SettingsSchemaTests
         var last = chat.FindLastIndex(i => i is ShortcutItem);
         Assert.IsType<ResetShortcutsItem>(chat[last + 1]);
         Assert.Single(SettingsSchema.Items.OfType<ResetShortcutsItem>());
+    }
+
+    [Theory]
+    [InlineData("en-us", "en-US")]
+    [InlineData(" DE ", "de")]
+    [InlineData("zh-hans", "zh-Hans")]
+    [InlineData("klingon", "system")]
+    public void Language_picker_shows_the_canonical_tag(string stored, string shown)
+    {
+        var item = SettingsSchema.Items.OfType<ChoiceItem>().First(i => i.Header == nameof(Hotline.Core.Text.Localization.Strings.Set_Language));
+        var s = new HotlineSettings();
+        s.General.Language = stored;
+        Assert.Equal(shown, item.Get(s));
     }
 }

@@ -1,4 +1,8 @@
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends.ClaudeCode;
+using Hotline.Core.Backends;
 using Hotline.Core.Chat;
+using Hotline.Core.Processes;
 
 namespace Hotline.Core.Tests.Chat;
 
@@ -31,5 +35,34 @@ public class HistoryListTests
         Assert.Equal(expected, Ids(v));
         if (selected is null) Assert.Equal(-1, v.Selected);
         else Assert.Equal(selected, v.Items[v.Selected].Id);
+    }
+
+    [Fact]
+    public void Full_text_refill_keeps_the_selected_chat_when_its_index_changes()
+    {
+        HistoryStore.Summary[] recent =
+        [
+            new("latest", "Tax forms", DateTimeOffset.UnixEpoch, 2),
+            new("selected", "Tax question", DateTimeOffset.UnixEpoch, 2),
+            new("older", "Expenses", DateTimeOffset.UnixEpoch, 2),
+        ];
+        var titles = HistoryList.Build(recent, null, "tax");
+        var selectedId = titles.Items[titles.Selected - 1].Id; // Up from the newest title match
+        var fullText = HistoryList.Build(recent, null, "tax", new Dictionary<string, string> { ["older"] = "tax receipt" });
+
+        var selected = HistorySelection.AfterRefill(fullText, selectedId);
+
+        Assert.Equal("selected", fullText.Items[selected].Id);
+        Assert.Equal(1, selected);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("missing")]
+    public void Refill_uses_the_default_when_the_previous_selection_is_unavailable(string? selectedId)
+    {
+        var view = HistoryList.Build([new("latest", "Tax forms", DateTimeOffset.UnixEpoch, 2)], null, "tax");
+
+        Assert.Equal(0, HistorySelection.AfterRefill(view, selectedId));
     }
 }

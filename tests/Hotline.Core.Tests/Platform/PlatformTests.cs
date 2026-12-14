@@ -1,4 +1,13 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Platform;
+using Hotline.Core.Processes;
+using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Platform;
 
@@ -85,4 +94,15 @@ public sealed class PlatformTests
     [InlineData(26100, 1, true, AgentConnectorsState.Ready)] // found is found, whatever the build number says
     public void Agent_connectors_state_says_why_they_are_not_there(int build, int revision, bool odrPresent, AgentConnectorsState expected) =>
         Assert.Equal(expected, PlatformSupport.AgentConnectorsStateOf(new WindowsBuild(build, revision), odrPresent));
+
+    [Theory]
+    [InlineData("10.0.26100", 26100, 0)]
+    [InlineData("10.0.26200.9457", 26200, 9457)]
+    [InlineData("26200.9457", 26200, 9457)]
+    [InlineData("26100", 26100, 0)]
+    [InlineData("", 0, 0)]
+    [InlineData("nonsense", 0, 0)]
+    [InlineData(null, 0, 0)]
+    public void WindowsBuild_reads_three_part_and_odd_versions(string? version, int build, int revision)
+        => Assert.Equal(new WindowsBuild(build, revision), WindowsBuild.Parse(version));
 }

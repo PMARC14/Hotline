@@ -1,3 +1,11 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
+using Hotline.Core.Processes;
 using Hotline.Core.Settings;
 using Hotline.Core.Theming;
 
@@ -106,4 +114,15 @@ public class ThemeColorsTests
     [Fact]
     public void Without_system_colours_the_chosen_backdrop_stays()
         => Assert.Equal(BackdropKind.Mica, ThemeTokens.EffectiveBackdrop(BackdropKind.Mica, null));
+
+    [Fact]
+    public void ThemeColor_TryParse_of_null_is_false() => Assert.False(ThemeColor.TryParse(null!, out _));
+
+    [Fact]
+    public void A_malformed_windows_accent_falls_back_to_the_built_in_one()
+    {
+        var windows = new WindowsColors("garbage", "garbage", null, true);
+        var tokens = ThemeTokens.For(true, new WindowSettings { Accent = "windows" }, windows);
+        Assert.Equal(ThemeTokens.Dark.Accent, tokens.Accent);
+    }
 }

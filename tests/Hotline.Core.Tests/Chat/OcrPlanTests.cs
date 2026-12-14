@@ -7,7 +7,7 @@ using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Tests.Chat;
 
-/// <summary>Plan 6 task 5: screenshot text (OCR) for connections whose model can't read images.</summary>
+/// <summary>Screenshot text (OCR) for connections whose model can't read images.</summary>
 public sealed class OcrPlanTests : TempDirTest
 {
 

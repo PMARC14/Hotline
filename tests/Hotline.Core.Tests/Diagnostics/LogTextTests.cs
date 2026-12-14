@@ -1,4 +1,13 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends;
+using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
+using Hotline.Core.Processes;
+using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Diagnostics;
 
@@ -36,6 +45,9 @@ public sealed class LogTextTests : TempDirTest
     [InlineData("pat github_pat_11ABCDEFG0123456789_abcdefghijklmnop", "github_pat_11ABCDEFG0123456789_abcdefghijklmnop")]
     [InlineData("jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U", "dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U")]
     [InlineData("body {\\\"access_token\\\":\\\"opaqueSecretValue123\\\"}", "opaqueSecretValue123")]
+    [InlineData("MY_TOKEN=abcdef123456", "abcdef123456")]
+    [InlineData("export OPENAI_API_KEY=abcdef123456", "abcdef123456")]
+    [InlineData("Authorization: Basic dXNlcjpwYXNzd29yZA==", "dXNlcjpwYXNzd29yZA")]
     public void Secrets_are_redacted(string text, string secret)
     {
         var clean = LogText.Clean(text);

@@ -1,4 +1,13 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
 using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
+using Hotline.Core.Processes;
+using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Backends;
 
@@ -44,4 +53,21 @@ public class ModelFamiliesTests
     [InlineData(0, null, "gemini-3.8-flash-medium")] // no level chosen: the middle one
     public void Resolve_always_gives_a_real_id(int family, string? level, string expected)
         => Assert.Equal(expected, ModelFamilies.Resolve(F[family], level));
+
+    private static readonly IReadOnlyList<ModelFamily> Families = ModelFamilies.Group(ModelListParsers.Agy("""
+        gemini-3.8-flash-high	Gemini 3.8 Flash (High)
+        gemini-3.8-flash-medium	Gemini 3.8 Flash (Medium)
+        gemini-3.8-flash-low	Gemini 3.8 Flash (Low)
+        gemini-3.1-pro-high	Gemini 3.1 Pro (High)
+        gemini-3.1-pro-low	Gemini 3.1 Pro (Low)
+        """));
+
+    [Theory]
+    [InlineData(0, "High", "gemini-3.8-flash-high")]
+    [InlineData(0, "xhigh", "gemini-3.8-flash-high")]
+    [InlineData(0, "ultra", "gemini-3.8-flash-high")]
+    [InlineData(1, "xhigh", "gemini-3.1-pro-high")]
+    [InlineData(0, "bogus", "gemini-3.8-flash-medium")] // unknown: the middle one, like no choice
+    public void Resolve_handles_case_and_levels_above_max(int family, string level, string expected)
+        => Assert.Equal(expected, ModelFamilies.Resolve(Families[family], level));
 }

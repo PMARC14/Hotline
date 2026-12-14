@@ -1,4 +1,8 @@
+using System.Text.Json;
 using Hotline.Core.Activation;
+using Hotline.Core.Backends;
+using Hotline.Core.Settings;
+using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Activation;
 
@@ -95,4 +99,18 @@ public class HotkeyCaptureTests
         Assert.True(Hotkey.TryParse(r.Text, out var parsed));
         Assert.Equal(new Hotkey(HotkeyModifiers.Win | HotkeyModifiers.Shift, 'K'), parsed);
     }
+
+    [Theory]
+    [InlineData(HotkeyModifiers.None, 0x20u)]
+    [InlineData(HotkeyModifiers.None, 0x09u)]
+    [InlineData(HotkeyModifiers.None, 0x41u)]
+    [InlineData(HotkeyModifiers.Shift, 0x41u)]
+    public void Panel_capture_refuses_typing_keys(HotkeyModifiers held, uint key)
+        => Assert.Equal(HotkeyCapture.Outcome.NeedsModifier, HotkeyCapture.Press(held, key, panel: true).Outcome);
+
+    [Theory]
+    [InlineData(0x70u)]
+    [InlineData(0x87u)]
+    public void Panel_capture_allows_function_keys(uint key)
+        => Assert.Equal(HotkeyCapture.Outcome.Bound, HotkeyCapture.Press(HotkeyModifiers.None, key, panel: true).Outcome);
 }

@@ -183,23 +183,6 @@ public sealed class CustomButtonShortcutTests
         Assert.Equal(text, result.Text);
     }
 
-    [Fact]
-    public void New_shortcut_strings_are_present_without_fallback_in_all_seventeen_languages()
-    {
-        foreach (var tag in Languages.Supported)
-        {
-            var culture = tag == "en-US" ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(tag);
-            var resources = Strings.ResourceManager.GetResourceSet(culture, true, false)!;
-            Assert.False(string.IsNullOrWhiteSpace(resources.GetString(nameof(Strings.Bar_CustomShortcut))));
-            foreach (var key in new[] { nameof(Strings.BarW_ShortcutInvalid), nameof(Strings.BarW_ShortcutConflict) })
-            {
-                var text = resources.GetString(key);
-                Assert.NotNull(text);
-                Assert.Contains("buttons.my.shortcut", string.Format(culture, text, "my"));
-            }
-        }
-    }
-
     [Theory]
     [InlineData("Ctrl+Shift+A")] // readAnswer's default, new in 0.7
     [InlineData("Ctrl+Shift+U")] // context's default, new in 0.7

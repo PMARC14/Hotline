@@ -1,4 +1,9 @@
+using Hotline.Core.Backends.ClaudeCode;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
+using Hotline.Core.Text;
+using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Settings;
 
@@ -187,5 +192,44 @@ public sealed class ConnectionFilesTests : TempDirTest
         var again = store.TryRead();
         Assert.NotNull(again);
         Assert.Equal(800, again.Window.MinWidth);
+    }
+
+    [Fact]
+    public void Removing_a_connection_never_deletes_a_file_another_connection_uses()
+    {
+        var store = new SettingsStore(_dir);
+        var s = store.Load();
+        s.Chat.Connections.Add(new ConnectionProfile { Id = "a/b", Type = BackendType.Local, Name = "slash" });
+        store.Save(s); // file a-b.json
+        s.Chat.Connections.RemoveAll(b => b.Id == "a/b");
+        s.Chat.Connections.Add(new ConnectionProfile { Id = "a-b", Type = BackendType.Local, Name = "dash" });
+        store.Save(s);
+        Assert.True(File.Exists(store.ConnectionPath("a-b")));
+        Assert.Contains("dash", File.ReadAllText(store.ConnectionPath("a-b")));
+    }
+
+    [Fact]
+    public void Missing_connection_type_is_rejected_and_left_untouched()
+    {
+        var store = new SettingsStore(_dir);
+        store.Load();
+        Directory.CreateDirectory(store.ConnectionsDirectory);
+        var path = store.ConnectionPath("missing");
+        const string text = """{ "name": "Remote Server" }""";
+        File.WriteAllText(path, text);
+        Assert.Empty(store.Load().Chat.Connections);
+        Assert.Contains(path, store.BrokenConnectionFiles);
+        Assert.Single(store.SettingsProblems);
+        Assert.Equal(text, File.ReadAllText(path));
+    }
+
+    [Theory]
+    [InlineData("con")]
+    [InlineData("AUX")]
+    [InlineData("com1.extra")]
+    [InlineData("LPT9")]
+    public void Connection_paths_do_not_address_DOS_devices(string id)
+    {
+        Assert.Throws<ArgumentException>(() => new SettingsStore(_dir).ConnectionPath(id));
     }
 }

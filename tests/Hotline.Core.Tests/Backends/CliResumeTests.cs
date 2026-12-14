@@ -1,14 +1,19 @@
+using System.Diagnostics;
 using System.Text.Json;
-using Hotline.Core.Backends;
+using Hotline.Core.Activation;
 using Hotline.Core.Backends.Agy;
 using Hotline.Core.Backends.ClaudeCode;
+using Hotline.Core.Backends;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
+using Hotline.Core.Processes;
 using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Backends;
 
-/// <summary>Claude Code and Antigravity resume a chat's own CLI conversation (Plan 9).</summary>
+/// <summary>Claude Code and Antigravity resume a chat's own CLI conversation.</summary>
 public sealed class CliResumeTests : TempDirTest
 {
     private const string SessionA = "6a8b2362-20cc-4208-bd05-cf9b25fe01c9";
@@ -381,6 +386,13 @@ public sealed class CliResumeTests : TempDirTest
         var p = new ConnectionProfile { Type = BackendType.ClaudeCode };
         Assert.True(p.KeepCliSessions);
         Assert.False(p.KeepInHotline);
+    }
+
+    [Fact]
+    public void Resume_does_not_use_a_network_folder_from_a_hand_edited_record()
+    {
+        var command = CliHandoff.Resume(BackendType.ClaudeCode, "claude.exe", new CliSession("0b1c2d3e-0000-4000-8000-000000000000", @"\\evil\share"));
+        Assert.Equal(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), command.WorkingDirectory);
     }
 
 }

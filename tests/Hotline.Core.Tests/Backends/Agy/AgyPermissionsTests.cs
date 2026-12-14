@@ -1,4 +1,13 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
 using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
+using Hotline.Core.Processes;
+using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Backends.Agy;
 
@@ -48,4 +57,8 @@ public class AgyPermissionsTests
         Assert.Contains("command(Remove-Item)", AgyPermissions.DenyRules);
         Assert.DoesNotContain(AgyPermissions.ReadOnlyCommandRules, r => r is "command(Select-Object)" or "command(Where-Object)" or "command(git branch)" or "command(git diff)");
     }
+
+    [Fact]
+    public void A_file_with_duplicate_keys_reads_as_no_rules()
+        => Assert.Empty(AgyPermissions.Rules("""{"permissions":{"allow":["a"]},"permissions":{"allow":["b"]}}""", "allow"));
 }

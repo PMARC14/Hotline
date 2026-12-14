@@ -1,6 +1,8 @@
+using Hotline.Core.Backends.Api;
 using Hotline.Core.Backends;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.Settings;
 using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Tests.Backends;
@@ -115,5 +117,17 @@ public sealed class ContinuePrivacyTests : TempDirTest
         }
 
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task A_hand_off_for_a_chat_that_changed_says_so()
+    {
+        var chat = new ChatController(_ => null, null, TimeProvider.System, new FileLog(Path.Combine(_dir, "h.log"))) { BackendId = "cli" };
+        var handoff = new ContinueHandoff(chat, _ => ValueTask.CompletedTask);
+        var launched = false;
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            handoff.ResumeAsync("another-chat", chat.DestinationVersion, "cli", () => launched = true));
+        Assert.False(launched);
+        Assert.False(string.IsNullOrWhiteSpace(ex.Message));
     }
 }

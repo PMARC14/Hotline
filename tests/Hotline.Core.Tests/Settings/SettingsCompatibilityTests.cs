@@ -7,7 +7,9 @@ using Hotline.Core.State;
 
 namespace Hotline.Core.Tests.Settings;
 
-public sealed class SettingsV1Tests : TempDirTest
+/// <summary>The file compatibility promise (configuration.md, File rules): loading never writes, unknown keys and their order
+/// survive edits, a newer file is never written, and a failed backup blocks the write.</summary>
+public sealed class SettingsCompatibilityTests : TempDirTest
 {
     [Fact]
     public void Optional_local_server_addresses_survive_a_settings_edit()

@@ -11,8 +11,9 @@ using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Tests.Backends.Api;
 
-/// <summary>Plan 6 task 2: effort pickers for Gemini/OpenAI, 429/503/529 retries, status notes.</summary>
-public sealed class ApiPolishTests : TempDirTest
+/// <summary>Shared streaming behaviour of the API backends: effort and thinking settings, 429/503/529 retries, cut-off answers,
+/// status notes and rate-limit headers.</summary>
+public sealed class ApiStreamingTests : TempDirTest
 {
 
     private static readonly DateTimeOffset Now = new(2026, 10, 4, 12, 0, 0, TimeSpan.Zero);

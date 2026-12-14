@@ -1,8 +1,9 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json;
+using System.Text;
+using Hotline.Core.Activation;
 using Hotline.Core.Backends;
 using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
@@ -1191,5 +1192,20 @@ public sealed class SettingsPackageTests : TempDirTest
 
         Assert.NotNull(SettingsPackage.Import(plan, Backups, executionConfirmed: false, Now).Error);
         Assert.False(File.Exists(Path.Combine(Target, path)));
+    }
+
+    [Fact]
+    public void Backup_export_import_retains_toolbar_shortcut_map()
+    {
+        Directory.CreateDirectory(_dir);
+        File.WriteAllText(Path.Combine(_dir, "toolbar.json"), """{"version":3,"shortcuts":{"pin":"Ctrl+Q","model":""}}""");
+        using var zip = new MemoryStream();
+        SettingsPackage.Export(_dir, [SettingsCategory.Toolbar], zip, DateTimeOffset.UtcNow, "test");
+        zip.Position = 0;
+        var destination = Path.Combine(_dir, "imported");
+        SettingsPackage.Import(destination, zip, [SettingsCategory.Toolbar], Path.Combine(_dir, "backups"), new InMemorySecretStore());
+        var model = ToolbarFile.Load(Path.Combine(destination, "toolbar.json")).Model;
+        Assert.Equal("Ctrl+Q", model.EffectiveShortcuts()["pin"]);
+        Assert.Equal("", model.EffectiveShortcuts()["model"]);
     }
 }

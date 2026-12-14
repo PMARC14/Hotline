@@ -3,11 +3,11 @@ using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Windowing;
 
-/// <summary>The shipped defaults are the owner's own configuration (2026-10-22).</summary>
-public sealed class OwnerDefaultsTests
+/// <summary>The shipped toolbar and window defaults.</summary>
+public sealed class ShippedDefaultsTests
 {
     [Fact]
-    public void Default_button_rows_are_the_owners()
+    public void Default_button_rows_are_the_shipped_layout()
     {
         var d = ToolbarModel.Defaults;
         Assert.Equal(["effort"], d.Items(Quadrant.TopLeft));
@@ -25,7 +25,7 @@ public sealed class OwnerDefaultsTests
     }
 
     [Fact]
-    public void Default_window_sizes_are_the_owners()
+    public void Default_window_sizes_are_the_shipped_ones()
     {
         var w = new HotlineSettings().Window;
         Assert.Equal((new PanelWidth(40, true), 60.0, 320, 800), (w.Width, w.MaxHeightPercent, w.MinWidth, w.MaxWidth));

@@ -1,3 +1,4 @@
+using Hotline.Core.Settings;
 using Hotline.Core.Text;
 
 namespace Hotline.Core.Tests.Text;
@@ -191,4 +192,10 @@ public sealed class SvgMarkdownLimitsTests
         Assert.False(Assert.IsType<MdSvg>(Assert.Single(MarkdownModel.Parse("<svg viewBox=\"0 0 1 1\"><circle"))).Complete);
         Assert.True(Assert.IsType<MdSvg>(Assert.Single(MarkdownModel.Parse("<svg><circle r=\"1\"/></svg>"))).Complete);
     }
+
+    [Theory]
+    [InlineData("> intro\n> <svg viewBox=\"0 0 1 1\"></svg>\n")]
+    [InlineData("- item\n  <svg viewBox=\"0 0 1 1\"></svg>\n")]
+    public void Svg_inside_a_quote_or_list_is_not_left_as_a_token(string markdown) =>
+        Assert.DoesNotContain("HOTLINESVGBLOCK", System.Text.Json.JsonSerializer.Serialize(MarkdownModel.Parse(markdown), new System.Text.Json.JsonSerializerOptions { IncludeFields = true }));
 }

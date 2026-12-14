@@ -224,4 +224,15 @@ public sealed class MemoryTests : TempDirTest
         Assert.Contains(SettingsSchema.Items, i => i.Page == SettingsPage.Chat && i.Header == nameof(Strings.Set_Memory));
         Assert.Contains(SettingsSchema.Items, i => i.Page == SettingsPage.Chat && i.Header == nameof(Strings.Set_MemoryTool));
     }
+
+    [Fact]
+    public void Memory_append_to_a_locked_file_returns_false_instead_of_throwing()
+    {
+        var path = Path.Combine(_dir, "memory.md");
+        var store = new MemoryStore(path);
+        store.EnsureFile();
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+            Assert.False(store.Append("likes tea"));
+        Assert.True(store.Append("likes tea"));
+    }
 }

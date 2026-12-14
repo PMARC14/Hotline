@@ -1,5 +1,8 @@
+using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.Settings;
+using Hotline.Core.Text;
 
 namespace Hotline.Core.Tests.Chat;
 
@@ -361,5 +364,21 @@ public sealed class ChatControllerTests : TempDirTest
         c.Cancel();
         await send;
         Assert.Equal("explain X", Assert.Single(c.Messages).Text);
+    }
+
+    [Fact]
+    public async Task Resume_is_refused_while_answering_or_for_the_current_chat()
+    {
+        var store = new HistoryStore(Path.Combine(_dir, "history"), new ManualTimeProvider());
+        store.Append("other", new ChatMessage("u", ChatRole.User, "hi", [], DateTimeOffset.UnixEpoch));
+        var gate = new TaskCompletionSource();
+        var chat = new ChatController(_ => new FakeBackend(new ChatDelta("a")) { Gate = gate }, store, new ManualTimeProvider(), new FileLog(Path.Combine(_dir, "h.log")));
+        var send = chat.SendAsync("q", []);
+        Assert.True(chat.IsBusy);
+        Assert.False(await chat.ResumeAsync("other"));
+        gate.SetResult();
+        await send;
+        Assert.False(await chat.ResumeAsync(chat.ConversationId));
+        Assert.True(await chat.ResumeAsync("other"));
     }
 }

@@ -6,7 +6,8 @@ using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Windowing;
 
-public sealed class ShortcutHardeningTests : TempDirTest
+/// <summary>The toolbar shortcut map in toolbar.json: duplicates, conflicts, invalid and legacy values, and the Settings rows.</summary>
+public sealed class ToolbarShortcutsTests : TempDirTest
 {
     [Fact]
     public void Last_duplicate_position_decides_file_order_for_conflicts()
@@ -97,84 +98,6 @@ public sealed class ShortcutHardeningTests : TempDirTest
     }
 
     [Fact]
-    public void New_messages_have_all_seventeen_translations_without_fallback()
-    {
-        foreach (var tag in Hotline.Core.Text.Localization.Languages.Supported)
-        {
-            // English is the neutral set: no en-US satellite exists, so without parents en-US is found only after another
-            // lookup has cached it (a run of this test alone got null).
-            var culture = tag == "en-US" ? System.Globalization.CultureInfo.InvariantCulture : System.Globalization.CultureInfo.GetCultureInfo(tag);
-            var resources = Hotline.Core.Text.Localization.Strings.ResourceManager.GetResourceSet(culture, true, false)!;
-            foreach (var key in new[] { "Shortcuts_InvalidOrConflict", "Shortcuts_NeedsModifier", "Transcript_NothingToCopy" })
-                Assert.False(string.IsNullOrWhiteSpace(resources.GetString(key)), tag + ": " + key);
-            foreach (var key in new[] { "Shortcuts_Invalid", "Shortcuts_Conflict", "Shortcuts_Unknown", "Shortcuts_Duplicate" })
-                Assert.DoesNotContain("chat.shortcuts", resources.GetString(key));
-        }
-    }
-    [Theory]
-    [InlineData("Space")]
-    [InlineData("Tab")]
-    [InlineData("A")]
-    [InlineData("Shift+A")]
-    [InlineData("Shift+Space")]
-    public void Toolbar_bindings_require_a_non_shift_modifier(string text)
-    {
-        var warnings = new List<string>();
-        Assert.Equal("Ctrl+P", PanelShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
-        Assert.Single(warnings);
-        var buttons = PanelShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
-        Assert.Null(buttons[0].Shortcut);
-        Assert.Equal(2, warnings.Count);
-        Assert.True(Hotkey.TryParseShortcut(text, out _)); // Stop retains its rule.
-    }
-
-    // The message box's editing and focus keys stay the message box's: a toolbar binding would steal them.
-    [Theory]
-    [InlineData("Ctrl+V")]
-    [InlineData("Ctrl+C")]
-    [InlineData("Ctrl+X")]
-    [InlineData("Ctrl+A")]
-    [InlineData("Ctrl+Z")]
-    [InlineData("Ctrl+Y")]
-    [InlineData("Ctrl+Shift+Z")]
-    [InlineData("Ctrl+Tab")]
-    [InlineData("Ctrl+Shift+Tab")]
-    [InlineData("Ctrl+Backspace")]
-    public void Toolbar_bindings_refuse_the_message_boxs_editing_keys(string text)
-    {
-        Assert.False(Hotkey.TryParseToolbarShortcut(text, out _));
-        var warnings = new List<string>();
-        Assert.Equal("Ctrl+P", PanelShortcuts.Normalize(new Dictionary<string, string> { ["pin"] = text }, "Esc", warnings.Add)["pin"]);
-        Assert.Single(warnings);
-        var buttons = PanelShortcuts.NormalizeCustom([new("mine", "Mine", "E734", null, "text", false, Shortcut: text)], warn: warnings.Add);
-        Assert.Null(buttons[0].Shortcut);
-        Assert.Equal(2, warnings.Count);
-        Assert.True(Hotkey.TryParseShortcut(text, out var key));
-        Assert.NotEqual(HotkeyCapture.Outcome.Bound, HotkeyCapture.Press(key.Modifiers, key.VirtualKey, panel: true).Outcome);
-    }
-
-    [Fact]
-    public void Every_default_toolbar_binding_is_allowed()
-    {
-        foreach (var (id, text) in PanelShortcuts.Defaults) Assert.True(PanelShortcuts.TryParse(id, text, out _), id + ": " + text);
-        Assert.True(Hotkey.TryParseToolbarShortcut("Ctrl+Shift+V", out _)); // only the exact editing combos are taken
-    }
-
-    [Theory]
-    [InlineData(HotkeyModifiers.None, 0x20u)]
-    [InlineData(HotkeyModifiers.None, 0x09u)]
-    [InlineData(HotkeyModifiers.None, 0x41u)]
-    [InlineData(HotkeyModifiers.Shift, 0x41u)]
-    public void Panel_capture_refuses_typing_keys(HotkeyModifiers held, uint key)
-        => Assert.Equal(HotkeyCapture.Outcome.NeedsModifier, HotkeyCapture.Press(held, key, panel: true).Outcome);
-
-    [Theory]
-    [InlineData(0x70u)]
-    [InlineData(0x87u)]
-    public void Panel_capture_allows_function_keys(uint key)
-        => Assert.Equal(HotkeyCapture.Outcome.Bound, HotkeyCapture.Press(HotkeyModifiers.None, key, panel: true).Outcome);
-
-    [Fact]
     public void Toolbar_map_preserves_disabled_invalid_unknown_and_last_duplicate_through_editor()
     {
         var model = ToolbarModel.Resolve("""{"version":3,"shortcuts":{"pin":"Ctrl+Q","pin":"Shift+A","recent":"","future":"Ctrl+K","model":42}}""");
@@ -219,15 +142,6 @@ public sealed class ShortcutHardeningTests : TempDirTest
     }
 
     [Fact]
-    public void Case_insensitive_duplicate_ids_use_last_value_with_warning()
-    {
-        var warnings = new List<string>();
-        var result = PanelShortcuts.Normalize([new("PIN", "Ctrl+K"), new("pin", "Ctrl+Q")], "Esc", warnings.Add);
-        Assert.Equal("Ctrl+Q", result["pin"]);
-        Assert.Single(warnings);
-    }
-
-    [Fact]
     public void Settings_row_rejects_stop_builtin_custom_conflicts_and_reset_removes_override()
     {
         var toolbar = ToolbarModel.Resolve("""{"version":3,"shortcuts":{"stop":"Ctrl+J"},"buttons":{"mine":{"text":"hi","shortcut":"Ctrl+K"}}}""");
@@ -239,20 +153,5 @@ public sealed class ShortcutHardeningTests : TempDirTest
         var set = ToolbarEditor.SetShortcut(toolbar, "pin", "Ctrl+Q");
         Assert.Equal("Ctrl+Q", set.ShortcutText("pin"));
         Assert.False(ToolbarEditor.SetShortcut(set, "pin", null).Shortcuts!.ContainsKey("pin"));
-    }
-
-    [Fact]
-    public void Backup_export_import_retains_toolbar_shortcut_map()
-    {
-        Directory.CreateDirectory(_dir);
-        File.WriteAllText(Path.Combine(_dir, "toolbar.json"), """{"version":3,"shortcuts":{"pin":"Ctrl+Q","model":""}}""");
-        using var zip = new MemoryStream();
-        SettingsPackage.Export(_dir, [SettingsCategory.Toolbar], zip, DateTimeOffset.UtcNow, "test");
-        zip.Position = 0;
-        var destination = Path.Combine(_dir, "imported");
-        SettingsPackage.Import(destination, zip, [SettingsCategory.Toolbar], Path.Combine(_dir, "backups"), new InMemorySecretStore());
-        var model = ToolbarFile.Load(Path.Combine(destination, "toolbar.json")).Model;
-        Assert.Equal("Ctrl+Q", model.EffectiveShortcuts()["pin"]);
-        Assert.Equal("", model.EffectiveShortcuts()["model"]);
     }
 }

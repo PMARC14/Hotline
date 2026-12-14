@@ -1,3 +1,6 @@
+using System.Text.Json.Nodes;
+using System.Text;
+using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Windowing;
@@ -247,5 +250,21 @@ public sealed class ToolbarEditorViewTests
         Assert.Equal(uniform == 0 ? null : uniform, ToolbarEditorView.BarWidth(m));
         // Choosing a width for the whole bar always leaves it showing that width.
         foreach (var width in ToolbarEditorView.Widths) Assert.Equal(width, ToolbarEditorView.BarWidth(ToolbarEditor.SetBarSize(m, width)));
+    }
+
+    [Theory]
+    [InlineData("stop")]
+    [InlineData("Stop")]
+    [InlineData("STOP")]
+    [InlineData("Pin")]
+    [InlineData("spacer")]
+    public void Reserved_custom_ids_are_refused_and_generated_ids_avoid_them(string id)
+    {
+        var button = new CustomButton(id, "Label", "E734", null, "hi", false);
+        Assert.Same(ToolbarModel.Defaults, ToolbarEditor.AddCustom(ToolbarModel.Defaults, button));
+        var model = ToolbarModel.Resolve("{\"version\":3,\"buttons\":{\"" + id + "\":{\"text\":\"hi\"}}}");
+        Assert.Empty(model.Buttons);
+        Assert.Single(model.Warnings);
+        Assert.Equal(id.ToLowerInvariant() + "-2", ToolbarEditorView.NewCustomId(model, id));
     }
 }

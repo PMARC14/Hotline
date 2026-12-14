@@ -1,4 +1,13 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
 using Hotline.Core.Processes;
+using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Processes;
 
@@ -26,5 +35,21 @@ public class SystemLineProcessTests
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var pid = uint.Parse((await p.ReadLineAsync(cts.Token))!.Trim());
         Assert.True(job.Owns(pid));
+    }
+
+    [Fact]
+    public async Task A_process_whose_start_hook_throws_is_not_left_running()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var pid = 0;
+        var factory = new SystemLineProcessFactory(p => { pid = p.Id; throw new InvalidOperationException("hook failed"); });
+        Assert.Throws<InvalidOperationException>(() => factory.Start("powershell.exe", ["-NoProfile", "-Command", "Start-Sleep 60"], Path.GetTempPath()));
+        Assert.NotEqual(0, pid);
+        try
+        {
+            using var child = Process.GetProcessById(pid);
+            Assert.True(child.WaitForExit(10_000), "the child was left running");
+        }
+        catch (ArgumentException) { } // already gone: what we want
     }
 }

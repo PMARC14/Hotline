@@ -1,5 +1,13 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
 using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
+using Hotline.Core.Processes;
 using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Backends;
 
@@ -36,5 +44,13 @@ public class ConnectionTypesTests
             Assert.True(ConnectionTypes.Of(t).Has(ConnectionField.CliPath) && ConnectionTypes.Of(t).Has(ConnectionField.Tools));
         Assert.False(ConnectionTypes.Of(BackendType.Codex).Has(ConnectionField.ApiKey));
         Assert.True(ConnectionTypes.Of(BackendType.Local).ApiKeyOptional);
+    }
+
+    [Fact]
+    public void A_connection_of_an_undefined_type_has_info_instead_of_throwing()
+    {
+        var p = new ConnectionProfile { Id = "x", Type = (BackendType)99, Name = "x" };
+        Assert.NotNull(ConnectionTypes.Of(p.Type));
+        _ = ConnectionTypes.TakesImages(p);
     }
 }

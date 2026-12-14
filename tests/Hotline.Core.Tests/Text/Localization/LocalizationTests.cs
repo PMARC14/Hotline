@@ -2,9 +2,13 @@ using System.Collections;
 using System.Globalization;
 using System.Resources;
 using System.Runtime.CompilerServices;
+using System.Text.Json;
 using System.Text.RegularExpressions;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends;
 using Hotline.Core.Settings;
 using Hotline.Core.Text.Localization;
+using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Text.Localization;
 
@@ -152,5 +156,38 @@ public sealed partial class LocalizationTests : TempDirTest
         var item = Assert.IsType<ChoiceItem>(SettingsSchema.Items.Single(i => i.Header == nameof(Strings.Set_Language)));
         s.General.Language = "unknown";
         Assert.Equal(Languages.System, item.Get(s)); // an unknown tag shows (and works) as "Use Windows language"
+    }
+
+    [Fact]
+    public void Shortcut_messages_are_present_without_fallback_in_all_seventeen_languages()
+    {
+        foreach (var tag in Hotline.Core.Text.Localization.Languages.Supported)
+        {
+            // English is the neutral set: no en-US satellite exists, so without parents en-US is found only after another
+            // lookup has cached it (a run of this test alone got null).
+            var culture = tag == "en-US" ? System.Globalization.CultureInfo.InvariantCulture : System.Globalization.CultureInfo.GetCultureInfo(tag);
+            var resources = Hotline.Core.Text.Localization.Strings.ResourceManager.GetResourceSet(culture, true, false)!;
+            foreach (var key in new[] { "Shortcuts_InvalidOrConflict", "Shortcuts_NeedsModifier", "Transcript_NothingToCopy" })
+                Assert.False(string.IsNullOrWhiteSpace(resources.GetString(key)), tag + ": " + key);
+            foreach (var key in new[] { "Shortcuts_Invalid", "Shortcuts_Conflict", "Shortcuts_Unknown", "Shortcuts_Duplicate" })
+                Assert.DoesNotContain("chat.shortcuts", resources.GetString(key));
+        }
+    }
+
+    [Fact]
+    public void Custom_shortcut_strings_are_present_without_fallback_in_all_seventeen_languages()
+    {
+        foreach (var tag in Languages.Supported)
+        {
+            var culture = tag == "en-US" ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(tag);
+            var resources = Strings.ResourceManager.GetResourceSet(culture, true, false)!;
+            Assert.False(string.IsNullOrWhiteSpace(resources.GetString(nameof(Strings.Bar_CustomShortcut))));
+            foreach (var key in new[] { nameof(Strings.BarW_ShortcutInvalid), nameof(Strings.BarW_ShortcutConflict) })
+            {
+                var text = resources.GetString(key);
+                Assert.NotNull(text);
+                Assert.Contains("buttons.my.shortcut", string.Format(culture, text, "my"));
+            }
+        }
     }
 }

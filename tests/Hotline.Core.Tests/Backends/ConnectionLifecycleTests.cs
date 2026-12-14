@@ -1,4 +1,6 @@
+using Hotline.Core.Backends.Api;
 using Hotline.Core.Backends;
+using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 
@@ -123,5 +125,18 @@ public sealed class ConnectionLifecycleTests : TempDirTest
         Assert.Null(_secrets.Get(SecretKeys.ApiKey("work")));
         Assert.Empty(_settings.Chat.Connections);
         Assert.Equal("", _settings.Chat.DefaultBackend);
+    }
+
+    [Fact]
+    public void A_duplicate_that_could_not_take_the_key_says_so()
+    {
+        var secrets = new InMemorySecretStore();
+        secrets.Set(SecretKeys.ApiKey("work"), "sk-1");
+        var settings = new HotlineSettings();
+        settings.Chat.Connections.Add(new ConnectionProfile { Id = "work", Name = "Work", Type = BackendType.Anthropic });
+        IReadOnlyList<string> Problem(Action<HotlineSettings> change) { change(settings); return ["backup failed"]; }
+        IReadOnlyList<string> Fine(Action<HotlineSettings> change) { change(settings); return []; }
+        Assert.True(ConnectionLifecycle.DuplicateWithKey(Problem, secrets, "work", _dir).KeyNotCopied);
+        Assert.False(ConnectionLifecycle.DuplicateWithKey(Fine, secrets, "work", _dir).KeyNotCopied);
     }
 }

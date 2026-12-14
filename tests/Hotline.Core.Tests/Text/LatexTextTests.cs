@@ -1,3 +1,4 @@
+using Hotline.Core.Settings;
 using Hotline.Core.Text;
 
 namespace Hotline.Core.Tests.Text;
@@ -52,5 +53,14 @@ public class LatexTextTests
     {
         var p = Assert.IsType<MdParagraph>(Assert.Single(MarkdownModel.Parse("It costs $5 and $10.")));
         Assert.DoesNotContain(p.Inlines, i => i is MdText { Style: MdStyle.Math });
+    }
+
+    [Fact]
+    public void Deeply_nested_latex_does_not_overflow_the_stack()
+    {
+        var braces = new string('{', 200_000);
+        Assert.Equal(braces, LatexText.ToUnicode(braces));
+        var fracs = string.Concat(Enumerable.Repeat(@"\frac", 200_000));
+        Assert.Equal(fracs, LatexText.ToUnicode(fracs));
     }
 }

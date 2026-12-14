@@ -3,7 +3,7 @@ using Hotline.Core.Chat;
 
 namespace Hotline.Core.Tests.Backends;
 
-/// <summary>Review fixes for saved CLI attachments (PDF branch): pruning, collisions, name bounds, device names.</summary>
+/// <summary>Saved CLI attachments: pruning, collisions, name bounds, device names.</summary>
 public sealed class AttachmentFilesTests : TempDirTest
 {
     private static Attachment Doc(string name, byte b = 1) => new(Ids.New(), name, AttachmentKind.Document, "application/pdf", [b]);

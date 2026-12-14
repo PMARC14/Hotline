@@ -1,5 +1,15 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
+using Hotline.Core.Processes;
 using Hotline.Core.Settings;
+using Hotline.Core.Text;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Backends;
 
@@ -171,5 +181,22 @@ public class ConnectionEditorTests
         Assert.Equal(["agy", c.Id, b.Id], chat.Order);
         Assert.False(ConnectionEditor.Move(chat, "agy", -1)); // already first
         Assert.False(ConnectionEditor.Move(chat, b.Id, +1));   // already last
+    }
+
+    [Fact]
+    public void Duplicate_copies_the_images_choice()
+    {
+        var chat = new ChatSettings();
+        var source = ConnectionEditor.Add(chat, BackendType.Local);
+        source.Images = true;
+        Assert.True(ConnectionEditor.Duplicate(chat, source.Id).Images);
+    }
+
+    [Fact]
+    public void Added_ids_are_unique_ignoring_case()
+    {
+        var chat = new ChatSettings { Connections = [new ConnectionProfile { Id = "LOCAL-MODEL", Type = BackendType.Local, Name = "L" }] };
+        var added = Hotline.Core.Backends.ConnectionEditor.Add(chat, BackendType.Local);
+        Assert.NotEqual("local-model", added.Id, StringComparer.OrdinalIgnoreCase);
     }
 }

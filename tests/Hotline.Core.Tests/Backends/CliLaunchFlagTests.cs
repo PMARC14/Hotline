@@ -1,7 +1,10 @@
 using Hotline.Core.Backends.Agy;
 using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Backends.Codex;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
+using Hotline.Core.Text;
 
 namespace Hotline.Core.Tests.Backends;
 
@@ -173,5 +176,17 @@ public class CliLaunchFlagTests
         foreach (var args in new[] { Codex(ToolMode.ChatOnly, flags.Split(' ')), Codex(ToolMode.ChatOnly, extra: flags) })
             Assert.DoesNotContain(args, a => a is "-p" or "work" || a.Contains("profile", StringComparison.Ordinal) || a.Contains("mcp_servers", StringComparison.Ordinal));
         Assert.Contains(Codex(ToolMode.Inherit, extra: flags), a => a.Contains("work", StringComparison.Ordinal) || a.Contains("mcp_servers", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("--permission-mode=bypassPermissions")]
+    [InlineData("--permission-prompts=host")]
+    [InlineData("--PERMISSION-MODE=acceptEdits")]
+    public void Claude_drops_permission_flags_written_with_equals(string flag)
+    {
+        var args = ClaudeCodeProtocol.BuildArgs(new ConnectionProfile { ExtraArgs = Hotline.Core.Backends.CliArguments.SplitExtra(flag).ToList(), Args = [flag] }, "x").ToList();
+        Assert.DoesNotContain(args, a => a.StartsWith("--permission-mode", StringComparison.OrdinalIgnoreCase));
+        Assert.Single(args, a => a.StartsWith("--permission-prompts", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal("none", args[args.IndexOf("--permission-prompts") + 1]);
     }
 }

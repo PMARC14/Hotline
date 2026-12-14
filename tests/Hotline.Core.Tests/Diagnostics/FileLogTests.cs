@@ -1,4 +1,13 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends;
+using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
+using Hotline.Core.Processes;
+using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Diagnostics;
 
@@ -67,5 +76,17 @@ public sealed class FileLogTests : TempDirTest
         var text = File.ReadAllText(path);
         Assert.DoesNotContain("hidden detail", text);
         Assert.Contains("DEBUG visible detail", text);
+    }
+
+    [Fact]
+    public void A_bare_file_name_logs_to_the_current_folder()
+    {
+        var name = $"hotline-x1-{Guid.NewGuid():N}.log";
+        try
+        {
+            new FileLog(name).Info("hello");
+            Assert.Contains("hello", File.ReadAllText(name));
+        }
+        finally { File.Delete(name); }
     }
 }

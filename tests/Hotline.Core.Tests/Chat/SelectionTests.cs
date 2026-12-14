@@ -5,7 +5,7 @@ using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Tests.Chat;
 
-/// <summary>Plan 6 task 4: the selected text in the app you came from becomes a removable text attachment.</summary>
+/// <summary>The selected text in the app you came from becomes a removable text attachment.</summary>
 public sealed class SelectionTests : TempDirTest
 {
 

@@ -8,8 +8,8 @@ using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests.Backends.Api;
 
-/// <summary>Security S2a: redirects never carry a key, response sizes are capped, bad endpoints and odd JSON don't throw.</summary>
-public sealed class HttpHardeningTests : TempDirTest
+/// <summary>Redirects never carry a key, response sizes are capped, bad endpoints and odd JSON don't throw.</summary>
+public sealed class HttpLimitsTests : TempDirTest
 {
 
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler

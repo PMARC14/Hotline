@@ -1,5 +1,13 @@
+using System.Diagnostics;
+using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends;
 using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
 using Hotline.Core.Processes;
+using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Processes;
 
@@ -60,5 +68,24 @@ public class BoundedOutputTests
         Assert.Equal(BackendErrorKind.Failed, ex.Kind);
         Assert.Contains("powershell", ex.Message);
         Assert.True(p.HasExited); // killed, so the next turn starts a fresh process
+    }
+
+    private sealed class ScriptedReader(params Func<Memory<char>, CancellationToken, ValueTask<int>>[] steps) : TextReader
+    {
+        private int _step;
+        public override ValueTask<int> ReadAsync(Memory<char> buffer, CancellationToken ct = default) => steps[_step++](buffer, ct);
+    }
+
+    [Fact]
+    public async Task A_cancelled_read_does_not_lose_the_start_of_a_long_line()
+    {
+        var reader = new ScriptedReader(
+            (b, _) => { "abc".CopyTo(b.Span); return new(3); },
+            (_, ct) => throw new OperationCanceledException(ct),
+            (b, _) => { "def\nnext\n".CopyTo(b.Span); return new(9); });
+        var lines = new BoundedLineReader(reader, 100);
+        await Assert.ThrowsAsync<OperationCanceledException>(() => lines.ReadLineAsync(default));
+        Assert.Equal("abcdef", await lines.ReadLineAsync(default));
+        Assert.Equal("next", await lines.ReadLineAsync(default));
     }
 }

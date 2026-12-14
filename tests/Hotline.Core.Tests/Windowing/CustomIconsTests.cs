@@ -1,5 +1,7 @@
 using System.Buffers.Binary;
+using System.Text.Json.Nodes;
 using System.Text;
+using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Windowing;
@@ -180,5 +182,15 @@ public sealed class CustomIconsTests : TempDirTest
         foreach (var source in new[] { @"\\server\share\a.png", "//server/share/a.png", @"\/server\share\a.png", @"\\?\C:\a.png", @"\\.\pipe\x",
                      @"\??\UNC\server\share\a.png", @"\??\C:\a.png", "/??/C:/a.png", @"\a.png", "a.png", @"C:a.png", "" })
             Assert.Equal((null, CustomIconProblem.Unreadable), CustomIcons.Read(source));
+    }
+
+    [Theory]
+    [InlineData("MiNe.PNG", "mine")]
+    [InlineData("mine.png", "MiNe")]
+    [InlineData("MINE.pNg", "MiNe")]
+    public void Icon_names_match_ids_without_case(string file, string id)
+    {
+        Assert.True(CustomIcons.IsFileName(file, id));
+        Assert.Equal(Path.Combine(_dir, file), CustomIcons.IconPath(_dir, file));
     }
 }

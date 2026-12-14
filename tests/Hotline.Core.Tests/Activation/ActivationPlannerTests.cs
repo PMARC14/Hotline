@@ -1,4 +1,13 @@
+using System.Diagnostics;
 using Hotline.Core.Activation;
+using Hotline.Core.Backends.Agy;
+using Hotline.Core.Backends;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Platform;
+using Hotline.Core.Processes;
+using Hotline.Core.Settings;
+using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Activation;
 
@@ -25,4 +34,24 @@ public class ActivationPlannerTests
     public void Activation_requests_map_to_plans(ActivationKind kind, string? uri, bool first, KeyEvent? key, bool showPopup, bool openSettings, bool readSelection)
         => Assert.Equal(new ActivationPlan(key, showPopup, openSettings, ReadSelection: readSelection),
             ActivationPlanner.Plan(new ActivationRequest(kind, uri is null ? null : new Uri(uri), first)));
+
+    [Fact]
+    public void A_settings_link_with_a_state_opens_settings_and_is_not_a_key()
+    {
+        var plan = ActivationPlanner.Plan(new ActivationRequest(ActivationKind.Protocol, new Uri("hotline://settings?state=tap"), false));
+        Assert.Null(plan.Key);
+        Assert.True(plan.OpenSettings);
+    }
+
+    [Theory]
+    [InlineData("hotline://settings?page=Connections", "Connections")]
+    [InlineData("hotline://settings?state=tap&page=Backup", "Backup")]
+    [InlineData("hotline://settings?page=", null)]
+    [InlineData("hotline://settings", null)]
+    public void A_settings_link_can_name_the_page_to_open(string uri, string? page)
+    {
+        var plan = ActivationPlanner.Plan(new ActivationRequest(ActivationKind.Protocol, new Uri(uri), false));
+        Assert.True(plan.OpenSettings);
+        Assert.Equal(page, plan.SettingsPage);
+    }
 }

@@ -8,13 +8,13 @@ using Hotline.Core.Settings;
 namespace Hotline.Core.Tests.Settings;
 
 /// <summary>Backup export/import must accept exactly what the app's own readers accept, and every file it writes must be importable.</summary>
-public sealed class SafetyG3PackageTests : TempDirTest
+public sealed class SettingsPackageRobustnessTests : TempDirTest
 {
     private string Data => Path.Combine(_dir, "data");
     private string Target => Path.Combine(_dir, "target");
     private static readonly DateTimeOffset Now = new(2026, 10, 31, 12, 0, 0, TimeSpan.Zero);
 
-    public SafetyG3PackageTests() => Directory.CreateDirectory(_dir);
+    public SettingsPackageRobustnessTests() => Directory.CreateDirectory(_dir);
 
     private void Put(string rel, string text)
     {
@@ -34,7 +34,7 @@ public sealed class SafetyG3PackageTests : TempDirTest
         return (export, import, info);
     }
 
-    // ---- item 4: the same reading as loading ---------------------------------------------------
+    // ---- the same reading as loading ----
 
     [Fact]
     public void Hand_edited_settings_with_a_wrong_value_and_a_newer_enum_word_round_trip()
@@ -83,7 +83,7 @@ public sealed class SafetyG3PackageTests : TempDirTest
         Assert.Single(import.Skipped);
     }
 
-    // ---- item 5: the writer stays inside the reader's limits ----------------------------------------
+    // ---- the writer stays inside the reader's limits ----
 
     [Fact]
     public void A_repetitive_large_text_file_is_exported_in_a_way_that_can_be_imported_again()

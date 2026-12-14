@@ -1,3 +1,7 @@
+using Hotline.Core.Backends.ClaudeCode;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Settings;
 using Hotline.Core.Text;
 using Off = Hotline.Core.Text.MarkdownModel.ParsersOff;
 
@@ -60,5 +64,13 @@ public sealed class MarkdownSpeedTests
         Assert.Contains(inlines, i => i is MdText { Text: "both", Style: MdStyle.Bold | MdStyle.Italic });
         Assert.Contains(inlines, i => i is MdText { Text: " bold", Style: MdStyle.Bold });
         Assert.Contains(inlines, i => i is MdText { Text: " plain", Style: MdStyle.None });
+    }
+
+    [Fact]
+    public void Malformed_wrapper_html_parses_quickly()
+    {
+        var md = "<div>" + string.Concat(Enumerable.Repeat(" <p> \n", 3000)) + "<!-- never closed " + new string(' ', 5000) + "x";
+        var took = CpuTime.Of(() => MarkdownModel.Parse(md));
+        Assert.True(took < TimeSpan.FromSeconds(2), $"took {took}");
     }
 }

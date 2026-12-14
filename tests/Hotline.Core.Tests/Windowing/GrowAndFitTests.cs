@@ -1,3 +1,4 @@
+using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Windowing;
@@ -36,4 +37,15 @@ public class GrowAndFitTests
     [InlineData(5000, 1, 100, 100, 1)]       // never zero
     public void Fit_within_keeps_aspect(int w, int h, int max, int ew, int eh)
         => Assert.Equal((ew, eh), ImageMath.FitWithin(w, h, max));
+
+    [Theory]
+    [InlineData(0, 200)]
+    [InlineData(-1080, -880)]
+    public void Grow_up_caps_height_at_the_fixed_bottom_edge(int workY, int barY)
+    {
+        var bar = new RectI(400, barY, 600, 50);
+        var grown = PopupGeometry.GrowUp(bar, 500, 800, new RectI(0, workY, 1920, 1080));
+        Assert.Equal(bar.Y + bar.Height, grown.Y + grown.Height);
+        Assert.Equal(workY, grown.Y);
+    }
 }

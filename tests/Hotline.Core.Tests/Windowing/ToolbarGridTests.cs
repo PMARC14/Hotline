@@ -3,7 +3,7 @@ using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Windowing;
 
-/// <summary>Every item is a cell of a 40-DIP grid with its padding inside the cell (2026-10-22).</summary>
+/// <summary>Every item is a cell of a 40-DIP grid with its padding inside the cell.</summary>
 public sealed class ToolbarGridTests
 {
     private static readonly string[] Four = ["pin", "captureWindow", "captureScreen", "captureRegion"];

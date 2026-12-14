@@ -1,4 +1,6 @@
+using System.Text.Json.Nodes;
 using System.Text;
+using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Windowing;
@@ -635,5 +637,41 @@ public sealed class ToolbarModelTests
         Assert.Equal("E8A5", b.Icon);
         if (iconFile != "null") Assert.Contains(m.Warnings, w => w.Contains("iconFile"));
         Assert.Equal(m, ToolbarModel.Resolve(m.ToJson()));
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"version\":1}")]
+    [InlineData("{\"version\":2,\"items\":{\"left\":[\"settings\"]}}")]
+    public void Old_files_use_defaults_and_one_warning(string json)
+    {
+        var model = ToolbarModel.Resolve(json);
+        Assert.Equal(ToolbarModel.Defaults, model);
+        Assert.Single(model.Warnings);
+    }
+
+    [Theory]
+    [InlineData("{\"pin\":\"Ctrl+Q\",\"recent\":\"Ctrl+Q\"}", "recent", "pin")]
+    [InlineData("{\"recent\":\"Ctrl+Q\",\"pin\":\"Ctrl+Q\"}", "recent", "pin")]
+    [InlineData("{\"pin\":\"Ctrl+Q\",\"stop\":\"Ctrl+Q\"}", "stop", "pin")]
+    public void Shortcut_conflicts_follow_fixed_order_and_disable_losers(string shortcuts, string winner, string loser)
+    {
+        var model = ToolbarModel.Resolve("{\"version\":3,\"shortcuts\":" + shortcuts + "}");
+        Assert.Equal("Ctrl+Q", model.EffectiveShortcuts()[winner]);
+        Assert.Equal("", model.EffectiveShortcuts()[loser]);
+        Assert.NotEmpty(model.Warnings);
+        Assert.Equal(model, ToolbarModel.Resolve(model.ToJson()));
+    }
+
+    [Theory]
+    [InlineData(false, 80)]
+    [InlineData(true, 100)]
+    public void Fill_round_trips_and_controls_row_space(bool fill, double width)
+    {
+        var model = ToolbarModel.Resolve("{\"version\":3,\"top\":{\"left\":[],\"center\":[],\"right\":[]},\"bottom\":{\"left\":[\"pin\",\"settings\"],\"center\":[],\"right\":[]},\"style\":{\"fill\":" + (fill ? "true" : "false") + "}}");
+        Assert.Equal(fill, model.Style.Fill);
+        Assert.Equal(model, ToolbarModel.Resolve(model.ToJson()));
+        var row = ToolbarPlan.PlanRow(model, false, 100, 0, fill: model.Style.Fill == true);
+        Assert.Equal(width, row.Used);
     }
 }
