@@ -5,6 +5,9 @@ Start with `docs/HANDOFF.md` (state, next work, architecture, rules, hard-won fa
 
 ## Rules
 
+- **This branch (`personal/gemini-web`) is the owner's own build: never merge it into `main`.** Merge `main` into it only
+  when the owner asks.
+
 - **Branches:** never commit to `main` directly. Branch from `origin/main`, push as you go, merge through a PR.
 - **Commits:** author `pmarc14 <16502495+PMARC14@users.noreply.github.com>`; no co-author trailer or generated-by footer
   unless asked on that item.
