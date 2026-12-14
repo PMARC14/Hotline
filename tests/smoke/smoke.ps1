@@ -132,7 +132,7 @@ try {
     Check 'self-test reports no failures' ([bool](Get-NewLog $n | Select-String -Pattern 'selftest complete: \d+ checks, 0 failed') -and -not (Get-NewLog $n | Select-String -CaseSensitive -Pattern 'selftest.*FAILED')) '(see selftest FAILED lines in the log)'
     Expect-Log 'transcript self-test renders' $n 'selftest rebuild ok'
     Expect-Log 'settings window pages build' $n 'selftest settings ok'
-    Check 'screenshot text (OCR)' ([bool](Get-NewLog $n | Select-String -Pattern 'selftest ocr: (ok|no OCR language)')) '(OCR of the rendered transcript failed)'
+    Check 'screenshot text (OCR)' ([bool](Get-NewLog $n | Select-String -Pattern 'selftest ocr: (ok|no OCR engine)')) '(OCR of the rendered transcript failed)'
     Check 'quick action suggestions list' ([bool](Get-NewLog $n | Select-String -Pattern 'selftest quick actions: [1-9]')) '(no suggestions for "/")'
 
     # 4c. Hand edits to settings.json apply live (no restart)
