@@ -37,19 +37,21 @@ public static class ContextMeter
         public Level LevelOf => Fraction switch { >= 0.95 => Level.Full, >= 0.8 => Level.High, _ => Level.Ok };
     }
 
-    /// <param name="capabilities">The active backend's; a PDF counts only when it reads PDFs; otherwise its pages
-    /// count, if it was sent as pages (the send path drops it otherwise). Null counts them: nothing is known yet.</param>
+    /// <param name="capabilities">The active backend's: the chat is counted as the send path sends it to that backend
+    /// (<see cref="PdfPagePlan.Outgoing"/>: a PDF or its pages, without what it can't take). Null counts everything: nothing
+    /// is known yet.</param>
     public static int Estimate(IEnumerable<ChatMessage> messages, BackendCapabilities? capabilities = null)
     {
         long chars = 0, images = 0, documents = 0;
-        foreach (var m in messages)
+        var counted = capabilities is null ? messages : PdfPagePlan.Outgoing(messages.ToArray(), capabilities);
+        foreach (var m in counted)
         {
             chars += m.Text.Length;
-            foreach (var a in capabilities is null ? m.Attachments : m.Attachments.SelectMany(x => PdfPagePlan.AsSent(x, capabilities)))
+            foreach (var a in m.Attachments)
                 switch (a.Kind)
                 {
                     case AttachmentKind.Image: images++; break;
-                    case AttachmentKind.Document: if (capabilities is { Documents: false }) break; documents += Math.Min(a.Data.LongLength / 3, MaxDocumentTokens); break;
+                    case AttachmentKind.Document: documents += Math.Min(a.Data.LongLength / 3, MaxDocumentTokens); break;
                     default: chars += a.Data.Length; break; // UTF-8 bytes: close enough to characters for an estimate
                 }
         }

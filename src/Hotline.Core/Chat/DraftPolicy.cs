@@ -7,22 +7,56 @@ public sealed class DraftPolicy
 {
     public enum PreparationResult { Ready, DestinationChanged, Stopped, Busy }
 
-    public bool Preparing { get; set; }
+    /// <summary>A send's attachments are being prepared (PDF pages, OCR).</summary>
+    public bool Preparing => _preparation is not null;
     public string? EditTarget { get; set; }
     public bool IsEditing => EditTarget is not null;
     private string _editText = "";
-    private int _editFiles;
+    private string[] _editFiles = [];
+    private Preparation? _preparation;
 
-    /// <summary>Starts editing <paramref name="target"/> with the box showing <paramref name="text"/> and <paramref name="files"/> files.</summary>
-    public void BeginEdit(string target, string text, int files)
+    /// <summary>One send's preparation: its own cancellation, so a new chat, another connection or Stop can end it, and an
+    /// abandoned one finishing late can't end the next.</summary>
+    public sealed class Preparation
+    {
+        internal readonly CancellationTokenSource Source = new();
+        public CancellationToken Token => Source.Token;
+    }
+
+    /// <summary>Starts preparing a send; any preparation still running is cancelled.</summary>
+    public Preparation BeginPreparation()
+    {
+        CancelPreparation();
+        return _preparation = new Preparation();
+    }
+
+    /// <summary>Ends <paramref name="preparation"/>; Preparing stays set when a newer one has begun since.</summary>
+    public void EndPreparation(Preparation preparation)
+    {
+        if (ReferenceEquals(_preparation, preparation)) _preparation = null;
+        preparation.Source.Dispose();
+    }
+
+    /// <summary>Cancels the running preparation (new chat, another connection, Stop); a send right after is not swallowed.</summary>
+    public void CancelPreparation()
+    {
+        var running = _preparation;
+        _preparation = null;
+        try { running?.Source.Cancel(); }
+        catch (ObjectDisposedException) { } // it just ended
+    }
+
+    /// <summary>Starts editing <paramref name="target"/> with the box showing <paramref name="text"/> and the files <paramref name="fileIds"/>.</summary>
+    public void BeginEdit(string target, string text, IEnumerable<string> fileIds)
     {
         EditTarget = target;
         _editText = text;
-        _editFiles = files;
+        _editFiles = [.. fileIds];
     }
 
-    /// <summary>The edit has changes that replacing or discarding it would lose.</summary>
-    public bool IsEditDirty(string text, int files) => IsEditing && (text != _editText || files != _editFiles);
+    /// <summary>The edit has changes that replacing or discarding it would lose: other text, or other files (by ID, in order:
+    /// a replaced file keeps the count).</summary>
+    public bool IsEditDirty(string text, IEnumerable<string> fileIds) => IsEditing && (text != _editText || !fileIds.SequenceEqual(_editFiles));
 
     public bool HasDraft(string text, bool hasAttachments, bool voiceActive) =>
         AppActionRouting.HasDraft(text, hasAttachments, voiceActive, Preparing, IsEditing);
@@ -51,9 +85,15 @@ public sealed class DraftPolicy
         return reason is null;
     }
 
-    /// <summary>A PDF that was turned into pages this connection takes (images, or their OCR text).</summary>
-    internal static bool HasUsablePages(Attachment document, BackendCapabilities capabilities) =>
-        document.Pages is { } pages && pages.Any(p => p.Kind == AttachmentKind.Image ? capabilities.Images : capabilities.TextFiles);
+    /// <summary>A PDF that was turned into pages, each of which this connection takes (its image, or its OCR text): a page it
+    /// can't take would otherwise be left out without a word (a regenerate on another connection).</summary>
+    internal static bool HasUsablePages(Attachment document, BackendCapabilities capabilities)
+    {
+        if (document.Pages is not { Count: > 0 } pages) return false;
+        // A page is its image; OCR text points to it (and stands alone when the image wasn't kept).
+        return pages.GroupBy(p => p.Kind == AttachmentKind.Image ? p.Id : p.OcrSourceImageId ?? p.Id)
+            .All(page => page.Any(p => p.Kind == AttachmentKind.Image ? capabilities.Images : capabilities.TextFiles));
+    }
 
     public static PreparationResult CheckPreparation(long destination, long currentDestination, bool prepared, bool busy)
     {

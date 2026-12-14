@@ -16,12 +16,11 @@ public static partial class CliTranscripts
                 || !root.TryGetProperty("payload", out var p) || p.ValueKind != JsonValueKind.Object) continue;
             if (Str(p, "type") != "message" || Str(p, "role") is not ("user" or "assistant") || !p.TryGetProperty("content", out var content)
                 || content.ValueKind != JsonValueKind.Array) continue;
-            var text = string.Join("\n", content.EnumerateArray().Select(b => Str(b, "type") switch
-            {
-                "input_text" or "output_text" => Str(b, "text") ?? "",
-                "input_image" => "[attached: image]",
-                _ => "",
-            }).Where(s => s.Length > 0));
+            var blocks = content.EnumerateArray().ToArray();
+            // Images go last, wherever Codex put them, so they read as attached files after the text.
+            var text = string.Join("\n", blocks.Select(b => Str(b, "type") is "input_text" or "output_text" ? Str(b, "text") ?? "" : "")
+                .Concat(blocks.Where(b => Str(b, "type") == "input_image").Select(_ => "[attached: image]"))
+                .Where(s => s.Length > 0));
             if (Str(p, "role") == "user" && CodexContext.Any(tag => text.TrimStart().StartsWith(tag, StringComparison.Ordinal))) continue;
             transcript.Add(Str(p, "role") == "user" ? ChatRole.User : ChatRole.Assistant, text, Time(root, "timestamp"));
         }

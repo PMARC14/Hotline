@@ -20,17 +20,36 @@ public sealed class PdfPagesTests : TempDirTest
 
     private static Attachment Png(string name = "shot.png") => new(Ids.New(), name, AttachmentKind.Image, "image/png", [1, 2, 3]);
 
+    /// <summary>Pages whose bytes are all their page number; a page over the byte limit is measured but never allocated.</summary>
     private sealed class FakeRenderer(int total, int pageBytes = 4) : IPdfPageRenderer
     {
         public bool Fail { get; init; }
-        public List<(int MaxPages, int MaxPixels)> Calls { get; } = [];
+        public int Total => total;
+        public int PageBytes => pageBytes;
+        public int Opened { get; private set; }
+        public List<(int Index, int MaxPixels)> Calls { get; } = [];
+        public long Allocated { get; private set; }
 
-        public Task<PdfPages> RenderAsync(byte[] pdf, int maxPages, int maxPixels, CancellationToken ct)
+        public Task<IPdfDocument> OpenAsync(byte[] pdf, CancellationToken ct)
         {
-            Calls.Add((maxPages, maxPixels));
+            Opened++;
             if (Fail) throw new PdfUnreadableException("encrypted");
-            var pages = Enumerable.Range(1, Math.Min(total, maxPages)).Select(i => Enumerable.Repeat((byte)i, pageBytes).ToArray()).ToArray();
-            return Task.FromResult(new PdfPages(pages, total));
+            return Task.FromResult<IPdfDocument>(new Document(this));
+        }
+
+        private sealed class Document(FakeRenderer owner) : IPdfDocument
+        {
+            public int PageCount => owner.Total;
+
+            public Task<RenderedPage> RenderPageAsync(int index, int maxPixels, long maxBytes, CancellationToken ct)
+            {
+                owner.Calls.Add((index, maxPixels));
+                if (owner.PageBytes > maxBytes) return Task.FromResult(new RenderedPage(null, owner.PageBytes));
+                owner.Allocated += owner.PageBytes;
+                return Task.FromResult(new RenderedPage(Enumerable.Repeat((byte)(index + 1), owner.PageBytes).ToArray(), owner.PageBytes));
+            }
+
+            public void Dispose() { }
         }
     }
 
@@ -85,7 +104,7 @@ public sealed class PdfPagesTests : TempDirTest
         Assert.Equal(AttachmentKind.Document, sent.Kind);
         Assert.Equal(["report p1.png", "report p2.png", "report p3.png"], sent.Pages!.Select(p => p.Name));
         Assert.All(sent.Pages!, p => Assert.Equal((AttachmentKind.Image, "image/png"), (p.Kind, p.MimeType)));
-        Assert.Equal((PdfPagePlan.MaxPages, 1568), Assert.Single(renderer.Calls));
+        Assert.Equal([(0, 1568), (1, 1568), (2, 1568)], renderer.Calls);
         Assert.Equal(0, ocr.Calls); // auto: an image model reads the pages itself
         Assert.Empty(result.Notices);
     }
@@ -93,8 +112,10 @@ public sealed class PdfPagesTests : TempDirTest
     [Fact]
     public async Task Ten_pages_are_sent_and_a_longer_pdf_says_how_many_of_its_pages_went()
     {
-        var result = await Prepare([Doc("long.pdf")], Sees, OcrMode.Auto, new FakeRenderer(37));
+        var renderer = new FakeRenderer(37);
+        var result = await Prepare([Doc("long.pdf")], Sees, OcrMode.Auto, renderer);
         Assert.Equal(10, PdfPagePlan.MaxPages);
+        Assert.Equal(10, renderer.Calls.Count); // the rest are never rendered
         Assert.Equal(10, Assert.Single(result.Attachments!).Pages!.Count);
         var notice = Assert.Single(result.Notices);
         Assert.Equal(L.F(Strings.Attach_PdfFirstPages, 10, 37, "long.pdf"), notice.Text);
@@ -173,8 +194,7 @@ public sealed class PdfPagesTests : TempDirTest
     private sealed class SequenceRenderer(params IPdfPageRenderer[] renderers) : IPdfPageRenderer
     {
         private int _next;
-        public Task<PdfPages> RenderAsync(byte[] pdf, int maxPages, int maxPixels, CancellationToken ct) =>
-            renderers[_next++].RenderAsync(pdf, maxPages, maxPixels, ct);
+        public Task<IPdfDocument> OpenAsync(byte[] pdf, CancellationToken ct) => renderers[_next++].OpenAsync(pdf, ct);
     }
 
     [Fact]
@@ -205,9 +225,96 @@ public sealed class PdfPagesTests : TempDirTest
     public async Task A_page_image_over_the_image_size_limit_is_refused()
     {
         var limits = new AttachmentLimits(MaxImageBytes: 1024 * 1024);
-        var result = await Prepare([Doc()], Sees, OcrMode.Auto, new FakeRenderer(1, pageBytes: 1024 * 1024 + 1), limits: limits);
+        var renderer = new FakeRenderer(1, pageBytes: 1024 * 1024 + 1);
+        var result = await Prepare([Doc()], Sees, OcrMode.Auto, renderer, limits: limits);
         Assert.Null(result.Attachments);
         Assert.Equal(L.F(Strings.Attach_LargerMb, "report p1.png", 1), Assert.Single(result.Notices).Text);
+        Assert.Equal(0, renderer.Allocated); // measured, never copied into memory
+    }
+
+    private const int Mb = 1024 * 1024;
+
+    [Fact]
+    public async Task Page_images_in_one_message_stop_at_the_combined_budget_and_say_how_many_pages_went()
+    {
+        Assert.Equal(20 * Mb, PdfPagePlan.MaxPageBytesPerMessage);
+        var renderer = new FakeRenderer(10, pageBytes: 3 * Mb);
+        var result = await Prepare([Doc("scan.pdf")], Sees, OcrMode.Auto, renderer);
+        Assert.Equal(6, Assert.Single(result.Attachments!).Pages!.Count); // 18 MB; a seventh page would pass 20 MB
+        Assert.Equal(L.F(Strings.Attach_PdfFirstPages, 6, 10, "scan.pdf"), Assert.Single(result.Notices).Text);
+        Assert.Equal(7, renderer.Calls.Count); // nothing past the page that didn't fit
+        Assert.Equal(18 * Mb, renderer.Allocated);
+    }
+
+    [Fact]
+    public async Task The_budget_covers_every_pdf_in_the_message_and_a_pdf_with_no_room_left_is_refused()
+    {
+        var renderer = new SequenceRenderer(new FakeRenderer(6, pageBytes: 3 * Mb), new FakeRenderer(2, pageBytes: 3 * Mb));
+        var result = await Prepare([Doc("a.pdf"), Doc("b.pdf")], Sees, OcrMode.Auto, renderer);
+        Assert.Null(result.Attachments);
+        Assert.Equal(L.F(Strings.Attach_LargerMb, "b.pdf", 20), Assert.Single(result.Notices).Text);
+    }
+
+    [Fact]
+    public async Task Page_images_read_only_for_their_text_dont_count_against_the_budget()
+    {
+        var result = await Prepare([Doc()], TextOnly, OcrMode.Auto, new FakeRenderer(10, pageBytes: 3 * Mb), new FakeOcr());
+        var pages = Assert.Single(result.Attachments!).Pages!;
+        Assert.Equal(10, pages.Count);
+        Assert.All(pages, p => Assert.Equal(AttachmentKind.Text, p.Kind)); // the images are gone once read
+        Assert.Empty(result.Notices);
+    }
+
+    [Fact]
+    public async Task The_chat_keeps_page_images_only_up_to_its_budget_and_older_ones_are_neither_kept_nor_replayed()
+    {
+        var local = new FakeBackend(new ChatDelta("ok")) { Capabilities = Sees };
+        var c = Controller(() => local);
+        var big = new byte[15 * Mb]; // shared: the test needn't hold 45 MB
+        Attachment Pdf(string name) => Doc(name) with { Pages = [new Attachment(Ids.New(), "p1.png", AttachmentKind.Image, "image/png", big)] };
+        await c.SendAsync("one", [Pdf("1.pdf")]);
+        await c.SendAsync("two", [Pdf("2.pdf")]);
+        await c.SendAsync("three", [Pdf("3.pdf")]);
+
+        Assert.Equal(40 * Mb, PdfPagePlan.MaxRetainedPageBytes);
+        Assert.Empty(c.Messages[0].Attachments[0].Pages!); // the oldest page image is let go
+        Assert.Single(c.Messages[2].Attachments[0].Pages!);
+        Assert.Single(c.Messages[4].Attachments[0].Pages!);
+        var last = local.Calls[2];
+        Assert.Empty(last[0].Attachments);
+        Assert.Equal(2, last.Sum(m => m.Attachments.Count));
+    }
+
+    // ---- display scaling (Windows' renderer multiplies the requested size by it) ---------------------
+
+    [Fact]
+    public void A_page_is_never_rendered_past_the_pixel_area_limit_even_at_the_largest_image_setting()
+    {
+        var (w, h) = PdfPagePlan.RenderSize(8192 * 96 / 150.0, 8192 * 96 / 150.0, 8192); // a large square poster page
+        Assert.True((long)w * h <= PdfPagePlan.MaxPagePixels);
+        Assert.Equal(16 * Mb, PdfPagePlan.MaxPagePixels);
+        Assert.Equal((1275, 1650), PdfPagePlan.RenderSize(816, 1056, 8192)); // ordinary pages are untouched
+    }
+
+    [Theory]
+    [InlineData(1.0, 4096, 4096)]
+    [InlineData(2.0, 2048, 2048)]
+    [InlineData(1.8, 2275, 2275)]
+    public void The_request_is_divided_by_the_measured_display_scale_so_the_raster_fits_the_target(double scale, int width, int height)
+    {
+        var request = PdfPagePlan.RenderRequest(4096, 4096, scale);
+        Assert.Equal(((uint)width, (uint)height), request);
+        Assert.True(request!.Value.Width * scale <= 4096 + 0.001);
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(double.NaN)]
+    [InlineData(-1.0)]
+    [InlineData(50.0)]
+    public void A_measured_scale_that_makes_no_sense_refuses_the_page_rather_than_guess(double scale)
+    {
+        Assert.Null(PdfPagePlan.RenderRequest(4096, 4096, scale));
     }
 
     [Fact]
@@ -336,17 +443,60 @@ public sealed class PdfPagesTests : TempDirTest
         await c.SendAsync("read", (await Prepare([Doc()], TextOnly, OcrMode.Auto, new FakeRenderer(1), new FakeOcr())).Attachments!);
         await c.SendAsync("more", []);
         var first = local.Calls[1][0];
-        Assert.Equal("read", first.Text);
+        Assert.Equal("read\n[PDF report.pdf: page 1 attached as text]", first.Text); // names the PDF the page came from
         Assert.Equal(AttachmentKind.Text, Assert.Single(first.Attachments).Kind);
     }
 
     [Fact]
     public void The_context_meter_counts_the_pages_a_connection_that_cant_read_pdfs_gets()
     {
-        var text = new Attachment(Ids.New(), "t", AttachmentKind.Text, "text/plain", Encoding.UTF8.GetBytes(new string('a', 400)));
-        var pdf = Doc() with { Pages = [Png("p1.png"), text] };
+        var image = Png("p1.png");
+        var text = new Attachment(Ids.New(), "t", AttachmentKind.Text, "text/plain", Encoding.UTF8.GetBytes(new string('a', 400))) { OcrSourceImageId = image.Id };
+        var pdf = Doc() with { Pages = [image, text] };
         ChatMessage[] chat = [TestMsg.U("1", "", pdf)];
-        Assert.Equal(ContextMeter.ImageTokens + 100, ContextMeter.Estimate(chat, Sees));
+        var line = "[PDF report.pdf: page 1 attached as images and text]"; // sent with the pages
+        Assert.Equal(ContextMeter.ImageTokens + (400 + line.Length + 3) / 4, ContextMeter.Estimate(chat, Sees));
+    }
+
+    [Fact]
+    public void A_pdf_is_accepted_only_when_every_page_has_something_the_connection_takes()
+    {
+        var p1 = Png("report p1.png");
+        var p2 = Png("report p2.png");
+        var pdf = Doc() with { Pages = [p1, OcrPlan.TextAttachment(p1, "one"), p2] }; // page 2's text couldn't be read
+        Assert.True(DraftPolicy.CanAccept([pdf], new Backend(Sees), out _));
+        Assert.False(DraftPolicy.CanAccept([pdf], new Backend(TextOnly), out _));
+        var textOnly = Doc() with { Pages = [OcrPlan.TextAttachment(p1, "one"), OcrPlan.TextAttachment(p2, "two")] };
+        Assert.True(DraftPolicy.CanAccept([textOnly], new Backend(TextOnly), out _));
+    }
+
+    [Fact]
+    public async Task Regenerate_on_a_connection_missing_a_page_refuses_and_keeps_the_answer()
+    {
+        var sees = new FakeBackend(new ChatDelta("old answer")) { Capabilities = Sees };
+        var textOnly = new FakeBackend(new ChatDelta("new")) { Capabilities = TextOnly };
+        IChatBackend current = sees;
+        var c = Controller(() => current);
+        var pdf = (await Prepare([Doc()], Sees, OcrMode.Always, new FakeRenderer(2), new FakeOcr(failing: 2))).Attachments!;
+        await c.SendAsync("summarize", pdf);
+
+        current = textOnly;
+        Assert.False(c.CanRegenerate(null, out var reason));
+        Assert.Equal(L.F(Strings.Chat_NoDocuments, "Fake"), reason);
+        Assert.False(await c.RegenerateAsync());
+        Assert.Empty(textOnly.Calls);
+        Assert.Equal("old answer", c.Messages[1].Text);
+    }
+
+    [Fact]
+    public void The_context_meter_leaves_out_page_images_a_text_only_connection_doesnt_get()
+    {
+        var image = Png("report p1.png");
+        var pdf = Doc() with { Pages = [image, OcrPlan.TextAttachment(image, new string('a', 400))] }; // OCR always on an image connection
+        ChatMessage[] chat = [TestMsg.U("1", "read", pdf)];
+        var estimate = ContextMeter.Estimate(chat, TextOnly);
+        Assert.True(estimate < ContextMeter.ImageTokens);
+        Assert.Equal(ContextMeter.Estimate(PdfPagePlan.Outgoing(chat, TextOnly)), estimate); // what the send path sends
     }
 
     // ---- hotline ask -------------------------------------------------------------------------------

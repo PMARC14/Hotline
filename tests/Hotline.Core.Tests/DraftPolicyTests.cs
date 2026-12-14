@@ -15,33 +15,57 @@ public sealed class DraftPolicyTests
     public void Text_attachments_voice_preparation_and_editing_each_count_as_a_draft(
         string text, bool hasAttachments, bool voiceActive, bool preparing, string? editTarget, bool expected)
     {
-        var draft = new DraftPolicy { Preparing = preparing, EditTarget = editTarget };
+        var draft = new DraftPolicy { EditTarget = editTarget };
+        if (preparing) draft.BeginPreparation();
 
         Assert.Equal(expected, draft.HasDraft(text, hasAttachments, voiceActive));
     }
 
     [Theory]
-    [InlineData("question", 1, "question", 1, false)]
-    [InlineData("question", 1, "question, shorter", 1, true)]
-    [InlineData("question", 0, "question", 1, true)]
-    [InlineData("question", 2, "question", 1, true)]
+    [InlineData("question", "a", "question", "a", false)]
+    [InlineData("question", "a", "question, shorter", "a", true)]
+    [InlineData("question", "", "question", "a", true)]
+    [InlineData("question", "a b", "question", "a", true)]
+    [InlineData("question", "a", "question", "b", true)] // a.pdf removed, b.pdf added: same count, other file
+    [InlineData("question", "a b", "question", "b a", true)] // reordered
     public void An_edit_is_dirty_once_its_text_or_files_differ_from_where_it_began(
-        string began, int beganFiles, string text, int files, bool dirty)
+        string began, string beganFiles, string text, string files, bool dirty)
     {
         var draft = new DraftPolicy();
-        draft.BeginEdit("m1", began, beganFiles);
+        draft.BeginEdit("m1", began, Ids(beganFiles));
 
-        Assert.Equal(dirty, draft.IsEditDirty(text, files));
+        Assert.Equal(dirty, draft.IsEditDirty(text, Ids(files)));
     }
+
+    private static string[] Ids(string ids) => ids.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     [Fact]
     public void Without_an_edit_nothing_is_a_dirty_edit()
     {
         var draft = new DraftPolicy();
-        Assert.False(draft.IsEditDirty("typed", 1));
-        draft.BeginEdit("m1", "a", 0);
+        Assert.False(draft.IsEditDirty("typed", ["x"]));
+        draft.BeginEdit("m1", "a", []);
         draft.EditTarget = null;
-        Assert.False(draft.IsEditDirty("typed", 1));
+        Assert.False(draft.IsEditDirty("typed", ["x"]));
+    }
+
+    [Fact]
+    public void A_new_preparation_or_a_cancel_stops_the_one_running_and_only_the_current_one_ends_preparing()
+    {
+        var draft = new DraftPolicy();
+        var first = draft.BeginPreparation();
+        Assert.True(draft.Preparing);
+
+        draft.CancelPreparation(); // new chat, another connection, Stop
+        Assert.True(first.Token.IsCancellationRequested);
+        Assert.False(draft.Preparing); // a send right after is not swallowed while the old one unwinds
+
+        var second = draft.BeginPreparation();
+        draft.EndPreparation(first); // the abandoned preparation finishing late
+        Assert.True(draft.Preparing);
+        Assert.False(second.Token.IsCancellationRequested);
+        draft.EndPreparation(second);
+        Assert.False(draft.Preparing);
     }
 
     [Theory]
@@ -77,7 +101,8 @@ public sealed class DraftPolicyTests
     [InlineData(false, false, false, false)]
     public void Turn_changes_wait_for_the_answer_preparation_and_transcript(bool busy, bool preparing, bool restored, bool expected)
     {
-        var draft = new DraftPolicy { Preparing = preparing };
+        var draft = new DraftPolicy();
+        if (preparing) draft.BeginPreparation();
 
         Assert.Equal(expected, draft.CanChangeTurns(busy, restored));
     }

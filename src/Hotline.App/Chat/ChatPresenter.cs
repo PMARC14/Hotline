@@ -48,6 +48,7 @@ internal sealed class ChatPresenter
     private string? _chatTitle;
     private string? _lastLook;
     private readonly DraftPolicy _draft = new();
+    private long _preparingFor; // the destination the running preparation is for
     private int _transcriptVersion;
     private Task _transcriptRestore = Task.CompletedTask;
     private const string EditTag = "edit-message";
@@ -187,6 +188,8 @@ internal sealed class ChatPresenter
     /// <summary>Recomputes the look from the live settings and re-renders what's shown when it changed.</summary>
     public void ApplyAppearance()
     {
+        // Settings changed, also when another connection is picked: a send prepared for the old one is stopped.
+        if (_draft.Preparing && _preparingFor != _chat.DestinationVersion) _draft.CancelPreparation();
         _popup.SetToolbarShortcuts(_settings.Chat);
         _theme.Update();
         if (_theme.Backdrop == BackdropKind.Solid)
@@ -204,6 +207,7 @@ internal sealed class ChatPresenter
     public void NewChat()
     {
         if (_chat.IsRewinding) { Refuse(Strings.Recent_Busy); return; }
+        _draft.CancelPreparation(); // PDF pages or OCR for the old chat stop; a send right after isn't swallowed
         _chat.NewChat();
         _attachments.TakeAll();
     }
@@ -300,10 +304,11 @@ internal sealed class ChatPresenter
         var held = HeldModifiers();
         var rightAlt = Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.RightMenu).HasFlag(Windows.UI.Core.CoreVirtualKeyStates.Down);
         switch (Hotline.Core.Activation.PanelKeyRouter.Route((uint)e.Key, (uint)e.OriginalKey, held, e.KeyStatus.WasKeyDown, rightAlt,
-            _popup.IsComposing, _chat.IsBusy, _popup.ToolbarShortcuts))
+            _popup.IsComposing, _chat.IsBusy || _draft.Preparing, _popup.ToolbarShortcuts))
         {
             case Hotline.Core.Activation.PanelKeyAction.Stop:
                 _chat.Cancel();
+                _draft.CancelPreparation(); // also stops preparing PDF pages and OCR
                 _notices.Remove("stop-hint");
                 e.Handled = true; // e.g. Esc stops instead of hiding the panel
                 break;
@@ -410,26 +415,41 @@ internal sealed class ChatPresenter
     {
         var destination = _chat.DestinationVersion;
         var transcriptRestore = _transcriptRestore;
-        _draft.Preparing = true;
+        var conversation = _chat.ConversationId;
+        var preparation = _draft.BeginPreparation();
+        _preparingFor = destination;
         try
         {
-            var prepared = await _attachments.PrepareForSendAsync(snapshot, _chat.CurrentCapabilities);
-            if (prepared is not null) await transcriptRestore; // show restored messages before appending the new turn
-            switch (DraftPolicy.CheckPreparation(destination, _chat.DestinationVersion, prepared is not null, _chat.IsBusy))
+            var prepared = await _attachments.PrepareForSendAsync(snapshot, _chat.CurrentCapabilities, preparation.Token);
+            if (prepared.Attachments is not null) await transcriptRestore; // show restored messages before appending the new turn
+            if (preparation.Token.IsCancellationRequested) return Stopped(); // a new chat, another connection or Stop: the draft stays
+            switch (DraftPolicy.CheckPreparation(destination, _chat.DestinationVersion, prepared.Attachments is not null, _chat.IsBusy))
             {
                 case DraftPolicy.PreparationResult.DestinationChanged: ShowDestinationChanged(); return null;
                 case DraftPolicy.PreparationResult.Busy: Refuse(Strings.Recent_Busy); return null;
             }
-            if (prepared is null) return null;
-            if (!_chat.CanAccept(prepared, out var reason))
+            if (prepared.Attachments is null) return null;
+            if (!_chat.CanAccept(prepared.Attachments, out var reason))
             {
                 _notices.Show(reason!, InfoBarSeverity.Warning); // draft stays in the box
                 return null;
             }
-            _attachments.ShowPreparedNotes();
-            return prepared;
+            _attachments.ShowPreparedNotes(prepared);
+            return prepared.Attachments;
         }
-        finally { _draft.Preparing = false; }
+        catch (OperationCanceledException) when (preparation.Token.IsCancellationRequested)
+        {
+            return Stopped();
+        }
+        finally { _draft.EndPreparation(preparation); }
+
+        IReadOnlyList<Attachment>? Stopped()
+        {
+            _log.Info("attachment preparation stopped");
+            // Another connection in the same chat: say why nothing was sent (a new chat starts clean instead).
+            if (destination != _chat.DestinationVersion && conversation == _chat.ConversationId) ShowDestinationChanged();
+            return null;
+        }
     }
 
     private async Task RetryAsync(string questionId)
@@ -481,7 +501,7 @@ internal sealed class ChatPresenter
         _attachments.TakeAll();
         foreach (var a in OcrPlan.AttachmentsForEdit(message.Attachments)) _attachments.Add(a);
         _composer.Text = message.Typed ?? message.Text;
-        _draft.BeginEdit(message.Id, _composer.Text, _attachments.Items.Count);
+        _draft.BeginEdit(message.Id, _composer.Text, _attachments.Items.Select(a => a.Id));
         var note = message.MissingAttachments.Count == 0 ? Strings.Chat_Editing
             : Strings.Chat_Editing + " " + L.F(Strings.Chat_EditingMissingFiles, string.Join(", ", message.MissingAttachments));
         _notices.ShowTagged(EditTag, null, note, InfoBarSeverity.Informational, closable: false, action: (Strings.Common_Cancel, CancelEdit));
@@ -509,7 +529,7 @@ internal sealed class ChatPresenter
     /// <summary>An edit in progress was changed: replacing it (another edit, a regenerate) would lose that work.</summary>
     private bool EditHasUnsentChanges()
     {
-        if (!_draft.IsEditDirty(_composer.Text, _attachments.Items.Count)) return false;
+        if (!_draft.IsEditDirty(_composer.Text, _attachments.Items.Select(a => a.Id))) return false;
         _notices.Show(Strings.Chat_EditUnsent, InfoBarSeverity.Informational);
         return true;
     }
@@ -614,6 +634,7 @@ internal sealed class ChatPresenter
                 if (_chat.Messages.Count == 0) _chatTitle = null; // the first message changes: so does the title
                 break;
             case ConversationReset:
+                _draft.CancelPreparation(); // also when another chat is reopened
                 _attachments.CancelPendingFiles();
                 _attachments.EndPluginRequests();
                 _usage.Close();
