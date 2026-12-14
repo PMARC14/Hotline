@@ -348,15 +348,15 @@ ones without touching edited files.
 ## Moving and resizing the panel
 
 Hold **Alt** over the focused panel to show the move grip and edge handles. Drag the grip to move the panel; drag an edge
-to resize it for this opening. Right-click the grip for:
+to resize it for this opening. Right-click the grip, or press `Ctrl+Shift+F10`, for:
 
+- **Move** and **Resize** with the arrow keys, then `Enter` or `Esc`.
 - **Save position and size as default:** writes `panel.anchor`, `width`, and `chatHeight` (scaled pixels) to `state.json`,
   leaving `settings.json` alone. Each saved item yields once you change its `settings.json` key. The anchor keeps
   `window.anchor.monitor`, so with `mouse` or `active` the spot applies on whichever monitor you use.
 - **Back to the default spot.**
 
-A pinned panel keeps a moved spot until you unpin it, it loses focus, or Hotline restarts. `Ctrl+Shift+F10` opens the
-same menu from the keyboard, with **Move** and **Resize** by arrow keys.
+A pinned panel keeps a moved spot until you unpin it, it loses focus, or Hotline restarts.
 
 ## toolbar.json
 
@@ -562,7 +562,8 @@ after a preview.
 
 Hotline registers **Ask Hotline about this text/image** and **Summarize/Translate/Fix/Explain with Hotline**
 (`hotline-action://ask?text=…` and `hotline-action://run/summarize?text=…` in `Public/actions.json`). Quick actions run by
-themselves only when Windows invokes them; with a draft in the box, an action fills the box and never sends the draft.
+themselves only when Windows invokes them. With a draft in the box, the draft stays and the action waits in a notice
+with its own **Send**.
 
 ## Links
 

@@ -56,8 +56,8 @@ Uninstall the old build first (`.hotline` files stay) and select Hotline again i
 
 ## Microsoft Store (manual submission)
 
-Store builds come from GitHub Actions and go to Partner Center by hand (Store ID `9PMW5CR6G3BC`). Build a Store bundle
-only when the owner asks.
+Store builds come from GitHub Actions and go to Partner Center by hand (Store ID `9PMW5CR6G3BC`), only when the owner
+asks ([HANDOFF › Rules](HANDOFF.md#rules)).
 
 1. **Update the listing text:** for a new version, add its What's new to `store/listings/<tag>.md` in every language.
    Then run `python scripts/check-store-listings.py`: it checks every language against Partner Center's limits (lengths,

@@ -21,7 +21,7 @@ and setting), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](R
 | Stable release | v0.7.23 (GitHub, promoted; also the 0.7 Store build). Pushes to `main` publish prereleases; **Actions › Promote** makes one stable |
 | Branch | `main` (`version.txt` 1.0; 4,156 Core tests green at #120). `personal/gemini-web` is the owner's own build: never merge it into `main`; merge `main` into it only when asked |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; 0.7 is live; next is the 1.0.N.0 update |
-| 1.0 contents | Usage meter (#105), local models (#111), plugins (#112), Office text (#113), `hotline ask` (#115), What's new in 17 languages (#117), PDFs (#118, #119), Copilot+ PC OCR (#120); three adversarial review rounds, every confirmed finding fixed with a test |
+| 1.0 contents | Usage meter (#105; R3, R4), local models (#111; R5), plugins (#112; R2), Office text (#113), `hotline ask` (#115; R6), What's new in 17 languages (#117), PDFs (#118, #119; R7), Copilot+ PC OCR (#120); three adversarial review rounds, every confirmed finding fixed with a test |
 | Test PCs | Desktop: Windows 11 build 26300, no NPU (no Click to Do), two monitors at different scales (150% landscape, 100% portrait). Laptop (development PC): Copilot key; Click to Do shows no app actions at all while **Settings › Apps › Actions** lists Hotline's six, a Windows-side problem to recheck after Windows updates; runs local dev-signed builds; **Start with Windows** on (leave it) |
 
 ## Owner to do
@@ -107,8 +107,7 @@ for this project (everything durable from it is in this file and `CLAUDE.md`).
   only if Hotline gets popular; Store bundles only when the owner asks; Store uploads by hand, never automated.
 - Merges need green GitHub checks (ruleset, no bypass): ask the owner before lifting the required check. The owner merges
   unless they say otherwise.
-- After an install or test, leave Hotline in the tray with the panel closed (`hotline://tray`). The owner checks UI
-  changes by eye (or `hotline://selftest` PNGs in `%USERPROFILE%\.hotline\logs\selftest\`), never by window rectangles
+- The owner checks UI changes by eye (or `hotline://selftest` PNGs in `%USERPROFILE%\.hotline\logs\selftest\`), never by window rectangles
   alone. Restore changed config files byte for byte; backups go to a dated folder in `Downloads` and are deleted once
   proven good. Clean up worktrees, branches, artifacts, and Downloads after work.
 - New features get a **Settings › Guide** section (`Settings/Guide.cs` in Core and `Guide_*` strings), and every new

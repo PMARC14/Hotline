@@ -7,7 +7,7 @@ HANDOFF › New PC lists them.
 ## Rules
 
 - **Branches:** never commit to `main` directly. Branch from `origin/main`, push as you go, merge through a PR.
-- **Commits:** author `pmarc14 <16502495+PMARC14@users.noreply.github.com>`; no co-author trailer or generated-by footer
+- **Commits:** author as the owner's GitHub noreply identity (`pmarc14`, as in `git log`); no co-author trailer or generated-by footer
   unless asked on that item.
 - **Tests:** TDD in `src/Hotline.Core`; run `dotnet test --project tests/Hotline.Core.Tests/Hotline.Core.Tests.csproj`, then
   `bash scripts/ci-local.sh --repeat 3` before a PR. No smoke tests on the owner's PC. Automated mouse or key input only

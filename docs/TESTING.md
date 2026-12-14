@@ -304,8 +304,10 @@ Add **Usage limits** in **Settings › Window › Button rows**, then:
 - [ ] **Proxy bypass:** in the panel, use a recording HTTP proxy and a fake loopback server with a dummy API key. For each
       API connection type, run the model-list **Test** and send a chat; also run the Open WebUI target's **Test** and
       **Continue this chat in**. The local server receives the requests and the proxy sees none.
-- [ ] **App Actions** (needs a Copilot+ PC): **Click to Do › Summarize** with a draft in the box only fills the box and
-      shows a separate Send; it never sends the draft.
+- [ ] **App Actions** (needs a Copilot+ PC): **Click to Do › Summarize** with a half-written draft in the box: the draft
+      stays and the action waits in a notice with its own **Send**; the draft is never sent.
+- [ ] **After a child-process run:** after the `-Checks child` [real-input check](#real-input-checks), restart Hotline
+      and chat with a CLI, use an MCP tool, and refresh a model list (**Settings › AI connections › Test**): all work.
 - [ ] **agy model list:** **Settings › AI connections** › the agy connection › refresh the model list: no console window
       opens.
 - [ ] **Prompts:** **Settings › Prompts › Delete** on a custom prompt asks "Delete the prompt …?" first; **Cancel** keeps it;
