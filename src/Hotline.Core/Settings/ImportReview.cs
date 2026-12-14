@@ -207,7 +207,8 @@ internal static class ImportReview
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
 
-        if (current is not null)
+        // An endpoint of the wrong type reads as "none" (the public default) but its key was saved for an unknown address.
+        if (current is { EndpointHasWrongType: false })
         {
             static string Where(ConnectionProfile p) => $"{p.Type} {(p.Endpoint ?? "").Trim().TrimEnd('/')}".Trim();
             // Scheme and host ignore case (Uri lowercases them); path and query are compared exactly: /Team and /team may differ.
