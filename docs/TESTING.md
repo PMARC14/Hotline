@@ -85,7 +85,7 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       tray holds the PDF alone. A password-protected PDF on the Local connection: "… couldn't be read." and the draft stays.
 - [ ] **PDF pages at display scaling**. At 200 % display scaling with `chat.maxImagePixels` 8192, attach a large square
       poster-size PDF on a Local image model: Task Manager shows Hotline's memory rise by well under 1 GB while it prepares, and the
-      log's page size stays within 16 megapixels. Attach a PDF of large scanned pages: a notice says "Sent the first N of … pages".
+      answer reads the page. Attach a PDF of large scanned pages: a notice says "Sent the first N of … pages".
 - [ ] **Stopping PDF preparation**. On a text-only Local model with `chat.ocr` `auto`, send a 10-page scanned PDF and, while it is
       prepared, choose **New chat**: type a question and send it at once; it is sent (not ignored) and nothing from the old PDF
       appears. Repeat, pressing the stop shortcut (Esc) instead: the draft and PDF chip stay. Repeat, switching connection: the
