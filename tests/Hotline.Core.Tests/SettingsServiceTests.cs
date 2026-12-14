@@ -485,6 +485,7 @@ public sealed class SettingsServiceTests : TempDirTest
         var path = store.ConnectionPath("codex");
         File.WriteAllText(path, """{"version":1,"type":"codex","name":"Codex","tools":"inherit"}""");
         service.Reload(store.TryRead()!);
+        Assert.Empty(service.Update(s => s.Tools.Approvals["shell/run"] = "ask"));
 
         File.AppendAllText(store.FilePath, " ");
         _files.BeforeCopy = source => { if (source == store.FilePath || source == path) throw new IOException("blocked"); };
@@ -493,19 +494,27 @@ public sealed class SettingsServiceTests : TempDirTest
         {
             s.Tools.Approvals["files/write"] = "allow";
             s.Tools.Approvals["web/fetch"] = "allow";
+            s.Tools.Approvals["shell/run"] = "deny"; // was ask
             s.Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools = true;
         }));
-        EditSettingsFile(store, tree => tree["tools"]!["approvals"]!["files/write"] = "ask");
+        EditSettingsFile(store, tree =>
+        {
+            var rules = tree["tools"]!["approvals"]!.AsObject();
+            rules["files/write"] = "ask";
+            rules.Remove("shell/run"); // no rule means ask: weaker than the pending deny
+        });
         service.Reload(store.TryRead()!);
 
         Assert.Equal("ask", service.Current.Tools.Approvals["files/write"]);
         Assert.Equal("allow", service.Current.Tools.Approvals["web/fetch"]); // the disk didn't touch it: the pending edit stays
+        Assert.Equal("deny", service.Current.Tools.Approvals["shell/run"]);
         Assert.True(service.Current.Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools);
         _files.BeforeCopy = null;
         Assert.Empty(service.Update(s => s.Window.FontSize = 20));
         var disk = store.Load();
         Assert.Equal("ask", disk.Tools.Approvals["files/write"]);
         Assert.Equal("allow", disk.Tools.Approvals["web/fetch"]);
+        Assert.Equal("deny", disk.Tools.Approvals["shell/run"]);
         Assert.True(disk.Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools);
     }
 

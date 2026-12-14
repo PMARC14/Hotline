@@ -71,7 +71,11 @@ internal sealed class PendingSettings
         {
             var now = disk.Tools.Approvals.GetValueOrDefault(key);
             if (now == before.Tools.Approvals?.GetValueOrDefault(key)) continue;
-            if (now is null) rules.Remove(key); // a rule removed by hand stays removed
+            if (now is null)
+            {
+                // A rule removed by hand stays removed (no rule asks) unless the pending edit denies.
+                if (!rules.TryGetValue(key, out var kept) || Rank(kept) <= Rank("ask")) rules.Remove(key);
+            }
             else if (!rules.TryGetValue(key, out var pending) || Rank(now) > Rank(pending)) rules[key] = now;
         }
     }
