@@ -120,6 +120,10 @@ panel closed.
 
 ### Toolbar, shortcuts, and appearance
 
+- [ ] **Toolbar warnings:** with Hotline in German (`"language": "de"`), add `"bogus"` to a `toolbar.json` row. The panel
+      notice and **Settings › Window › Button rows** list it in German; `hotline.log` reads
+      `toolbar.json: toolbar.unknown: Unknown item "bogus" ignored` (code and English), and an exported support bundle lists
+      the same line. Remove it: the notice goes away.
 - [ ] **Default bar:** with no `toolbar.json` (or after **Reset the bar**), bottom-left reads Pin, Copy last answer, then the
       three captures; an existing file keeps its layout. **Reset the bar** keeps your shortcuts.
 - [ ] **Button rows and fill:** drag buttons and pickers across the six groups, **Not shown**, and the `more` button's box.

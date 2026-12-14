@@ -419,7 +419,10 @@ public sealed class ToolbarModelTests
         Assert.Equal(["pin", "model"], m.Overrides.Keys.OrderBy(k => k == "pin" ? 0 : 1));
         Assert.Equal(new ButtonStyle(Outline: true, Filled: false, OutlineColor: "#ABCDEF"), m.Overrides["model"]);
         Assert.Equal(5, m.EffectiveSpan("model"));
-        Assert.Equal(new ConfigWarning(nameof(Strings.BarW_PickerNoStyles), ["model"]), Assert.Single(m.Warnings)); // keeps the look and "span"
+        var w = Assert.Single(m.Warnings);
+        Assert.Equal(new ConfigWarning(nameof(Strings.BarW_PickerNoStyles), ["model"]), w);
+        Assert.Contains("model", w.English);
+        Assert.Contains("\"span\"", w.English); // the sentence names what a picker keeps
         // Written back with the look and the span, never a width.
         var again = ToolbarModel.Resolve(m.ToJson());
         Assert.Empty(again.Warnings);
@@ -448,7 +451,7 @@ public sealed class ToolbarModelTests
         var m = Bottom("\"pin\"", """, "overrides": { "model": { "filled": true, "span": 6 }, "effort": "no" }""");
         Assert.Equal(new ButtonStyle(Filled: true), m.Overrides["model"]);
         Assert.Equal(6, m.EffectiveSpan("model"));
-        Assert.Contains(m.Warnings, w => w.Is("toolbar.pickerSpanOnly", "effort"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.pickerSpanOnly", "effort") && w.English.Contains("\"outlineColor\""));
         Assert.Equal(m, ToolbarModel.Resolve(m.ToJson()));
     }
 

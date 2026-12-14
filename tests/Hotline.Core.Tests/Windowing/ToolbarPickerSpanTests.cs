@@ -71,7 +71,7 @@ public sealed class ToolbarPickerSpanTests
         var m = Read($$"""{ "model": { "outline": true, "{{key}}": "wide", "span": 7 } }""");
         Assert.Equal(7, m.EffectiveSpan("model"));
         Assert.Equal(new ButtonStyle(Outline: true), m.Overrides["model"]);
-        if (key == "width") Assert.Contains(m.Warnings, w => w.Is("toolbar.pickerNoStyles", "model"));
+        if (key == "width") Assert.Contains(m.Warnings, w => w.Is("toolbar.pickerNoStyles", "model") && w.English.Contains("\"span\""));
         else Assert.Empty(m.Warnings);
     }
 
