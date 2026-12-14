@@ -2,12 +2,11 @@
 
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
-**State (2026-12-13):** `main` has everything to #119: the 1.0 items (U usage meter #105, I local models #111), the
-structural refactor (#110), plugins (X, #112), Office text and PDFs (H, #113, #118), `hotline ask` (L, #115), the 1.0 What's
-new (#117), and the 1.0 review fixes plus PDF pages for local models (#119: Astra 6.3 twice, then Neon; every finding fixed).
-The 0.7 Store update is out. Prerelease **v0.7.36** carries #119 for the owner's hand check. Next: the 1.0.x follow-ups PR
-(Copilot+ OCR, PDF budget message, settings edge cases), then `version.txt` 1.0 ([Owner to do](#owner-to-do)). The laptop is
-the development PC.
+**State (2026-12-14):** `version.txt` is **1.0**: `main` has everything to #121, so its pushes publish v1.0.N prereleases
+(v1.0.0 first). 1.0 holds the usage meter (#105), local models (#111), plugins (#112), Office text and PDFs (#113, #118),
+`hotline ask` (#115), the 1.0 What's new (#117), three adversarial review rounds with every finding fixed plus PDF pages for
+local models (#119), and Copilot+ PC OCR plus the review leftovers (#120). Next: the owner's hand check of v1.0.0, **Actions ›
+Promote**, then the 1.0 Store update ([Owner to do](#owner-to-do)). The laptop is the development PC.
 
 Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copilot key, translations),
 [configuration.md](configuration.md) (every file and setting, file rules), [TESTING.md](TESTING.md) (tests and hand checks),
@@ -24,8 +23,8 @@ Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copi
 | Item | Value |
 |---|---|
 | Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases (v0.7.23 is the 0.7 Store build); **Actions › Promote** makes one stable |
-| Branch | `main` (`version.txt` 0.7, 4,148 Core tests green at #119); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
-| Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next: the 0.7.N.0 update ([Release › Store update](#store-update)), then 1.0 |
+| Branch | `main` (`version.txt` 1.0, 4,156 Core tests green at #120); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
+| Store | **Hotline AI** `9PMW5CR6G3BC`; the 0.7 update is out; next: the 1.0.N.0 update ([Release › Store update](#store-update)) |
 | Test PCs | Desktop: Windows 11 26H2 (build 26300), no NPU (no Click to Do), two monitors (3840x2160 at 150 % main, 1440x2560 at 100 % portrait); v0.7.15 installed, its settings.json still has `window.anchor.monitor: "active"`. Laptop (development PC since 2026-12-08, build 26300.9974): Copilot key, Click to Do shows no app actions at all (not even Paint's or Photos') while Settings › Apps › Actions lists Hotline's six, a Windows-side problem to recheck after Windows updates; local dev-signed builds (the release `Hotline.cer` isn't trusted there yet), agy 1.5.25, "Start with Windows" on (leave it) |
 
 S1 replaced every config format with a versioned one, one writer (`SafeFile`), backup sets, `state.json`, toolbar v3 and a
@@ -34,13 +33,13 @@ Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91 (
 
 ## Owner to do
 
-1. Hand checks on v0.7.36 in [TESTING.md](TESTING.md) (including PDF pages for local models, the edit and prompt-delete
-   prompts, and the OCR engine line once the follow-ups PR lands): usage meter, local models (needs LM Studio or llama.cpp, [Item I plan](#item-i-plan-built-in-111-kept-for-its-setup-notes)),
+1. Hand checks on v1.0.0 in [TESTING.md](TESTING.md) (including PDF pages for local models, the edit and prompt-delete
+   prompts, and the OCR engine log line): usage meter, local models (needs LM Studio or llama.cpp, [Item I plan](#item-i-plan-built-in-111-kept-for-its-setup-notes)),
    Settings › Plugins and the samples, Office and PDF attachments (Claude Code and agy read PDFs in live tests on 2026-12-13; Codex gets page images), and [Terminal alias](TESTING.md#terminal-alias) (`hotline ask`
    from an installed build). The real-input check passed 20/20 on the #115 and #119 builds (2026-12-12 and -13).
-2. 1.0 decisions: `version.txt` 1.0 (the What's new text is ready in all 17 languages, #117; a native-speaker read is optional). `main`
+2. 1.0 is set (`version.txt`); the What's new text is ready in all 17 languages (#117; a native-speaker read is optional). `main`
    now also carries the 1.1 features X, H and L, so a 1.0 bundle built from it includes them.
-3. **Actions › Promote** the 1.0 prerelease, then the Store update ([Release › Store update](#store-update)).
+3. **Actions › Promote** v1.0.0 (or a later v1.0.N), then the Store update ([Release › Store update](#store-update)).
 4. Back up `certs/release/` off the laptop: it is the only readable copy of the release certificate (the GitHub secrets
    can't be read back).
 
