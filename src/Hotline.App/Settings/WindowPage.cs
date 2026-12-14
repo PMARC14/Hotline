@@ -43,7 +43,7 @@ internal sealed class WindowPage(SettingsPageContext context, SettingsSchemaCard
             pageHost.Children.Add(new InfoBar
             {
                 IsOpen = true, IsClosable = false, Severity = InfoBarSeverity.Warning,
-                Message = Strings.Bar_Warnings + "\n" + string.Join("\n", warnings.Take(MaxToolbarProblemLines))
+                Message = Strings.Bar_Warnings + "\n" + string.Join("\n", warnings.Take(MaxToolbarProblemLines).Select(w => w.Text()))
                     + (warnings.Count > MaxToolbarProblemLines
                         ? "\n" + L.F(Strings.Settings_AndMore, warnings.Count - MaxToolbarProblemLines) : ""),
             });

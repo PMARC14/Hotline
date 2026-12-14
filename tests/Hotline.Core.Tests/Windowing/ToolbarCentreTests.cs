@@ -21,7 +21,7 @@ public class ToolbarCentreTests
         Assert.Equal(bottomCentre.Split(',', StringSplitOptions.RemoveEmptyEntries), m.Items(BC));
         Assert.Equal(topCentre.Split(',', StringSplitOptions.RemoveEmptyEntries), m.Items(TC));
         Assert.Equal(["pin"], m.Items(BL));
-        if (warning is null) Assert.Empty(m.Warnings); else Assert.Contains(m.Warnings, w => w.Contains(warning));
+        if (warning is null) Assert.Empty(m.Warnings); else Assert.Contains(m.Warnings, w => w.Code == "toolbar.list" && w.Args.Contains(warning));
         var json = m.ToJson();
         Assert.Contains($$"""
             "center": [{{string.Join(", ", m.Items(BC).Select(id => $"\"{id}\""))}}]

@@ -63,7 +63,7 @@ public partial class App
     private IReadOnlyDictionary<string, Hotline.Core.Tools.ToolApproval> ToolRules()
     {
         var rules = Hotline.Core.Tools.ToolRules.Parse(_settingsService?.Current.Tools.Approvals, out var warnings);
-        var text = string.Join("; ", warnings);
+        var text = string.Join("; ", warnings.Select(w => w.LogText)); // code and English: the same in every interface language
         if (text != _toolRuleWarnings)
         {
             _toolRuleWarnings = text;

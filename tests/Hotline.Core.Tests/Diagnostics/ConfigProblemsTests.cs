@@ -1,4 +1,6 @@
+using System.Globalization;
 using Hotline.Core.Diagnostics;
+using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Tests.Diagnostics;
 
@@ -29,7 +31,26 @@ public class ConfigProblemsTests
     {
         Assert.Equal(ConfigProblems.Key(null, ["a", "b"]), ConfigProblems.Key(null, ["a", "b"]));
         Assert.NotEqual(ConfigProblems.Key(null, ["a", "b"]), ConfigProblems.Key(null, ["a", "c"]));
-        Assert.NotEqual(ConfigProblems.Key(null, []), ConfigProblems.Key("couldn't be read", []));
-        Assert.Equal("", ConfigProblems.Key(null, []));
+        Assert.NotEqual(ConfigProblems.Key(null, new string[0]), ConfigProblems.Key("couldn't be read", new string[0]));
+        Assert.Equal("", ConfigProblems.Key(null, new string[0]));
+    }
+
+    [Fact]
+    public void Warnings_are_keyed_by_code_and_values_so_a_language_change_raises_nothing_new()
+    {
+        IReadOnlyList<ConfigWarning> problems = [ConfigWarning.Of(nameof(Strings.BarW_Unknown), "bogus"), ConfigWarning.Of(nameof(Strings.BarW_NoItems))];
+        var english = ConfigProblems.Key(null, problems);
+        Assert.Equal("\ntoolbar.unknown\u001fbogus\ntoolbar.noItems", english);
+        Assert.NotEqual(english, ConfigProblems.Key(null, [ConfigWarning.Of(nameof(Strings.BarW_Unknown), "other")]));
+        Assert.Equal("", ConfigProblems.Key(null, (IReadOnlyList<ConfigWarning>)[]));
+        var before = CultureInfo.CurrentUICulture;
+        try
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ja");
+            Assert.Equal(english, ConfigProblems.Key(null, problems));
+            Assert.Contains(problems[0].Text(), ConfigProblems.Summary(problems)); // shown in the language of the moment
+        }
+        finally { CultureInfo.CurrentUICulture = before; }
+        Assert.Equal($"{problems[0].English}; {problems[1].English}", ConfigProblems.Summary(problems));
     }
 }

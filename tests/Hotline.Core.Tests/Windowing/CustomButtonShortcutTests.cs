@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Hotline.Core.Activation;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Text.Localization;
 using Hotline.Core.Windowing;
 
@@ -43,7 +44,10 @@ public sealed class CustomButtonShortcutTests
         Assert.Null(button.Shortcut);
         Assert.Equal("hello", button.Text);
         Assert.Equal(new[] { "my", "pin" }, model.Items(Quadrant.BottomLeft));
-        Assert.Contains("buttons.my.shortcut", Assert.Single(model.Warnings));
+        var warning = Assert.Single(model.Warnings);
+        Assert.Equal(value.StartsWith('"') ? new ConfigWarning(nameof(Strings.BarW_ShortcutInvalid), ["my"]) // text that isn't a combo
+            : new ConfigWarning(nameof(Strings.BarW_ButtonText), ["buttons.my.shortcut"]), warning); // not text at all
+        Assert.Contains("buttons.my.shortcut", warning.Text()); // the sentence names the field
     }
 
     [Fact]
@@ -74,7 +78,7 @@ public sealed class CustomButtonShortcutTests
         Assert.Equal("Ctrl+Alt+1", model.Buttons[0].Shortcut);
         Assert.Equal(second, model.Buttons[1].Id);
         Assert.Null(model.Buttons[1].Shortcut);
-        Assert.Contains($"buttons.{second}.shortcut", Assert.Single(model.Warnings));
+        Assert.Equal(new ConfigWarning(nameof(Strings.BarW_ShortcutConflict), [second]), Assert.Single(model.Warnings));
         Assert.Equal(model, ToolbarModel.Resolve(model.ToJson()));
     }
 
@@ -86,7 +90,9 @@ public sealed class CustomButtonShortcutTests
     {
         var model = Read(JsonSerializer.Serialize(combo));
         Assert.Null(Assert.Single(model.Buttons).Shortcut);
-        Assert.Contains("buttons.my.shortcut", Assert.Single(model.Warnings));
+        // Esc isn't a toolbar combo at all (Stop's own key); the others are taken.
+        Assert.Equal(new ConfigWarning(combo == "Esc" ? nameof(Strings.BarW_ShortcutInvalid) : nameof(Strings.BarW_ShortcutConflict), ["my"]),
+            Assert.Single(model.Warnings));
     }
 
     [Fact]

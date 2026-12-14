@@ -298,7 +298,7 @@ public sealed class McpToolHost(
         if (loaded.Error is null)
         {
             Volatile.Write(ref _lastGood, loaded);
-            Volatile.Write(ref _configError, loaded.Warnings.Count > 0 ? string.Join(" ", loaded.Warnings) : null);
+            Volatile.Write(ref _configError, loaded.Warnings.Count > 0 ? string.Join(" ", loaded.Warnings.Select(w => w.Text())) : null);
             return loaded;
         }
         var good = Volatile.Read(ref _lastGood);

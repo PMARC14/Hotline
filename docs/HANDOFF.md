@@ -40,7 +40,7 @@ and setting), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](R
 |---|---|---|
 | **1.0** (built) | Everything in [State](#state) | Owner hand check, promote, Store update |
 | **1.1** (additive under the [file rules](configuration.md#file-rules)) | **N** profiles, sync, themes; **K** read-aloud; **J** web search and MCP gallery; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview while untested); `hotline ask` options left open (R6) | Per feature |
-| **Maintenance** | Typed warning codes; older hand checks still open (mixed scaling, Click to Do on a Copilot+ PC) | — |
+| **Maintenance** | Older hand checks still open (mixed scaling, Click to Do on a Copilot+ PC) | — |
 
 ## New PC
 

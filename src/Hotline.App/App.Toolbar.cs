@@ -24,7 +24,7 @@ public partial class App
         if (load.Error is null && !load.Model.Warnings.SequenceEqual(_toolbarWarnings))
         {
             _toolbarWarnings = load.Model.Warnings;
-            foreach (var warning in _toolbarWarnings) _log?.Info($"toolbar.json: {warning}");
+            foreach (var warning in _toolbarWarnings) _log?.Info($"toolbar.json: {warning.LogText}"); // code and English
         }
         // A picture replaced under the same name leaves the model equal: the icons folder's files decide too.
         var iconStamp = IconStamp(dataDir);
@@ -59,7 +59,7 @@ public partial class App
     }
 
     private bool _toolbarApplied;
-    private IReadOnlyList<string> _toolbarWarnings = [];
+    private IReadOnlyList<Hotline.Core.Diagnostics.ConfigWarning> _toolbarWarnings = [];
     private string _toolbarNoticeKey = "";
     private string _iconStamp = "";
 

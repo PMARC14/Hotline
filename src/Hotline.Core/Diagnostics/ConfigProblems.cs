@@ -25,9 +25,16 @@ public static class ConfigProblems
         return problems.Count > maxShown ? $"{shown} {string.Format(System.Globalization.CultureInfo.CurrentCulture, more, problems.Count - maxShown)}" : shown;
     }
 
+    /// <summary>The first warnings, as <see cref="Summary(IReadOnlyList{string})"/>, in the current interface language.</summary>
+    public static string Summary(IReadOnlyList<ConfigWarning> problems) => Summary(problems.Select(p => p.Text()).ToList());
+
     /// <summary>Changes when the problems change; empty when there are none (so the notice can be taken away).</summary>
     public static string Key(string? error, IReadOnlyList<string> problems) =>
         error is null && problems.Count == 0 ? "" : $"{error}\n{string.Join("\n", problems)}";
+
+    /// <summary>The same for warnings, by code and values: a change of interface language changes nothing.</summary>
+    public static string Key(string? error, IReadOnlyList<ConfigWarning> problems) =>
+        Key(error, problems.Select(p => p.Key).ToList());
 
     private static string One(string problem)
     {

@@ -48,7 +48,7 @@ public sealed class ToolbarShortcutsTests : TempDirTest
         var model = ToolbarModel.Resolve("""{"version":3,"shortcuts":{"PIN":"Ctrl+K","pin":"Ctrl+Q"}}""");
         Assert.Equal("Ctrl+Q", model.ShortcutText("pin"));
         Assert.Equal("Ctrl+Q", model.EffectiveShortcuts()["pin"]);
-        Assert.Contains(model.Warnings, w => w.Contains("pin", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(model.Warnings, w => w.Code == "shortcuts.duplicate" && w.Args.Any(a => string.Equals($"{a}", "pin", StringComparison.OrdinalIgnoreCase)));
         Assert.Single(model.Shortcuts!);
     }
 

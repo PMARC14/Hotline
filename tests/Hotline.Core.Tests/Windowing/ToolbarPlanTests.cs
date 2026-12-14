@@ -1,3 +1,4 @@
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Text.Localization;
 using Hotline.Core.Windowing;
 
@@ -476,8 +477,10 @@ public sealed class ToolbarPlanTests
     {
         Assert.Equal((true, Strings.Pc_ToolbarOk), ToolbarPlan.Report(ToolbarModel.Defaults, null));
         Assert.Equal((true, Strings.Pc_ToolbarOk + " " + Strings.Pc_ToolbarNoSettings), ToolbarPlan.Report(With((Quadrant.BottomLeft, ["pin"])), null));
-        Assert.Equal((false, L.F(Strings.Pc_ToolbarWarnings, 4, "one; two; three")),
-            ToolbarPlan.Report(ToolbarModel.Defaults with { Warnings = ["one", "two", "three", "four"] }, null)); // the first three
+        ConfigWarning[] four = [ConfigWarning.Of(nameof(Strings.BarW_Unknown), "one"), ConfigWarning.Of(nameof(Strings.BarW_Unknown), "two"),
+            ConfigWarning.Of(nameof(Strings.BarW_NoItems)), ConfigWarning.Of(nameof(Strings.BarW_Unknown), "four")];
+        Assert.Equal((false, L.F(Strings.Pc_ToolbarWarnings, 4, $"{four[0].Text()}; {four[1].Text()}; {four[2].Text()}")),
+            ToolbarPlan.Report(ToolbarModel.Defaults with { Warnings = four }, null)); // the first three, in the interface language
         // Settings in the "more" menu is on the bar's menu, not only in the tray.
         var inMenu = With((Quadrant.BottomLeft, ["pin", "more"])) with { Menu = ["settings"] };
         Assert.Equal((true, Strings.Pc_ToolbarOk), ToolbarPlan.Report(inMenu, null));

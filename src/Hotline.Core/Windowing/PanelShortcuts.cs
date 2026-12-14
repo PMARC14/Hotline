@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Hotline.Core.Activation;
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 using Hotline.Core.Text.Localization;
 
@@ -23,15 +24,15 @@ public static class PanelShortcuts
     /// <summary>Commands whose default shipped after toolbar v3 was frozen (0.7): files written before them may have given a custom button their key.</summary>
     public static readonly IReadOnlySet<string> AddedAfterFreeze = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "context", "readAnswer", "usage" };
 
-    public static Dictionary<string, string> Normalize(IEnumerable<KeyValuePair<string, string>>? entries, Action<string>? warn = null,
+    public static Dictionary<string, string> Normalize(IEnumerable<KeyValuePair<string, string>>? entries, Action<ConfigWarning>? warn = null,
         IReadOnlySet<Hotkey>? custom = null)
     {
         var requested = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, value) in entries ?? [])
         {
             var id = Defaults.Keys.FirstOrDefault(k => k.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (id is null) { warn?.Invoke(L.F(Strings.Shortcuts_Unknown, LenientReader.Quote(name))); continue; }
-            if (requested.ContainsKey(id)) warn?.Invoke(L.F(Strings.Shortcuts_Duplicate, id));
+            if (id is null) { warn?.Invoke(ConfigWarning.Of(nameof(Strings.Shortcuts_Unknown), LenientReader.Quote(name))); continue; }
+            if (requested.ContainsKey(id)) warn?.Invoke(ConfigWarning.Of(nameof(Strings.Shortcuts_Duplicate), id));
             requested[id] = value;
         }
         var result = new Dictionary<string, string>();
@@ -43,7 +44,7 @@ public static class PanelShortcuts
             if (text == "") { result[id] = ""; continue; }
             if (!TryParse(id, text, out var key))
             {
-                warn?.Invoke(L.F(Strings.Shortcuts_Invalid, id));
+                warn?.Invoke(ConfigWarning.Of(nameof(Strings.Shortcuts_Invalid), id));
                 TryParse(id, Defaults[id], out key);
             }
             if (bound is null && AddedAfterFreeze.Contains(id) && custom?.Contains(key) == true) { result[id] = ""; continue; }
@@ -54,7 +55,7 @@ public static class PanelShortcuts
 
     /// <summary>The same, with Stop given apart from the other entries.</summary>
     public static Dictionary<string, string> Normalize(IEnumerable<KeyValuePair<string, string>>? entries, string stopShortcut,
-        Action<string>? warn = null) => Normalize((entries ?? []).Where(p => !p.Key.Equals("stop", StringComparison.OrdinalIgnoreCase))
+        Action<ConfigWarning>? warn = null) => Normalize((entries ?? []).Where(p => !p.Key.Equals("stop", StringComparison.OrdinalIgnoreCase))
             .Append(new("stop", stopShortcut)), warn);
 
     /// <summary>Settings rejects collisions with requested and effective bindings.</summary>
@@ -79,7 +80,7 @@ public static class PanelShortcuts
     }
 
     public static IReadOnlyList<CustomButton> NormalizeCustom(IReadOnlyList<CustomButton> buttons,
-        IReadOnlyDictionary<string, string>? commands = null, Action<string>? warn = null)
+        IReadOnlyDictionary<string, string>? commands = null, Action<ConfigWarning>? warn = null)
     {
         var used = new HashSet<Hotkey>();
         foreach (var text in (commands ?? Normalize(null)).Values)
@@ -90,7 +91,7 @@ public static class PanelShortcuts
             if (requested is null or "") return button with { Shortcut = null };
             if (!Hotkey.TryParseToolbarShortcut(requested, out var key))
             {
-                warn?.Invoke(L.F(Strings.BarW_ShortcutInvalid, button.Id));
+                warn?.Invoke(ConfigWarning.Of(nameof(Strings.BarW_ShortcutInvalid), button.Id));
                 return button with { Shortcut = null, RequestedShortcut = requested };
             }
             return Claim(used, key, button.Id, warn, custom: true) ? button with { Shortcut = key.ToString(), RequestedShortcut = null }
@@ -98,10 +99,10 @@ public static class PanelShortcuts
         }).ToList();
     }
 
-    private static bool Claim(HashSet<Hotkey> used, Hotkey key, string id, Action<string>? warn, bool custom = false)
+    private static bool Claim(HashSet<Hotkey> used, Hotkey key, string id, Action<ConfigWarning>? warn, bool custom = false)
     {
         if (used.Add(key)) return true;
-        warn?.Invoke(L.F(custom ? Strings.BarW_ShortcutConflict : Strings.Bar_CommandConflict, id));
+        warn?.Invoke(ConfigWarning.Of(custom ? nameof(Strings.BarW_ShortcutConflict) : nameof(Strings.Bar_CommandConflict), id));
         return false;
     }
 }

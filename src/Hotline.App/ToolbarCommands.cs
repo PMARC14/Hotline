@@ -16,7 +16,7 @@ internal sealed class ToolbarCommands(
     IReadOnlyList<ToolbarRenderer.Row> rows,
     ToolbarOverflowMenu overflow)
 {
-    private IReadOnlyList<string> _shortcutWarnings = [];
+    private IReadOnlyList<Hotline.Core.Diagnostics.ConfigWarning> _shortcutWarnings = [];
     private IReadOnlyDictionary<string, string> _shortcuts = PanelShortcuts.Defaults;
     public IReadOnlyDictionary<string, string> Shortcuts => _shortcuts;
 
@@ -30,7 +30,7 @@ internal sealed class ToolbarCommands(
         if (!warnings.SequenceEqual(_shortcutWarnings))
         {
             _shortcutWarnings = warnings;
-            foreach (var warning in warnings) log.Info("toolbar.json: " + warning);
+            foreach (var warning in warnings) log.Info("toolbar.json: " + warning.LogText); // code and English
         }
         var shortcuts = model.EffectiveShortcuts();
         foreach (var b in resolved.Buttons)

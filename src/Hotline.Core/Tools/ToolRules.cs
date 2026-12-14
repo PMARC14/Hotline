@@ -1,3 +1,4 @@
+using Hotline.Core.Diagnostics;
 using Hotline.Core.Text.Localization;
 
 namespace Hotline.Core.Tools;
@@ -6,10 +7,10 @@ namespace Hotline.Core.Tools;
 public static class ToolRules
 {
     public static IReadOnlyDictionary<string, ToolApproval> Parse(
-        IReadOnlyDictionary<string, string>? approvals, out IReadOnlyList<string> warnings)
+        IReadOnlyDictionary<string, string>? approvals, out IReadOnlyList<ConfigWarning> warnings)
     {
         var rules = new Dictionary<string, ToolApproval>(StringComparer.Ordinal);
-        var warnList = new List<string>();
+        var warnList = new List<ConfigWarning>();
         if (approvals is not null)
         {
             foreach (var (key, rawValue) in approvals)
@@ -23,7 +24,7 @@ public static class ToolRules
                     _ => ToolApproval.Deny,
                 };
                 if (text is not ("allow" or "ask" or "deny"))
-                    warnList.Add(L.F(Strings.Mcp_BadApproval, key));
+                    warnList.Add(ConfigWarning.Of(nameof(Strings.Mcp_BadApproval), key));
                 if (!rules.TryGetValue(key, out var existing) || existing != ToolApproval.Deny)
                     rules[key] = parsed;
             }

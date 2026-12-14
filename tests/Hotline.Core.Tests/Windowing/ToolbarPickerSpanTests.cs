@@ -53,7 +53,7 @@ public sealed class ToolbarPickerSpanTests
         var m = Read($$"""{ "model": { "span": {{value}} } }""");
         Assert.Equal(4, m.EffectiveSpan("model"));
         Assert.Empty(m.PickerSpans);
-        Assert.Contains(m.Warnings, w => w.Contains("span"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.spanBad", "overrides.model.span"));
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class ToolbarPickerSpanTests
         var m = Read($$"""{ "model": { "outline": true, "{{key}}": "wide", "span": 7 } }""");
         Assert.Equal(7, m.EffectiveSpan("model"));
         Assert.Equal(new ButtonStyle(Outline: true), m.Overrides["model"]);
-        if (key == "width") Assert.Contains(m.Warnings, w => w.Contains("model") && w.Contains("\"span\""));
+        if (key == "width") Assert.Contains(m.Warnings, w => w.Is("toolbar.pickerNoStyles", "model"));
         else Assert.Empty(m.Warnings);
     }
 
@@ -80,7 +80,7 @@ public sealed class ToolbarPickerSpanTests
     {
         var m = Read("""{ "model": 6 }""");
         Assert.Equal(4, m.EffectiveSpan("model"));
-        Assert.Contains(m.Warnings, w => w.Contains("model"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.pickerSpanOnly", "model"));
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class ToolbarPickerSpanTests
     {
         var m = Read("""{ "model": { "span": 6 }, "MODEL": { "span": 2 } }""");
         Assert.Equal(6, m.EffectiveSpan("model"));
-        Assert.Contains(m.Warnings, w => w.Contains("Second"));
+        Assert.Contains(m.Warnings, w => w.Code == "toolbar.overrideTwice");
     }
 
     [Fact]

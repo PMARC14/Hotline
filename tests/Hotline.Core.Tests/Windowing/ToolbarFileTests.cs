@@ -277,7 +277,7 @@ public sealed class ToolbarFileTests : TempDirTest
         var again = ToolbarFile.Load(File_, _files).Model;
         Assert.Equal("Ctrl+K", again.EffectiveShortcuts()["recent"]);
         Assert.Equal("", again.EffectiveShortcuts()["pin"]);
-        Assert.Contains(again.Warnings, w => w.Contains("pin"));
+        Assert.Contains(again.Warnings, w => w.Code == "toolbar.commandConflict" && w.Args.Contains("pin"));
     }
 
     [Theory]

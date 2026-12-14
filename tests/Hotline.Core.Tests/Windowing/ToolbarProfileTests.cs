@@ -68,7 +68,7 @@ public sealed class ToolbarProfileTests
     {
         var m = ToolbarModel.Resolve(ToolbarProfiles.Named("damaged-file").Json);
         Assert.True(m.Warnings.Count >= 8, string.Join("; ", m.Warnings));
-        Assert.Contains(m.Warnings, w => w.Contains("Repeated key"));
+        Assert.Contains(m.Warnings, w => w.Code == "toolbar.repeated");
         Assert.NotEmpty(Enum.GetValues<Quadrant>().SelectMany(m.Items));
         Assert.Equal(6, m.EffectiveSpan("provider")); // the one good span survives
         Assert.Equal(3, m.EffectiveSpan("effort"));
@@ -299,7 +299,7 @@ public sealed class ToolbarProfileTests
         var m = Sized("all-items-in-one-group", 1);
         Assert.Equal(36, m.Items(Quadrant.BottomLeft).Count); // of 40 read, 3 unknown ids and 1 repeat were dropped; 7 past the cap never read
         Assert.Equal(36, m.Items(Quadrant.BottomLeft).Distinct().Count());
-        Assert.Contains(m.Warnings, w => w.Contains("more than 40"));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.tooMany", ToolbarModel.MaxItems));
         Assert.True(Plan(m, top: false, 320).Dropped.Count > 20);
     }
 
