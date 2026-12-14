@@ -226,7 +226,8 @@ secret scrubbing, the single-`RichTextBlock` transcript.
   `Process.Start`: children are created inside the kill-on-close job with only their own pipe ends
   (`PROC_THREAD_ATTRIBUTE_HANDLE_LIST`), and the shared launch lock keeps any other program from inheriting them.
 - `Windows.Data.Pdf` renders `DestinationWidth`/`Height` in DIPs times the display scale (a 1212-wide request gave 2182 pixels
-  at 180 %), in the CLI as in the app: `PdfPageRenderer` scales each page to the exact size afterwards.
+  at 180 %), in the CLI as in the app: `PdfPageRenderer` measures that scale with a 64×64 test render and divides it out
+  before rendering, so no page raster exceeds the requested size (`PdfPagePlan.MaxPagePixels`, 16 MP).
 
 **The CLIs**
 - Histories: Claude Code `~/.claude/projects/<folder>/<session>.jsonl`; Codex `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl`;
