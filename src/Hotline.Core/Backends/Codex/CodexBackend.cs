@@ -156,7 +156,7 @@ public sealed class CodexBackend(ConnectionProfile profile, Func<string?> locate
     public static void PruneScratch(string workspace, TimeSpan olderThan, DateTime nowUtc)
     {
         AttachmentFiles.PruneFiles(ImagesDir(workspace), olderThan, nowUtc);
-        AttachmentFiles.PruneFolders(Path.Combine(workspace, "attachments"), olderThan, nowUtc);
+        AttachmentFiles.PruneFolders(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments"), olderThan, nowUtc); // where PDFs were saved before 1.0
     }
 
     private static string ImagesDir(string workspace) => Path.Combine(Path.GetDirectoryName(workspace)!, "images");

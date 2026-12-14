@@ -29,16 +29,16 @@ public sealed class AttachmentFilesTests : TempDirTest
         var workspace = Path.Combine(_dir, "codex", "Hotline");
         var images = Path.Combine(_dir, "codex", "images");
         Directory.CreateDirectory(images);
-        Directory.CreateDirectory(Path.Combine(workspace, "attachments", "old"));
-        Directory.CreateDirectory(Path.Combine(workspace, "attachments", "new"));
+        Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "old"));
+        Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "new"));
         File.WriteAllBytes(Path.Combine(images, "old.png"), [1]);
         File.WriteAllBytes(Path.Combine(images, "new.png"), [1]);
         File.WriteAllBytes(Path.Combine(images, "locked.png"), [1]);
         File.SetLastWriteTimeUtc(Path.Combine(images, "old.png"), now.AddDays(-3));
         File.SetLastWriteTimeUtc(Path.Combine(images, "locked.png"), now.AddDays(-3));
         File.SetLastWriteTimeUtc(Path.Combine(images, "new.png"), now.AddHours(-1));
-        Directory.SetLastWriteTimeUtc(Path.Combine(workspace, "attachments", "old"), now.AddDays(-3));
-        Directory.SetLastWriteTimeUtc(Path.Combine(workspace, "attachments", "new"), now.AddHours(-1));
+        Directory.SetLastWriteTimeUtc(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "old"), now.AddDays(-3));
+        Directory.SetLastWriteTimeUtc(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "new"), now.AddHours(-1));
         using var open = new FileStream(Path.Combine(images, "locked.png"), FileMode.Open, FileAccess.Read, FileShare.None);
 
         Hotline.Core.Backends.Codex.CodexBackend.PruneScratch(workspace, TimeSpan.FromDays(1), now); // a locked file must not throw
@@ -46,8 +46,8 @@ public sealed class AttachmentFilesTests : TempDirTest
         Assert.False(File.Exists(Path.Combine(images, "old.png")));
         Assert.True(File.Exists(Path.Combine(images, "new.png")));
         Assert.True(File.Exists(Path.Combine(images, "locked.png")));
-        Assert.False(Directory.Exists(Path.Combine(workspace, "attachments", "old")));
-        Assert.True(Directory.Exists(Path.Combine(workspace, "attachments", "new")));
+        Assert.False(Directory.Exists(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "old")));
+        Assert.True(Directory.Exists(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "new")));
     }
 
     [Fact]
