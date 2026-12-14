@@ -2,10 +2,11 @@
 
 Start here. Hotline is a Windows 11 app that takes over the Copilot key: a native WinUI 3 popup that chats with Claude Code,
 Codex, agy (Antigravity), Anthropic, Gemini, OpenAI-compatible or local servers, configured by files in `%USERPROFILE%\.hotline`.
-**State (2026-12-12):** `main` has everything to #115: the 1.0 items (U usage meter #105, I local models #111), the
-structural refactor (#110), 1.1 plugins (X, #112), Office text (H, #113), `hotline ask` (L, #115) and the 1.0 readiness
-review fixes (#114, Neon verdict "ready after the blockers", blocker fixed). Stable v0.6.4; prerelease v0.7.23 is the last
-0.7 Store build. Next: the owner's hand checks and 1.0 decisions ([Owner to do](#owner-to-do)). No open PRs. The laptop is
+**State (2026-12-13):** `main` has everything to #119: the 1.0 items (U usage meter #105, I local models #111), the
+structural refactor (#110), plugins (X, #112), Office text and PDFs (H, #113, #118), `hotline ask` (L, #115), the 1.0 What's
+new (#117), and the 1.0 review fixes plus PDF pages for local models (#119: Astra 6.3 twice, then Neon; every finding fixed).
+The 0.7 Store update is out. Prerelease **v0.7.36** carries #119 for the owner's hand check. Next: the 1.0.x follow-ups PR
+(Copilot+ OCR, PDF budget message, settings edge cases), then `version.txt` 1.0 ([Owner to do](#owner-to-do)). The laptop is
 the development PC.
 
 Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copilot key, translations),
@@ -23,7 +24,7 @@ Then read `CLAUDE.md` (working rules). Docs: [README](../README.md) (users, Copi
 | Item | Value |
 |---|---|
 | Stable release | v0.6.4 (GitHub). Pushes to `main` publish prereleases (v0.7.23 is the 0.7 Store build); **Actions › Promote** makes one stable |
-| Branch | `main` (`version.txt` 0.7, 4,014 Core tests green); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
+| Branch | `main` (`version.txt` 0.7, 4,148 Core tests green at #119); verify with `bash scripts/ci-local.sh --repeat 3`; `personal/gemini-web` is the owner's own build, kept merged with `main` (behind since #82; merge `main` into it only when asked), never merged into it |
 | Store | **Hotline AI** `9PMW5CR6G3BC`; last upload 0.3.0.0; next: the 0.7.N.0 update ([Release › Store update](#store-update)), then 1.0 |
 | Test PCs | Desktop: Windows 11 26H2 (build 26300), no NPU (no Click to Do), two monitors (3840x2160 at 150 % main, 1440x2560 at 100 % portrait); v0.7.15 installed, its settings.json still has `window.anchor.monitor: "active"`. Laptop (development PC since 2026-12-08, build 26300.9974): Copilot key, Click to Do shows no app actions at all (not even Paint's or Photos') while Settings › Apps › Actions lists Hotline's six, a Windows-side problem to recheck after Windows updates; local dev-signed builds (the release `Hotline.cer` isn't trusted there yet), agy 1.5.25, "Start with Windows" on (leave it) |
 
@@ -33,11 +34,10 @@ Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91 (
 
 ## Owner to do
 
-0. If still wanted before 1.0: **Actions › Promote** v0.7.23 and the 0.7 Store update ([Release › Store update](#store-update));
-   that tag predates the 1.1 code, so its bundle carries none.
-1. Hand checks in [TESTING.md](TESTING.md): usage meter, local models (needs LM Studio or llama.cpp, [Item I plan](#item-i-plan-built-in-111-kept-for-its-setup-notes)),
-   Settings › Plugins and the samples, Office and PDF attachments (one PDF each with Claude Code and agy: not yet tried with the real CLIs; Codex and local models get page images or OCR text), and [Terminal alias](TESTING.md#terminal-alias) (`hotline ask`
-   from an installed build). The real-input check passed 20/20 on the #115 build (2026-12-12).
+1. Hand checks on v0.7.36 in [TESTING.md](TESTING.md) (including PDF pages for local models, the edit and prompt-delete
+   prompts, and the OCR engine line once the follow-ups PR lands): usage meter, local models (needs LM Studio or llama.cpp, [Item I plan](#item-i-plan-built-in-111-kept-for-its-setup-notes)),
+   Settings › Plugins and the samples, Office and PDF attachments (Claude Code and agy read PDFs in live tests on 2026-12-13; Codex gets page images), and [Terminal alias](TESTING.md#terminal-alias) (`hotline ask`
+   from an installed build). The real-input check passed 20/20 on the #115 and #119 builds (2026-12-12 and -13).
 2. 1.0 decisions: `version.txt` 1.0 (the What's new text is ready in all 17 languages, #117; a native-speaker read is optional). `main`
    now also carries the 1.1 features X, H and L, so a 1.0 bundle built from it includes them.
 3. **Actions › Promote** the 1.0 prerelease, then the Store update ([Release › Store update](#store-update)).
@@ -48,7 +48,7 @@ Neon; each PR since then one Neon or Opus pass; 2026-12-09 Opus over #83–#91 (
 
 | Milestone | Contents | Gate |
 |---|---|---|
-| **0.7 Store update** (now, v0.7.23) | Everything to #102: S1 file formats, E1 security, P1 memory, F1 chat basics, D2 support and accessibility, multi-monitor, mouse default, spoken answers | Owner hand check and promote; Store bundle; certification |
+| **0.7 Store update** (done, v0.7.23) | Everything to #102: S1 file formats, E1 security, P1 memory, F1 chat basics, D2 support and accessibility, multi-monitor, mouse default, spoken answers | Owner hand check and promote; Store bundle; certification |
 | **1.0** (built: U #105, I #111) | **I** local-model presets; **U** usage meter, built in ([design-usage-meter.md](design-usage-meter.md): the active connection's limits from each answer, on-demand checks, `usage` bar item); What's new written in all 17 languages (#117); `version.txt` 1.0 | Owner hand check, promote, Store update |
 | **1.1** (additive, free under the format rules; built: X #112, L #115) | **X** plugins, first in 1.1 ([design-x-plugins.md](design-x-plugins.md): `meters` and `text` capabilities, Settings › Plugins, the service-status demo; merged in #112); **N** profiles, sync, themes; **K** read-aloud; **L** [`hotline ask` CLI](design-ask-cli.md), MSIX console host built, [installed-alias checks pending](TESTING.md#terminal-alias); **J** web search and MCP gallery; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview if untested) | Per feature |
 | **1.1 · H** (#113, PDF #118) | Word, Excel, and PowerPoint files attach as plain text. PDFs go whole (no extraction): native document input on the Claude, Gemini, and OpenAI-compatible APIs, a saved file for agy, an inline document block for Claude Code; Codex (live test: it can't open PDFs) and local servers get the first 10 pages as images, or their OCR text for a text-only model (`chat.ocr`; off refuses with "can't read PDF files"); built for 1.0 on `feat/pdf-pages`. | Office attachment hand check in [TESTING.md](TESTING.md#chat-attachments-voice-tools-and-stability) |
