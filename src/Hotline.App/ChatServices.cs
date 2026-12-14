@@ -60,7 +60,7 @@ internal sealed class ChatServices
             history = new HistoryStore(Path.Combine(dataDir, "history"), TimeProvider.System);
             try { history.Prune(settings.Chat.HistoryRetentionDays); } catch (IOException ex) { log.Error("history prune failed", ex); }
         }
-        // The usage meter: limits from answers, and checks (no model turn) only while the panel shows (design-usage-meter.md).
+        // The usage meter: limits from answers, and checks (no model turn) only while the panel shows (docs/configuration.md › Usage meter).
         ConnectionProfile? Profile(string id) => settings.Chat.Connections.FirstOrDefault(b => string.Equals(b.Id, id, StringComparison.OrdinalIgnoreCase));
         var usageMeter = new Hotline.Core.Usage.UsageMeter(new Hotline.Core.Usage.UsageStore(() => DateTimeOffset.UtcNow),
             id => Profile(id) is { } p ? Hotline.Core.Usage.UsageProbes.Create(p, deps) : null, id => Profile(id)?.Type,
