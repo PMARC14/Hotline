@@ -411,13 +411,118 @@ public sealed class SettingsServiceTests : TempDirTest
         _files.BeforeCopy = source => { if (source == store.FilePath) throw new IOException("blocked"); };
         Assert.NotEmpty(service.Update(s => s.Window.FontSize = 24));
         File.WriteAllText(path, """{"version":1,"type":"codex","name":"Codex","tools":"inherit","approveAllTools":false}""");
-        if (reloadFirst) Assert.False(service.Reload(store.TryRead()!));
+        if (reloadFirst) Assert.True(service.Reload(store.TryRead()!));
         _files.BeforeCopy = null;
         Assert.Empty(service.Update(s => s.Window.HideOnBlur = false));
 
         Assert.False(service.Current.Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools);
         Assert.False(store.Load().Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools);
         Assert.Equal(24, store.Load().Window.FontSize);
+    }
+
+    private void EditSettingsFile(SettingsStore store, Action<System.Text.Json.Nodes.JsonObject> edit)
+    {
+        var tree = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(store.FilePath))!.AsObject();
+        edit(tree);
+        File.WriteAllText(store.FilePath, tree.ToJsonString());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Hand_revocations_after_a_failed_save_apply_at_once_restart_the_connection_and_keep_other_hand_edits(bool reloadFirst)
+    {
+        var service = New(out var store);
+        var path = store.ConnectionPath("codex");
+        File.WriteAllText(path, """{"version":1,"type":"codex","name":"Codex","tools":"inherit","approveAllTools":true}""");
+        service.Reload(store.TryRead()!);
+        Assert.Empty(service.Update(s => s.Tools.Approvals["files/write"] = "allow"));
+        var changed = new List<string>();
+        service.ConnectionsChanged += ids => changed.AddRange(ids);
+
+        File.AppendAllText(store.FilePath, " "); // hand edit requires a backup
+        _files.BeforeCopy = source => { if (source == store.FilePath) throw new IOException("blocked"); };
+        Assert.NotEmpty(service.Update(s => s.Window.FontSize = 24));
+        File.WriteAllText(path, """{"version":1,"type":"codex","name":"Codex","tools":"chatOnly","approveAllTools":false}""");
+        EditSettingsFile(store, tree =>
+        {
+            tree["tools"]!["approvals"]!["files/write"] = "deny";
+            tree["general"]!["language"] = "ja";
+        });
+        var codex = service.Current.Chat.Connections.Single(p => p.Id == "codex");
+        if (reloadFirst)
+        {
+            Assert.True(service.Reload(store.TryRead()!));
+            Assert.False(codex.ApproveAllTools);
+            Assert.Equal(ToolMode.ChatOnly, codex.Tools);
+            Assert.Equal("deny", service.Current.Tools.Approvals["files/write"]);
+            Assert.Equal(24, service.Current.Window.FontSize);
+            Assert.Contains("codex", changed);
+        }
+        _files.BeforeCopy = null;
+        Assert.Empty(service.Update(s => s.Window.HideOnBlur = false));
+
+        Assert.Contains("codex", changed);
+        Assert.Same(codex, service.Current.Chat.Connections.Single(p => p.Id == "codex"));
+        Assert.False(codex.ApproveAllTools);
+        Assert.Equal(ToolMode.ChatOnly, codex.Tools);
+        Assert.Equal("deny", service.Current.Tools.Approvals["files/write"]);
+        Assert.Equal("ja", service.Current.General.Language);
+        var disk = store.Load();
+        var saved = disk.Chat.Connections.Single(p => p.Id == "codex");
+        Assert.False(saved.ApproveAllTools);
+        Assert.Equal(ToolMode.ChatOnly, saved.Tools);
+        Assert.Equal("deny", disk.Tools.Approvals["files/write"]);
+        Assert.Equal("ja", disk.General.Language);
+        Assert.Equal(24, disk.Window.FontSize);
+        Assert.False(disk.Window.HideOnBlur);
+    }
+
+    [Fact]
+    public void A_hand_restriction_beats_a_pending_grant_of_the_same_permission_and_other_pending_grants_stay()
+    {
+        var service = New(out var store);
+        var path = store.ConnectionPath("codex");
+        File.WriteAllText(path, """{"version":1,"type":"codex","name":"Codex","tools":"inherit"}""");
+        service.Reload(store.TryRead()!);
+
+        File.AppendAllText(store.FilePath, " ");
+        _files.BeforeCopy = source => { if (source == store.FilePath || source == path) throw new IOException("blocked"); };
+        File.AppendAllText(path, " ");
+        Assert.NotEmpty(service.Update(s =>
+        {
+            s.Tools.Approvals["files/write"] = "allow";
+            s.Tools.Approvals["web/fetch"] = "allow";
+            s.Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools = true;
+        }));
+        EditSettingsFile(store, tree => tree["tools"]!["approvals"]!["files/write"] = "ask");
+        service.Reload(store.TryRead()!);
+
+        Assert.Equal("ask", service.Current.Tools.Approvals["files/write"]);
+        Assert.Equal("allow", service.Current.Tools.Approvals["web/fetch"]); // the disk didn't touch it: the pending edit stays
+        Assert.True(service.Current.Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools);
+        _files.BeforeCopy = null;
+        Assert.Empty(service.Update(s => s.Window.FontSize = 20));
+        var disk = store.Load();
+        Assert.Equal("ask", disk.Tools.Approvals["files/write"]);
+        Assert.Equal("allow", disk.Tools.Approvals["web/fetch"]);
+        Assert.True(disk.Chat.Connections.Single(p => p.Id == "codex").ApproveAllTools);
+    }
+
+    [Fact]
+    public void A_connection_added_by_a_partly_failed_save_is_not_added_twice()
+    {
+        var service = New(out var store);
+        File.AppendAllText(store.FilePath, " ");
+        _files.BeforeCopy = source => { if (source == store.FilePath) throw new IOException("blocked"); };
+        Assert.NotEmpty(service.Update(s => Hotline.Core.Backends.ConnectionEditor.Add(s.Chat, BackendType.Local)));
+        Assert.Equal(2, service.Current.Chat.Connections.Count);
+        service.Reload(store.TryRead()!);
+        _files.BeforeCopy = null;
+        Assert.Empty(service.Update(s => s.Window.FontSize = 20));
+
+        Assert.Equal(2, service.Current.Chat.Connections.Count);
+        Assert.Equal(2, store.Load().Chat.Connections.Count);
     }
 }
 

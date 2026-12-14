@@ -17,6 +17,7 @@ From 1.0, a file written by any 1.x release loads in every later 1.x release wit
 | Unknown keys | Survive every save in place at every JSON level. Removed legacy fields remain untouched as unknown keys. |
 | Loading | Never writes to disk. Missing keys and `null` use embedded defaults (`Defaults/<family>.json`) in memory. |
 | Saving | Updates only keys whose values changed and preserves key order. Unchanged saves keep exact bytes; edited saves drop comments. |
+| Failed saves | A change Hotline couldn't save stays in effect and is saved with the next change. Hand edits made meanwhile apply live and are kept; where both changed one value, Hotline's change wins, except that a hand edit taking away a permission (`approveAllTools` off, `tools` to `chatOnly`, a stricter `tools.approvals` rule or `chat.memoryTool`) applies at once, and a connection it changes restarts. |
 | `$schema` | Never written by Hotline; a hand-added `$schema` survives as an unknown key. |
 | Pixels | Every pixel setting is in scaled pixels (DIPs). Percentages use the monitor's work area. |
 
@@ -315,7 +316,7 @@ Exports ticked categories (`settings.json`, `toolbar.json` + `icons\*.png`, `mcp
 
 Import validates filenames and content, leaves newer files untouched, creates one `import` [backup](#backups) folder before replacing files, and requires confirmation whenever executable config (MCP commands/`env`/`approvals`, CLI/tool-enabled connections, `args`/`extraArgs`/`cliPath`, or `Continue in` `app` commands) is included—masking `env` values and listing `allow` rules first.
 Import skips connection files with an `id` field in the body.
-Import also asks for confirmation when a connection changes endpoint or when it can reuse a saved API key whose previous endpoint is unknown. The review shows the destination.
+Import also asks for confirmation when a connection changes endpoint or when it can reuse a saved API key whose previous endpoint is unknown (missing, unreadable, or not text). The review shows the destination.
 
 ## Support bundle (Settings > Advanced)
 

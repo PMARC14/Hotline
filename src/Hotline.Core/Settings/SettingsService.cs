@@ -24,7 +24,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     public event Action? EnabledPluginsChanged;
     /// <summary>After a save that left something undone (a file that couldn't be backed up or written, two connections for one file): the problems.</summary>
     public event Action<IReadOnlyList<string>>? SaveFailed;
-    /// <summary>After a reload from disk: ids of connections whose settings changed or that were removed.</summary>
+    /// <summary>After a reload from disk: ids of connections whose settings changed or that were removed (their backends restart).</summary>
     public event Action<IReadOnlyList<string>>? ConnectionsChanged;
 
     /// <summary>
@@ -50,34 +50,37 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
     /// Takes settings re-read from disk (the user edited settings.json) into the live objects other components hold.
     /// Returns false (and raises nothing) when nothing changed, e.g. for Hotline's own saves. Always called on the UI thread
     /// (the file watcher's timer, <see cref="Update"/> from Settings, <see cref="Reset"/>), which is why the live connection
-    /// list is changed in place. Pending automatic edits replay after a valid read; failed saves keep memory until a retry
-    /// succeeds. Reset uses force to discard pending edits and take the reset files.
+    /// list is changed in place. Pending automatic edits replay after a valid read. After a failed save the edits only in
+    /// memory replay onto the fresh disk settings (see <see cref="PendingSettings"/>): hand edits are taken in, a pending edit
+    /// wins a conflict except over a more restrictive permission, and a connection whose permissions changed is reported in
+    /// <see cref="ConnectionsChanged"/> at once. Reset uses force to discard pending edits and take the reset files.
     /// </summary>
     public bool Reload(HotlineSettings fromDisk, bool force = false)
     {
         var writeVersion = store.WriteVersionFor(Current);
         var baseline = store.BaselineFor(fromDisk);
-        if (_unsaved && !force)
+        if (force) { _unsaved = false; _pendingBase = null; _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear(); }
+        var pending = _unsaved;
+        if (pending)
         {
-            RevokeApprovals(fromDisk);
-            PublishPluginEnablement(EnabledPlugins.Intersect(fromDisk.Plugins.Enabled, StringComparer.OrdinalIgnoreCase));
-            RemoveUnpublishedPlugins();
-            if (_automatic.Count > 0) SaveCurrent(_automaticRemoved, baseline, writeVersion);
-            return false;
+            // Memory already holds the automatic edits: they are replayed as data, never run again.
+            var read = fromDisk;
+            fromDisk = (_pendingBase ?? PendingSettings.Capture(read)).Replay(Current, read);
+            _pendingBase = PendingSettings.Capture(read);
         }
-        if (force) { _unsaved = false; _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear(); }
         var options = new System.Text.Json.JsonSerializerOptions { Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() } };
         string Snapshot(HotlineSettings s) => System.Text.Json.JsonSerializer.Serialize(new
             { Settings = s, Connections = s.Chat.Connections.Select(p => new { p.Id, p.EndpointHasWrongType, Profile = p }) }, options);
         var previous = Snapshot(Current);
-        if (_automatic.Count == 0 && Snapshot(fromDisk) == previous)
+        if ((pending || _automatic.Count == 0) && Snapshot(fromDisk) == previous)
         {
             store.AcceptBaseline(Current, baseline);
+            if (pending && _automatic.Count > 0) SaveCurrent(_automaticRemoved, baseline, writeVersion);
             PublishPluginEnablement(fromDisk.Plugins.Enabled);
             return false;
         }
         string Connection(ConnectionProfile b) => System.Text.Json.JsonSerializer.Serialize(new { b.EndpointHasWrongType, Profile = b }, options);
-        var before = Current.Chat.Connections.ToDictionary(b => b.Id, Connection, StringComparer.OrdinalIgnoreCase);
+        var connections = Current.Chat.Connections.ToDictionary(b => b.Id, Connection, StringComparer.OrdinalIgnoreCase);
         CopyInto(fromDisk.Activation, Current.Activation);
         CopyInto(fromDisk.Diagnostics, Current.Diagnostics);
         CopyInto(fromDisk.Window, Current.Window);
@@ -88,13 +91,15 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         MergeChat(fromDisk.Chat, Current.Chat);
         Current.SchemaVersion = fromDisk.SchemaVersion;
         store.AcceptBaseline(Current, baseline);
-        if (_automatic.Count > 0)
+        if (pending) { if (_automatic.Count > 0) SaveCurrent(_automaticRemoved, baseline, writeVersion); }
+        else if (_automatic.Count > 0)
         {
+            var before = PendingSettings.Capture(Current);
             foreach (var change in _automatic) ApplyAutomatic(change);
-            SaveCurrent(_automaticRemoved, baseline, writeVersion);
+            SaveCurrent(_automaticRemoved, baseline, writeVersion, before);
         }
         if (Snapshot(Current) == previous) return false;
-        var changed = before.Where(kv => Current.Chat.Connections.FirstOrDefault(b => b.Id.Equals(kv.Key, StringComparison.OrdinalIgnoreCase)) is not { } now
+        var changed = connections.Where(kv => Current.Chat.Connections.FirstOrDefault(b => b.Id.Equals(kv.Key, StringComparison.OrdinalIgnoreCase)) is not { } now
                                          || Connection(now) != kv.Value)
             .Select(kv => kv.Key).ToList();
         Changed?.Invoke();
@@ -142,7 +147,8 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         }
     }
 
-    private bool _unsaved; // the last save failed: memory is newer than the disk, so a re-read must not replace it
+    private bool _unsaved; // the last save failed: memory holds edits the disk doesn't, measured from _pendingBase
+    private PendingSettings? _pendingBase;
     private readonly List<Action<HotlineSettings>> _automatic = [];
     private readonly HashSet<string> _automaticRemoved = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _pendingRemoved = new(StringComparer.OrdinalIgnoreCase); // removals not yet done on disk
@@ -180,20 +186,22 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         }
         var writeVersion = store.WriteVersionFor(Current);
         var baseline = store.BaselineFor(fromDisk);
-        if (fromDisk is not null && !_unsaved) Reload(fromDisk);
-        else if (fromDisk is not null) RevokeApprovals(fromDisk);
+        if (fromDisk is not null) Reload(fromDisk);
+        var pendingBase = _unsaved ? null : PendingSettings.Capture(Current);
         var before = Current.Chat.Connections.Select(b => b.Id).ToList();
         change(Current);
         SettingsStore.Normalize(Current);
         // Only a connection the change removed loses its file; one that merely isn't in memory yet is never deleted.
         var kept = Current.Chat.Connections.Select(b => b.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var removed = before.Where(id => !kept.Contains(id)).ToList();
-        var problems = SaveCurrent(removed.Concat(_automaticRemoved), baseline, writeVersion);
+        var problems = SaveCurrent(removed.Concat(_automaticRemoved), baseline, writeVersion, pendingBase);
         Changed?.Invoke();
         return problems;
     }
 
-    private IReadOnlyList<string> SaveCurrent(IEnumerable<string> removed, SettingsBaseline baseline, long writeVersion)
+    /// <param name="pendingBase">What memory held before the edits being saved, kept as the base of pending edits if the save fails.</param>
+    private IReadOnlyList<string> SaveCurrent(IEnumerable<string> removed, SettingsBaseline baseline, long writeVersion,
+        PendingSettings? pendingBase = null)
     {
         RevokeDisabledPlugins();
         IReadOnlyList<string> problems;
@@ -209,6 +217,7 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
             if (!_unsaved)
             {
                 PublishPluginEnablement(Current.Plugins.Enabled);
+                _pendingBase = null;
                 _automatic.Clear(); _automaticRemoved.Clear(); _pendingRemoved.Clear();
             }
             foreach (var problem in problems) log.Info($"settings: {problem}");
@@ -221,21 +230,11 @@ public sealed class SettingsService(SettingsStore store, HotlineSettings setting
         }
         if (problems.Count > 0)
         {
+            _pendingBase ??= pendingBase;
             RemoveUnpublishedPlugins();
             SaveFailed?.Invoke(problems);
         }
         return problems;
-    }
-
-    /// <summary>
-    /// While memory is ahead of the disk (a failed save), a hand edit that turns approveAllTools off still applies at once, so
-    /// the next save can't write the old <c>true</c> back over it.
-    /// </summary>
-    private void RevokeApprovals(HotlineSettings fromDisk)
-    {
-        foreach (var live in Current.Chat.Connections.Where(p => p.ApproveAllTools))
-            if (fromDisk.Chat.Connections.FirstOrDefault(p => p.Id.Equals(live.Id, StringComparison.OrdinalIgnoreCase)) is { ApproveAllTools: false })
-                live.ApproveAllTools = false;
     }
 
     private void RevokeDisabledPlugins() =>
