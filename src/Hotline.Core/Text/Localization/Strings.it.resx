@@ -459,6 +459,7 @@ Nega:
   <data name="Attach_TooMany" xml:space="preserve"><value>Puoi allegare fino a {0} file.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Testo in {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Inviate le prime {0} di {1} pagine di {2}.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} non è stato inviato: le pagine PDF di questo messaggio usano già il limite di {1} MB. Invialo in un altro messaggio.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} non può leggere le immagini.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} non può leggere i file.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} non può leggere i file PDF.</value></data>

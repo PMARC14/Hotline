@@ -459,6 +459,7 @@
   <data name="Attach_TooMany" xml:space="preserve"><value>添付できるファイルは {0} 個までです。</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} 内のテキスト</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>{2} の全 {1} ページのうち最初の {0} ページを送信しました。</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} は送信されませんでした。このメッセージの PDF ページは既に {1} MB の上限に達しています。別のメッセージで送信してください。</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} は画像を読めません。</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} はファイルを読めません。</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} は PDF ファイルを読めません。</value></data>

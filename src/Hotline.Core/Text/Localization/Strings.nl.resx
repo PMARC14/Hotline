@@ -459,6 +459,7 @@ Weigeren:
   <data name="Attach_TooMany" xml:space="preserve"><value>Je kunt maximaal {0} bestanden bijvoegen.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Tekst in {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>De eerste {0} van {1} pagina's van {2} zijn verstuurd.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} is niet verstuurd: de pdf-pagina's van dit bericht gebruiken de limiet van {1} MB al. Verstuur het in een ander bericht.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} kan geen afbeeldingen lezen.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} kan geen bestanden lezen.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} kan geen pdf-bestanden lezen.</value></data>

@@ -459,6 +459,7 @@ Reddet:
   <data name="Attach_TooMany" xml:space="preserve"><value>En fazla {0} dosya ekleyebilirsiniz.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} içindeki metin</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>{2} belgesinin {1} sayfasından ilk {0} sayfa gönderildi.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} gönderilmedi: bu iletinin PDF sayfaları {1} MB sınırını zaten dolduruyor. Başka bir iletide gönderin.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} görüntüleri okuyamaz.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} dosyaları okuyamaz.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} PDF dosyalarını okuyamaz.</value></data>

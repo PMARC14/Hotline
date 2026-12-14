@@ -459,6 +459,7 @@
   <data name="Attach_TooMany" xml:space="preserve"><value>Можна вкласти щонайбільше {0} файлів.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Текст у {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Надіслано перші {0} з {1} сторінок файлу {2}.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>Файл {0} не надіслано: сторінки PDF у цьому повідомленні вже використали ліміт {1} МБ. Надішліть його в іншому повідомленні.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} не може читати зображення.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} не може читати файли.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} не може читати PDF-файли.</value></data>

@@ -242,8 +242,7 @@ secret scrubbing, the single-`RichTextBlock` transcript.
 
 - **1.0 review leftovers (2026-12-13):** a connection file written only by a failed save treats all its fields as pending, so a
   hand edit to a non-permission field on it is overwritten until the save succeeds (permissions are protected); the settings
-  watcher can replay queued automatic edits during a backup import (narrow window); the PDF page-budget refusal says "larger
-  than 20 MB" when the message's page budget is spent (needs a new string); Hotline's OCR uses `Windows.Media.Ocr`, not the
+  watcher can replay queued automatic edits during a backup import (narrow window); Hotline's OCR uses `Windows.Media.Ocr`, not the
   Windows AI `TextRecognizer` (NPU on Copilot+ PCs).
 - **Artifact Signing (unused):** that path in `release.yml` builds the inner packages unsigned and signs only the bundle; if
   it is ever turned on, sign the two `.msix` files before bundling and verify an install. The `.pfx` path signs both.

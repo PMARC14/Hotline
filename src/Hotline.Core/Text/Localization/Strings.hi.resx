@@ -459,6 +459,7 @@
   <data name="Attach_TooMany" xml:space="preserve"><value>आप अधिकतम {0} फ़ाइलें संलग्न कर सकते हैं।</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} में टेक्स्ट</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>{2} के {1} में से पहले {0} पेज भेजे गए।</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} नहीं भेजी गई: इस संदेश के PDF पेज पहले ही {1} MB की सीमा तक पहुँच चुके हैं। इसे किसी दूसरे संदेश में भेजें।</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} चित्र नहीं पढ़ सकता।</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} फ़ाइलें नहीं पढ़ सकता।</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} PDF फ़ाइलें नहीं पढ़ सकता।</value></data>

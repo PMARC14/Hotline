@@ -459,6 +459,7 @@ Tolak:
   <data name="Attach_TooMany" xml:space="preserve"><value>Anda dapat melampirkan hingga {0} file.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Teks dalam {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Mengirim {0} halaman pertama dari {1} halaman {2}.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} tidak dikirim: halaman PDF pesan ini sudah mencapai batas {1} MB. Kirim di pesan lain.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} tidak dapat membaca gambar.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} tidak dapat membaca file.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} tidak dapat membaca file PDF.</value></data>

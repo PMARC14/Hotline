@@ -459,6 +459,7 @@ Negar:
   <data name="Attach_TooMany" xml:space="preserve"><value>Você pode anexar até {0} arquivos.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Texto em {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Foram enviadas as primeiras {0} de {1} páginas de {2}.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} não foi enviado: as páginas de PDF desta mensagem já usam o limite de {1} MB. Envie-o em outra mensagem.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} não consegue ler imagens.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} não consegue ler arquivos.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} não consegue ler arquivos PDF.</value></data>
