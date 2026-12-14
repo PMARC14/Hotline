@@ -1,6 +1,6 @@
 # Working on Hotline
 
-Start with `docs/HANDOFF.md` (state, next work, new-PC setup, rules, hard-won facts). Every durable note lives in tracked
+Working rules for Hotline. Start with `docs/HANDOFF.md` (state, next work, new-PC setup, hard-won facts). Every durable note lives in tracked
 docs; `docs/local/` (git-ignored) holds only scratch files (agent briefs, review diffs). Secrets never go in git:
 HANDOFF › New PC lists them.
 
@@ -19,7 +19,7 @@ HANDOFF › New PC lists them.
 - **Security:** API keys only in Credential Locker and only over https or loopback; dangerous CLI flags only through
   `approveAllTools`; sanitize anything from a model before opening it outside Hotline.
 - **Claude API work:** load the `claude-api` skill first; the Anthropic backend uses the official C# SDK.
-- **Reviews:** after a feature, an adversarial review by another vendor's model; verify every finding against the code and fix
-  the real ones with a test.
+- **Reviews:** big or risky changes get one adversarial review by another vendor's model (one pass per PR series; none for
+  small changes). Verify every finding against the code and fix the real ones with a test.
 - **Public repo:** no personal details (names, emails, machine paths, private folders) in tracked files; those go in
   `docs/local/`.
