@@ -331,7 +331,8 @@ Hotline writes `mcp.json` only to create it, to upgrade it, or for **Move to Cre
 - **Approvals:** tools run for a connection with `tools: "inherit"`. Rules in `tools.approvals` apply in this order:
   `deny`, then `server/tool`, then `server/*` (`deny` and `ask` ignore case; `allow` needs exact case). Without a rule, an
   **Always allow** grant in `state.json` applies while the server, tool, and launch hash match; the hash covers `command`,
-  `args`, `cwd`, the configured `env`, and a fingerprint of the Locker secrets used. A replaced secret asks again. Otherwise
+  `args`, `cwd`, the configured `env`, and a fingerprint of the Locker secrets used. A replaced secret, or an older grant for a server with Locker
+  references, asks again. Otherwise
   every tool asks (an `ask` rule hides **Always allow**), including one the server marks read-only (`readOnlyHint`). A
   server with `"trustReadOnlyHints": true` runs its read-only tools without asking; removing it applies at the next call.
 - **Windows connectors and lifecycle:** on Windows build 26220.7262 or later, `odr.exe` agent connectors appear as
