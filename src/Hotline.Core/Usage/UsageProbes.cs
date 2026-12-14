@@ -102,7 +102,7 @@ internal sealed class OneShotProbe(string name, Func<string?> locateExe, IReadOn
         var exe = locateExe() ?? throw UsageProbes.NotInstalled(name);
         var output = await UsageProbes.WithTimeoutAsync(name, timeout, ct, async token =>
         {
-            await using var process = processes.Start(exe, args, Path.GetTempPath(), environment);
+            await using var process = processes.Start(exe, args, Path.GetTempPath(), environment, background: true);
             process.CompleteInput();
             var sb = new StringBuilder();
             while (await process.ReadLineAsync(token) is { } line)
@@ -126,7 +126,7 @@ internal sealed class CodexProbe(Func<string?> locateExe, ILineProcessFactory pr
         var exe = locateExe() ?? throw UsageProbes.NotInstalled(Name);
         return await UsageProbes.WithTimeoutAsync(Name, timeout, ct, async token =>
         {
-            await using var process = processes.Start(exe, ["app-server"], Path.GetTempPath());
+            await using var process = processes.Start(exe, ["app-server"], Path.GetTempPath(), background: true);
             var version = typeof(UsageProbes).Assembly.GetName().Version?.ToString(3) ?? "0";
             await process.WriteLineAsync(JsonSerializer.Serialize(new { method = "initialize", id = 0, @params = new { clientInfo = new { name = "hotline", title = "Hotline", version } } }), token);
             await ReplyAsync(process, 0, token);

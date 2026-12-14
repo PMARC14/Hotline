@@ -107,6 +107,30 @@ public static partial class AttachmentFiles
         return removed;
     }
 
+    /// <summary>Deletes the files directly in <paramref name="dir"/> last written before now minus <paramref name="olderThan"/>
+    /// (image copies a crashed turn left behind); returns how many went. A locked file stays for the next prune.</summary>
+    public static int PruneFiles(string dir, TimeSpan olderThan, DateTime nowUtc)
+    {
+        var cutoff = nowUtc - olderThan;
+        var removed = 0;
+        try
+        {
+            if (!Directory.Exists(dir)) return 0;
+            foreach (var file in Directory.EnumerateFiles(dir).ToList())
+            {
+                try
+                {
+                    if (File.GetLastWriteTimeUtc(file) >= cutoff) continue;
+                    File.Delete(file);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+                removed++;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return removed;
+    }
+
     /// <summary>The attachment's own file name made safe for Windows; a PDF always ends in .pdf (CLIs tell files by it).</summary>
     public static string SafeName(Attachment attachment)
     {

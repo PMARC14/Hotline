@@ -23,6 +23,34 @@ public sealed class AttachmentFilesTests : TempDirTest
     }
 
     [Fact]
+    public void Codex_scratch_prune_removes_old_image_files_and_legacy_attachment_folders()
+    {
+        var now = new DateTime(2026, 12, 13, 12, 0, 0, DateTimeKind.Utc);
+        var workspace = Path.Combine(_dir, "codex", "Hotline");
+        var images = Path.Combine(_dir, "codex", "images");
+        Directory.CreateDirectory(images);
+        Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "old"));
+        Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "new"));
+        File.WriteAllBytes(Path.Combine(images, "old.png"), [1]);
+        File.WriteAllBytes(Path.Combine(images, "new.png"), [1]);
+        File.WriteAllBytes(Path.Combine(images, "locked.png"), [1]);
+        File.SetLastWriteTimeUtc(Path.Combine(images, "old.png"), now.AddDays(-3));
+        File.SetLastWriteTimeUtc(Path.Combine(images, "locked.png"), now.AddDays(-3));
+        File.SetLastWriteTimeUtc(Path.Combine(images, "new.png"), now.AddHours(-1));
+        Directory.SetLastWriteTimeUtc(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "old"), now.AddDays(-3));
+        Directory.SetLastWriteTimeUtc(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "new"), now.AddHours(-1));
+        using var open = new FileStream(Path.Combine(images, "locked.png"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        Hotline.Core.Backends.Codex.CodexBackend.PruneScratch(workspace, TimeSpan.FromDays(1), now); // a locked file must not throw
+
+        Assert.False(File.Exists(Path.Combine(images, "old.png")));
+        Assert.True(File.Exists(Path.Combine(images, "new.png")));
+        Assert.True(File.Exists(Path.Combine(images, "locked.png")));
+        Assert.False(Directory.Exists(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "old")));
+        Assert.True(Directory.Exists(Path.Combine(Path.GetDirectoryName(workspace)!, "attachments", "new")));
+    }
+
+    [Fact]
     public void Save_never_overwrites_an_existing_file_and_takes_the_next_suffix()
     {
         Directory.CreateDirectory(_dir);

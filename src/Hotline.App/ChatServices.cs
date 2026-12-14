@@ -42,6 +42,8 @@ internal sealed class ChatServices
         var agyWorkspace = new AgyWorkspace(Path.Combine(scratchDir, "agy", "Hotline"), TimeProvider.System);
         try { agyWorkspace.PruneAttachments(TimeSpan.FromDays(1)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log.Error("attachment prune failed", ex); }
+        try { Hotline.Core.Backends.Codex.CodexBackend.PruneScratch(Path.Combine(scratchDir, "codex", "Hotline"), TimeSpan.FromDays(1), DateTime.UtcNow); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log.Error("codex scratch prune failed", ex); }
         var memory = new MemoryStore(Path.Combine(dataDir, "memory.md"));
         try { memory.EnsureFile(); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { log.Error("memory.md setup failed", ex); }
         var tools = createTools(memory);

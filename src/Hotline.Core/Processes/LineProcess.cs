@@ -22,7 +22,8 @@ public interface ILineProcess : IAsyncDisposable
 public interface ILineProcessFactory
 {
     /// <param name="environment">Variables set on top of Hotline's own environment (null: none).</param>
-    ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null);
+    /// <param name="background">An invisible helper (usage check, model list): not noted as a launch (see <see cref="ChildProcess.Start"/>).</param>
+    ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null, bool background = false);
 }
 
 /// <param name="job">Children are created inside it (see <see cref="ChildProcess"/>); without one, <paramref name="onStarted"/>
@@ -31,8 +32,8 @@ public sealed class SystemLineProcessFactory(Action<Process>? onStarted = null, 
 {
     public SystemLineProcessFactory(KillOnCloseJob job) : this(null, job) { }
 
-    public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null) =>
-        new SystemLineProcess(exe, args, workingDirectory, onStarted, environment: environment, job: job);
+    public ILineProcess Start(string exe, IReadOnlyList<string> args, string workingDirectory, IReadOnlyDictionary<string, string>? environment = null, bool background = false) =>
+        new SystemLineProcess(exe, args, workingDirectory, onStarted, environment: environment, job: job, background: background);
 }
 
 public sealed class SystemLineProcess : ILineProcess
@@ -46,7 +47,7 @@ public sealed class SystemLineProcess : ILineProcess
     private readonly string _name;
 
     public SystemLineProcess(string exe, IReadOnlyList<string> args, string workingDirectory, Action<Process>? onStarted, int maxLineChars = MaxLineChars,
-        IReadOnlyDictionary<string, string>? environment = null, KillOnCloseJob? job = null)
+        IReadOnlyDictionary<string, string>? environment = null, KillOnCloseJob? job = null, bool background = false)
     {
         _name = Path.GetFileNameWithoutExtension(exe);
         var psi = new ProcessStartInfo(exe)
@@ -63,7 +64,7 @@ public sealed class SystemLineProcess : ILineProcess
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
         foreach (var (name, value) in environment ?? new Dictionary<string, string>()) psi.Environment[name] = value;
-        _process = ChildProcess.Start(psi, job, onStarted); // kills the child itself if onStarted throws
+        _process = ChildProcess.Start(psi, job, onStarted, background); // kills the child itself if onStarted throws
         _stdout = new BoundedLineReader(_process.StandardOutput, maxLineChars);
         // Read in chunks, not lines: a child that writes endless text with no newline must not grow memory.
         var stderr = _process.StandardError;

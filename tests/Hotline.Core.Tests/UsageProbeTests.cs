@@ -32,6 +32,16 @@ public sealed class UsageProbeTests : TempDirTest
         return p;
     };
 
+    [Theory]
+    [InlineData(BackendType.ClaudeCode)]
+    [InlineData(BackendType.Antigravity)]
+    public async Task Usage_checks_start_their_helper_as_background(BackendType type)
+    {
+        Prints("{}");
+        try { await Probe(type).ReadAsync(default); } catch (UsageProbeException) { /* the answer doesn't matter here */ }
+        Assert.Equal([true], _factory.Backgrounds);
+    }
+
     // ---- parsers --------------------------------------------------------------------------------
 
     [Fact]
