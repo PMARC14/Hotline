@@ -20,7 +20,7 @@ internal static class CliRunner
         };
         foreach (var a in args) psi.ArgumentList.Add(a);
         foreach (var (name, value) in environment ?? new Dictionary<string, string>()) psi.Environment[name] = value;
-        using var process = ChildProcess.Start(psi, job);
+        using var process = ChildProcess.Start(psi, job, background: true); // invisible helper (model list, tool discovery): not a launch to reclaim focus for
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(timeout);
         // Output is untrusted: past the cap, stop reading both streams and the program.

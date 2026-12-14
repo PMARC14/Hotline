@@ -164,13 +164,15 @@ public static partial class PdfPagePlan
             var attachments = message.Attachments.Select(a =>
             {
                 if (a.Pages is not { } pages) return a;
-                var keep = new List<Attachment>(pages.Count);
-                foreach (var page in pages)
-                {
-                    if (page.Kind == AttachmentKind.Image && (kept += page.Data.LongLength) > MaxRetainedPageBytes) { changed = true; continue; }
-                    keep.Add(page);
-                }
-                return keep.Count == pages.Count ? a : a with { Pages = keep };
+                var imageBytes = pages.Where(p => p.Kind == AttachmentKind.Image).Sum(p => p.Data.LongLength);
+                if (imageBytes == 0 || (kept + imageBytes) <= MaxRetainedPageBytes) { kept += imageBytes; return a; }
+                // A PDF keeps all its page images or none: a half-trimmed one would regenerate with pages missing.
+                changed = true;
+                var text = pages.Where(p => p.Kind != AttachmentKind.Image).ToList();
+                static string Key(Attachment p) => p.Kind == AttachmentKind.Image ? p.Id : p.OcrSourceImageId ?? p.Id;
+                // OCR text stands in for the images only when it covers every page; otherwise nothing is left to send.
+                var covered = text.Select(Key).Distinct().Count() == pages.Select(Key).Distinct().Count();
+                return a with { Pages = covered ? text : [] };
             }).ToArray();
             if (changed) messages[i] = message with { Attachments = attachments };
         }
