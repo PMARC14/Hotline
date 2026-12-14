@@ -543,4 +543,36 @@ public sealed class PdfPagesTests : TempDirTest
         Assert.Contains(L.F(Strings.Attach_Unreadable, "plan.pdf"), error);
         Assert.Empty(local.Calls);
     }
+
+    private static Attachment BigPng(string name, int mb) => new(Ids.New(), name, AttachmentKind.Image, "image/png", new byte[mb * 1024 * 1024]);
+
+    [Fact]
+    public void Trimming_retained_pages_drops_a_pdfs_images_together_or_not_at_all()
+    {
+        var old = Doc("old.pdf") with { Pages = [BigPng("o1", 15), BigPng("o2", 15)] };
+        var recent = Doc("new.pdf") with { Pages = [BigPng("n1", 10), BigPng("n2", 10)] }; // 20 MiB: fits; the old PDF would be cut after its first page
+        var messages = new List<ChatMessage> { TestMsg.U("1", "", old), TestMsg.U("2", "", recent) };
+        PdfPagePlan.TrimRetained(messages);
+        Assert.Equal(2, messages[1].Attachments[0].Pages!.Count);
+        Assert.Empty(messages[0].Attachments[0].Pages!); // none of the old PDF's pages: not just the one past the budget
+        Assert.False(DraftPolicy.CanAccept([messages[0].Attachments[0]], new Backend(Sees), out _));
+    }
+
+    [Fact]
+    public void Trimming_keeps_ocr_text_but_only_when_it_covers_every_page()
+    {
+        var p1 = BigPng("p1", 30);
+        var p2 = BigPng("p2", 30);
+        var covered = Doc("a.pdf") with { Pages = [p1, OcrPlan.TextAttachment(p1, "one"), p2, OcrPlan.TextAttachment(p2, "two")] };
+        var gap = Doc("b.pdf") with { Pages = [p1, OcrPlan.TextAttachment(p1, "one"), p2] }; // page 2's text couldn't be read
+        var recent = Doc("c.pdf") with { Pages = [BigPng("n", 35)] };
+        var messages = new List<ChatMessage> { TestMsg.U("1", "", covered), TestMsg.U("2", "", gap), TestMsg.U("3", "", recent) };
+        PdfPagePlan.TrimRetained(messages);
+        var a = messages[0].Attachments[0];
+        Assert.All(a.Pages!, p => Assert.Equal(AttachmentKind.Text, p.Kind));
+        Assert.True(DraftPolicy.CanAccept([a], new Backend(TextOnly), out _));
+        Assert.Contains("pages 1-2 attached as text", PdfPagePlan.Outgoing([messages[0]], TextOnly)[0].Text);
+        Assert.Empty(messages[1].Attachments[0].Pages!);
+        Assert.False(DraftPolicy.CanAccept([messages[1].Attachments[0]], new Backend(TextOnly), out _));
+    }
 }
