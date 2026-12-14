@@ -6,8 +6,8 @@ public sealed record ToolbarProfile(string Name, string Json);
 /// <summary>
 /// Reference layouts for the button rows: the layouts people are likely to ask for, the extremes, and a damaged file. The
 /// automatic tests run every one at every panel width and bar size through the same decisions the renderer makes
-/// (<see cref="ToolbarPlan.PlanRow"/>), the panel's self-test draws the interesting ones, and docs/configuration.md lists
-/// them. Each Json is a complete toolbar.json (a leading comment says what the profile shows).
+/// (<see cref="ToolbarPlan.PlanRow"/>), and the panel's self-test draws the interesting ones.
+/// Each Json is a complete toolbar.json (a leading comment says what the profile shows).
 /// </summary>
 public static class ToolbarProfiles
 {

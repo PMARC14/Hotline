@@ -1,13 +1,13 @@
 # Working on Hotline
 
-Start with `docs/HANDOFF.md` (state, next work, new-PC setup, rules, hard-won facts). Every durable note lives in tracked
+Working rules for Hotline. Start with `docs/HANDOFF.md` (state, next work, new-PC setup, hard-won facts). Every durable note lives in tracked
 docs; `docs/local/` (git-ignored) holds only scratch files (agent briefs, review diffs). Secrets never go in git:
 HANDOFF › New PC lists them.
 
 ## Rules
 
 - **Branches:** never commit to `main` directly. Branch from `origin/main`, push as you go, merge through a PR.
-- **Commits:** author `pmarc14 <16502495+PMARC14@users.noreply.github.com>`; no co-author trailer or generated-by footer
+- **Commits:** author as the owner's GitHub noreply identity (`pmarc14`, as in `git log`); no co-author trailer or generated-by footer
   unless asked on that item.
 - **Tests:** TDD in `src/Hotline.Core`; run `dotnet test --project tests/Hotline.Core.Tests/Hotline.Core.Tests.csproj`, then
   `bash scripts/ci-local.sh --repeat 3` before a PR. No smoke tests on the owner's PC. Automated mouse or key input only
@@ -19,7 +19,7 @@ HANDOFF › New PC lists them.
 - **Security:** API keys only in Credential Locker and only over https or loopback; dangerous CLI flags only through
   `approveAllTools`; sanitize anything from a model before opening it outside Hotline.
 - **Claude API work:** load the `claude-api` skill first; the Anthropic backend uses the official C# SDK.
-- **Reviews:** after a feature, an adversarial review by another vendor's model; verify every finding against the code and fix
-  the real ones with a test.
+- **Reviews:** big or risky changes get one adversarial review by another vendor's model (one pass per PR series; none for
+  small changes). Verify every finding against the code and fix the real ones with a test.
 - **Public repo:** no personal details (names, emails, machine paths, private folders) in tracked files; those go in
   `docs/local/`.
