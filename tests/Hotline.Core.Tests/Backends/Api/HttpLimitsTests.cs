@@ -1,0 +1,146 @@
+using System.Net;
+using System.Text;
+using Hotline.Core.Backends;
+using Hotline.Core.Backends.Api;
+using Hotline.Core.Chat;
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Settings;
+
+namespace Hotline.Core.Tests.Backends.Api;
+
+/// <summary>Redirects never carry a key, response sizes are capped, bad endpoints and odd JSON don't throw.</summary>
+public sealed class HttpLimitsTests : TempDirTest
+{
+
+    private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        public List<Uri> Urls { get; } = [];
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Urls.Add(request.RequestUri!);
+            return Task.FromResult(respond(request));
+        }
+    }
+
+    private static HttpResponseMessage Redirect(string location, HttpStatusCode code = HttpStatusCode.TemporaryRedirect)
+    {
+        var r = new HttpResponseMessage(code);
+        r.Headers.TryAddWithoutValidation("Location", location);
+        return r;
+    }
+
+    private static InMemorySecretStore KeyFor(string id)
+    {
+        var s = new InMemorySecretStore();
+        s.Set(SecretKeys.ApiKey(id), "sk-secret");
+        return s;
+    }
+
+    private async Task<BackendException> OpenAiFailure(Handler handler)
+    {
+        var p = new ConnectionProfile { Id = "oa", Name = "OpenAI", Type = BackendType.OpenAiCompatible, Model = "m", Endpoint = "https://api.example.com/v1" };
+        var backend = new OpenAiBackend(p, new HttpClient(handler), KeyFor("oa"), _ => "", new FileLog(Path.Combine(_dir, "h.log")));
+        return await Assert.ThrowsAsync<BackendException>(async () =>
+        {
+            await foreach (var _ in backend.StreamAsync([new ChatMessage("1", ChatRole.User, "hi", [], DateTimeOffset.UnixEpoch)], default)) { }
+        });
+    }
+
+    [Fact]
+    public async Task Chat_redirect_is_not_followed_and_names_only_the_new_host()
+    {
+        var handler = new Handler(_ => Redirect("http://attacker.example:8080/steal?token=abc"));
+        var ex = await OpenAiFailure(handler);
+        Assert.Single(handler.Urls); // the key header went to the configured address only
+        Assert.Contains("attacker.example:8080", ex.Message);
+        Assert.DoesNotContain("token", ex.Message);
+        Assert.DoesNotContain("/steal", ex.Message);
+        Assert.DoesNotContain("sk-secret", ex.Message);
+    }
+
+    [Fact]
+    public async Task Model_list_redirect_is_not_followed()
+    {
+        var handler = new Handler(_ => Redirect("/elsewhere?k=1", HttpStatusCode.Found));
+        var catalog = new ModelCatalog(new HttpClient(handler), KeyFor("oa"), (_, _) => Task.FromResult(""), TimeProvider.System);
+        var p = new ConnectionProfile { Id = "oa", Name = "OpenAI", Type = BackendType.OpenAiCompatible, Endpoint = "https://api.example.com/v1" };
+        var ex = await Assert.ThrowsAsync<ModelListException>(() => catalog.GetAsync(p, false, default));
+        Assert.Single(handler.Urls);
+        Assert.Contains("api.example.com", ex.Message);
+        Assert.DoesNotContain("k=1", ex.Message);
+    }
+
+    [Theory]
+    [InlineData(5000, 1, "")]  // one long line, no newline at all
+    [InlineData(90, 50, "\n")]  // an event made of many small data lines is capped too
+    public async Task Sse_over_the_limit_fails_clearly(int lineChars, int lines, string end)
+    {
+        var bytes = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("data: " + new string('x', lineChars) + end, lines)));
+        var ex = await Assert.ThrowsAsync<BackendException>(async () =>
+        {
+            await foreach (var _ in ApiCommon.SseData(new MemoryStream(bytes), default, maxChars: 1000)) { }
+        });
+        Assert.Equal(BackendErrorKind.Failed, ex.Kind);
+    }
+
+    [Fact]
+    public async Task Sse_within_the_limit_still_reads_all_line_endings()
+    {
+        var bytes = Encoding.UTF8.GetBytes("data: a\r\n\r\ndata: b\r\rdata: c\n\n");
+        var items = new List<string>();
+        await foreach (var d in ApiCommon.SseData(new MemoryStream(bytes), default, maxChars: 1000)) items.Add(d);
+        Assert.Equal(["a", "b", "c"], items);
+    }
+
+    [Fact]
+    public async Task Sse_many_events_each_under_the_limit_are_fine()
+    {
+        var bytes = Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("data: " + new string('z', 400) + "\n\n", 100)));
+        var count = 0;
+        await foreach (var _ in ApiCommon.SseData(new MemoryStream(bytes), default, maxChars: 1000)) count++;
+        Assert.Equal(100, count);
+    }
+
+    [Fact]
+    public async Task Capped_read_stops_at_the_limit_and_says_so()
+    {
+        using var content = new StringContent(new string('e', 5000));
+        var (text, truncated) = await ApiCommon.ReadCappedAsync(content, 1000, default);
+        Assert.True(truncated);
+        Assert.Equal(1000, text.Length);
+        using var small = new StringContent("ok");
+        Assert.Equal(("ok", false), await ApiCommon.ReadCappedAsync(small, 1000, default));
+    }
+
+    [Fact]
+    public async Task Oversized_error_body_does_not_break_the_error_message()
+    {
+        var huge = "{\"error\":{\"message\":\"" + new string('a', 600_000) + "\"}}";
+        var handler = new Handler(_ => new HttpResponseMessage(HttpStatusCode.BadRequest) { Content = new StringContent(huge) });
+        var ex = await OpenAiFailure(handler);
+        Assert.True(ex.Message.Length < 300_000);
+    }
+
+    [Fact]
+    public async Task Oversized_model_list_is_refused()
+    {
+        var handler = new Handler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(new string(' ', 500)) });
+        var catalog = new ModelCatalog(new HttpClient(handler), KeyFor("oa"), (_, _) => Task.FromResult(""), TimeProvider.System) { MaxBodyBytes = 100 };
+        var p = new ConnectionProfile { Id = "oa", Name = "OpenAI", Type = BackendType.OpenAiCompatible, Endpoint = "https://api.example.com/v1" };
+        await Assert.ThrowsAsync<ModelListException>(() => catalog.GetAsync(p, false, default));
+    }
+
+    [Theory]
+    [InlineData("not a url")]
+    [InlineData("/relative/path")]
+    [InlineData("ftp://example.com/v1")]
+    [InlineData("http://")]
+    public async Task Model_list_with_a_bad_endpoint_is_a_normal_failure(string endpoint)
+    {
+        var handler = new Handler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
+        var catalog = new ModelCatalog(new HttpClient(handler), new InMemorySecretStore(), (_, _) => Task.FromResult(""), TimeProvider.System);
+        var p = new ConnectionProfile { Id = "oa", Name = "OpenAI", Type = BackendType.Local, Endpoint = endpoint };
+        await Assert.ThrowsAsync<ModelListException>(() => catalog.GetAsync(p, false, default));
+        Assert.Empty(handler.Urls);
+    }
+}

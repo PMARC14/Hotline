@@ -1,0 +1,30 @@
+using Hotline.Core.Diagnostics;
+using Hotline.Core.Windowing;
+
+namespace Hotline.Core.Tests.Windowing;
+
+public sealed class MessageDispatcherTests : TempDirTest
+{
+    private string _log => Path.Combine(_dir, "h.log");
+
+    [Fact]
+    public void Registered_handler_receives_params_and_result_is_returned_and_others_are_not_handled()
+    {
+        var d = new MessageDispatcher(new FileLog(_log));
+        Assert.False(d.Dispatch(0x1234, 0, 0));
+        (nint w, nint l) seen = default;
+        d.On(0x8001, (w, l) => { seen = (w, l); return true; });
+        Assert.True(d.Dispatch(0x8001, 2, 7));
+        Assert.Equal((2, 7), seen);
+        Assert.False(d.Dispatch(0x1234, 0, 0));
+    }
+
+    [Fact]
+    public void Throwing_handler_is_contained_logged_and_reported_unhandled()
+    {
+        var d = new MessageDispatcher(new FileLog(_log));
+        d.On(0x8001, (_, _) => throw new InvalidOperationException("boom in handler"));
+        Assert.False(d.Dispatch(0x8001, 0, 0));
+        Assert.Contains("boom in handler", File.ReadAllText(_log));
+    }
+}

@@ -1,11 +1,8 @@
 using System.IO.Compression;
 using System.Text;
 using Hotline.Core.Backends;
-using Hotline.Core.Files;
 using Hotline.Core.Settings;
 using Hotline.Core.State;
-using Hotline.Core.Tests.Files;
-using Hotline.Core.Upgrade;
 
 namespace Hotline.Core.Tests.Upgrade;
 
