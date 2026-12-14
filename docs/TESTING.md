@@ -83,6 +83,15 @@ Headless self-tests (requires `"diagnostics": { "testLinks": true }` in `setting
       answer quotes the phrase from the OCR text. Set `chat.ocr` to `off`: sending refuses with "… can't read PDF files." and the
       draft keeps the chip. Attach a 12-page PDF: a notice says "Sent the first 10 of 12 pages of …". Edit the message (✎): the
       tray holds the PDF alone. A password-protected PDF on the Local connection: "… couldn't be read." and the draft stays.
+- [ ] **PDF pages at display scaling**. At 200 % display scaling with `chat.maxImagePixels` 8192, attach a large square
+      poster-size PDF on a Local image model: Task Manager shows Hotline's memory rise by well under 1 GB while it prepares, and the
+      log's page size stays within 16 megapixels. Attach a PDF of large scanned pages: a notice says "Sent the first N of … pages".
+- [ ] **Stopping PDF preparation**. On a text-only Local model with `chat.ocr` `auto`, send a 10-page scanned PDF and, while it is
+      prepared, choose **New chat**: type a question and send it at once; it is sent (not ignored) and nothing from the old PDF
+      appears. Repeat, pressing the stop shortcut (Esc) instead: the draft and PDF chip stay. Repeat, switching connection: the
+      preparation stops at once with the "connection changed" warning and the draft stays.
+- [ ] **Edit with a replaced file**. Edit (✎) a question with `a.pdf`, remove the chip, attach `b.pdf`, then ✎ another question or
+      Regenerate: "unsent changes" stops it and the edit keeps `b.pdf`.
 - [ ] **Office attachment across chats**. Drag in a large, valid workbook with recognizable test text and choose **New chat** before its chip appears. Once extraction has had time to finish, verify that the new tray is empty and the next sent message has no attachment. Repeat by pasting the file from Explorer. Attach the workbook again in the new chat and verify that its chip appears.
 - [ ] **Image intake across chats**. Paste a large image, drag one in from a browser, and take a screen and a region capture, each time choosing **New chat** (and, separately, resuming another chat from History) before the chip appears. Verify the new tray stays empty and the next sent message has no attachment.
 - [ ] **Prompts**: Settings › Prompts › Delete on a custom prompt asks "Delete the prompt …?" first; Cancel keeps it, Delete removes it and leaves a copy under `%USERPROFILE%\.hotline\backups\<time>-save\prompts`. Make the backups folder unusable (a file named `backups`): Delete shows the failure notice and the prompt stays.

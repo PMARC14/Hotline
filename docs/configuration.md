@@ -185,6 +185,11 @@ Settings › AI connections › **Add connection** offers **LM Studio** (`http:/
   refuses the PDF. A longer PDF sends its first 10 pages with a notice; an encrypted or damaged one is refused as unreadable. The
   chat and history keep the PDF; edits and retries render it again for the connection in use. `hotline ask` sends page images
   only (it has no OCR).
+- PDF page limits: a page renders at no more than 16 megapixels whatever the display scale. One message's page images total at
+  most 20 MB, all its PDFs together; past that the remaining pages are left out with the same notice (a PDF with no room left is
+  refused). Images read only for OCR text don't count. The chat keeps at most 40 MB of page images for follow-ups; older ones are
+  let go (their OCR text stays), so those messages aren't resent with images and can't be regenerated on a connection that
+  needs them. Regenerate refuses, keeping the answer, when any page has nothing the current connection takes.
 - When `contextWindow` is omitted, the context meter can read the window from llama.cpp `/props` or LM Studio `/api/v0/models` on loopback. The request keeps any configured service prefix. An API base of `/private/v1` uses `/private/props` or `/private/api/v0/models`. Hotline prefers the loaded model's context in LM Studio, caches successful readings per connection, and checks again when the model or endpoint changes. A failed lookup leaves chat available.
 
 ## Chats with a CLI (agy, Claude Code, Codex)

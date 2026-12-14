@@ -210,6 +210,7 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
             }
 
             _messages.Add(user);
+            PdfPagePlan.TrimRetained(_messages); // older page images past the chat's budget are let go before they are replayed
             FailedQuestion = null;
             // A different connection's turns aren't in the old CLI session: replay the whole chat on returning.
             // A record-only chat must keep resuming: its earlier turns live only in that CLI, but detour turns
@@ -302,24 +303,7 @@ internal sealed class TurnCoordinator(Func<string, IChatBackend?> resolveBackend
             history.TryMeta(conversationId, _messages, _session, _sessionBackendId ?? backend.Id, added);
     }
 
-    private IReadOnlyList<ChatMessage> OutgoingConversation(BackendCapabilities capabilities)
-    {
-        bool Accepts(Attachment attachment) => attachment.Kind switch
-        {
-            AttachmentKind.Image => capabilities.Images,
-            AttachmentKind.Document => capabilities.Documents,
-            _ => capabilities.TextFiles,
-        };
-        if (capabilities.Images && capabilities.TextFiles && capabilities.Documents) return _messages.ToArray();
-
-        return _messages.Select(message =>
-        {
-            if (message.Attachments.All(a => Accepts(a) && (a.Pages is null || capabilities.Documents))) return message;
-            var attachments = message.Attachments.SelectMany(a => PdfPagePlan.AsSent(a, capabilities)).Where(Accepts).ToArray();
-            var text = message.Text.Length == 0 && attachments.Length == 0 ? "[attachment omitted]" : message.Text;
-            return message with { Text = text, Attachments = attachments };
-        }).ToArray();
-    }
+    private IReadOnlyList<ChatMessage> OutgoingConversation(BackendCapabilities capabilities) => PdfPagePlan.Outgoing(_messages, capabilities);
 
     private void Fail(ChatMessage user)
     {
