@@ -431,6 +431,34 @@ public sealed class ToolsTests : TempDirTest
         Assert.Equal(text, Encoding.UTF8.GetString(files.Files[mcpPath]));
     }
 
+    // The name becomes a Credential Locker key and a ${hotline:secret:NAME} token in mcp.json: anything outside
+    // letters, digits, '.', '_' and '-' is refused before either is touched.
+    [Theory]
+    [InlineData("")]
+    [InlineData("a b")]
+    [InlineData("x}")]
+    [InlineData("../other")]
+    [InlineData("k:v")]
+    public void MoveToLocker_refuses_a_secret_name_outside_the_allowed_characters(string name)
+    {
+        var files = new FakeFileSystem();
+        var dataDir = Path.Combine("C:", "fake", "data");
+        var mcpPath = Path.Combine(dataDir, "mcp.json");
+        files.CreateDirectory(dataDir);
+        var text = """{ "mcpServers": { "a": { "command": "x", "env": { "K": "V" } } } }""";
+        files.WriteDurable(mcpPath, Encoding.UTF8.GetBytes(text));
+        var writes = files.Writes.Count;
+        var secrets = new InMemorySecretStore();
+
+        var result = McpSecrets.MoveToLocker(dataDir, "a", "K", name, secrets, new StateStore(StatePath), files, () => DateTime.UtcNow);
+
+        Assert.Equal(McpMoveStatus.Failed, result.Status);
+        Assert.False(string.IsNullOrEmpty(result.Error));
+        Assert.Null(secrets.Get(McpSecrets.LockerKey(name)));
+        Assert.Equal(writes, files.Writes.Count);
+        Assert.Equal(text, Encoding.UTF8.GetString(files.Files[mcpPath]));
+    }
+
     private sealed class FailOnSetSecretStore : ISecretStore
     {
         private readonly Dictionary<string, string?> _store = new(StringComparer.Ordinal);
