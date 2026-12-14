@@ -17,7 +17,7 @@ From 1.0, a file written by any 1.x release loads in every later 1.x release wit
 | Unknown keys | Survive every save in place at every JSON level. Removed legacy fields remain untouched as unknown keys. |
 | Loading | Never writes to disk. Missing keys and `null` use embedded defaults (`Defaults/<family>.json`) in memory. |
 | Saving | Updates only keys whose values changed and preserves key order. Unchanged saves keep exact bytes; edited saves drop comments. |
-| Failed saves | A change Hotline couldn't save stays in effect and is saved with the next change. Hand edits made meanwhile apply live and are kept; where both changed one value, Hotline's change wins, except that a hand edit taking away a permission (`approveAllTools` off, `tools` to `chatOnly`, a stricter `tools.approvals` rule, `chat.memoryTool`, or a plugin taken out of `plugins.enabled`) applies at once, and a connection it changes restarts. The same holds for a change made while `settings.json` couldn't be read (such as **Always allow** for `remember`), which waits for the file. Importing a backup of `settings.json` or connections discards changes still waiting. |
+| Failed saves | A change Hotline couldn't save stays in effect and is saved with the next change. Hand edits made meanwhile apply live and are kept; where both changed one value, Hotline's change wins (a connection file the failed save did write already holds its change, so a hand edit there wins), except that a hand edit taking away a permission (`approveAllTools` off, `tools` to `chatOnly`, a stricter `tools.approvals` rule, `chat.memoryTool`, or a plugin taken out of `plugins.enabled`) applies at once, and a connection it changes restarts. The same holds for a change made while `settings.json` couldn't be read (such as **Always allow** for `remember`), which waits for the file. Importing a backup of `settings.json` or connections discards changes still waiting; while an import runs, reloads and automatic changes wait for it. |
 | `$schema` | Never written by Hotline; a hand-added `$schema` survives as an unknown key. |
 | Pixels | Every pixel setting is in scaled pixels (DIPs). Percentages use the monitor's work area. |
 
@@ -114,7 +114,7 @@ Format `"version": 1`. Missing values and `null` take embedded defaults in memor
 | `chat.cliTranscripts` | `true` | Read CLI history for reopened record-only chats (file-only). Missing or oversized transcripts open empty and still resume in the CLI. |
 | `chat.maxImagePixels` | `2048` | Max longest edge (`256–8192`) for attached/captured images |
 | `chat.attachSelection` | `auto` | `auto` (UI Automation only, no clipboard), `clipboard` (adds restricted `Ctrl+C` fallback), or `off` |
-| `chat.ocr` | `auto` | Offline Windows OCR: `auto` (for non-vision models), `always` (alongside images), `off` |
+| `chat.ocr` | `auto` | Offline OCR (the Windows AI text recognizer on Copilot+ PCs when ready, else Windows OCR): `auto` (for non-vision models), `always` (alongside images), `off` |
 | `chat.voiceAutoSend` | `false` | Send dictated text automatically on key release |
 | `chat.memory` | `true` | Include `memory.md` in every chat's system prompt |
 | `chat.memoryTool` | `ask` | Allow API remember tool (`ask`, `allow`, `off`; requires `chat.memory`; OpenAI-style needs tools enabled) |

@@ -459,6 +459,7 @@ Từ chối:
   <data name="Attach_TooMany" xml:space="preserve"><value>Bạn có thể đính kèm tối đa {0} tệp.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Văn bản trong {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Đã gửi {0} trang đầu trong số {1} trang của {2}.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} chưa được gửi: các trang PDF của tin nhắn này đã dùng hết giới hạn {1} MB. Hãy gửi tệp này trong tin nhắn khác.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} không đọc được ảnh.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} không đọc được tệp.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} không đọc được tệp PDF.</value></data>

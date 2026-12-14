@@ -459,6 +459,7 @@ Verweigern:
   <data name="Attach_TooMany" xml:space="preserve"><value>Du kannst bis zu {0} Dateien anhängen.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Text in {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Die ersten {0} von {1} Seiten von {2} wurden gesendet.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} wurde nicht gesendet: Die PDF-Seiten dieser Nachricht nutzen das Limit von {1} MB bereits aus. Sende die Datei in einer anderen Nachricht.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} kann keine Bilder lesen.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} kann keine Dateien lesen.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} kann keine PDF-Dateien lesen.</value></data>

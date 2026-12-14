@@ -459,6 +459,7 @@ Refuser :
   <data name="Attach_TooMany" xml:space="preserve"><value>Vous pouvez joindre jusqu'à {0} fichiers.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Texte dans {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Les {0} premières pages sur {1} de {2} ont été envoyées.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} n'a pas été envoyé : les pages PDF de ce message atteignent déjà la limite de {1} Mo. Envoyez-le dans un autre message.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} ne peut pas lire les images.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} ne peut pas lire les fichiers.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} ne peut pas lire les fichiers PDF.</value></data>

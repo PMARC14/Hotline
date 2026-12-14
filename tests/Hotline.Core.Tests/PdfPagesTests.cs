@@ -247,12 +247,12 @@ public sealed class PdfPagesTests : TempDirTest
     }
 
     [Fact]
-    public async Task The_budget_covers_every_pdf_in_the_message_and_a_pdf_with_no_room_left_is_refused()
+    public async Task The_budget_covers_every_pdf_in_the_message_and_a_pdf_with_no_room_left_is_refused_without_calling_it_too_large()
     {
         var renderer = new SequenceRenderer(new FakeRenderer(6, pageBytes: 3 * Mb), new FakeRenderer(2, pageBytes: 3 * Mb));
         var result = await Prepare([Doc("a.pdf"), Doc("b.pdf")], Sees, OcrMode.Auto, renderer);
         Assert.Null(result.Attachments);
-        Assert.Equal(L.F(Strings.Attach_LargerMb, "b.pdf", 20), Assert.Single(result.Notices).Text);
+        Assert.Equal(L.F(Strings.Attach_PdfBudgetSpent, "b.pdf", 20), Assert.Single(result.Notices).Text);
     }
 
     [Fact]

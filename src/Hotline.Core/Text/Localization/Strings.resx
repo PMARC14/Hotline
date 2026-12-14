@@ -459,6 +459,7 @@ Deny:
   <data name="Attach_TooMany" xml:space="preserve"><value>You can attach up to {0} files.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Text in {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Sent the first {0} of {1} pages of {2}.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} wasn't sent: this message's PDF pages already use the {1} MB limit. Send it in another message.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} can't read images.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} can't read files.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} can't read PDF files.</value></data>

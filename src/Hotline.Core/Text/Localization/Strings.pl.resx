@@ -459,6 +459,7 @@ Zabroń:
   <data name="Attach_TooMany" xml:space="preserve"><value>Możesz dołączyć maksymalnie {0} plików.</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>Tekst w {0}</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>Wysłano pierwsze {0} z {1} stron pliku {2}.</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>Plik {0} nie został wysłany: strony PDF w tej wiadomości wykorzystały już limit {1} MB. Wyślij go w innej wiadomości.</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} nie potrafi czytać obrazów.</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} nie potrafi czytać plików.</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} nie potrafi czytać plików PDF.</value></data>

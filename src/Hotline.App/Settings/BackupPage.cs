@@ -184,6 +184,8 @@ internal sealed class BackupPage(SettingsPageContext context, StateStore? state)
                     return SettingsPackage.PrepareImport(data, stream, chosen, context.Secrets);
                 });
                 if (plan.RequiresExecutionConfirmation && !await ConfirmExecutionImportAsync(plan.ExecutionReview)) return;
+                // The file watcher must not replay pending or queued automatic edits over files the import is still writing.
+                context.Settings.BeginImport();
                 var (result, needKeys, needSecrets) = await Task.Run(() =>
                 {
                     var r = SettingsPackage.Import(plan, Path.Combine(data, SettingsReset.BackupsFolder),
@@ -221,7 +223,13 @@ internal sealed class BackupPage(SettingsPageContext context, StateStore? state)
                 context.Log.Error("settings import failed", ex);
                 ShowStatus(status, InfoBarSeverity.Error, L.F(Strings.Backup_ImportFailed, ex.Message));
             }
-            finally { RefreshImport(); }
+            finally
+            {
+                // Resumes reloads unless TakeImported already did; the reload restarts backends, so it is guarded like the watcher's.
+                try { context.Settings.EndImport(); }
+                catch (Exception ex) { context.Log.Error("reloading settings after import failed", ex); }
+                RefreshImport();
+            }
         };
         pageHost.Children.Add(new Border
         {

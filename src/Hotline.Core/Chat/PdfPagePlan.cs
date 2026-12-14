@@ -226,7 +226,7 @@ public static partial class PdfPagePlan
                     if (page.Png is not { } png)
                     {
                         if (rendered > 0) break; // over the message's budget: the rest of the pages are left out, and the notice says so
-                        return Refuse(L.F(Strings.Attach_LargerMb, attachment.Name, MaxPageBytesPerMessage / (1024 * 1024)));
+                        return Refuse(L.F(Strings.Attach_PdfBudgetSpent, attachment.Name, MaxPageBytesPerMessage / (1024 * 1024)));
                     }
                     rendered++;
                     var image = new Attachment(Ids.New(), name, AttachmentKind.Image, "image/png", png);

@@ -459,6 +459,7 @@
   <data name="Attach_TooMany" xml:space="preserve"><value>最多可以附加 {0} 个文件。</value></data>
   <data name="Attach_TextIn" xml:space="preserve"><value>{0} 中的文本</value></data>
   <data name="Attach_PdfFirstPages" xml:space="preserve"><value>已发送 {2} 共 {1} 页中的前 {0} 页。</value></data>
+  <data name="Attach_PdfBudgetSpent" xml:space="preserve"><value>{0} 未发送：此消息的 PDF 页面已用满 {1} MB 上限。请在另一条消息中发送。</value></data>
   <data name="Chat_NoImages" xml:space="preserve"><value>{0} 无法读取图像。</value></data>
   <data name="Chat_NoFiles" xml:space="preserve"><value>{0} 无法读取文件。</value></data>
   <data name="Chat_NoDocuments" xml:space="preserve"><value>{0} 无法读取 PDF 文件。</value></data>
