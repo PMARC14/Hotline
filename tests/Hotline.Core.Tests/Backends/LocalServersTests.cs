@@ -27,7 +27,7 @@ public sealed class LocalServersTests
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
         var server = ServeModelsAsync(listener);
-        using var http = LocalServers.CreateHttpClient();
+        using var http = OnlyPort(port);
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var found = await new LocalServers(http).DiscoverAsync([$"http://localhost:{port}/v1"],
             ct: TestContext.Current.CancellationToken);
@@ -49,11 +49,34 @@ public sealed class LocalServersTests
         {
             var port = ((IPEndPoint)listener.LocalEndpoint).Port;
             var server = ServeModelsAsync(listener);
-            using var http = LocalServers.CreateHttpClient();
+            using var http = OnlyPort(port);
             var found = await new LocalServers(http).DiscoverAsync([$"http://localhost:{port}/v1"], ct: TestContext.Current.CancellationToken);
             listener.Stop();
             await server;
             Assert.Contains(found, s => s.Endpoint.Port == port);
+        }
+    }
+
+    /// <summary>
+    /// The production discovery transport, for the test server's port only. Discovery also probes the presets
+    /// (127.0.0.1:1234 and :8080); those are refused here, so the tests never reach a model server running on this PC.
+    /// </summary>
+    private static HttpClient OnlyPort(int port) => new(new PortFilter(port, LocalServers.CreateHttpClient()));
+
+    private sealed class PortFilter(int port, HttpClient transport) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            if (request.RequestUri!.Port != port) throw new HttpRequestException("Not the test server.");
+            var copy = new HttpRequestMessage(request.Method, request.RequestUri);
+            foreach (var header in request.Headers) copy.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            return transport.SendAsync(copy, HttpCompletionOption.ResponseHeadersRead, ct);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) transport.Dispose();
+            base.Dispose(disposing);
         }
     }
 
