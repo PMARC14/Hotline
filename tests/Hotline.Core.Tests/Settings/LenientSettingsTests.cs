@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json.Nodes;
-using Hotline.Core.Activation;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 

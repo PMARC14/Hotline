@@ -1,4 +1,3 @@
-using Hotline.Core.Settings;
 using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Theming;

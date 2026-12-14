@@ -1,6 +1,5 @@
 using Hotline.Core.Activation;
 using Hotline.Core.Backends;
-using Hotline.Core.Diagnostics;
 using Hotline.Core.Files;
 using Hotline.Core.Settings;
 

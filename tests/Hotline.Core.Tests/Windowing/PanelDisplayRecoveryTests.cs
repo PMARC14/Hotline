@@ -1,5 +1,4 @@
 using Hotline.Core.Windowing;
-using Xunit;
 
 namespace Hotline.Core.Tests.Windowing;
 

@@ -1,7 +1,5 @@
-using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
-using Hotline.Core.Settings;
 using Hotline.Core.Text;
 
 namespace Hotline.Core.Tests.Chat;

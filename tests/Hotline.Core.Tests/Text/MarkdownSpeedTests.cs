@@ -1,4 +1,3 @@
-using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;

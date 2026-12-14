@@ -1,7 +1,6 @@
 using System.Text.Json.Nodes;
 using System.Text;
 using Hotline.Core.Files;
-using Hotline.Core.Settings;
 using Hotline.Core.State;
 using Hotline.Core.Windowing;
 
@@ -93,7 +92,6 @@ public sealed class ToolbarFileTests : TempDirTest
     }
 
     private readonly FakeFileSystem _files = new();
-
 
     private ToolbarModel Put(string json)
     {

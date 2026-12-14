@@ -1,15 +1,11 @@
-using System.Diagnostics;
 using System.Text.Json;
-using Hotline.Core.Activation;
 using Hotline.Core.Backends.Agy;
 using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Backends;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
-using Hotline.Core.Platform;
 using Hotline.Core.Processes;
 using Hotline.Core.Settings;
-using Hotline.Core.Theming;
 
 namespace Hotline.Core.Tests.Backends;
 

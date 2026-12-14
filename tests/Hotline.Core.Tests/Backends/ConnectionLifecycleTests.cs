@@ -1,6 +1,4 @@
-using Hotline.Core.Backends.Api;
 using Hotline.Core.Backends;
-using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 

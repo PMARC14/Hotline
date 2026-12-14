@@ -1,14 +1,10 @@
-using System.Net;
 using System.Text.Json;
-using System.Text;
 using Hotline.Core.Backends.Api;
 using Hotline.Core.Backends.ClaudeCode;
-using Hotline.Core.Backends;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Processes;
 using Hotline.Core.Settings;
-using Hotline.Core.Text;
 using static Hotline.Core.Tests.TestMsg;
 using static Hotline.Core.Tests.TestStreams;
 

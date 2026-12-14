@@ -1,6 +1,4 @@
-using System.Text.Json.Nodes;
 using System.Text;
-using Hotline.Core.Settings;
 using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Windowing;

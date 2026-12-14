@@ -3,7 +3,6 @@ using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using System.Text.Json;
 using System.Text;
-using Hotline.Core.Activation;
 using Hotline.Core.Backends;
 using Hotline.Core.Settings;
 using Hotline.Core.Windowing;

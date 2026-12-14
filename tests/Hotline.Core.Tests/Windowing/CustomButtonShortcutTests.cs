@@ -1,7 +1,5 @@
-using System.Globalization;
 using System.Text.Json;
 using Hotline.Core.Activation;
-using Hotline.Core.Settings;
 using Hotline.Core.Text.Localization;
 using Hotline.Core.Windowing;
 

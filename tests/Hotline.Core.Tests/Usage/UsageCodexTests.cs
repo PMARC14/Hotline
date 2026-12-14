@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Hotline.Core.Backends.Codex;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;

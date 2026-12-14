@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Hotline.Core.Activation;
 using Hotline.Core.Backends.Agy;
 using Hotline.Core.Backends;

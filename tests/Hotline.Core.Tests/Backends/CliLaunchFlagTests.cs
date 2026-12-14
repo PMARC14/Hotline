@@ -1,10 +1,8 @@
 using Hotline.Core.Backends.Agy;
 using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Backends.Codex;
-using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
-using Hotline.Core.Text;
 
 namespace Hotline.Core.Tests.Backends;
 

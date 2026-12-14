@@ -1,6 +1,5 @@
 using Hotline.Core.Backends;
 using Hotline.Core.Backends.Agy;
-using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
 

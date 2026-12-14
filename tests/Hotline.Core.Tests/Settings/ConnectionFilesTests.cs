@@ -1,8 +1,6 @@
-using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
 using Hotline.Core.Settings;
-using Hotline.Core.Text;
 using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Settings;
@@ -29,9 +27,6 @@ public sealed class ConnectionFilesTests : TempDirTest
         Assert.False(Directory.Exists(_dir));
         Assert.Empty(s.Chat.Connections);
     }
-
-
-
 
     [Fact]
     public void Order_comes_from_settings_and_unlisted_files_follow_by_name()

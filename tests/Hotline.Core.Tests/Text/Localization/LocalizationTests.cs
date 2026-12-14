@@ -1,14 +1,11 @@
 using System.Collections;
 using System.Globalization;
-using System.Resources;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Hotline.Core.Activation;
 using Hotline.Core.Backends;
 using Hotline.Core.Settings;
 using Hotline.Core.Text.Localization;
-using Hotline.Core.Windowing;
 
 namespace Hotline.Core.Tests.Text.Localization;
 

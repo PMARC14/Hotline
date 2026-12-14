@@ -2,7 +2,6 @@ using System.Text;
 using System.Text.Json.Nodes;
 using Hotline.Core.Files;
 using Hotline.Core.Settings;
-using Hotline.Core.Windowing;
 using Hotline.Core.State;
 
 namespace Hotline.Core.Tests.Settings;

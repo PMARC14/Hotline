@@ -2,10 +2,8 @@ using System.Net;
 using System.Text;
 using Hotline.Core.Backends;
 using Hotline.Core.Backends.Api;
-using Hotline.Core.Backends.ClaudeCode;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;
-using Hotline.Core.Processes;
 using Hotline.Core.Settings;
 
 namespace Hotline.Core.Tests.Backends.Api;

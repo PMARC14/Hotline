@@ -1,4 +1,3 @@
-using System.Net.Http.Headers;
 using Hotline.Core.Usage;
 
 namespace Hotline.Core.Tests.Usage;

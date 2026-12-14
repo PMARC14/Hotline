@@ -1,7 +1,6 @@
 using static Hotline.Core.Tests.TestStreams;
 using static Hotline.Core.Tests.TestMsg;
 using System.Text.Json;
-using Hotline.Core.Backends;
 using Hotline.Core.Backends.Codex;
 using Hotline.Core.Chat;
 using Hotline.Core.Diagnostics;

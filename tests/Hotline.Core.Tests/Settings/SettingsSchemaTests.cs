@@ -1,5 +1,4 @@
 using Hotline.Core.Settings;
-using Hotline.Core.Text;
 
 namespace Hotline.Core.Tests.Settings;
 
