@@ -74,7 +74,7 @@ public class ConfigWarningTests
     public void Key_is_code_and_values_and_never_the_translated_text()
     {
         var w = ConfigWarning.Of(nameof(Strings.BarW_TooMany), "menu", 40);
-        Assert.Equal("toolbar.tooMany\u001fmenu\u001f40", w.Key);
-        Assert.Equal("toolbar.noItems", ConfigWarning.Of(nameof(Strings.BarW_NoItems)).Key);
+        Assert.Equal("15:toolbar.tooMany;4:menu;2:40;", w.Key);
+        Assert.Equal("15:toolbar.noItems;", ConfigWarning.Of(nameof(Strings.BarW_NoItems)).Key);
     }
 }

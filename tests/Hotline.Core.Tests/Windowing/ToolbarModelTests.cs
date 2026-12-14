@@ -477,7 +477,7 @@ public sealed class ToolbarModelTests
         Assert.Equal("y", Assert.Single(m.Buttons).Label);
         Assert.Equal(new ButtonStyle(Filled: true), m.Overrides["settings"]);
         Assert.Equal(2, m.Style.Width); // the rest of the file still applies
-        Assert.Contains(m.Warnings, w => w.Code == "toolbar.repeated");
+        Assert.Contains(m.Warnings, w => w.Code == "toolbar.repeated" && w.English.Contains("Repeated key"));
         Assert.Equal(m, ToolbarModel.Resolve(m.ToJson()));
     }
 
@@ -498,7 +498,7 @@ public sealed class ToolbarModelTests
     {
         var m = Bottom("\"b\"", $$""", "buttons": { "b": { "label": "x", "quickAction": {{System.Text.Json.JsonSerializer.Serialize(name)}} } }""");
         Assert.Empty(m.Buttons);
-        Assert.Contains(m.Warnings, w => w.Is("toolbar.buttonAction", "b", 64));
+        Assert.Contains(m.Warnings, w => w.Is("toolbar.buttonAction", "b", 64) && w.English.Contains("quickAction"));
     }
 
     [Theory]

@@ -370,6 +370,7 @@ public sealed partial record ToolbarModel
     /// surrogates, trims single-line text and cuts to <paramref name="max"/> without splitting a surrogate pair.</summary>
     private static string Clean(string s, int max, bool lines)
     {
+        s = LogText.Redact(s); // before any cut: a cut can drop the closing quote a secret rule needs
         var sb = new StringBuilder(s.Length);
         for (var i = 0; i < s.Length; i++)
         {

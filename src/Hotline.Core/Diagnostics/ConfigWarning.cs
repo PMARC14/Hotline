@@ -31,8 +31,7 @@ public sealed record ConfigWarning(string ResourceKey, IReadOnlyList<object?> Ar
     public string LogText => $"{Code}: {English}";
 
     /// <summary>Code and values, language-free: what deduplication compares.</summary>
-    public string Key => Args.Count == 0 ? Code
-        : Code + "\u001f" + string.Join("\u001f", Args.Select(a => Convert.ToString(a, CultureInfo.InvariantCulture)));
+    public string Key => ConfigProblems.Encode(Code) + string.Concat(Args.Select(a => ConfigProblems.Encode(a is null ? null : Convert.ToString(a, CultureInfo.InvariantCulture))));
 
     public override string ToString() => LogText;
 

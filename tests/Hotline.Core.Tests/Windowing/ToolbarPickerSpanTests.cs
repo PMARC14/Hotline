@@ -88,7 +88,7 @@ public sealed class ToolbarPickerSpanTests
     {
         var m = Read("""{ "model": { "span": 6 }, "MODEL": { "span": 2 } }""");
         Assert.Equal(6, m.EffectiveSpan("model"));
-        Assert.Contains(m.Warnings, w => w.Code == "toolbar.overrideTwice");
+        Assert.Contains(m.Warnings, w => w.Code == "toolbar.overrideTwice" && w.English.Contains("Second"));
     }
 
     [Fact]

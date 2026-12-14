@@ -122,7 +122,7 @@ public static partial class SupportBundle
     /// </summary>
     public static string ProblemLine(string problem)
     {
-        var text = Quoted().Replace(problem.ReplaceLineEndings(" "), "\"…\"");
+        var text = Quoted().Replace(LogText.Redact(problem).ReplaceLineEndings(" "), "\"…\"");
         text = JsonFile().Replace(text, m => KnownFiles.Contains(m.Value, StringComparer.OrdinalIgnoreCase) ? m.Value : "[file].json");
         return Named().Replace(text, "$1[name]");
     }
