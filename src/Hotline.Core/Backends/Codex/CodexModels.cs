@@ -107,7 +107,7 @@ public sealed class CodexModelLister(
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(timeout ?? TimeSpan.FromSeconds(10));
         var token = cts.Token;
-        await using var proc = processes.Start(exe, ["app-server"], Path.GetTempPath());
+        await using var proc = processes.Start(exe, ["app-server"], Path.GetTempPath(), background: true);
         var init = JsonSerializer.Serialize(new { method = "initialize", id = 0, @params = new { clientInfo = new { name = "hotline", title = "Hotline", version = appVersion } } });
         await proc.WriteLineAsync(init, token);
         await ReadResultAsync(proc, 0, token);

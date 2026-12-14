@@ -60,7 +60,7 @@ public sealed class CodexBackend(ConnectionProfile profile, Func<string?> locate
         {
             foreach (var image in user.Attachments.Where(a => a.Kind == AttachmentKind.Image))
             {
-                var dir = Directory.CreateDirectory(Path.Combine(Path.GetDirectoryName(workspace)!, "images")).FullName;
+                var dir = Directory.CreateDirectory(ImagesDir(workspace)).FullName;
                 var path = Path.Combine(dir, $"{Guid.NewGuid():N}{Extension(image.MimeType)}");
                 images.Add(path); // before writing: a cancelled write still gets cleaned up
                 await File.WriteAllBytesAsync(path, image.Data, ct);
@@ -150,6 +150,16 @@ public sealed class CodexBackend(ConnectionProfile profile, Func<string?> locate
                 try { File.Delete(path); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* still open: never replace the turn's own error */ }
         }
     }
+
+    /// <summary>Startup cleanup of what a crashed or locked turn left in Codex's scratch: image copies (<c>images</c> beside
+    /// <paramref name="workspace"/>) and the old <c>attachments</c> folders. Same rule as agy: older than <paramref name="olderThan"/>.</summary>
+    public static void PruneScratch(string workspace, TimeSpan olderThan, DateTime nowUtc)
+    {
+        AttachmentFiles.PruneFiles(ImagesDir(workspace), olderThan, nowUtc);
+        AttachmentFiles.PruneFolders(Path.Combine(workspace, "attachments"), olderThan, nowUtc);
+    }
+
+    private static string ImagesDir(string workspace) => Path.Combine(Path.GetDirectoryName(workspace)!, "images");
 
     public ValueTask DisposeAsync() => new(StopAsync());
 
