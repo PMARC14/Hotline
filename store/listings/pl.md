@@ -99,7 +99,7 @@ I tak masz klawisz Copilot, więc zrób z niego użytek: szybki, natywny panel c
 
 ## Additional license terms
 
-Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+Apache License 2.0: https://github.com/PMARC14/hotline/blob/main/LICENSE
 
 ## Developed by
 

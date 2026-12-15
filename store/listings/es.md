@@ -99,7 +99,7 @@ Te tocó la tecla Copilot, así que úsala: un panel nativo y rápido de chat pa
 
 ## Additional license terms
 
-Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+Apache License 2.0: https://github.com/PMARC14/hotline/blob/main/LICENSE
 
 ## Developed by
 

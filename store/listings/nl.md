@@ -99,7 +99,7 @@ Je zit opgescheept met de Copilot-toets, dus gebruik hem: een snel, native AI-ch
 
 ## Additional license terms
 
-Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+Apache License 2.0: https://github.com/PMARC14/hotline/blob/main/LICENSE
 
 ## Developed by
 

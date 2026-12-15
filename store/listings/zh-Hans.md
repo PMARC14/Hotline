@@ -100,7 +100,7 @@ AI 聊天助手, Copilot 键快捷键, Claude Code 集成, Codex Antigravity CLI
 
 ## Additional license terms
 
-Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+Apache License 2.0: https://github.com/PMARC14/hotline/blob/main/LICENSE
 
 ## Developed by
 

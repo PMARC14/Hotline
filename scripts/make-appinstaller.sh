@@ -8,7 +8,7 @@
 #   --publisher "CN=…"        the signing certificate's subject when it differs from the manifest (build-msix.sh --publisher)
 source "$(dirname "$0")/lib/common.sh"
 
-version="" tag="" msix_name="" out="" repository=PMARC14/Hotline publisher=""
+version="" tag="" msix_name="" out="" repository=PMARC14/Hotline publisher=""  # keeps the old capital H: installed copies poll this exact .appinstaller URL
 while [ $# -gt 0 ]; do
     case $1 in
         --version) version=$2; shift 2 ;;

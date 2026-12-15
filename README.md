@@ -45,7 +45,7 @@ More docs: [Configuration](docs/configuration.md) · [Privacy](PRIVACY.md) · [T
 
 **From the Microsoft Store:** search for **Hotline AI** or run `winget install 9PMW5CR6G3BC`. Store builds are signed by Microsoft and update automatically.
 
-**From GitHub Releases:** download the `.msixbundle` from [Releases](https://github.com/PMARC14/Hotline/releases) and open it, or download `Hotline.appinstaller` for automatic updates. GitHub releases are self-signed, so Windows refuses them until you trust `Hotline.cer` once in an administrator PowerShell:
+**From GitHub Releases:** download the `.msixbundle` from [Releases](https://github.com/PMARC14/hotline/releases) and open it, or download `Hotline.appinstaller` for automatic updates. GitHub releases are self-signed, so Windows refuses them until you trust `Hotline.cer` once in an administrator PowerShell:
 
 ```powershell
 Import-Certificate -FilePath .\Hotline.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople
@@ -54,7 +54,7 @@ Import-Certificate -FilePath .\Hotline.cer -CertStoreLocation Cert:\LocalMachine
 **From source:** install the [.NET SDK 10.0.401 or later](https://dotnet.microsoft.com/download), then:
 
 ```bash
-git clone https://github.com/PMARC14/Hotline
+git clone https://github.com/PMARC14/hotline
 cd Hotline
 scripts/dev-cert.sh   # once: creates and trusts a self-signed dev certificate (UAC)
 scripts/install.sh    # builds, signs, installs, and starts Hotline in the tray

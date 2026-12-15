@@ -99,7 +99,7 @@ Você ficou com a tecla Copilot, então use-a: um painel de chat nativo e rápid
 
 ## Additional license terms
 
-Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+Apache License 2.0: https://github.com/PMARC14/hotline/blob/main/LICENSE
 
 ## Developed by
 

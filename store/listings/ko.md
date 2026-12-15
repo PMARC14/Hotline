@@ -100,7 +100,7 @@ AI 채팅 어시스턴트, Copilot 키 단축키, Claude Code 연동, Codex Anti
 
 ## Additional license terms
 
-Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+Apache License 2.0: https://github.com/PMARC14/hotline/blob/main/LICENSE
 
 ## Developed by
 

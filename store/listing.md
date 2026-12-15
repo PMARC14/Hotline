@@ -252,7 +252,7 @@ You're stuck with the Copilot key, so use it: a fast, native AI chat panel for t
 
 ## Additional license terms
 
-Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+Apache License 2.0: https://github.com/PMARC14/hotline/blob/main/LICENSE
 
 ## Developed by
 
@@ -260,9 +260,9 @@ PMARC14
 
 ## Links (Properties / Store listing)
 
-- Privacy policy: https://github.com/PMARC14/Hotline/blob/main/PRIVACY.md
-- Website: https://github.com/PMARC14/Hotline
-- Support: https://github.com/PMARC14/Hotline/issues
+- Privacy policy: https://github.com/PMARC14/hotline/blob/main/PRIVACY.md
+- Website: https://github.com/PMARC14/hotline
+- Support: https://github.com/PMARC14/hotline/issues
 
 ## Properties (suggested)
 
@@ -272,7 +272,7 @@ PMARC14
 - Generative AI: Yes. Notes for certification: "Hotline AI is a client for AI services the user configures with their
   own account or key; it hosts no model. Each answer has a ⋯ menu with 'Report this answer', which opens the
   provider's report page (Anthropic, Google or OpenAI). Content filtering is done by the chosen provider; local models run on
-  the user's PC. Problems with Hotline itself: github.com/PMARC14/Hotline/issues. To test without an account, add a
+  the user's PC. Problems with Hotline itself: github.com/PMARC14/hotline/issues. To test without an account, add a
   connection of type 'Local model' or use any OpenAI-compatible API key."
 - System requirements: Windows 11 22H2 or later; x64 or ARM64. A Copilot key is optional (any shortcut works).
 - Age rating: answer the questionnaire honestly; it has unrestricted AI-generated text through third-party services.

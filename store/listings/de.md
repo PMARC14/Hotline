@@ -99,7 +99,7 @@ Du hast die Copilot-Taste nun mal, also nutze sie: ein schnelles, natives KI-Cha
 
 ## Additional license terms
 
-Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+Apache License 2.0: https://github.com/PMARC14/hotline/blob/main/LICENSE
 
 ## Developed by
 

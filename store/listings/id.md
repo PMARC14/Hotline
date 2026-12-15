@@ -99,7 +99,7 @@ Terlanjur punya tombol Copilot, manfaatkan saja: panel obrolan AI native yang ce
 
 ## Additional license terms
 
-Apache License 2.0: https://github.com/PMARC14/Hotline/blob/main/LICENSE
+Apache License 2.0: https://github.com/PMARC14/hotline/blob/main/LICENSE
 
 ## Developed by
 

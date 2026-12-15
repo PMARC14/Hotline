@@ -48,7 +48,7 @@ Everything except secrets and per-PC data comes from git.
 
 1. Install the .NET 10 SDK (10.0.401 or later, per `global.json`), Git for Windows (bash, openssl), `gh` (signed in),
    Python 3 (for `scripts/insert-translations.py`), and the CLIs Hotline drives: Claude Code, Codex, agy (each signed in).
-2. Clone `https://github.com/PMARC14/Hotline` into `%USERPROFILE%\Git\hotline` (capital `G`; agent worktrees go in
+2. Clone `https://github.com/PMARC14/hotline` into `%USERPROFILE%\Git\hotline` (capital `G`; agent worktrees go in
    `Git\hotline.worktrees\`), then run `bash scripts/ci-local.sh` once.
 3. Run `bash scripts/dev-cert.sh` to make this PC's dev certificate in `certs/` (one UAC prompt) for local installs.
 4. Install the newest prerelease: trust its `Hotline.cer` once (**Local Machine › Trusted People**), then run

@@ -20,7 +20,7 @@ internal sealed class PluginsPage(SettingsPageContext context, PluginSession? se
         var protocol = new HyperlinkButton
         {
             Content = Strings.Plugin_Protocol,
-            NavigateUri = new Uri("https://github.com/PMARC14/Hotline/blob/main/samples/plugins/README.md"),
+            NavigateUri = new Uri("https://github.com/PMARC14/hotline/blob/main/samples/plugins/README.md"),
         };
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { open, install } };
         pageHost.Children.Add(context.Card(Folder, null, actions));
