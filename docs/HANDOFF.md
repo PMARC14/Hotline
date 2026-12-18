@@ -211,6 +211,9 @@ for this project (everything durable from it is in this file and `CLAUDE.md`).
   attachments; same as images). OpenAI-compatible connections always advertise PDFs; a provider that needs file uploads
   (DeepSeek) returns its own error, and a per-connection `documents` override like `images` would fix it. A Claude Code
   transcript with a PDF over about 12 MB exceeds the 16 MB history reader and reopens empty (same as large images).
+- **Backup retention:** every `save`, `reset`, `import` or `upgrade` adds a `backups\<yyyyMMdd-HHmmss>-<reason>\`
+  set and nothing prunes them, so they pile up. Keep the newest few sets (count settable in `settings.json`), delete
+  older ones after a successful operation, and document it under [Backups](configuration.md#backups).
 - **Windows AI:** code to the stable `LanguageModel` surface, never a model name; hidden unless probed supported.
 
 ## Glossary
