@@ -22,6 +22,7 @@ public static class SettingsRanges
             ["ChatSettings.HistoryRetentionDays"] = new(1, 3650, SettingsDefaults.Number("chat", "historyRetentionDays")),
             ["ChatSettings.HistoryListSize"] = new(10, 5000, SettingsDefaults.Number("chat", "historyListSize")),
             ["ChatSettings.ThinkingDelayMs"] = new(0, 10000, SettingsDefaults.Number("chat", "thinkingDelayMs")),
+            ["ChatSettings.CliIdleMinutes"] = new(0, 1440, SettingsDefaults.Number("chat", "cliIdleMinutes")),
             ["WindowSettings.FontSize"] = new(10, 32, SettingsDefaults.Number("window", "fontSize")),
             ["WindowSettings.ChatHeight"] = new(60, 8000, SettingsDefaults.Number("window", "chatHeight")),
             ["WindowSettings.TintOpacity"] = new(0, 1, SettingsDefaults.Number("window", "tintOpacity")),
@@ -218,12 +219,14 @@ public sealed class ChatSettings
     public UsageRing UsageRing { get; set; } = SettingsDefaults.Get<UsageRing>("chat", "usageRing");
     /// <summary>Include answer text in completion notifications.</summary>
     public bool NotifyShowsText { get; set; } = SettingsDefaults.Get<bool>("chat", "notifyShowsText");
-    /// <summary>How many saved chats the history list reads (each is opened for its title). settings.json only.</summary>
+    /// <summary>How many saved chats the history list reads. settings.json only.</summary>
     public int HistoryListSize { get; set; } = SettingsDefaults.Get<int>("chat", "historyListSize");
     /// <summary>While an answer streams and no text has come for <see cref="ThinkingDelayMs"/>, the cursor spins.</summary>
     public bool ThinkingIndicator { get; set; } = SettingsDefaults.Get<bool>("chat", "thinkingIndicator");
     /// <summary>How long without new text before the thinking indicator shows (ms, 0–10000). settings.json only.</summary>
     public int ThinkingDelayMs { get; set; } = SettingsDefaults.Get<int>("chat", "thinkingDelayMs");
+    /// <summary>Minutes hidden and not answering before an idle claude or agy is stopped (0: never). settings.json only.</summary>
+    public int CliIdleMinutes { get; set; } = SettingsDefaults.Get<int>("chat", "cliIdleMinutes");
     /// <summary>"/resume" and a space opens the history list right away, searching as you type. settings.json only.</summary>
     public bool ResumeWhileTyping { get; set; } = SettingsDefaults.Get<bool>("chat", "resumeWhileTyping");
     /// <summary>

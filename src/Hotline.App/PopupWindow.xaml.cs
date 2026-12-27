@@ -86,7 +86,7 @@ public sealed partial class PopupWindow : Window, IPlacementSource
         _scrollbarHide.Interval = TimeSpan.FromMilliseconds(1200);
         _scrollbarHide.Tick += (_, _) =>
         {
-            if (_pointerOnScrollbar) return; // keep it while hovered; re-checked next tick
+            if (_pointerOnScrollbar && AppWindow.IsVisible) return; // keep it while hovered; re-checked next tick (closing the panel may send no PointerExited)
             _scrollbarHide.Stop();
             if (_settings.Scrollbar == ScrollbarStyle.Auto)
                 MessagesScroll.VerticalScrollBarVisibility = Microsoft.UI.Xaml.Controls.ScrollBarVisibility.Hidden;

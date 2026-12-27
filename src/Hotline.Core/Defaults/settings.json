@@ -56,6 +56,7 @@
     "historyListSize": 300,
     "thinkingIndicator": true,
     "thinkingDelayMs": 700,
+    "cliIdleMinutes": 15,
     "resumeWhileTyping": true,
     "cliTranscripts": true,
     "historyRetentionDays": 30,

@@ -319,6 +319,13 @@
           "default": 700,
           "description": "Delay without streaming text before thinking indicator appears (unit: ms)."
         },
+        "cliIdleMinutes": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 1440,
+          "default": 15,
+          "description": "Time hidden and not answering before an idle Claude Code or agy process is stopped; the next message resumes it. 0: never (unit: minutes)."
+        },
         "resumeWhileTyping": {
           "type": ["boolean", "null"],
           "default": true,

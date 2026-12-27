@@ -38,6 +38,38 @@ public sealed class RecentChatsTests : TempDirTest
         Assert.DoesNotContain(recent, r => r.Id is "broken" or "empty");
     }
 
+    [Theory]
+    [InlineData(1, "from the record", 7)]   // the record was written after the messages: they aren't read
+    [InlineData(0, "from the messages", 1)] // the same moment: can't tell, read them
+    [InlineData(-1, "from the messages", 1)] // the messages changed since
+    public void Recent_reads_the_messages_only_when_the_record_may_be_out_of_date(int recordSecondsLater, string title, int count)
+    {
+        var store = Store();
+        store.Append("c", Msg(ChatRole.User, "from the messages"));
+        store.SaveMeta("c", new HistoryStore.Meta("from the record", _clock.GetUtcNow(), "claude", null, null, 7));
+        var at = DateTime.UtcNow.AddHours(-1);
+        File.SetLastWriteTimeUtc(store.PathFor("c"), at);
+        File.SetLastWriteTimeUtc(Path.ChangeExtension(store.PathFor("c"), ".meta.json"), at.AddSeconds(recordSecondsLater));
+
+        var chat = Assert.Single(store.Recent(10));
+
+        Assert.Equal((title, count, true, "claude"), (chat.Title, chat.MessageCount, chat.HasTranscript, chat.BackendId));
+    }
+
+    [Fact]
+    public void Pinning_a_chat_whose_messages_changed_since_its_record_keeps_them_in_charge()
+    {
+        var store = Store();
+        store.SaveMeta("c", new HistoryStore.Meta("old title", _clock.GetUtcNow(), null, null, null, 7));
+        store.Append("c", Msg(ChatRole.User, "new title"));
+        File.SetLastWriteTimeUtc(store.PathFor("c"), DateTime.UtcNow.AddMinutes(1));
+
+        store.SetPinned("c", true);
+
+        var chat = Assert.Single(store.Recent(10));
+        Assert.Equal(("new title", 1, true), (chat.Title, chat.MessageCount, chat.Pinned));
+    }
+
     [Fact]
     public async Task Resume_restores_messages_continues_the_same_file_and_replays_context()
     {

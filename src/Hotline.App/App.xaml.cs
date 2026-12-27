@@ -97,6 +97,7 @@ public partial class App : Application
         _models = ChatServices.CreateModelCatalog(job, _secrets!);
         InitializeProviderBar(services.Chat, backends, services.LocalServers);
         backends.WatchChanges(services.Chat, _settingsService, _presenter!, _providerBar!);
+        backends.WatchIdle(_popup, _presenter!, () => settings.Chat.CliIdleMinutes);
 
         var selfTests = new SelfTestLinks(_presenter!, () => _settingsHost, () => _toolHost, () => _odrPath, DataDirectory, log);
         activation.ConnectPresenter(_presenter!, selfTests);

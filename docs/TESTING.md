@@ -181,6 +181,10 @@ panel closed.
       answer** skips it.
 - [ ] **Long answers:** a long answer with a few SVG drawings shows small icons at their own size and the panel stays
       responsive; a long chat from history reopens without freezing and **Copy last answer** copies it.
+- [ ] **Hidden while answering:** ask for a long answer, close the panel mid-answer, and open it again before and after the
+      answer ends: the text is complete, scrolled to the end, and still streaming when the answer isn't finished.
+- [ ] **Idle CLI:** set `chat.cliIdleMinutes` to `1`, ask Claude Code or agy something, and close the panel. After a minute
+      its process is gone from Task Manager; the next message still knows the conversation. Restore the setting.
 - [ ] **History search and pins:** in Recent chats, type a word that's only inside a message: after a moment the chat
       shows with a snippet. Right-click a chat (or `Shift+F10`, or the Menu key) › **Pin**: it moves to the top with a pin;
       **Unpin** puts it back. The list stays open throughout.

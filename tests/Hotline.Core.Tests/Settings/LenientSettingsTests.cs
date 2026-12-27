@@ -303,7 +303,7 @@ public sealed class LenientSettingsTests : TempDirTest
             Assert.Equal(range.Default, prop.GetValue(section) is { } value ? Convert.ToDouble(value) : (double?)null);
             prop.SetValue(section, Convert.ChangeType(range.Max, Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType));
             var controls = SettingsSchema.Items.OfType<NumberItem>().Where(i => i.Get(fresh) != i.Get(changed)).ToList();
-            if (key is "ChatSettings.HistoryListSize" or "ChatSettings.ThinkingDelayMs") Assert.Empty(controls); // file-only settings
+            if (key is "ChatSettings.HistoryListSize" or "ChatSettings.ThinkingDelayMs" or "ChatSettings.CliIdleMinutes") Assert.Empty(controls); // file-only settings
             else
             {
                 var control = Assert.Single(controls);

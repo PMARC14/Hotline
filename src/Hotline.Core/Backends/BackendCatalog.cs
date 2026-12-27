@@ -89,6 +89,19 @@ public sealed class BackendCache(Func<IReadOnlyList<ConnectionProfile>> profiles
         await backend.DisposeAsync();
     }
 
+    /// <summary>
+    /// Stops the CLI processes a hidden panel keeps waiting. Only connections whose CLI keeps the conversation: the next
+    /// message resumes it there. Without a kept conversation, a restart would replay the chat without its files.
+    /// </summary>
+    public async ValueTask StopIdleClisAsync()
+    {
+        List<IChatBackend> idle = [];
+        lock (_gate)
+            foreach (var p in profiles().Where(p => p.KeepCliSessions))
+                if (_instances.TryGetValue(p.Id, out var live) && live is ICliSessionBackend && _instances.Remove(p.Id)) idle.Add(live);
+        foreach (var b in idle) await b.DisposeAsync();
+    }
+
     public async ValueTask DisposeAllAsync()
     {
         List<IChatBackend> live;

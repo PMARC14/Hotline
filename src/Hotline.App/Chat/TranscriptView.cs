@@ -76,9 +76,20 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
         _block = new RichTextBlock { IsTextSelectionEnabled = true, TextWrapping = TextWrapping.Wrap, FontSize = theme.Tokens.FontSizePx, FontFamily = theme.Style.Font };
         popup.MessagesPanel.Children.Clear();
         popup.MessagesPanel.Children.Add(_block);
-        _timer = new RenderTimer(popup.DispatcherQueue, TimeSpan.FromMilliseconds(50), RenderDirty);
+        _timer = new RenderTimer(popup.DispatcherQueue, TimeSpan.FromMilliseconds(50), () => { if (popup.IsShown) RenderDirty(); else _timer?.Stop(); });
         _thinkingTimer = new RenderTimer(popup.DispatcherQueue, TimeSpan.FromMilliseconds(200), UpdateThinking);
         _scrolling.Initialize(RefitEmbeddedWidths);
+        popup.Shown += ResumeDrawing;
+    }
+
+    /// <summary>While the panel is hidden the timers stop themselves and new text only collects; draw it when the panel is back.</summary>
+    private void ResumeDrawing()
+    {
+        if (_entries.Count == 0 || _entries[^1] is not AssistantView { Streaming: true }) return;
+        RenderDirty();
+        UpdateThinking();
+        _timer?.Start();
+        _thinkingTimer?.Start();
     }
 
     private double ContentWidth => Math.Max(200, popup.MessagesPanel.ActualWidth - popup.MessagesPanel.Padding.Left - popup.MessagesPanel.Padding.Right - 4);
@@ -343,7 +354,7 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
     private bool ThinkingFor(AssistantView view)
     {
         var (enabled, delay) = thinking();
-        return ThinkingIndicator.Show(enabled, view.Streaming, Environment.TickCount64 - view.LastTextAt, delay);
+        return popup.IsShown && ThinkingIndicator.Show(enabled, view.Streaming, Environment.TickCount64 - view.LastTextAt, delay);
     }
 
     /// <summary>The caret: the accent bar, or a small spinner while the model works without writing.</summary>
@@ -369,7 +380,13 @@ internal sealed class TranscriptView(PopupWindow popup, PanelTheme theme, Attach
     private void UpdateThinking()
     {
         if (_entries.Count == 0 || _entries[^1] is not AssistantView { Streaming: true } view) { _thinkingTimer?.Stop(); return; }
-        if (view.CaretParagraph is null) return; // not rendered yet
+        if (view.CaretParagraph is null && popup.IsShown) return; // not rendered yet
+        if (!popup.IsShown)
+        {
+            if (view.CaretParagraph is not null && view.Spinning) FillCaret(view, spinning: false); // a spinner animates even while hidden
+            _thinkingTimer?.Stop();
+            return;
+        }
         var spin = ThinkingFor(view);
         if (spin != view.Spinning) FillCaret(view, spin);
     }

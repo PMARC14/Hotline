@@ -136,6 +136,7 @@ control in Settings.
 | `chat.readAnswers` | `true` | A screen reader hears the finished answer as plain text (cut after about 2,000 characters); `false`: only "Answer ready" |
 | `chat.historyListSize` | `300` | Saved chats read for Recent chats (`10–5000`; file-only) |
 | `chat.thinkingIndicator` / `thinkingDelayMs` | `true` / `700` | Spinning cursor after this delay (`0–10000` ms) with no streamed text (`thinkingDelayMs` is file-only) |
+| `chat.cliIdleMinutes` | `15` | Stop an idle Claude Code or agy after the panel has been hidden this long (`0–1440` minutes; `0`: never; file-only). The next message resumes the conversation, a few seconds slower. Commands it left running in the background stop too. Only with `keepCliSessions` on |
 | `chat.resumeWhileTyping` | `true` | Typing `/resume ` opens and filters Recent chats at once (file-only) |
 | `chat.cliTranscripts` | `true` | Read CLI history for reopened record-only chats (file-only). Missing or oversized transcripts open empty and still resume in the CLI |
 | `chat.maxImagePixels` | `2048` | Longest edge (`256–8192`) of attached and captured images and PDF page images |
