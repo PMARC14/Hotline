@@ -549,12 +549,14 @@ public sealed class PluginTests : TempDirTest
     public async Task A_flood_on_stderr_does_not_stall_the_answer()
     {
         if (!OperatingSystem.IsWindows()) return;
-        var folder = Plugin("loud", """{ "version": 1, "name": "Loud", "command": "powershell.exe", "args": ["-NoProfile", "-File", "loud.ps1"], "provides": ["meters"] }""",
-            ("loud.ps1", """
-                [Console]::Error.Write('x' * 300000)
-                [Console]::Out.WriteLine('{"meters":[{"label":"Done"}]}')
-                """));
-        Assert.Equal("Done", Assert.Single((await PluginHost.MetersAsync(Manifest(folder), folder, TimeSpan.FromSeconds(30), Ct)).Meters).Label);
+        // cmd.exe, not PowerShell: on a busy CI machine PowerShell alone can take longer to start than the 15 s limit.
+        var folder = Plugin("loud", """{ "version": 1, "name": "Loud", "command": "cmd.exe", "args": ["/d", "/c", "type flood.txt 1>&2 & type answer.json"], "provides": ["meters"] }""",
+            ("flood.txt", new string('x', 300_000)), ("answer.json", """{"meters":[{"label":"Done"}]}"""));
+
+        var answer = await PluginHost.MetersAsync(Manifest(folder), folder, TimeSpan.FromSeconds(30), Ct);
+
+        Assert.Null(answer.Problem);
+        Assert.Equal("Done", Assert.Single(answer.Meters).Label);
     }
 
     [Fact]
