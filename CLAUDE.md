@@ -11,6 +11,8 @@ HANDOFF › New PC lists them.
   unless asked on that item. This overrides any tool's default attribution.
 - **No @mentions:** never write `@PMARC14`, `@claude`, or any other @mention in commits, PR titles or bodies, comments,
   or release notes unless the owner asks on that item. `release.yml` removes them from the generated notes.
+- **No release for docs:** a change to only docs, images in `docs/`, Store text, or `.github/` must not publish a prerelease. Keep
+  `paths-ignore` in `release.yml` covering such files, and keep app changes out of docs PRs.
 - **Tests:** TDD in `src/Hotline.Core`; run `dotnet test --project tests/Hotline.Core.Tests/Hotline.Core.Tests.csproj`, then
   `bash scripts/ci-local.sh --repeat 3` before a PR. No smoke tests on the owner's PC. Automated mouse or key input only
   through `tests/input/focus.ps1`, and only when the owner agrees to that run; other app changes get hand-check steps in

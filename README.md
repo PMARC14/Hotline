@@ -13,7 +13,11 @@ Hotline works with the AI tools you already have (Claude Code, OpenAI Codex CLI,
   <img src="docs/images/panel.png" width="500" alt="The Hotline panel answering a question with a formula, code, and a table">
 </p>
 
-**[Get Hotline AI from the Microsoft Store](https://apps.microsoft.com/detail/9PMW5CR6G3BC)** (free), or see [Install](#install) for other ways.
+<p align="center">
+  <a href="https://apps.microsoft.com/detail/9PMW5CR6G3BC"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get Hotline AI from the Microsoft Store"></a>
+</p>
+
+<p align="center">Free. See <a href="#install">Install</a> for other ways.</p>
 
 > Windows 11 22H2 or later (x64 or ARM64). Apache-2.0.
 
@@ -53,7 +57,11 @@ More docs: [Configuration](docs/configuration.md) · [Privacy](PRIVACY.md) · [T
 
 ## Install
 
-**From the Microsoft Store (recommended):** get **[Hotline AI](https://apps.microsoft.com/detail/9PMW5CR6G3BC)** or run `winget install 9PMW5CR6G3BC`. Store builds are signed by Microsoft and update automatically; a new version can reach GitHub first.
+**From the Microsoft Store (recommended):**
+
+<a href="https://apps.microsoft.com/detail/9PMW5CR6G3BC"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get Hotline AI from the Microsoft Store"></a>
+
+Or run `winget install 9PMW5CR6G3BC`. Store builds are signed by Microsoft and update automatically; a new version can reach GitHub first.
 
 **From GitHub Releases:** download the `.msixbundle` from [Releases](https://github.com/PMARC14/Hotline/releases) and open it, or download `Hotline.appinstaller` for automatic updates. GitHub releases are self-signed, so Windows refuses them until you trust `Hotline.cer` once in an administrator PowerShell:
 
