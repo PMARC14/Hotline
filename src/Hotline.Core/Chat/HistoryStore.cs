@@ -55,10 +55,12 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
     {
         if (!Directory.Exists(directory)) return [];
         var latest = new Dictionary<string, DateTime>();
+        var transcripts = new Dictionary<string, FileInfo>();
         foreach (var file in new DirectoryInfo(directory).EnumerateFiles())
         {
             var id = IdOf(file.Name);
             if (id is null) continue;
+            if (file.Extension.Equals(".jsonl", StringComparison.OrdinalIgnoreCase)) transcripts[id] = file;
             if (!latest.TryGetValue(id, out var at) || file.LastWriteTimeUtc > at) latest[id] = file.LastWriteTimeUtc;
         }
         var result = new List<Summary>();
@@ -70,8 +72,15 @@ public sealed class HistoryStore(string directory, TimeProvider clock)
                 // Past the list size only pinned chats still come (their small record says so).
                 var meta = LoadMeta(id);
                 if (listed >= count && meta?.Pinned != true) continue;
-                var entries = Load(id);
-                if (entries.Count > 0)
+                // The record is written after the messages: one newer than the transcript describes it, so the messages stay
+                // unread. A transcript changed since (by hand, or a failed record write) or a record with no title: read it.
+                var hasTranscript = transcripts.TryGetValue(id, out var transcript) && transcript.Length > 0;
+                var current = hasTranscript && meta is { Title.Length: > 0, MessageCount: > 0 }
+                    && File.GetLastWriteTimeUtc(MetaPathFor(id)) > transcript!.LastWriteTimeUtc;
+                IReadOnlyList<Entry> entries = current || !hasTranscript ? [] : Load(id);
+                if (current)
+                    result.Add(new Summary(id, meta!.Title, meta.LastAt, meta.MessageCount, true, meta.BackendId, meta.Pinned));
+                else if (entries.Count > 0)
                 {
                     var first = entries.FirstOrDefault(e => e.Role == ChatRole.User && e.Text.Trim().Length > 0)?.Text ?? entries[0].Text;
                     var title = TitleOf(first);

@@ -90,4 +90,31 @@ public sealed class BackendCatalogTests : TempDirTest
         Assert.Equal(2, created);
         await cache.InvalidateAsync("missing"); // no-op
     }
+
+    [Fact]
+    public async Task Stopping_idle_clis_spares_unkept_conversations_and_other_backends()
+    {
+        var profiles = new List<ConnectionProfile>
+        {
+            new() { Id = "claude", Type = BackendType.ClaudeCode },
+            new() { Id = "unkept", Type = BackendType.ClaudeCode, KeepCliSessions = false },
+            new() { Id = "api", Type = BackendType.Gemini },
+            new() { Id = "unused", Type = BackendType.Antigravity },
+        };
+        var created = new List<string>();
+        var cache = new BackendCache(() => profiles, p =>
+        {
+            created.Add(p.Id);
+            return p.Type == BackendType.Gemini ? new FakeBackend() : BackendFactory.Create(p, Deps());
+        });
+        var before = new[] { "claude", "unkept", "api" }.ToDictionary(id => id, id => cache.Get(id));
+
+        await cache.StopIdleClisAsync();
+
+        Assert.Equal(["claude", "unkept", "api"], created); // the unused one isn't started to be stopped
+        Assert.NotSame(before["claude"], cache.Get("claude"));
+        Assert.Same(before["unkept"], cache.Get("unkept"));
+        Assert.Same(before["api"], cache.Get("api"));
+        await cache.DisposeAllAsync();
+    }
 }

@@ -11,6 +11,29 @@ internal sealed class BackendLifetime(BackendCache backends, Func<bool> isBusy, 
 {
     private readonly HashSet<string> _pendingInvalidations = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>Stops an idle claude or agy once the panel has been hidden, with no answer under way, for chat.cliIdleMinutes.</summary>
+    public void WatchIdle(PopupWindow popup, ChatPresenter presenter, Func<int> idleMinutes)
+    {
+        var timer = popup.DispatcherQueue.CreateTimer();
+        timer.IsRepeating = false;
+        timer.Tick += async (_, _) =>
+        {
+            if (popup.IsShown || isBusy()) return; // the next hide, or the end of the answer, starts the wait again
+            try { await backends.StopIdleClisAsync(); }
+            catch (Exception ex) { log.Error("stopping idle CLIs failed", ex); }
+        };
+        void Restart()
+        {
+            timer.Stop();
+            if (popup.IsShown || idleMinutes() is not (> 0 and var minutes)) return;
+            timer.Interval = TimeSpan.FromMinutes(minutes);
+            timer.Start();
+        }
+        popup.Shown += timer.Stop;
+        popup.Hidden += Restart;
+        presenter.BusyChanged += busy => { if (!busy) Restart(); };
+    }
+
     public void WatchChanges(ChatController chat, SettingsService settings, ChatPresenter presenter, ProviderBar providerBar)
     {
         // Don't keep an idle CLI session (claude/agy) around after New chat or switching provider.

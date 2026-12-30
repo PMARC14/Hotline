@@ -112,7 +112,7 @@ internal sealed class RecentChatsMenu(PopupWindow popup, ChatController chat, No
             Fill(query);
             _hold!.ShowAt(popup.Composer, new FlyoutShowOptions { Placement = FlyoutPlacementMode.Top });
             if (!flyout.IsOpen) return;
-            _all = await Task.Run(() => source(Math.Clamp(listSize(), 10, 5000))); // reads each chat's file: off the UI thread
+            _all = await Task.Run(() => source(Math.Clamp(listSize(), 10, 5000))); // reads files: off the UI thread
             if (flyout.IsOpen)
             {
                 Fill(_search.Text, preserveSelection: true); // what has been typed by now
