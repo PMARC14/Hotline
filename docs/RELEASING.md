@@ -14,7 +14,8 @@ Windows lists only packaged apps in the Copilot key picker, so Hotline ships as 
   to only docs, Store text, or the Store-media scripts skips the Windows jobs; a skipped job counts as passed.
   `bash scripts/ci-local.sh` runs the same steps on your PC.
 - **Release** (`.github/workflows/release.yml`) publishes a GitHub prerelease `v<major.minor>.<patch>` on every push to
-  `main` that changes code:
+  `main` that changes code. A push that changes only docs, Store text, the Store-media scripts, or files under
+  `.github/` publishes nothing (`paths-ignore`):
   - `major.minor` comes from `version.txt`; `scripts/next-version.sh` picks the next patch from the existing tags.
   - Pushing a `vX.Y.Z` tag, or **Actions › Release › Run workflow** with a version, publishes that exact version.
   - Assets: `Hotline_<version>.0_*.msixbundle`, `Hotline.cer`, and `Hotline.appinstaller` (`scripts/make-appinstaller.sh`).

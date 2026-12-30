@@ -1,5 +1,7 @@
 # Hotline
 
+[![Get it from the Microsoft Store](https://img.shields.io/badge/Microsoft_Store-Get_Hotline_AI-0078d4)](https://apps.microsoft.com/detail/9PMW5CR6G3BC)
+[![Latest release](https://img.shields.io/github/v/release/PMARC14/Hotline?label=GitHub%20release)](https://github.com/PMARC14/Hotline/releases/latest)
 [![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/PMARC14)
 [![Support on Ko-fi](https://img.shields.io/badge/Support-Ko--fi-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/pmarc14)
 
@@ -8,8 +10,14 @@
 Hotline works with the AI tools you already have (Claude Code, OpenAI Codex CLI, or Antigravity CLI and their sign-ins), any API key you bring, or a local model server, and keeps every setting in plain files.
 
 <p align="center">
-  <img src="docs/images/panel.png" width="560" alt="The Hotline panel answering a question with a formula, code, and a table">
+  <img src="docs/images/panel.png" width="500" alt="The Hotline panel answering a question with a formula, code, and a table">
 </p>
+
+<p align="center">
+  <a href="https://apps.microsoft.com/detail/9PMW5CR6G3BC"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get Hotline AI from the Microsoft Store"></a>
+</p>
+
+<p align="center">Free. See <a href="#install">Install</a> for other ways.</p>
 
 > Windows 11 22H2 or later (x64 or ARM64). Apache-2.0.
 
@@ -30,20 +38,30 @@ More docs: [Configuration](docs/configuration.md) · [Privacy](PRIVACY.md) · [T
 - **17 languages:** follows Windows or **Settings › General** ([Translations](#translations)).
 - **Rich answers:** Markdown, tables, code with Copy, math, inline SVG, and single-drag selection.
 - **Screens and files:** capture a window, the screen, or a region; paste or drop images, text, Word, Excel, PowerPoint, and PDF files; offline OCR reads image text for models without vision.
-- **Selected text:** attached automatically through UI Automation, without touching your clipboard.
+- **Selected text:** attached automatically through UI Automation, without touching your clipboard. Click to Do and other apps can send text or images too.
 - **Quick actions and memory:** `/` commands (`/bullets`, `/explain`, `/fix`, `/formal`, `/reply`, `/shorter`, `/summarize`, `/translate`, or your own `actions\*.md`) and `/remember`.
 - **Voice:** set the long press to **Voice input**, hold the key, and talk.
+- **Edit and regenerate:** change and resend a message, or ask for a new answer; an optional meter shows how full the model's context is.
 - **History and Continue in:** searchable Recent chats (`🕘`, `Ctrl+↑`, `/resume`); CLI chats resume in their own history; **Continue in** opens a chat in a terminal, Open WebUI, llama.cpp, LM Studio, or any URL or app.
 - **Tools and notifications:** MCP servers (`mcp.json`) and Windows agent connectors for API connections, each tool asking first; Windows notifications when background answers finish.
-- **Your panel, your way:** Alt-drag to move and resize, pin, grow up or down, editable button rows and [panel shortcuts](docs/configuration.md#panel-shortcuts), open and close sounds, and Backup export and import (never API keys).
+- **Your panel, your way:** Alt-drag to move and resize, pin, grow up or down, editable button rows and [panel shortcuts](docs/configuration.md#panel-shortcuts), light, dark, and high-contrast themes, open and close sounds, and Backup export and import (never API keys).
+- **Accessible:** works with the keyboard alone and with screen readers, which read each finished answer aloud.
+
+| Quick actions with `/` | Questions about selected text |
+|---|---|
+| <img src="docs/images/quick-actions.png" width="400" alt="The list of quick actions that opens when you type a slash"> | <img src="docs/images/selected-text.png" width="400" alt="The Hotline panel summarizing text selected in another app in three bullets"> |
 
 <p align="center">
-  <img src="docs/images/settings.png" width="640" alt="The Hotline settings window">
+  <img src="docs/images/settings.png" width="640" alt="The AI connections page in Hotline settings, listing Claude Code, Codex, Gemini, the Claude API, and LM Studio">
 </p>
 
 ## Install
 
-**From the Microsoft Store:** search for **Hotline AI** or run `winget install 9PMW5CR6G3BC`. Store builds are signed by Microsoft and update automatically.
+**From the Microsoft Store (recommended):**
+
+<a href="https://apps.microsoft.com/detail/9PMW5CR6G3BC"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get Hotline AI from the Microsoft Store"></a>
+
+Or run `winget install 9PMW5CR6G3BC`. Store builds are signed by Microsoft and update automatically; a new version can reach GitHub first.
 
 **From GitHub Releases:** download the `.msixbundle` from [Releases](https://github.com/PMARC14/Hotline/releases) and open it, or download `Hotline.appinstaller` for automatic updates. GitHub releases are self-signed, so Windows refuses them until you trust `Hotline.cer` once in an administrator PowerShell:
 

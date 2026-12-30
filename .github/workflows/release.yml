@@ -15,9 +15,9 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-    # Not for docs, Store text or the Store-media scripts: those change nothing in the app.
+    # Not for docs, Store text, the Store-media scripts or GitHub files (workflows too): those change nothing in the app.
     paths-ignore: ['docs/**', '**/*.md', 'store/**', 'scripts/make-store-*.sh', 'scripts/lib/store-capture.sh',
-      'scripts/check-store-listings.py', 'scripts/make-store-text.py', '.github/workflows/ci.yml', '.github/workflows/winget.yml']
+      'scripts/check-store-listings.py', 'scripts/make-store-text.py', '.github/**']
   workflow_dispatch:
     inputs:
       version:
@@ -189,11 +189,15 @@ jobs:
           SHA: ${{ github.sha }}
           PRERELEASE: ${{ steps.cert.outputs.prerelease }}
         run: |
+          # GitHub's generated notes, without "by @…" for the owner and Claude (outside contributors keep their credit).
+          notes=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" -f tag_name="$TAG" -f target_commitish="$SHA" --jq .body |
+            sed -E 's/ by @(PMARC14|claude(\[bot\])?) in / in /I')
           # Tags also start as prereleases: only the owner's promotion advances the stable update channel.
-          flags=(--target "$SHA" --title "Hotline $TAG" --generate-notes --prerelease --latest=false)
+          flags=(--target "$SHA" --title "Hotline $TAG" --prerelease --latest=false)
           if [ "$PRERELEASE" = true ]; then
-            flags+=(--notes "Signed with a self-signed certificate: install Hotline.cer into Local Machine > Trusted People first (README › Install), then open the .msixbundle (x64 and ARM64). The Microsoft Store version (Hotline AI) needs none of this.")
-          else flags+=(--notes ""); fi
+            notes="Signed with a self-signed certificate: install Hotline.cer into Local Machine > Trusted People first (README › Install), then open the .msixbundle (x64 and ARM64). The Microsoft Store version (Hotline AI) needs none of this."$'\n\n'"$notes"
+          fi
+          flags+=(--notes "$notes")
           files=(artifacts/Hotline_*.msixbundle artifacts/Hotline.appinstaller)
           [ -f artifacts/Hotline.cer ] && files+=(artifacts/Hotline.cer) # only self-signed/.pfx builds need it
           gh release create "$TAG" "${files[@]}" "${flags[@]}"

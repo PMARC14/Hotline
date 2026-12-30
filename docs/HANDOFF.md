@@ -39,7 +39,7 @@ and setting), [TESTING.md](TESTING.md) (tests and hand checks), [RELEASING.md](R
 | Milestone | Contents | Gate |
 |---|---|---|
 | **1.0** (built) | Everything in [State](#state) | Owner hand check, promote, Store update |
-| **1.1** (additive under the [file rules](configuration.md#file-rules)) | **N** profiles, sync, themes; **K** read-aloud; **J** web search and MCP gallery; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview while untested); `hotline ask` options left open (R6) | Per feature |
+| **1.1** (additive under the [file rules](configuration.md#file-rules)) | **N** profiles, sync, themes (with a text color setting, for example `window.textColor` as `#RRGGBB` like `window.accent`; today text follows light or dark); **K** read-aloud; **J** web search and MCP gallery; Windows agent connectors (`odr.exe mcp list`, build 26220.7262+, preview while untested); `hotline ask` options left open (R6) | Per feature |
 | **Maintenance** | Older hand checks still open (mixed scaling, Click to Do on a Copilot+ PC) | — |
 
 ## New PC
